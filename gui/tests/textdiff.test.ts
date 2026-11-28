@@ -39,3 +39,10 @@ test('the diff reproduces the new text exactly', () => {
   assert.deepEqual(lines.filter((l) => l.kind !== 'del').map((l) => l.text), after.trimEnd().split('\n'));
   assert.deepEqual(lines.filter((l) => l.kind !== 'add').map((l) => l.text), before.trimEnd().split('\n'));
 });
+
+test('an added or removed file of many lines is diffed without the edit search', () => {
+  const text = Array.from({ length: 6000 }, (_, i) => `line ${i}`).join('\n');
+  const added = diffLines('', text)!;
+  assert.equal(added.filter((l) => l.kind === 'add').length, 6000);
+  assert.equal(diffLines(text, '')!.filter((l) => l.kind === 'del').length, 6000);
+});

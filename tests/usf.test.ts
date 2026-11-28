@@ -9,7 +9,7 @@ import { buildBaseRepoUrl, checkoutBaseRevision, validateBaseSha } from '../host
 import { runSkillCheck } from '../hosts/github/check.ts';
 import { observeSkill } from '../src/profile.ts';
 import { checkSkill, describeAdditions, suggestedManifest } from '../src/usf-check.ts';
-import { hostAllowed, readUsf } from '../src/usf.ts';
+import { frontmatter, hostAllowed, readUsf } from '../src/usf.ts';
 import { tempDir, writeSkill } from './helpers.ts';
 
 const md = (front: string, body = '# demo\n') => `---\nname: demo\ndescription: A demo.\n${front}---\n${body}`;
@@ -414,4 +414,10 @@ test('the verify action.yml fetches the base revision into RUNNER_TEMP, never in
   assert.equal(actionYml.includes('.mago-ski-base'), false);
   assert.match(actionYml, /check-base\.ts" mago-ski-base/u);
   assert.match(actionYml, /policy_root="\$RUNNER_TEMP\/mago-ski-base"/u);
+});
+
+test('a huge SKILL.md is not split into lines: an unclosed frontmatter stops at the size limit', () => {
+  assert.throws(() => frontmatter(`---\n${'\n'.repeat(32 * 1024 * 1024)}`), /larger than/u);
+  assert.throws(() => frontmatter(`---\na: 1\n`), /no closing/u);
+  assert.equal(frontmatter('---\r\na: 1\r\nb: 2\r\n---\r\nbody'), 'a: 1\nb: 2');
 });

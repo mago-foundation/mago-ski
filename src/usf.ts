@@ -45,11 +45,22 @@ const ipv6Pattern = /^\[[0-9a-f:.]+\]$/u;
  */
 export function frontmatter(skillMd: string): string | null {
   const text = skillMd.startsWith('﻿') ? skillMd.slice(1) : skillMd;
-  const lines = text.split(/\r?\n/u);
-  if (lines.length < 2 || !/^---[ \t]*$/u.test(lines[0]!)) return null;
-  const close = lines.findIndex((line, index) => index > 0 && /^---[ \t]*$/u.test(line));
-  if (close < 0) throw new UsfError('SKILL.md frontmatter has no closing --- line');
-  const body = lines.slice(1, close).join('\n');
+  const open = /^---[ \t]*\r?\n/u.exec(text);
+  if (!open) return null;
+  // Line by line from the opening line, never past the size limit: a huge SKILL.md is not split into lines first.
+  const start = open[0].length;
+  const closing = /---[ \t]*(?:\r?\n|$)/uy;
+  let pos = start;
+  for (;;) {
+    closing.lastIndex = pos;
+    if (closing.test(text)) break;
+    const nl = text.indexOf('\n', pos);
+    // UTF-16 units never outnumber UTF-8 bytes, so more units than the limit is too large.
+    if ((nl < 0 ? text.length : nl) - start > MAX_FRONTMATTER_BYTES) throw new UsfError(`SKILL.md frontmatter is larger than ${MAX_FRONTMATTER_BYTES} bytes`);
+    if (nl < 0) throw new UsfError('SKILL.md frontmatter has no closing --- line');
+    pos = nl + 1;
+  }
+  const body = text.slice(start, pos).replace(/\r?\n$/u, '').replace(/\r\n/gu, '\n');
   if (Buffer.byteLength(body) > MAX_FRONTMATTER_BYTES) throw new UsfError(`SKILL.md frontmatter is larger than ${MAX_FRONTMATTER_BYTES} bytes`);
   return body;
 }
