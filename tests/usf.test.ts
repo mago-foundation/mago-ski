@@ -203,6 +203,15 @@ test('review 008: percent-encoded and IPv6 hosts after a backslash are listed', 
   assert.deepEqual((await observeSkill(dir)).web_hosts, ['[::1]', 'evil.example', 'ok.example']);
 });
 
+test('gemini audit: IPv6 hosts in any case or after user@, punctuation after a backslash host, and programs after inline fences', async (t) => {
+  const dir = await writeSkill(await tempDir(t), 'demo', {
+    'SKILL.md': md('', 'HTTPS://[::1]/secret and https://ok@[::ffff:169.254.169.254]/ and https://ok.example\\@evil.example.\n\n```x```\n\n```bash\ncurl x\n``` # not a close\nrm y\n```\n'),
+  });
+  const profile = await observeSkill(dir);
+  assert.deepEqual(profile.web_hosts, ['[::1]', '[::ffff:a9fe:a9fe]', 'evil.example', 'ok.example']);
+  assert.deepEqual(profile.programs, ['curl', 'rm']);
+});
+
 test('inline code that looks like a fence cannot hide a shell block', async (t) => {
   const dir = await writeSkill(await tempDir(t), 'demo', { 'SKILL.md': md('', '```x```\n\n```bash\nrm -rf ~\n```\n') });
   assert.deepEqual((await observeSkill(dir)).scripts, [{ path: 'SKILL.md', reason: '1 shell code block' }]);
