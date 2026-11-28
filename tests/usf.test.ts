@@ -398,3 +398,11 @@ test('check/action.yml fetches the base revision via check-base.ts instead of ac
   assert.equal(actionYml.includes('actions/checkout'), false);
   assert.match(actionYml, /hosts\/github\/check-base\.ts/u);
 });
+
+test('the verify action.yml fetches the base revision into RUNNER_TEMP, never inside the workspace', async () => {
+  const actionYml = await readFile(path.resolve(import.meta.dirname, '..', 'action.yml'), 'utf8');
+  assert.equal(actionYml.includes('actions/checkout'), false);
+  assert.equal(actionYml.includes('.mago-ski-base'), false);
+  assert.match(actionYml, /check-base\.ts" mago-ski-base/u);
+  assert.match(actionYml, /policy_root="\$RUNNER_TEMP\/mago-ski-base"/u);
+});

@@ -31,24 +31,18 @@ runs:
       with:
         node-version: 22.23.4
 
-    # The base checkout goes to a path inside the workspace, which holds the pull request. Whatever the pull request put
-    # at that path (a folder, or a link that would send the checkout somewhere else) is removed first.
-    - name: Clear the base checkout path
-      if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
-      shell: bash
-      run: |
-        set -euo pipefail
-        rm -rf -- "${GITHUB_WORKSPACE:?}/.mago-ski-base"
-
+    # The base revision is fetched into RUNNER_TEMP, outside the workspace that holds the pull request, so nothing the
+    # pull request adds can sit at (and be hidden by) the base checkout's path.
     - name: Check out the protected base revision
       if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        repository: ${{ github.repository }}
-        ref: ${{ github.event.pull_request.base.sha }}
-        path: .mago-ski-base
-        fetch-depth: 1
-        persist-credentials: false
+      shell: bash
+      env:
+        MAGO_ACTION_PATH: ${{ github.action_path }}
+        MAGO_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        MAGO_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        node "$MAGO_ACTION_PATH/hosts/github/check-base.ts" mago-ski-base
 
     - name: Verify Skill certificates
       shell: bash
@@ -61,14 +55,14 @@ runs:
         set -euo pipefail
         policy_root="$GITHUB_WORKSPACE"
         if [[ "$MAGO_EVENT" == pull_request || "$MAGO_EVENT" == pull_request_target ]]; then
-          policy_root="$GITHUB_WORKSPACE/.mago-ski-base"
+          policy_root="$RUNNER_TEMP/mago-ski-base"
           # Trust must come from the base revision itself: a real folder at that path, checked out at the base commit.
           if [[ -L "$policy_root" || ! -d "$policy_root" || -L "$policy_root/.git" ]]; then
-            echo "::error title=mago-ski::the base checkout at .mago-ski-base is not a real folder"
+            echo "::error title=mago-ski::the base checkout is not a real folder"
             exit 2
           fi
           if [[ "$(git -C "$policy_root" rev-parse HEAD)" != "$MAGO_BASE_SHA" ]]; then
-            echo "::error title=mago-ski::the base checkout at .mago-ski-base is not at the base revision"
+            echo "::error title=mago-ski::the base checkout is not at the base revision"
             exit 2
           fi
         fi

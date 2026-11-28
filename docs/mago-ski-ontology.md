@@ -1331,7 +1331,7 @@ refused: every Skill is blocked).
 
 ### GitHub-specific entities
 
-**BaseRevision** — the pull request's base commit, checked out to `.mago-ski-base`. Source of
+**BaseRevision** — the pull request's base commit, checked out to `$RUNNER_TEMP/mago-ski-base`. Source of
 the Policy and trust documents, so a pull request cannot add its own approver.
 
 **JobSummary** — a table of at most 200 Skills, failures first, with the number not listed.
@@ -1723,7 +1723,7 @@ V1 does not become V2. The installation points at a different state, while old a
 
 **Well-known file names:** `SKILL.md` · `.skilldigestignore` · `.mago-ski-cert.json` ·
 `<name>.cert.json` · `policy.json` · `trust-root.json` · `revocations.json` · `state.json` ·
-`decisions.jsonl` · `~/.mago-ski/` · `.mago-ski-base` (Action).
+`decisions.jsonl` · `~/.mago-ski/` · `$RUNNER_TEMP/mago-ski-base` (Action).
 
 **Environment and inputs:** `MAGO_SKI_POLICY` · Action input `policy` (default
 `.mago-ski/policy.json`).

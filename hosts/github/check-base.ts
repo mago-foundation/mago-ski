@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks out the pull request's base revision directly into RUNNER_TEMP for check/action.yml.
+// Checks out the pull request's base revision directly into RUNNER_TEMP for check/action.yml and action.yml (verify).
 // Runs outside GITHUB_WORKSPACE without persisting credentials.
 import { execFile } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
@@ -153,7 +153,10 @@ export async function checkoutBaseRevision(options: BaseCheckoutOptions): Promis
 async function main(): Promise<void> {
   const runnerTemp = process.env.RUNNER_TEMP;
   if (!runnerTemp) throw new Error('RUNNER_TEMP is required');
-  const destination = path.join(path.resolve(runnerTemp), 'mago-ski-check-base');
+  // The folder name under RUNNER_TEMP: one per action (check/action.yml uses the default).
+  const name = process.argv[2] ?? 'mago-ski-check-base';
+  if (!/^mago-ski-[a-z-]+$/u.test(name)) throw new Error('invalid base folder name');
+  const destination = path.join(path.resolve(runnerTemp), name);
   const { repoUrl, authScope } = buildBaseRepoUrl(process.env.GITHUB_SERVER_URL, process.env.GITHUB_REPOSITORY);
   await checkoutBaseRevision({
     repoUrl,
