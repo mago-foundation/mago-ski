@@ -24,7 +24,6 @@
   },
   "files": [
     "docs/hosts/",
-    "action.yml",
     "dist",
     "docs/spec",
     "docs/threat-model.md",
