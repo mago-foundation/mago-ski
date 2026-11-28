@@ -57,7 +57,7 @@
 // has its own deadline (5 s / 60 s admin) after which the connection closes without a reply.
 // The listen backlog is 4096 (the kernel clamps it to net.core.somaxconn): with Node's default 511 a flood of
 // queued connects made legitimate connects wait for SYN retries (measured 14-17 of 20 answered; 20 of 20 at 4096).
-// check() reads at most 16 certificate files per digest (later files are ignored).
+// check() reads at most 16 certificate files per digest; storing a certificate keeps the 16 newest.
 //
 // DECISION LOG (decision-log.ts, `<stateDir>/log` unless `logDir`). Every decision answer is recorded with minimised fields; the
 // session is a keyed hash (random per-service-instance salt, memory only) of the kernel-derived ref. In enforce mode an
@@ -359,9 +359,9 @@ export function createGateService(config: GateServiceConfig): GateService {
   const verdictCache = new Map<string, { verdict: Verdict; at: number }>();
   const CACHE_TTL_MS = 1000;
   const CACHE_MAX = 4096;
-  async function check(name: string, digest: string, ctx?: { cancelled: boolean }, fresh = false): Promise<Verdict> {
+  async function check(name: string, digest: string, ctx?: { cancelled: boolean }, fresh = false, known?: Awaited<ReturnType<TrustStore['current']>>): Promise<Verdict> {
     const at = now().getTime();
-    const current = await trust!.current(now());
+    const current = known ?? await trust!.current(now()); // one decision: one trust snapshot for all its digests
     if (!current.ready) return 'UNVERIFIABLE';
     const key = `${current.versions.trustRootVersion}|${current.versions.revocationsVersion}|${name}|${digest}`;
     const hit = verdictCache.get(key);
@@ -495,7 +495,7 @@ export function createGateService(config: GateServiceConfig): GateService {
     if (!current.ready) return fail('trust-unavailable');
     meta.versions = current.versions;
     if (ctx.cancelled) return fail('internal');
-    const a = await admission!.assess(ref, request.skill!, (n, d) => check(n, d, ctx));
+    const a = await admission!.assess(ref, request.skill!, (n, d) => check(n, d, ctx, false, current));
     if (a.kind === 'verdict') meta.digests = a.digests;
     if (a.kind === 'verdict') return { ...base, kind: 'verdict', verdict: a.verdict };
     if (a.reason === 'no-session-record') return fail('no-session-record');

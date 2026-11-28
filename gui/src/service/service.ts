@@ -638,7 +638,7 @@ export class ObservationService extends EventEmitter {
     const previousVersions = [];
     for (const b of [...instance.previousBaselines].reverse()) {
       let retained = b.coverage.complete;
-      for (const file of b.files) if (retained && !(await this.store.getBlob(file.sha256))) retained = false;
+      for (const file of b.files) if (retained && !(await this.store.hasBlob(file.sha256))) retained = false; // presence only: reading every old blob per click was slow
       previousVersions.push({ digest: b.digest, recordedAt: b.recordedAt, supersededAt: b.supersededAt ?? null, retained });
     }
     return {
