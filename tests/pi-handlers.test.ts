@@ -41,12 +41,40 @@ async function setup(t: TestContext, mode: 'enforce' | 'shadow' = 'enforce') {
     return event.systemPromptOptions.skills.map((entry: { name: string }) => entry.name);
   };
   const tool = (toolName: string, input: Record<string, unknown>) => emit('tool_call', { type: 'tool_call', toolCallId: 't1', toolName, input }, ctx);
-  return { org, root, approved, unapproved, run, tool, ctx };
+  return { org, root, approved, unapproved, run, tool, ctx, emit, skill };
 }
 
 test('baseline: only the approved Skill stays advertised', async (t) => {
   const s = await setup(t);
   assert.deepEqual(await s.run(), ['approved-skill']);
+});
+
+test('standalone Markdown Skills: blocked by their own file, never by the folder they share', async (t) => {
+  const s = await setup(t);
+  const md = '---\nname: notes\ndescription: d\n---\nNOTES\n';
+  await writeFile(path.join(s.root, 'notes.md'), md); // in the skills root: its baseDir is the root
+  await writeFile(path.join(s.approved, 'extra.md'), md); // named directly inside an approved Skill's folder
+  await approve(s.org, s.approved); // extra.md is part of the approved bytes; only the standalone entry is in question
+  const event = { systemPromptOptions: { skills: [
+    s.skill(s.approved),
+    { name: 'notes', filePath: path.join(s.root, 'notes.md'), baseDir: s.root },
+    { name: 'extra', filePath: path.join(s.approved, 'extra.md'), baseDir: s.approved },
+  ] } };
+  await s.emit('before_agent_start', event, s.ctx);
+  assert.deepEqual(event.systemPromptOptions.skills.map((e: { name: string }) => e.name), ['approved-skill']);
+  assert.equal((await s.tool('read', { path: path.join(s.approved, 'ref.md') }))?.block, undefined);
+  assert.equal((await s.tool('bash', { command: `cat ${path.join(s.approved, 'ref.md')}` }))?.block, undefined);
+  assert.equal((await s.tool('read', { path: path.join(s.root, 'notes.md') }))?.block, true);
+});
+
+test('a write through a dangling link into an approved Skill is blocked', async (t) => {
+  const s = await setup(t);
+  await s.run();
+  const out = path.join(s.root, 'out.md');
+  await symlink(path.join(s.approved, 'cache', 'payload.md'), out); // the target does not exist yet
+  assert.equal((await s.tool('write', { path: out, content: 'x' }))?.block, true);
+  await symlink('out.md', path.join(s.root, 'out2.md')); // two hops
+  assert.equal((await s.tool('write', { path: path.join(s.root, 'out2.md'), content: 'x' }))?.block, true);
 });
 
 test('F3: grep inside a verified Skill with ignored files is blocked', async (t) => {
