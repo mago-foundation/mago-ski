@@ -509,6 +509,13 @@ export function createGateService(config: GateServiceConfig): GateService {
     const file = path.join(dir, `${createHash('sha256').update(bytes).digest('hex')}.json`); // name = content hash: no overwrite with other bytes
     if (await lstat(file).then(() => true, () => false)) return;
     await writeFileAtomic(file, bytes, 0o444);
+    // Keep the newest MAX_CERTS_PER_DIGEST: compute() reads no more, and a renewal must not hide behind expired ones.
+    const all = (await readdir(dir)).filter((f) => /^[0-9a-f]{64}\.json$/u.test(f));
+    if (all.length > MAX_CERTS_PER_DIGEST) {
+      const dated = await Promise.all(all.map(async (f) => ({ f, t: (await lstat(path.join(dir, f))).mtimeMs })));
+      dated.sort((a, b) => b.t - a.t);
+      for (const { f } of dated.slice(MAX_CERTS_PER_DIGEST)) if (path.join(dir, f) !== file) await unlink(path.join(dir, f));
+    }
     verdictCache.clear();
   }
 
@@ -788,10 +795,11 @@ export function createGateService(config: GateServiceConfig): GateService {
           return { ok: false, error: refusal };
         }
         await storeCertificate(name, digest, cert);
+        const before = hidden.has(name) ? undefined : (await admission.installed()).find((i) => i.name === name)?.digest;
         await hostLink(name, digest); // hosts can load it from here on
         const p = await stamped((ms) => admission!.publish(name, digest, ms)); // after the generation is visible
         if (p.ok) { hidden.delete(name); await forgetRemoved(name); return { ok: true, digest, created: r.created }; }
-        await hostLink(name, null).catch(() => {}); // not recorded: hide it rather than serve unrecorded bytes
+        await hostLink(name, before ?? null).catch(() => {}); // not recorded: back to the version that was served, or hidden
         return { ok: false, error: `publish refused: ${p.reason}` };
       }
       case 'uninstall': {
