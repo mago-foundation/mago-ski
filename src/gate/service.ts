@@ -470,8 +470,9 @@ export function createGateService(config: GateServiceConfig): GateService {
         startedBootMs = info.startedBootMs; uid = info.uid; ref = `${pid}:${startedBootMs}`; meta.ref = ref;
       } catch { return fail('no-session-record'); }
 
-      if (ctx.cancelled) return fail('internal'); // the client is gone; nothing will be written
+      // The token first: a cancelled request is still logged, so it must still be paid for (log flooding).
       if (!takeToken(uid)) { meta.limited = true; return fail('internal'); }
+      if (ctx.cancelled) return fail('internal'); // the client is gone
       if ((inflight.get(uid) ?? 0) >= inflightCap) return fail('internal'); // cheap refusal: this uid already has its share in flight
       inflight.set(uid, (inflight.get(uid) ?? 0) + 1);
       try {
