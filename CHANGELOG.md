@@ -4,6 +4,23 @@ All notable changes to mago-ski are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Security
+
+- Verify Action: the pull request's base revision is fetched into `RUNNER_TEMP`, not `.mago-ski-base` inside the workspace, where a pull request could place Skills that were then removed and left unchecked.
+- Pi: a standalone Markdown Skill is tracked by its own file. One in the skills root no longer blocks every Skill under it, and one named inside an approved Skill's folder is no longer advertised in enforce mode. A write through a dangling link into a Skill folder is blocked.
+- Admission rules (preview): a `publisher` condition must name `repository_id` or `owner_id` (breaking for preview rule files that relied on `branch`, `trigger` or `workflow` alone); `websites` matches declared wildcards, trailing dots and IPv6; `undeclared` matches a declaration that cannot be read reliably; `same_publisher` compares the owner id. `admit` refuses signing workflows from another repository, as `attestation verify --repo` does.
+- Observed profile: IPv6 URLs in any letter case or after `user@`, and backslash hosts followed by punctuation, are listed. Inline code and text after a closing fence no longer hide shell programs from escalation checks.
+- Company gate: cancelled requests are rate-limited before they are logged, so they cannot flood the decision log; Codex user Skill folders are locked through `/proc/<pid>/fd/N/.` (the lock failed on real hosts); `gate doctor` also checks `~/.agents`.
+
+### Fixed
+
+- Company gate: a transient I/O error (EMFILE and similar) reports `io-busy` and no longer leaves the trust store corrupt until an administrator resets it; a failed first `accept` cleans up after itself; only the 16 newest certificates per Skill version are kept, so a renewal is always read; a failed publish during an upgrade restores the previous version's link; a Skill named many times in one Codex prompt is checked once.
+- `root adopt` writes both documents or neither.
+- `admit --log` uses the same file checks and line escaping as the decision log. Usage errors in `attestation verify` exit 2. `attestation --help` and `admission --help` work. `--require-manifest` and `--explain` are refused by commands that do not take them.
+- GUI: the approver's expiry is re-checked right before signing; a copied approve command holds no raw control bytes; hidden characters in Skill paths and headings are shown as code points.
+- Large inputs: `SKILL.md` frontmatter is read line by line up to its size limit; the GUI diff handles added and removed files without the edit search.
+- The npm package no longer includes `action.yml` or the GitHub host scripts (the Actions run from the repository).
+
 ## [0.5.0-beta.1] - 2026-11-28
 
 A pre-release of 0.5.0, published on npm under the `next` tag (`npm install @mago-foundation/mago-ski@next`); `latest` stays 0.4.1. It ships the free Skill check and keyless publishing. Admission rules are a **preview**: the commands work, but hosts (Pi, the company gate for Claude Code and Codex, the verify Action) do not enforce them yet, rule files are not signed yet, and the format may change before 0.5.0.

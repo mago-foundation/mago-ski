@@ -61,7 +61,7 @@ function toFileRecords(tree: SkillTree): FileRecord[] {
 
 export function shellQuote(value: string): string {
   if (/^[A-Za-z0-9_./~:@%+=-]+$/u.test(value)) return value;
-  // Control bytes (a terminal escape in a folder name) go in $'...' as \xHH (\uHHHH for C1, so the UTF-8 bytes stay the same), so a copied command shows and runs no raw escapes.
+  // Control bytes (a terminal escape in a folder name) go in bash/zsh $'...' as \xHH (\uHHHH for C1, so the UTF-8 bytes stay the same), so a copied command shows and runs no raw escapes.
   if (/[\u0000-\u001f\u007f-\u009f]/u.test(value))
     return `$'${value.replace(/[\\'\u0000-\u001f\u007f-\u009f]/gu, (c) => (c === '\\' || c === "'" ? `\\${c}` : c < '\u0080' ? `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}` : `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`))}'`;
   return `'${value.replaceAll("'", `'\\''`)}'`;

@@ -75,7 +75,8 @@ async function canonical(target: string): Promise<string> {
       const link = await readlink(current).catch(() => null);
       if (link !== null) {
         if (++hops > 40) throw Object.assign(new Error(`too many links: ${target}`), { code: 'ELOOP' });
-        current = path.resolve(path.dirname(current), link);
+        // Relative to the link's real folder: a linked parent must not move where the write lands.
+        current = path.resolve(await realpath(path.dirname(current)), link);
         continue;
       }
       const parent = path.dirname(current);

@@ -75,6 +75,14 @@ test('a write through a dangling link into an approved Skill is blocked', async 
   assert.equal((await s.tool('write', { path: out, content: 'x' }))?.block, true);
   await symlink('out.md', path.join(s.root, 'out2.md')); // two hops
   assert.equal((await s.tool('write', { path: path.join(s.root, 'out2.md'), content: 'x' }))?.block, true);
+  // a relative dangling link reached through a linked folder lands relative to the real folder, inside the Skill
+  await mkdir(path.join(s.approved, 'sub'));
+  await approve(s.org, s.approved);
+  await s.run();
+  await symlink('../new.md', path.join(s.approved, 'sub', 'dang'));
+  const alias = path.join(await tempDir(t), 'alias');
+  await symlink(path.join(s.approved, 'sub'), alias);
+  assert.equal((await s.tool('write', { path: path.join(alias, 'dang'), content: 'x' }))?.block, true);
 });
 
 test('F3: grep inside a verified Skill with ignored files is blocked', async (t) => {
