@@ -320,13 +320,13 @@ async function lockHome(a: Extract<PlannedAction, { kind: 'lock' }>, rootUid: nu
     ];
     const locked: string[] = [];
     for (const d of dirs) {
-      if (await isImmutable(d.dir, viaHandle(d.handle))) { locked.push(d.dir); continue; } // a re-run
+      if (await isImmutable(d.dir, viaHandle(d.handle, '.'))) { locked.push(d.dir); continue; } // a re-run
       // The plan saw these folders empty; a Skill added since then must not be locked in.
       const left = d.empty ? await readdir(viaHandle(d.handle)) : [];
       if (left.length > 0) throw new Error(`${d.dir} now holds ${left.slice(0, 3).join(', ')}; it was empty when the lock was planned. Remove it and run gate init again`);
       await d.handle.chown(rootUid, gid);
       await d.handle.chmod(0o755);
-      await chattr(d.dir, viaHandle(d.handle)); // a failure (an unsupported file system) stops the command
+      await chattr(d.dir, viaHandle(d.handle, '.')); // `/.`: lsattr/chattr refuse the fd link itself (EOPNOTSUPP); a failure (an unsupported file system) stops the command
       locked.push(d.dir);
     }
     return locked;
