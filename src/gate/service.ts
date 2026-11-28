@@ -897,8 +897,9 @@ export function createGateService(config: GateServiceConfig): GateService {
       if (reaper) clearInterval(reaper);
       if (refresher) clearInterval(refresher);
       if (reconciler) clearInterval(reconciler);
-      await dlog?.close().catch(() => {});
+      // Sockets first, then the log: no new request can arrive to append to a closed log.
       await Promise.all(servers.splice(0).map((s) => new Promise<void>((r) => { s.close(() => r()); for (const c of live) c.destroy(); })));
+      await dlog?.close().catch(() => {});
     },
   };
 }

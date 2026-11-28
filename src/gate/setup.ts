@@ -947,7 +947,8 @@ async function codexDoctor(c: InstanceConfig, p: InstancePaths, homes: CodexHome
   if (homes.userHomes.length > 0) {
     const isImmutable = opts.isImmutable ?? defaultIsImmutable;
     const open: string[] = [];
-    for (const h of homes.userHomes) for (const d of [`${h}/.agents/skills`, `${h}/.codex/skills`]) if (!(await isImmutable(d))) open.push(d);
+    // ~/.agents too: unlocked, its skills folder could be renamed away and replaced.
+    for (const h of homes.userHomes) for (const d of [`${h}/.agents/skills`, `${h}/.codex/skills`, `${h}/.agents`]) if (!(await isImmutable(d))) open.push(d);
     if (open.length > 0) add('Skill folder lock', 'WARN', `not locked (gate init --lock-user-skill-folders): ${open.join(', ')}`);
     else add('Skill folder lock', 'PASS', 'the user Skill folders are locked (immutable)');
   }
