@@ -248,7 +248,7 @@ function renderChain(v: ServiceView): void {
 
 function diffTable(file: FileChangeView, change: ChangeView): HTMLElement {
   const head = h('div', { class: 'diff-head' },
-    h('span', {}, `${file.path}${file.sections.length ? ` · ${file.sections.slice(0, 3).join(', ')}` : ''}`),
+    h('span', {}, visible(`${file.path}${file.sections.length ? ` · ${file.sections.slice(0, 3).join(', ')}` : ''}`)),
     h('span', {}, tr('diff.compare', { baseline: short(change.baselineDigest), current: short(change.currentDigest) })));
   const box = h('div', { class: 'diff' }, head);
   if (!file.lines) {
@@ -287,7 +287,7 @@ function renderPane(pane: HTMLElement, v: ServiceView, i: InstanceView): void {
   const target = actionDigest(i, detail);
   pane.replaceChildren(
     h('h2', {}, i.name, h('span', { class: `state ${i.state}` }, tr(STATE_KEY[i.state])), pkiBadge(i.pki, v, i.pkiCurrent)),
-    h('div', { class: 'path' }, `${i.path} · ${i.rootLabel}`));
+    h('div', { class: 'path' }, visible(`${i.path} · ${i.rootLabel}`)));
   if (!i.pkiCurrent) pane.append(h('div', { class: 'result err' }, tr('pane.pkiStale')));
 
   const summary: Record<ObservationState, string> = {
@@ -325,7 +325,7 @@ function renderPane(pane: HTMLElement, v: ServiceView, i: InstanceView): void {
         const dels = f.lines?.filter((l) => l.kind === 'del').length ?? 0;
         return f.lines ? `+${adds} −${dels}` : 'changed';
       })();
-      const b = h('button', { class: 'file', 'aria-selected': String(index === selectedFile) }, `${f.path} `, h('em', {}, badge + (f.execAfter && !f.execBefore ? ' · exec' : '')));
+      const b = h('button', { class: 'file', 'aria-selected': String(index === selectedFile) }, `${visible(f.path)} `, h('em', {}, badge + (f.execAfter && !f.execBefore ? ' · exec' : '')));
       b.addEventListener('click', () => { selectedFile = index; renderDetail(); });
       tabs.append(b);
     });
