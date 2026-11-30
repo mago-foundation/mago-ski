@@ -24,8 +24,11 @@ const isShellLanguage = (info: string) => SHELL_LANGUAGES.has(info.toLowerCase()
 // Indentation, blockquote markers and list markers (`-`, `*`, `+`, `1.`, `1)`), then the fence, then `bash`, `{bash}` or `{.bash ...}`.
 // The three prefix alternatives start with different characters, so the pattern stays linear.
 const fenceOpenPattern = /^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*(`{3,}|~{3,})[ \t]*\{?\.?([A-Za-z0-9_+.:-]*)/u;
+// A closing fence is the fence alone on its line (CommonMark): ``` # note does not close a block.
+const fenceClosePattern = /^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*(`{3,}|~{3,})[ \t]*$/u;
 /** Bracketed IPv6 hosts, which the shared origin scan in diff.ts does not match. */
-const ipv6UrlPattern = /https?:\/\/\[[0-9A-Fa-f:.]{2,45}\](?::[0-9]{1,5})?/gu;
+// Any letter case and an optional `user@` (whose characters exclude `[` and `@`, so the pattern stays linear).
+const ipv6UrlPattern = /https?:\/\/(?:[^\s"'`<>()[\]{}@/\\?#]+@)?\[[0-9A-Fa-f:.]{2,45}\](?::[0-9]{1,5})?/giu;
 const MAX_IPV6_HOSTS = 128;
 // Brackets kept, so a bracketed IPv6 host after a backslash stays in the candidate.
 const urlCandidatePattern = /https?:\/\/[^\s"'`<>(){}]+/giu;
@@ -38,6 +41,7 @@ const plainHostPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/u;
  */
 function backslashHost(candidate: string): string | null {
   if (!candidate.includes('\\')) return null;
+  candidate = candidate.replace(/[.,;:!?]+$/u, ''); // sentence punctuation, as the origin scan trims it
   const rest = candidate.slice(candidate.indexOf('://') + 3);
   const end = rest.search(/[/?#]/u);
   const authority = end < 0 ? rest : rest.slice(0, end);
@@ -100,9 +104,9 @@ function shellFenceCount(text: string): number {
 function shellPrograms(text: string, into: Set<string>): void {
   let open: { char: string; length: number; shell: boolean } | null = null;
   for (const line of text.split(/\r?\n|\r/u)) {
-    const fence = fenceOpenPattern.exec(line);
     if (open) {
-      if (fence && fence[1]![0] === open.char && fence[1]!.length >= open.length && fence[2] === '') { open = null; continue; }
+      const close = fenceClosePattern.exec(line);
+      if (close && close[1]![0] === open.char && close[1]!.length >= open.length) { open = null; continue; }
       if (!open.shell) continue;
       let words = line.replace(/^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*/u, '').replace(/^(?:\$|PS>|>|%)[ \t]+/u, '').split(/[ \t]+/u).filter(Boolean);
       while (words.length > 0 && (PREFIX_WORDS.has(words[0]!) || /^[A-Za-z_][A-Za-z0-9_]*=/u.test(words[0]!))) words = words.slice(1);
@@ -112,7 +116,10 @@ function shellPrograms(text: string, into: Set<string>): void {
       if (programPattern.test(name) && into.size < MAX_PROGRAMS) into.add(name);
       continue;
     }
-    if (fence) open = { char: fence[1]![0]!, length: fence[1]!.length, shell: isShellLanguage(fence[2]!) };
+    const fence = fenceOpenPattern.exec(line);
+    // A backtick fence's info string cannot hold a backtick (CommonMark): ```x``` on one line is inline code, not a block.
+    if (fence && !(fence[1]![0] === '`' && line.slice(line.indexOf(fence[1]!) + fence[1]!.length).includes('`')))
+      open = { char: fence[1]![0]!, length: fence[1]!.length, shell: isShellLanguage(fence[2]!) };
   }
 }
 

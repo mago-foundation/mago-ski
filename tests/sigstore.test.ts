@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  assertPinnedCosignBinary, buildCosignSignArgs, buildCosignVerifyArgs, COSIGN_BINARY_SHA256, verificationEnv,
+  assertPinnedCosignBinary, buildCosignVerifyArgs, COSIGN_BINARY_SHA256, verificationEnv,
   COSIGN_PINNED_VERSION, CosignVerificationError, verifySigstoreBlob,
 } from '../src/experimental/sigstore.ts';
 import { tempDir } from './helpers.ts';
@@ -17,7 +17,6 @@ const trustedRootFixture = path.join(fixtures, 'cosign-trusted-root.json');
 
 test('Cosign adapter builds v3.1.3 blob arguments without deprecated offline flags', () => {
   assert.equal(COSIGN_PINNED_VERSION, 'v3.1.3');
-  assert.deepEqual(buildCosignSignArgs('/tmp/out.bundle', '/tmp/payload'), ['sign-blob', '--yes', '--bundle', '/tmp/out.bundle', '/tmp/payload']);
   assert.deepEqual(buildCosignVerifyArgs('/tmp/bundle', '/tmp/root.json', 'id', 'https://issuer', '/tmp/payload'), [
     'verify-blob', '--bundle', '/tmp/bundle', '--trusted-root', '/tmp/root.json',
     '--certificate-identity', 'id', '--certificate-oidc-issuer', 'https://issuer', '/tmp/payload',

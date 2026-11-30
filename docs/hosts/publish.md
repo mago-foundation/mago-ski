@@ -53,7 +53,7 @@ The command:
 
 - recomputes the Skill's tree digest from the bytes;
 - runs Cosign v3.1.3 (its SHA-256 must match the official release) against the trusted root, with no network access needed. Cosign checks the signature, the certificate chain, the transparency-log proof, that the signer is a GitHub Actions workflow of `--repo` (and `--workflow`), that the statement is a published-by statement, and that it names this digest;
-- reads the signer's identity from the certificate: repository, numeric repository id, owner id, workflow, commit, ref, trigger and runner. `--repo` must match both the signing workflow's repository and the repository whose code ran (with a reusable workflow from another repository they differ, and the attestation is refused), and `--workflow` the top-level workflow. `--repo-id` pins the numeric id. The id survives renames, and a fork or a new repository with the same name cannot have it;
+- reads the signer's identity from the certificate: repository, numeric repository id, owner id, workflow, commit, ref, trigger and runner. `--repo` must match both the signing workflow's repository and the repository whose code ran (with a reusable workflow from another repository they differ, and the attestation is refused, with or without `--repo`; `admit` applies the same rule), and `--workflow` the top-level workflow. `--repo-id` pins the numeric id. The id survives renames, and a fork or a new repository with the same name cannot have it;
 - recomputes the observed profile and the declaration, and reports any difference from what the publisher recorded.
 
 Result: `PUBLISHED_BY` (exit 0) with the facts, `RECORD_MISMATCH` (exit 1) when the record does not match the bytes, or `NOT_VERIFIED` (exit 1) with the reason.

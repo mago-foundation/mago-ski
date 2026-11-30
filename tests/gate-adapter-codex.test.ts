@@ -728,3 +728,12 @@ test('codex hook: a HOME or CODEX_HOME that the instance does not list makes the
   blocked(await host.hook([await cfg({ user_homes: ['/nonexistent-home'] }), 'enforce', UID], submit('use $other')));
   silent(await host.hook([await cfg({ user_homes: ['/nonexistent-home'], codex_homes: [codexHome] }), 'enforce', UID], submit('use $other')));
 });
+
+test('codex hook: a Skill named many times in one prompt is asked about once', { skip: LINUX_ONLY }, async (t) => {
+  const r = await roots(t, ['alpha'], []);
+  let asked = 0;
+  const ok = await fakeServer(t, (q) => { asked += 1; return JSON.stringify({ v: 1, request_id: q.request_id, kind: 'verdict', verdict: 'VERIFIED', mode: 'enforce' }); });
+  const host = fakeHost(t);
+  silent(await host.hook([await configFile(t, ok, r), 'enforce', UID], submit(Array(31).fill(`[$alpha](${r.admin}/alpha/SKILL.md)`).join(' '))));
+  assert.equal(asked, 1);
+});

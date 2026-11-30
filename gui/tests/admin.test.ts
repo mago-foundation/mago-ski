@@ -712,6 +712,18 @@ test('C-F5: an approver re-added with a new expiry or narrower scopes shows arme
   assert.equal((await w.session.status()).armed, null, 'narrower scopes');
 });
 
+test('an approver expiry shortened while the signing dialog is open is caught by the last check', async (t) => {
+  const w = await world(t);
+  await w.session.arm(w.org.approverKey);
+  const digest = await reviewed(w);
+  w.hooks.beforeSign = async () => {
+    await removeApprover({ rootKeyPath: w.org.rootKey, trustRootPath: w.org.trustRoot, now: T0, keyId: w.org.approverKeyId });
+    await addApprover({ rootKeyPath: w.org.rootKey, trustRootPath: w.org.trustRoot, now: T0, publicKeyPath: w.org.approverPub, name: 'Reviewer One', scopes: ['docs-*'], expires: '30d' });
+  };
+  assert.ok(failure(await w.session.approve('docs', digest, '90d', 'Reviewed')));
+  await assert.rejects(access(path.join(w.docs, '.mago-ski-cert.json')));
+});
+
 test('C-F2: a lifetime past the expiry the re-check just refreshed is refused', async (t) => {
   const w = await world(t);
   await w.session.arm(w.org.approverKey);

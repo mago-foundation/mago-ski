@@ -1,7 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { addApprover, approveSkill, initRoot, removeApprover, renewTrustRoot, updateRevocations } from './admin.ts';
 import { parseCertificate } from './certificate.ts';
 import { diffSkillTrees } from './diff.ts';
@@ -9,8 +7,7 @@ import { checkSkill } from './usf-check.ts';
 import { verifyPublishedBy } from './published-by.ts';
 import { AdmissionRulesError, evaluate, parseRules, replay, type AdmissionRecord, type Facts } from './admission.ts';
 import { collectSkillFacts } from './admission-evidence.ts';
-import { appendFile } from 'node:fs/promises';
-import { readRegularFile } from './fs-safe.ts';
+import { appendToRegularFile, readRegularFile } from './fs-safe.ts';
 import { generateKeyPair, validateKeyId } from './keys.ts';
 import {
   appendDecision, decisionRecord, defaultPolicyPath, effectiveMode, findSkillDirs, forbiddenApproverKeys, loadPolicy, loadPolicyTrust, tooDeepResult,
@@ -374,6 +371,15 @@ Exits 1 if any Skill is not VERIFIED, in shadow mode too (shadow mode affects ho
 /* ******************************************************************************************  */
 /** Per-command: digest                                                                        */
 /* ******************************************************************************************  */
+  attestation: `Usage: mago-ski attestation verify SKILL_DIR --bundle FILE --trusted-root FILE --cosign FILE --repo OWNER/NAME
+
+Checks a published-by attestation for a Skill. Run mago-ski attestation verify --help for the options.`,
+  admission: `Usage: mago-ski admission <check | diff> [options]
+
+  check RULES                      lint an admission rule file
+  diff OLD NEW --against-log FILE  list the logged decisions NEW would change
+
+Run mago-ski admission check --help or mago-ski admission diff --help for details.`,
   'attestation verify': `Usage: mago-ski attestation verify SKILL_DIR --bundle FILE --trusted-root FILE --cosign FILE --repo OWNER/NAME
                                    [--workflow .github/workflows/FILE.yml] [--repo-id ID]
 
@@ -603,6 +609,8 @@ interface Parsed {
 const BOOLEAN_FLAGS = new Set(['--require-manifest', '--json', '--explain', '--help', '--force', '--print', '--no-deny-read', '--lock-user-skill-folders', '--new-root']);
 /* Only `gate init` takes these; everywhere else they are refused, as before 0.4.0. */
 const GATE_INIT_ONLY = new Set(['--force', '--print', '--no-deny-read', '--lock-user-skill-folders', '--new-root']);
+/* Accepted only by commands that list them (--json and --help stay accepted everywhere). */
+const LISTED_ONLY = new Set([...GATE_INIT_ONLY, '--require-manifest', '--explain']);
 
 /* flags Map: A map of flags to their values. */
 function addFlag(flags: Map<string, string[]>, flag: string, value: string): void {
@@ -663,7 +671,7 @@ function allow(
 
   /* Check boolean flags for validity. */
   for (const flag of parsed.booleans)
-    if (!allowed.includes(flag) && (GATE_INIT_ONLY.has(flag) || !BOOLEAN_FLAGS.has(flag)))
+    if (!allowed.includes(flag) && (LISTED_ONLY.has(flag) || !BOOLEAN_FLAGS.has(flag)))
       throw new UsageError(`Unsupported option ${flag}`);
 
   /* Check positional arguments count. */
@@ -932,7 +940,9 @@ async function runAdmit(parsed: Parsed, now: Date): Promise<number> {
   const logPath = optional(parsed, '--log');
   if (logPath) {
     const record: AdmissionRecord = { decided_at: now.toISOString(), rules_digest: rules.digest, facts, decision };
-    await appendFile(logPath, `${JSON.stringify(record)}\n`, { mode: 0o600 });
+    // The same line escaping and file checks as the decision log (no links, no pipes, Unicode line breaks escaped).
+    const line = JSON.stringify(record).replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/gu, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    await appendToRegularFile(logPath, `${line}\n`, 'Admission log');
   }
   print({
     skill: facts.skill.name, digest: facts.skill.digest, ...decision,
@@ -1565,7 +1575,7 @@ export async function runCli(
     case 'verify-all':
       return await runVerifyAll(parsed, now);
     case 'digest': {
-      allow(parsed, [], 1);
+      allow(parsed, ['--explain'], 1);
       
       const tree = await collectSkillTree(parsed.positional[0]!);
       if (parsed.booleans.has('--explain'))
@@ -1580,12 +1590,14 @@ export async function runCli(
       allow(parsed, ['--bundle', '--trusted-root', '--cosign', '--repo', '--workflow', '--repo-id'], 1);
       const workflow = parsed.flags.get('--workflow')?.[0];
       const repositoryId = parsed.flags.get('--repo-id')?.[0];
+      // Missing options are usage errors (exit 2), read before the try that turns failures into NOT_VERIFIED.
+      const options = {
+        bundlePath: one(parsed, '--bundle'), trustedRootPath: one(parsed, '--trusted-root'), cosignPath: one(parsed, '--cosign'), repository: one(parsed, '--repo'),
+        ...(workflow ? { workflow } : {}), ...(repositoryId ? { repositoryId } : {}),
+      };
       let facts;
       try {
-        facts = await verifyPublishedBy(parsed.positional[0]!, {
-          bundlePath: one(parsed, '--bundle'), trustedRootPath: one(parsed, '--trusted-root'), cosignPath: one(parsed, '--cosign'), repository: one(parsed, '--repo'),
-          ...(workflow ? { workflow } : {}), ...(repositoryId ? { repositoryId } : {}),
-        });
+        facts = await verifyPublishedBy(parsed.positional[0]!, options);
       } catch (error) {
         if (error instanceof RangeError) throw new UsageError(error.message);
         print({ result: 'NOT_VERIFIED', reason: (error as Error).message });
@@ -1639,7 +1651,7 @@ export async function runCli(
     }
 
     case 'check': {
-      allow(parsed, [], 1);
+      allow(parsed, ['--require-manifest'], 1);
       const skillDir = path.resolve(parsed.positional[0]!);
       const result = await checkSkill(skillDir, path.dirname(skillDir), { requireManifest: parsed.booleans.has('--require-manifest') });
       const { format: _format, dir: _dir, ...rest } = result;

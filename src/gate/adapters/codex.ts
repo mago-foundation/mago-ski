@@ -546,7 +546,9 @@ async function runHookInner(argv: readonly string[], deps: CodexDeps, setMode: (
     const ask = async (request: Omit<GateRequest, 'v' | 'request_id' | 'session'>) =>
       (deps.ask ?? askService)(cfg.socket, { v: 1, request_id: newRequestId(), session, ...request } as GateRequest, cfg.clientDeadlineMs, cfg.rootUid);
     if (parsed.kind === 'start') { await ask({ event: 'session-start' }); return OK; } // never blocks
-    for (const a of asks) {
+    // One question per Skill and event: a prompt naming the same Skill 31 times must not spend the per-uid rate limit.
+    const unique = [...new Map(asks.map((a) => [`${a.event}\u0000${a.skill}`, a])).values()];
+    for (const a of unique) {
       const answer = await ask({ event: a.event, skill: a.skill });
       const result = answer.ok ? answer.result : { kind: 'parse-failure' as const };
       if (decideAction(result, mode) === 'deny')

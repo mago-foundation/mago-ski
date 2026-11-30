@@ -11,7 +11,7 @@
 // decision log is configured, records what enforce mode would have blocked.
 import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent';
 import { existsSync } from 'node:fs';
-import { lstat, realpath } from 'node:fs/promises';
+import { lstat, readlink, realpath } from 'node:fs/promises';
 import { homedir, hostname } from 'node:os';
 import path from 'node:path';
 import { isInside, readRegularFile } from '../../src/fs-safe.ts';
@@ -59,15 +59,26 @@ function homePolicyPath(): string {
   return path.join(homedir(), HOME_POLICY_DIR, 'policy.json');
 }
 
-/** Resolves symlinks on the longest existing prefix. Throws on errors other than ENOENT. */
+/**
+ * Resolves symlinks on the longest existing prefix, and follows a dangling link (whose target does not exist yet) to where
+ * a write through it would land. Throws on errors other than ENOENT.
+ */
 async function canonical(target: string): Promise<string> {
   let current = path.resolve(target);
   const rest: string[] = [];
+  let hops = 0;
   while (true) {
     try {
-      return path.join(await realpath(current), ...rest.reverse());
+      return path.join(await realpath(current), ...rest.slice().reverse());
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') throw error;
+      const link = await readlink(current).catch(() => null);
+      if (link !== null) {
+        if (++hops > 40) throw Object.assign(new Error(`too many links: ${target}`), { code: 'ELOOP' });
+        // Relative to the link's real folder: a linked parent must not move where the write lands.
+        current = path.resolve(await realpath(path.dirname(current)), link);
+        continue;
+      }
       const parent = path.dirname(current);
       if (parent === current) return path.resolve(target);
       rest.push(path.basename(current));
@@ -109,6 +120,11 @@ export function skillBlock(name: string, filePath: string, baseDir: string, cont
   const body = content.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/u, '').trim();
   const block = `<skill name="${name}" location="${filePath}">\nReferences are relative to ${baseDir}.\n\n${body}\n</skill>`;
   return args ? `${block}\n\n${args}` : block;
+}
+
+/** A Skill's own path: its folder, or for a standalone Markdown Skill its file (whose baseDir is a shared parent folder). */
+function skillKey(skill: PiSkill): string {
+  return path.resolve(path.basename(skill.filePath) === 'SKILL.md' ? skill.baseDir : skill.filePath);
 }
 
 function dirsOf(entry: Entry): string[] {
@@ -233,7 +249,7 @@ export function createMagoSkiExtension(options: MagoSkiPiOptions = {}) {
 
     /** Never throws: any failure becomes an UNVERIFIABLE entry for that Skill. */
     async function verifyEntry(skill: PiSkill, context: TrustContextResult): Promise<Entry> {
-      const lexDir = path.resolve(skill.baseDir);
+      const lexDir = skillKey(skill);
       const entry: Entry = {
         name: skill.name, baseDir: skill.baseDir, lexDir, realDir: lexDir, filePath: skill.filePath,
         result: unverifiable(lexDir, skill.name, 'verification did not complete', now()),
@@ -372,7 +388,7 @@ export function createMagoSkiExtension(options: MagoSkiPiOptions = {}) {
     async function checkShell(toolName: string, command: string, cwd: string): Promise<Block> {
       // Best-effort: shell commands can reach files in ways a string match cannot see.
       for (const entry of [...entries]) {
-        const forms = shellForms([...dirsOf(entry), entry.baseDir], cwd);
+        const forms = shellForms([...dirsOf(entry), path.basename(entry.filePath) === 'SKILL.md' ? entry.baseDir : entry.filePath], cwd);
         if (![...forms].some((form) => command.includes(form))) continue;
         const current = entry.result.verdict === 'VERIFIED' ? await reverify(entry) : entry;
         if (current.result.verdict !== 'VERIFIED') {
@@ -490,7 +506,7 @@ export function createMagoSkiExtension(options: MagoSkiPiOptions = {}) {
     pi.on('before_agent_start', async (event, ctx) => {
       await ensurePolicy(ctx);
       if (!active()) return;
-      knownDirs = event.systemPromptOptions.skills.map((skill) => path.resolve(skill.baseDir));
+      knownDirs = event.systemPromptOptions.skills.map(skillKey);
       try {
         for (const dir of [...knownDirs]) {
           const real = await canonical(dir).catch(() => dir);
@@ -512,7 +528,7 @@ export function createMagoSkiExtension(options: MagoSkiPiOptions = {}) {
         }
         if (enforcing()) {
           const allowed = new Set(checked.filter((entry) => entry.result.verdict === 'VERIFIED' && !unsafe.has(entry.lexDir)).map((entry) => entry.lexDir));
-          event.systemPromptOptions.skills = event.systemPromptOptions.skills.filter((skill) => allowed.has(path.resolve(skill.baseDir)));
+          event.systemPromptOptions.skills = event.systemPromptOptions.skills.filter((skill) => allowed.has(skillKey(skill)));
         }
       } catch (error) {
         // Fail closed: an unexpected error must not leave unchecked Skills advertised or readable.

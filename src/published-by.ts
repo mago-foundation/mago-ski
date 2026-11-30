@@ -253,6 +253,14 @@ export async function verifyPublishedBy(skillDir: string, options: VerifyPublish
   // are separate fields: with a reusable workflow they differ, so both are required to match as well.
   const normalised = publisherOf(publisher);
   const asciiLower = (value: string) => value.replace(/[A-Z]/gu, (c) => c.toLowerCase());
+  // Always, with or without --repo: the signing and the top-level workflow must belong to the repository whose code ran.
+  // A reusable workflow of another repository signs with its own code; `admit` must not trust what `--repo` would refuse.
+  const repoOf = (uri: string | undefined) => /^(https:\/\/github\.com\/[^/]+\/[^/]+)\/\.github\/workflows\//u.exec(uri ?? '')?.[1];
+  for (const [field, uri] of [['signing workflow', publisher.build_signer_uri], ['top-level workflow', publisher.build_config_uri]] as const) {
+    const repo = repoOf(uri);
+    if (repo === undefined || asciiLower(repo) !== asciiLower(normalised.repository))
+      throw new Error(`the ${field} (${uri ?? 'missing'}) is not a workflow of ${normalised.repository}, whose code ran`);
+  }
   if (options.repository !== undefined && asciiLower(normalised.repository) !== asciiLower(`https://github.com/${options.repository}`))
     throw new Error(`the signed code came from ${normalised.repository}, not ${options.repository}`);
   if (options.workflow !== undefined && normalised.workflow !== options.workflow)

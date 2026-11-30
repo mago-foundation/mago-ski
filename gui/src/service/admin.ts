@@ -860,6 +860,9 @@ export class AdminSession {
                 // Last look before the file is written: the key must still be this generation's and still hold its role.
                 const latest = await this.current('approver', op);
                 await this.requireSameKeyFile(latest.armed);
+                // The approver's expiry may have been shortened since the first check: re-check it here too.
+                const latestExpiry = latest.armed.role.expiresAt;
+                if (latestExpiry && expires > new Date(latestExpiry)) throw new AdminError(this.msg('admin.err.keyExpiry', { expiry: latestExpiry }));
                 const latestScopes = latest.armed.role.scopes ?? [];
                 if (!latestScopes.some((scope) => scopeMatches(scope, info.skillName)))
                   throw new AdminError(this.msg('admin.err.scope', { scopes: latestScopes.join(', '), name: info.skillName }));

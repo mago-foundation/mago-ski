@@ -110,10 +110,6 @@ async function requireRegularFile(filePath: string, label: string): Promise<stri
   return await realpath(filePath);
 }
 
-export function buildCosignSignArgs(bundlePath: string, payloadPath: string): string[] {
-  return ['sign-blob', '--yes', '--bundle', bundlePath, payloadPath];
-}
-
 export function buildCosignVerifyArgs(bundlePath: string, trustedRootPath: string, identity: string, issuer: string, payloadPath: string): string[] {
   return [
     'verify-blob', '--bundle', bundlePath, '--trusted-root', trustedRootPath,
@@ -127,25 +123,6 @@ async function runCosign(binaryPath: string, args: string[], timeout: number, en
   if (await hashFile(canonical) !== COSIGN_BINARY_SHA256[platformKey()]) {
     throw new CosignVerificationError('Pinned Cosign binary changed during the operation');
   }
-}
-
-async function newOutputPath(filePath: string): Promise<string> {
-  const target = path.resolve(filePath);
-  const output = path.join(await realpath(path.dirname(target)), path.basename(target));
-  try {
-    await lstat(output);
-    throw new Error('Sigstore bundle output already exists; refusing to overwrite');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') throw error;
-  }
-  return output;
-}
-
-export async function signSigstoreBlob(options: { binaryPath: string; payloadPath: string; bundlePath: string }): Promise<{ bundlePath: string }> {
-  const payload = await requireRegularFile(options.payloadPath, 'Sigstore payload');
-  const bundle = await newOutputPath(options.bundlePath);
-  await runCosign(options.binaryPath, buildCosignSignArgs(bundle, payload), 120_000);
-  return { bundlePath: bundle };
 }
 
 export async function verifySigstoreBlob(options: {

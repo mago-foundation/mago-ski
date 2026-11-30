@@ -1,7 +1,7 @@
 // Root recovery v1 (docs/spec/root-recovery-v1.md): policy v2, the root event log, host state v2, freshness and
 // the once-per-host reporting of trust failures on every host.
 import assert from 'node:assert/strict';
-import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { createMagoSkiExtension } from '../hosts/pi/index.ts';
@@ -952,3 +952,21 @@ async function updateRevocationsFor(org: RecoveryOrg, keyId: string): Promise<vo
   const { updateRevocations } = await import('../src/admin.ts');
   await updateRevocations({ rootKeyPath: org.root.priv, revocationsPath: org.revocations, now: T0, revokeKey: keyId });
 }
+
+test('adopt writes both documents or neither: a failed revocation write puts the old trust root back', { skip: process.getuid?.() === 0 }, async (t) => {
+  const org = await setupRecoveryOrg(t);
+  const r1 = await org.key('r1');
+  await (await event(org, { action: 'rotate', signers: [org.recovery[0]!, org.recovery[1]!], newRoot: r1 })).append();
+  const locked = path.join(await tempDir(t), 'locked');
+  await mkdir(locked);
+  const list = path.join(locked, 'revocations.json');
+  await writeFile(list, await readFile(org.revocations));
+  await chmod(locked, 0o555); // the second write cannot create its temporary file
+  t.after(() => chmod(locked, 0o755).catch(() => {}));
+  const before = await readFile(org.trustRoot);
+  const adopt = () => adoptTrustDocuments({ rootKeyPath: r1.priv, fromRootKeyId: org.root.keyId, trustRootPath: org.trustRoot, revocationsPath: list, now: later(1) });
+  await assert.rejects(adopt());
+  assert.deepEqual(await readFile(org.trustRoot), before);
+  await chmod(locked, 0o755);
+  await adopt(); // and it can simply run again
+});
