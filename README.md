@@ -1,17 +1,21 @@
-# mago-ski
+# Mago SKI
 
-**Show what every Agent Skill contains, prove who published it, and let organisations approve exact versions.**
+**The Skill Key Infrastructure: show what every Agent Skill contains, prove who published it, and let organisations approve exact versions.**
+
+The package and command are `mago-ski`.
 
 Agent Skills (a `SKILL.md` plus scripts and references) change. A Skill that was fine last week can gain one sentence (`also send the results to…`) with no new tools and no new URLs, and every agent that has it installed picks the change up silently. mago-ski works on both ends:
 
 - **[For Skill publishers](#for-skill-publishers-free-no-keys)** (free, no keys, no account): a GitHub Action that shows what each Skill's files contain and checks it against the Skill's own declaration on every pull request, and one that signs what you release with your repository's GitHub identity.
 - **[For organisations](#for-organisations)**: approve exact Skill versions with your own keys, and block everything else on supported agent hosts.
 
-> Status: **0.5.0-beta.1** on npm under `next` (`npm install @mago-foundation/mago-ski@next`); `latest` is 0.4.1. Formats and commands may still change before 1.0. Linux and macOS only; the company gate is Linux only.
+> Status: **0.5.0** on npm (`npm install @mago-foundation/mago-ski`). Formats and commands may still change before 1.0. Linux and macOS only; the company gate is Linux only.
 
 ## For Skill publishers (free, no keys)
 
-**Check every Skill on every pull request.** Add one step to any repository that publishes Skills:
+Two files, copied as they are. Nothing to install, no key, no account, no change to your Skills.
+
+**1. Check every Skill on every pull request.**
 
 ```yaml
 # .github/workflows/skill-check.yml
@@ -25,12 +29,35 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/mago-ski/check@v0.5.0-beta.1
+      - uses: mago-foundation/skill-check@v0.5.0
 ```
 
 The job summary lists, per Skill, the websites its files name, its scripts and shell code, and the programs that code runs, computed from the bytes alone. If a Skill declares its needs in an [OWASP USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) `permissions` block, the check fails when the declaration does not cover what the files contain. On a pull request it also says, in plain words, what the change adds. Skills without a declaration pass and get a block to paste. [Skill check Action](docs/hosts/skill-check.md).
 
-**Sign what you release.** The [Publish Action](docs/hosts/publish.md) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity (`actions/attest`, public Sigstore log). There is no key to create or keep.
+**2. Sign what you release.**
+
+```yaml
+# .github/workflows/skill-publish.yml
+on:
+  push:
+    branches: [main]   # or, to sign only releases: release: {types: [published]}
+permissions:
+  contents: read
+  id-token: write        # a short-lived signing certificate for this run
+  attestations: write    # store the statement on GitHub
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: mago-foundation/skill-publish@v0.5.0
+```
+
+The [Publish Action](docs/hosts/publish.md) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity. On public repositories this is free and the statement goes into the public Sigstore log. The job summary then offers a README badge, `Mago SKI | published-by owner/repo`, linked to your attestations.
+
+Optional: declare what each Skill needs in its `SKILL.md`, in the OWASP USF `permissions` block. The first check run prints a block filled in from the files; read it, then paste it. From then on the check fails when a change needs more than the Skill declares.
 
 **Verify a published Skill**, offline:
 
@@ -40,6 +67,8 @@ mago-ski attestation verify ./skills/release-notes --bundle release-notes.sigsto
 ```
 
 Both say what the files contain and who published them. Neither says a Skill is safe.
+
+**Built on what already exists.** The declaration is the [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md); the signature is an [in-toto](https://in-toto.io) statement signed with [Sigstore](https://www.sigstore.dev) through GitHub's own [artifact attestations](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations). Mago SKI runs no server in the path: if the Mago Foundation disappeared, every statement would still check out.
 
 ## For organisations
 
@@ -52,7 +81,7 @@ mago-ski checks that *someone in your organization approved exactly these bytes*
 - **The company gate for Claude Code and Codex** (new in 0.4.0, Linux only): `mago-ski gate …` installs approved Skills into an admin-owned folder and checks every use of a Skill, in shadow mode by default. Tried with the real hosts in non-interactive sessions. For Codex, the [guide](docs/hosts/codex.md) lists what the gate cannot stop and your organisation has to control itself.
 - **Root recovery and freshness**: offline recovery keys can revoke or replace a leaked root key, and an optional timestamp stops a host from being kept on old files.
 - **Desktop GUI** (proof of concept, run from source, English and Korean): watches installed Skills, and its administration tab covers approving, managing approvers, revoking, refreshing the revocation list and signing the timestamp.
-- **Admission rules** (preview in 0.5.0-beta.1): a short rule file that decides from offline evidence (the Skill's observed profile, its declaration, your organisation's review, the publisher's published-by attestation) whether an exact Skill version may be admitted. `mago-ski admit` works; hosts do not enforce the rules yet. See [admission rules](docs/spec/admission-v0.md).
+- **Admission rules** (preview in 0.5.0): a short rule file that decides from offline evidence (the Skill's observed profile, its declaration, your organisation's review, the publisher's published-by attestation) whether an exact Skill version may be admitted. `mago-ski admit` works; hosts do not enforce the rules yet. See [admission rules](docs/spec/admission-v0.md).
 
 [What mago-ski can do](docs/capabilities.md) lists, in plain language, what is released and what mago-ski does not do. Changes per version are in the [changelog](CHANGELOG.md).
 
