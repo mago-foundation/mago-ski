@@ -15,7 +15,7 @@ Agent Skills (a `SKILL.md` plus scripts and references) change. A Skill that was
 
 Two files, copied as they are. Nothing to install, no key, no account, no change to your Skills.
 
-**1. Check every Skill on every pull request.**
+**1. Get your Skills into the USF format at a glance, and check every pull request.**
 
 ```yaml
 # .github/workflows/skill-check.yml
@@ -32,7 +32,9 @@ jobs:
       - uses: mago-foundation/skill-check@v0.5.0
 ```
 
-The job summary lists, per Skill, the websites its files name, its scripts and shell code, and the programs that code runs, computed from the bytes alone. If a Skill declares its needs in an [OWASP USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) `permissions` block, the check fails when the declaration does not cover what the files contain. On a pull request it also says, in plain words, what the change adds. Skills without a declaration pass and get a block to paste. [Skill Check Action](docs/hosts/skill-check.md).
+Every run drafts each Skill's [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF) `permissions` block from its files: the websites they name, the scripts and shell code, and the programs that code runs, computed from the bytes alone. The draft is shown in the job summary and never written into your files; read it and paste it into `SKILL.md` to declare. From then on, the check fails when a change needs more than the Skill declares. Skills without a declaration pass.
+
+On a pull request it also says, in plain words, what the change adds: a new website, script or program. For collections that take contributions from other people, that is the line to read before merging. [Skill Check Action](docs/hosts/skill-check.md).
 
 **2. Sign what you release.**
 
@@ -56,8 +58,6 @@ jobs:
 ```
 
 The [Skill Publish Action](docs/hosts/publish.md) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity. On public repositories this is free and the statement goes into the public Sigstore log. The job summary then offers a README badge, `Mago SKI | published-by owner/repo`, linked to your attestations.
-
-Optional: declare what each Skill needs in its `SKILL.md`, in the OWASP USF `permissions` block. The first check run prints a block filled in from the files; read it, then paste it. From then on the check fails when a change needs more than the Skill declares.
 
 **Verify a published Skill**, offline:
 
