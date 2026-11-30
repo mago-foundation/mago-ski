@@ -107,7 +107,7 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
       mode: policy.mode, trustFailure: event, results: [unverifiable(workspace, event, trust.reason, now, trust.verdict)],
       exitCode: fails ? 1 : 0,
       summary: [
-        `### mago-ski: ${trust.rootRevoked ? 'root key revoked, every Skill blocked' : 'trust documents unavailable'} (${policy.mode} mode)`,
+        `### Mago SKI Approval Check: ${trust.rootRevoked ? 'root key revoked, every Skill blocked' : 'trust documents unavailable'} (${policy.mode} mode)`,
         '',
         `${markdownCell(trust.reason)}. No Skills were checked.`,
         '',
@@ -128,7 +128,7 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
       mode: policy.mode, budgetExceeded: error.message, results: [result],
       exitCode: policy.mode === 'enforce' ? 1 : 0,
       summary: [
-        `### mago-ski: Skill discovery budget exceeded (${policy.mode} mode)`,
+        `### Mago SKI Approval Check: Skill discovery budget exceeded (${policy.mode} mode)`,
         '',
         `${markdownCell(error.message)}. No Skills were checked.`,
         '',
@@ -147,7 +147,7 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
     return `| ${result.verdict === 'VERIFIED' ? 'pass' : 'fail'} | ${markdownCell(result.skillName)} | ${markdownCell(relative)} | ${result.verdict} | ${markdownCell(result.reason)} |`;
   });
   const summary = [
-    `### mago-ski: ${results.length - failures.length}/${results.length} Skills verified (${policy.mode} mode)`,
+    `### Mago SKI Approval Check: ${results.length - failures.length}/${results.length} Skills verified (${policy.mode} mode)`,
     '',
     '| | Skill | Path | Verdict | Detail |',
     '|---|---|---|---|---|',
@@ -175,7 +175,7 @@ export function escapeAnnotationProperty(value: string): string {
 /** One annotation line for a failing Skill. */
 export function annotationLine(level: 'error' | 'warning', file: string | null, verdict: string, message: string): string {
   const location = file === null ? '' : `file=${escapeAnnotationProperty(file)},`;
-  return `::${level} ${location}title=mago-ski ${escapeAnnotationProperty(verdict)}::${escapeAnnotation(message)}\n`;
+  return `::${level} ${location}title=Mago SKI Approval Check ${escapeAnnotationProperty(verdict)}::${escapeAnnotation(message)}\n`;
 }
 
 async function main(): Promise<void> {
@@ -186,7 +186,7 @@ async function main(): Promise<void> {
   for (const entry of result.results) {
     if (entry.verdict === 'VERIFIED') continue;
     if (annotations >= MAX_ANNOTATIONS) {
-      process.stdout.write(`::notice title=mago-ski::${MAX_ANNOTATIONS} annotations shown; see the job summary for the rest\n`);
+      process.stdout.write(`::notice title=Mago SKI Approval Check::${MAX_ANNOTATIONS} annotations shown; see the job summary for the rest\n`);
       break;
     }
     annotations += 1;
@@ -201,7 +201,7 @@ async function main(): Promise<void> {
 
 if (isMainModule(import.meta.url)) {
   main().catch((error: unknown) => {
-    process.stdout.write(`::error title=mago-ski::${escapeAnnotation((error as Error).message)}\n`);
+    process.stdout.write(`::error title=Mago SKI Approval Check::${escapeAnnotation((error as Error).message)}\n`);
     process.exitCode = 2;
   });
 }
