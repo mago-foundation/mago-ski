@@ -8,6 +8,7 @@ import { isMainModule } from '../../src/main-module.ts';
 import { findSkillDirs } from '../../src/policy.ts';
 import { checkSkill, describeAdditions, suggestedManifest, type SkillCheck } from '../../src/usf-check.ts';
 import { annotationLine, escapeAnnotation, markdownCell, MAX_ANNOTATIONS, MAX_SUMMARY_ROWS, withinReal } from './run.ts';
+import { brandFooter } from './brand.ts';
 
 export interface SkillCheckRunOptions {
   /** Checkout under review. */
@@ -126,7 +127,7 @@ async function main(): Promise<void> {
     process.stdout.write(annotationLine('error', path.join(check.dir, 'SKILL.md'), 'skill check', check.problems.join('; ')));
   }
   process.stdout.write(`${result.summary}\n`);
-  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${result.summary}\n`);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${result.summary}\n${brandFooter()}`);
   process.exitCode = result.exitCode;
 }
 
