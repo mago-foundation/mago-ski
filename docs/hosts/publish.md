@@ -36,6 +36,16 @@ What it does:
 
 Run it on release, or on pushes to a protected branch, so that the signing workflow cannot be changed by an unreviewed pull request. The Action refuses to run on `pull_request`, `pull_request_target` and `workflow_run` events. Pin it to a full commit SHA rather than a tag.
 
+## Badge
+
+After the attestation is stored, the job summary shows a badge to paste into the Skill repository's README:
+
+```markdown
+[![Mago SKI: published-by acme/skills](https://img.shields.io/badge/Mago%20SKI-published--by%20acme%2Fskills-blue)](https://github.com/acme/skills/attestations)
+```
+
+The badge states the claim, who published, and links to the repository's attestations, where anyone can download a bundle and check it. It does not say a Skill is verified or safe, and it does not check anything by itself: the attestation for the version you have is what counts. The image is served by shields.io.
+
 ## Verifying
 
 Anyone can check an attestation for the bytes they have, offline:

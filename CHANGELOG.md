@@ -4,6 +4,11 @@ All notable changes to mago-ski are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Every Action's job summary ends with a short Mago SKI footer: the version that produced the result and a link to the project, both read from `package.json`.
+- Publish Action: after the attestation is stored, the job summary offers a README badge for the Skill repository. It states the claim (`Mago SKI | published-by owner/repo`) and links to the repository's attestations; it never says "verified" or "safe".
+
 ### Security
 
 - Verify Action: the pull request's base revision is fetched into `RUNNER_TEMP`, not `.mago-ski-base` inside the workspace, where a pull request could place Skills that were then removed and left unchecked.
