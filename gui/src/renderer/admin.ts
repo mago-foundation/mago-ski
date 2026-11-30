@@ -426,17 +426,17 @@ function inspectDetail(pane: HTMLElement): void {
   if (!inspected) return;
   const i = inspected;
   pane.append(h('dl', { class: 'kv', style: 'margin-top:14px' },
-    h('dt', {}, 'Skill'), h('dd', {}, `${i.name} · ${i.path}`),
+    h('dt', {}, 'Skill'), h('dd', {}, dialogSafe(`${i.name} · ${i.path}`)),
     h('dt', {}, tr('admin.inspect.version')), h('dd', {}, i.digest),
     h('dt', {}, tr('admin.inspect.size')), h('dd', {}, tr('admin.inspect.sizeValue', { n: i.files.length, bytes: i.totalBytes })),
     h('dt', {}, tr('admin.inspect.verdict')), h('dd', {}, i.verdictStale ? tr('admin.inspect.stale') : i.verdict ? `${i.verdict.verdict} · ${i.verdict.reason}` : tr('admin.inspect.noPin')),
     ...(i.certificate ? [h('dt', {}, tr('admin.inspect.cert')), h('dd', {}, `${short(i.certificate.id)} · ${i.certificate.approverKeyId.slice(0, 16)}… · ${i.certificate.issuedAt} ~ ${i.certificate.expiresAt} · "${i.certificate.reason}"`)] : []),
     ...(i.excluded.length ? [h('dt', {}, tr('admin.inspect.excluded')), h('dd', {}, i.excluded.join(', '))] : [])));
   if (change) pane.append(h('p', { class: 'hint', style: 'margin-top:10px' },
-    `${tr('admin.inspect.changedFiles', { files: change.files.map((f) => `${f.path} (${f.change})`).join(', ') })}${change.addedOrigins.length ? ` · ${tr('admin.inspect.newOrigins', { origins: change.addedOrigins.join(', ') })}` : ''} · ${tr('admin.inspect.lineChanges')}`));
+    `${tr('admin.inspect.changedFiles', { files: change.files.map((f) => `${dialogSafe(f.path)} (${f.change})`).join(', ') })}${change.addedOrigins.length ? ` · ${tr('admin.inspect.newOrigins', { origins: change.addedOrigins.join(', ') })}` : ''} · ${tr('admin.inspect.lineChanges')}`));
   pane.append(h('table', { class: 'tbl', style: 'margin-top:10px' },
     h('tr', {}, h('th', {}, tr('admin.inspect.file')), h('th', {}, tr('admin.inspect.fileSize')), h('th', {}, tr('admin.inspect.exec')), h('th', {}, tr('admin.p2.label.sha256'))),
-    ...i.files.map((f) => h('tr', {}, h('td', { class: 'mono' }, f.path), h('td', {}, String(f.size)), h('td', {}, f.exec ? tr('admin.inspect.yes') : ''), h('td', { class: 'mono' }, f.sha256.slice(0, 16) + '…')))));
+    ...i.files.map((f) => h('tr', {}, h('td', { class: 'mono' }, dialogSafe(f.path)), h('td', {}, String(f.size)), h('td', {}, f.exec ? tr('admin.inspect.yes') : ''), h('td', { class: 'mono' }, f.sha256.slice(0, 16) + '…')))));
   const armedApprover = status?.armed?.role === 'approver';
   pane.append(h('div', { class: 'cmd', style: 'margin-top:12px' },
     button(i.inspected ? tr('admin.inspect.confirmed') : tr('admin.inspect.confirm'), () => void run(async () => {

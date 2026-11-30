@@ -18,7 +18,11 @@ import { CLOCK_SKEW_MS, formatTimestamp, parseTimestamp, requireValidDate } from
 import { readTrustRootForUpdate } from '../trust-root.ts';
 import { loadTrustContext, type MinimumVersions, type TrustContext } from '../verify.ts';
 
-export type NotReadyReason = 'no-state' | 'state-corrupt' | 'list-expired' | 'trust-root-expired' | 'clock-moved-backwards';
+export type NotReadyReason = 'no-state' | 'state-corrupt' | 'io-busy' | 'list-expired' | 'trust-root-expired' | 'clock-moved-backwards';
+
+// A transient error (as in admission.ts) fails only the current call (`io-busy`) and never latches `corrupt`.
+const TRANSIENT = new Set(['EMFILE', 'ENFILE', 'EAGAIN', 'EINTR', 'ENOMEM']);
+const isTransient = (e: unknown): boolean => TRANSIENT.has((e as NodeJS.ErrnoException)?.code ?? '');
 
 export type CurrentTrust =
   | { ready: true; context: TrustContext; versions: MinimumVersions }
@@ -179,8 +183,8 @@ export async function openTrustStore(dir: string, options: TrustStoreOptions): P
   let state: State | null = null;
   try {
     state = await loadState(dir, options.rootFingerprint);
-  } catch {
-    corrupt = true;
+  } catch (error) {
+    if (!isTransient(error)) corrupt = true; // transient: state stays null, and the next refresh loads it
   }
   // Highest trusted time seen, in memory; persisted in the manifest in coarse steps.
   let highTime = state?.manifest.highTime ?? options.now;
@@ -202,6 +206,7 @@ export async function openTrustStore(dir: string, options: TrustStoreOptions): P
     try {
       disk = await readRegularFile(path.join(dir, MANIFEST), 'trust-state manifest', MAX_CANONICAL_JSON_BYTES);
     } catch (error) {
+      if (isTransient(error)) throw error;
       if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') { corrupt = true; return; }
     }
     const held = state?.manifestBytes ?? null;
@@ -214,7 +219,8 @@ export async function openTrustStore(dir: string, options: TrustStoreOptions): P
         || state.manifest.trustRoot.version < previous.manifest.trustRoot.version
         || state.manifest.revocations.version < previous.manifest.revocations.version)) { corrupt = true; return; }
       if (state && state.manifest.highTime > highTime) highTime = state.manifest.highTime;
-    } catch {
+    } catch (error) {
+      if (isTransient(error)) throw error; // `state` is unchanged: loadState returns before it is assigned
       corrupt = true;
     }
   }
@@ -242,7 +248,7 @@ export async function openTrustStore(dir: string, options: TrustStoreOptions): P
   return {
     current: (now) => locked(async () => {
       requireValidDate(now, 'Time');
-      await refresh();
+      try { await refresh(); } catch (error) { if (isTransient(error)) return { ready: false, reason: 'io-busy' }; throw error; }
       if (corrupt) return { ready: false, reason: 'state-corrupt' };
       if (!state) return { ready: false, reason: 'no-state' };
       if (clockBack(now)) return { ready: false, reason: 'clock-moved-backwards' };
@@ -261,7 +267,7 @@ export async function openTrustStore(dir: string, options: TrustStoreOptions): P
     accept: ({ trustRootBytes, revocationsBytes }, now) => locked(async () => {
       requireValidDate(now, 'Time');
       const reject = (reason: NotReadyReason | 'rejected', message: string): AcceptResult => ({ ok: false, reason, message });
-      await refresh();
+      try { await refresh(); } catch (error) { if (isTransient(error)) return reject('io-busy', 'a temporary I/O error; try again'); throw error; }
       if (corrupt) return reject('state-corrupt', 'existing trust state is corrupt; an administrator must reset it');
       if (clockBack(now)) return reject('clock-moved-backwards', 'clock is earlier than the highest trusted time');
       if (trustRootBytes.length > MAX_CANONICAL_JSON_BYTES || revocationsBytes.length > MAX_CANONICAL_JSON_BYTES)
@@ -297,12 +303,22 @@ export async function openTrustStore(dir: string, options: TrustStoreOptions): P
         highTime: now > highTime ? now : highTime,
       };
       let manifestBytes: Buffer;
+      let committing = false;
       try {
         await writeFileAtomic(path.join(dir, manifest.trustRoot.file), trustRootBytes, 0o600);
         await writeFileAtomic(path.join(dir, manifest.revocations.file), revocationsBytes, 0o600);
         await fsyncDir(dir);
+        committing = true;
         manifestBytes = await writeManifest(manifest); // last: this is the commit point
       } catch (error) {
+        // Unless the new manifest is on disk, remove what this call wrote: on a fresh store a leftover document would read
+        // as lost rollback state at the next start. If the manifest cannot be read back, keep them (it may name them).
+        const committed = committing && await readRegularFile(path.join(dir, MANIFEST), 'trust-state manifest', MAX_CANONICAL_JSON_BYTES)
+          .then((bytes) => bytes.equals(manifestJson(manifest)), (e: unknown) => (e as NodeJS.ErrnoException)?.code !== 'ENOENT');
+        if (!committed) {
+          const held = new Set(previous ? [previous.trustRoot.file, previous.revocations.file] : []);
+          for (const name of [manifest.trustRoot.file, manifest.revocations.file]) if (!held.has(name)) await unlink(path.join(dir, name)).catch(() => {});
+        }
         return reject('rejected', `could not commit trust state: ${(error as Error).message}`);
       }
       state = { manifest, manifestBytes, trustRootBytes: Buffer.from(trustRootBytes), revocationsBytes: Buffer.from(revocationsBytes) };

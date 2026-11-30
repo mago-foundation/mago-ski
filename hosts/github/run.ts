@@ -10,6 +10,7 @@ import {
   DiscoveryBudgetError, findSkillDirs, loadPolicy, loadPolicyTrust, tooDeepResult, trustFailureEvent, verifyWithPolicy, type Policy, type TrustFailureEvent,
 } from '../../src/policy.ts';
 import { unverifiable, type VerificationResult } from '../../src/verify.ts';
+import { brandFooter } from './brand.ts';
 
 export interface GitHubCheckOptions {
   /** Checkout that supplies trust: the PR base revision, or the workspace for push events. */
@@ -60,7 +61,7 @@ export async function withinReal(root: string, target: string, label: string): P
 }
 
 /**
- * Re-anchors a path from the policy checkout into the workspace checkout. The action places the base checkout inside the
+ * Re-anchors a path from the policy checkout into the workspace checkout. A local run may place the base checkout inside the
  * workspace (`.mago-ski-base`), so "inside the workspace" is not enough: a path of the pull request that resolves into the
  * base checkout would have the check read the base revision's Skills or certificates instead of the pull request's.
  */
@@ -117,7 +118,7 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
   }
   let discovery;
   try {
-    // The base checkout sits inside the workspace on pull requests; its Skills are not the pull request's.
+    // A base checkout inside the workspace (a local run; the Action uses RUNNER_TEMP) holds no pull request Skills.
     discovery = await findSkillDirs(policy.skillDirs, undefined, policyRoot === workspace ? {} : { exclude: [policyRoot] });
   } catch (error) {
     if (!(error instanceof DiscoveryBudgetError)) throw error;
@@ -194,7 +195,7 @@ async function main(): Promise<void> {
     process.stdout.write(annotationLine(level, file, entry.verdict, `${entry.skillName}: ${entry.reason}`));
   }
   process.stdout.write(`${result.summary}\n`);
-  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${result.summary}\n`);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${result.summary}\n${brandFooter()}`);
   process.exitCode = result.exitCode;
 }
 

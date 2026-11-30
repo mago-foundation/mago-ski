@@ -513,4 +513,13 @@ test('first-seen marks: set for a trust root and a revocation list this computer
   assert.equal((await w.session.signTimestamp('12h')).ok, true);
   const again = doc(w.calls.sign[1]);
   assert.ok(again.action === 'sign-timestamp' && !again.documents.trustRoot.firstSeen && !again.documents.revocations.firstSeen);
+  // A list changed elsewhere stays marked after status polls: with freshness on, polling records a version only once a
+  // timestamp covers it, so the mark means "no timestamp this computer accepted vouches for it yet" (audit #17 was a false positive).
+  await updateRevocations({ rootKeyPath: w.rootPriv, revocationsPath: w.revocations, now: NOW, revokeDigest: `sha256:${'e'.repeat(64)}`, reason: 'elsewhere' });
+  await w.session.status();
+  await w.session.status();
+  await armTimestamp(w);
+  assert.equal((await w.session.signTimestamp('12h')).ok, true);
+  const third = doc(w.calls.sign[2]);
+  assert.ok(third.action === 'sign-timestamp' && !third.documents.trustRoot.firstSeen && third.documents.revocations.firstSeen);
 });

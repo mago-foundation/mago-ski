@@ -8,7 +8,7 @@ import { parseDocument } from 'yaml';
 import type { ObservedProfile } from './profile.ts';
 import type { Publisher } from './published-by.ts';
 import type { UsfManifest } from './usf.ts';
-import { hostAllowed } from './usf.ts';
+import { hostAllowed, normalizeHostEntry } from './usf.ts';
 
 export const ADMISSION_VERSION = 'mago.admission/v0';
 export const ACTIONS = ['ALLOW', 'LOG_ONLY', 'FLAG', 'REQUIRE_REVIEW', 'BLOCK'] as const;
@@ -117,8 +117,9 @@ export function parseRules(source: string): Rules {
     const when: Rule['when'] = {};
     if (w.publisher !== undefined) {
       const p = keys(w.publisher, `${label} publisher`, ['repository_id', 'owner_id', 'workflow', 'branch', 'trigger']);
-      if (Object.keys(p).length === 0) throw new AdmissionRulesError(`${label} publisher must name a repository_id, owner_id or workflow`);
       if (p.workflow !== undefined && p.repository_id === undefined) throw new AdmissionRulesError(`${label}: a workflow path only means something with a repository_id`);
+      // branch, trigger and workflow narrow a publisher; alone they would match every repository on GitHub.
+      if (p.repository_id === undefined && p.owner_id === undefined) throw new AdmissionRulesError(`${label} publisher must name a repository_id or owner_id`);
       when.publisher = {};
       if (p.repository_id !== undefined) when.publisher.repository_id = text(p.repository_id, `${label} repository_id`, /^[0-9]{1,20}$/u, 'a numeric repository id, quoted');
       if (p.owner_id !== undefined) when.publisher.owner_id = text(p.owner_id, `${label} owner_id`, /^[0-9]{1,20}$/u, 'a numeric owner id, quoted');
@@ -141,9 +142,10 @@ export function parseRules(source: string): Rules {
       when.capabilities = {};
       for (const flag of ['shell', 'any_website', 'undeclared', 'no_declaration', 'incomplete'] as const) if (c[flag] !== undefined) when.capabilities[flag] = yes(c[flag], `${label} capabilities.${flag}`);
       if (c.websites !== undefined) {
-        if (!Array.isArray(c.websites) || c.websites.length === 0 || !c.websites.every((h) => typeof h === 'string' && /^(?:\*\.)?[a-z0-9.-]+$/u.test(h)))
+        if (!Array.isArray(c.websites) || c.websites.length === 0 || !c.websites.every((h) => typeof h === 'string'))
           throw new AdmissionRulesError(`${label} capabilities.websites must be a list of host names`);
-        when.capabilities.websites = c.websites as string[];
+        // The same normal form as declared and observed hosts (lower case, no trailing dot, IPv6 in brackets).
+        try { when.capabilities.websites = c.websites.map((h) => normalizeHostEntry(h as string)); } catch (error) { throw new AdmissionRulesError(`${label} capabilities.websites: ${(error as Error).message}`); }
       }
     }
     if (w.update !== undefined) {
@@ -227,7 +229,8 @@ export function escalation(base: SkillFacts, skill: SkillFacts): string | null {
 }
 
 function samePublisher(a: Publisher | null, b: Publisher | null): boolean {
-  return a !== null && b !== null && a.repository_id === b.repository_id && a.workflow === b.workflow;
+  // owner_id too: a repository transferred to another owner keeps its id but is not the publisher that was reviewed.
+  return a !== null && b !== null && a.repository_id === b.repository_id && a.owner_id === b.owner_id && a.workflow === b.workflow;
 }
 
 function matches(rule: Rule, facts: Facts, now: Date): boolean {
@@ -247,12 +250,14 @@ function matches(rule: Rule, facts: Facts, now: Date): boolean {
     const r = reach(skill);
     if (capabilities.shell && !r.shell) return false;
     if (capabilities.any_website && r.hosts.size === 0) return false;
-    if (capabilities.websites && ![...r.hosts].some((host) => hostAllowed(capabilities.websites!, host) || host === '*')) return false;
+    // Either side may be a wildcard: a Skill declaring *.evil.example reaches api.evil.example.
+    if (capabilities.websites && ![...r.hosts].some((host) => host === '*' || hostAllowed(capabilities.websites!, host) || capabilities.websites!.some((b) => hostAllowed([host], b)))) return false;
     if (capabilities.no_declaration && skill.declaration !== null) return false;
     if (capabilities.incomplete && skill.profile.complete) return false;
     if (capabilities.undeclared) {
       const d = skill.declaration;
-      const undeclared = d !== null && (skill.profile.web_hosts.some((host) => !hostAllowed(d.network.allow, host)) || (skill.profile.scripts.length > 0 && d.shell !== true));
+      // A declaration that cannot be read declares nothing reliably.
+      const undeclared = (d === null && skill.declaration_error !== null) || d !== null && (skill.profile.web_hosts.some((host) => !hostAllowed(d.network.allow, host)) || (skill.profile.scripts.length > 0 && d.shell !== true));
       if (!undeclared) return false;
     }
   }

@@ -160,7 +160,7 @@ export async function openDecisionLog(dir: string, opts: LogOptions): Promise<De
 
   let st = await recover();
   let dirty = false;
-  let lastRecovery = 0;
+  let lastRecovery = -Infinity;
   let pending: { seq: number; input: LogInput } | undefined; // an enforce allow whose fsync failed: it needs a correction record
   let sinceCheckpoint = 0;
   let queue: Promise<unknown> = Promise.resolve();
@@ -179,8 +179,9 @@ export async function openDecisionLog(dir: string, opts: LogOptions): Promise<De
       if (stale) dirty = true;
     }
     if (dirty) {
-      if (Date.now() - lastRecovery < 1000) throw new Error('log recovery rate-limited'); // fail fast instead of re-reading a segment per append
-      lastRecovery = Date.now();
+      // performance.now(): a wall-clock step back must not hold recovery (and so enforce allows) off for its length.
+      if (performance.now() - lastRecovery < 1000) throw new Error('log recovery rate-limited'); // fail fast instead of re-reading a segment per append
+      lastRecovery = performance.now();
       const prev = st;
       const ino = await safeDir(dir, opts.rootUid); // a loose or replaced directory stays refused
       const prevName = prev.newSeg ? null : segName(prev.index);

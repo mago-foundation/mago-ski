@@ -18,6 +18,9 @@ export function splitLines(text: string): string[] {
 function myers(a: string[], b: string[]): Op[] | null {
   const n = a.length;
   const m = b.length;
+  // An added or removed file needs no search (and the search would allocate a trace row per line).
+  if (n === 0) return b.map((_, j) => ({ kind: 'add', oldIndex: 0, newIndex: j }));
+  if (m === 0) return a.map((_, i) => ({ kind: 'del', oldIndex: i, newIndex: 0 }));
   const max = Math.min(n + m, MAX_EDIT_DISTANCE);
   const offset = max + 1;
   const v = new Int32Array(2 * max + 3);
