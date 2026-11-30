@@ -175,16 +175,24 @@ mago-ski 0.5 supports **Linux and macOS** (Node.js 22.23.4, 24.22.1 or 26.12.1 o
 
 ## Where it runs
 
+### For Skill publishers (free, no keys)
+
 | Host | What it does | Docs |
 |---|---|---|
 | **Skill Check Action** (free, no keys) | For any Skill repository: shows what each Skill's files contain (websites, scripts, shell code) and, for Skills that declare their needs in an [OWASP USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) manifest, fails when the declaration does not cover it. Lists what a pull request adds | [docs/hosts/skill-check.md](docs/hosts/skill-check.md) |
 | **Skill Publish Action** (keyless) | Signs a published-by statement for each Skill with the repository's own GitHub identity (`actions/attest`, public Sigstore log); `mago-ski attestation verify` checks it offline | [docs/hosts/publish.md](docs/hosts/publish.md) |
+| **CLI** | `mago-ski check` (the same check locally) and `mago-ski attestation verify` (checks a published-by statement offline). Run `mago-ski --help` | |
+
+### For organisations
+
+| Host | What it does | Docs |
+|---|---|---|
+| **Approval Check Action** (GitHub Actions) | In enforce mode, fails the check when a Skill found under the policy's `skill_dirs` lacks a valid certificate. Trust comes from the base revision, so a PR cannot approve itself | [docs/hosts/github-action.md](docs/hosts/github-action.md) |
 | **Pi** | Extension, in enforce mode: unverified Skills are not advertised to the model, `/skill:` cannot load them, file tools refuse their files, and verified files are re-hashed on read | [docs/hosts/pi.md](docs/hosts/pi.md) |
-| **GitHub Actions** | In enforce mode, fails the check when a Skill found under the policy's `skill_dirs` lacks a valid certificate. Trust comes from the base revision, so a PR cannot approve itself | [docs/hosts/github-action.md](docs/hosts/github-action.md) |
-| **CLI** | `verify`, `verify-all`, `diff`, `digest`, `inspect` and `policy check`, plus the key, root, revoke and approve commands, and the root recovery commands (`recovery`, `root-events`, `timestamp`). Run `mago-ski --help` | |
 | **Claude Code and Codex** (Linux only) | The company gate (`mago-ski gate …`) installs approved Skills into an admin-owned folder and checks every use of a Skill. Tried with the real hosts in non-interactive sessions | [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md), [docs/capabilities.md](docs/capabilities.md), live test results for [Claude Code](docs/spikes/claude-code-gate-live.md) and [Codex](docs/spikes/codex-gate-live.md) |
-| Other agents | Planned through the same hook points | [docs/hosts/adapter-interface.md](docs/hosts/adapter-interface.md) |
 | **Desktop GUI** (PoC) | Watches installed Pi and Agent Skills, shows what changed since the version you remember, and shows each Skill's PKI verdict from the host policy. Never writes host state. Its administration rack covers approving Skill versions, managing approvers, revoking, refreshing the revocation list and signing the timestamp, each confirmed in a native dialog, with the role proven by the key against an admin-owned organisation pin ([spec](docs/spec/gui-admin-rack-v1.md)). English and Korean | [gui/README.md](gui/README.md) |
+| **CLI** | `verify`, `verify-all`, `diff`, `digest`, `inspect` and `policy check`, plus the key, root, revoke and approve commands, and the root recovery commands (`recovery`, `root-events`, `timestamp`). Run `mago-ski --help` | |
+| Other agents | Planned through the same hook points | [docs/hosts/adapter-interface.md](docs/hosts/adapter-interface.md) |
 
 ## Desktop GUI
 
