@@ -24,10 +24,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/mago-ski/check@v0.5.0-beta.1
+      - uses: mago-foundation/skill-check@v0.5.0
 ```
 
-Pin the Action to a full commit SHA if your repository pins its Actions. Use `pull_request`, not `pull_request_target`: the check needs no secrets and no write access. The Action installs its single dependency (`yaml`) from mago-ski's lockfile, with install scripts turned off.
+`mago-foundation/skill-check` is the GitHub Marketplace listing; it runs `mago-foundation/mago-ski/check` at the same release, which you can also use directly. Pin the Action to a full commit SHA if your repository pins its Actions. Use `pull_request`, not `pull_request_target`: the check needs no secrets and no write access. The Action installs its single dependency (`yaml`) from mago-ski's lockfile, with install scripts turned off.
 
 Inputs:
 
@@ -87,5 +87,5 @@ The summary also lists what the change adds compared with the base branch, in pl
 
 - Written instructions cannot be fully checked by a tool. A Skill can tell the model, in ordinary words, to visit a site or run a command. The check sees it only when the address or code is written out. Review by a person stays in the picture.
 - Web addresses are found only when written with `http://` or `https://` (not `ws://`, `ftp://`, `ssh://`, `git@…` or a bare host name). Shell code is found in fenced Markdown code blocks only: not in indented code blocks, HTML `<pre><code>`, other languages' code that starts a process (Python's `os.system`, `awk`'s `system()`), or non-Markdown text files; there, scripts count by type, `#!` or the executable bit.
-- USF v1.0 is a proposal and may change; this check follows it. `content_hash` and `signature` are not checked: USF does not yet define what they cover. Keyless signing of releases comes in the next step of 0.5.0.
+- USF v1.0 is a proposal and may change; this check follows it. `content_hash` and `signature` are not checked: USF does not yet define what they cover. To sign releases, use the [Publish Action](publish.md).
 - Linux and macOS runners only.

@@ -4,6 +4,10 @@ All notable changes to mago-ski are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
+The first release of Mago SKI's publisher side, now on npm `latest`. It contains everything in 0.5.0-beta.1 (below) and the changes in this section. Skill publishers can use the free Skill check and keyless publishing from the GitHub Marketplace as `mago-foundation/skill-check` and `mago-foundation/skill-publish`, which run this release's `check` and `publish` Actions. Admission rules stay a **preview**: hosts do not enforce them yet, rule files are not signed yet, and the format may change.
+
 ### Added
 
 - Every Action's job summary ends with a short Mago SKI footer: the version that produced the result and a link to the project, both read from `package.json`.
@@ -185,7 +189,9 @@ First release, published to npm as `@mago-foundation/mago-ski`.
 - Specifications, threat model, test vectors for other implementations, and demos.
 - Linux and macOS support. Windows is not supported in 0.1.
 
-[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0-beta.1...v0.5.0
+[0.5.0-beta.1]: https://github.com/mago-foundation/mago-ski/compare/v0.4.1...v0.5.0-beta.1
 [0.4.1]: https://github.com/mago-foundation/mago-ski/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/mago-foundation/mago-ski/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mago-foundation/mago-ski/compare/v0.2.0...v0.3.0

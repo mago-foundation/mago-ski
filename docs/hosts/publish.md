@@ -23,8 +23,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/mago-ski/publish@v0.5.0-beta.1
+      - uses: mago-foundation/skill-publish@v0.5.0
 ```
+
+`mago-foundation/skill-publish` is the GitHub Marketplace listing; it runs `mago-foundation/mago-ski/publish` at the same release, which you can also use directly.
 
 Inputs: `path` and `require-manifest`, as in the [Skill check Action](skill-check.md). Outputs: `bundle-path` (the Sigstore bundle) and `attestation-url`.
 
@@ -71,5 +73,5 @@ Result: `PUBLISHED_BY` (exit 0) with the facts, `RECORD_MISMATCH` (exit 1) when 
 ## Limits
 
 - `--repo` is compared with the workflow identity as GitHub spells it, case included. Prefer `--repo-id`.
-- A compromised publisher account or workflow can still publish. Reviews, revocation and the organisation's rules (next step of 0.5.0) limit how far that reaches.
+- A compromised publisher account or workflow can still publish. Reviews, revocation and the organisation's [admission rules](../spec/admission-v0.md) (preview) limit how far that reaches.
 - The statement records what the files contained; it says nothing about whether the Skill is safe.
