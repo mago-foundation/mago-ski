@@ -246,7 +246,7 @@ test('a transient error (EMFILE) fails only that call: io-busy, never a latched 
     const after = await store.current(now);
     process.stdout.write(JSON.stringify([busy.ready ? 'ready' : busy.reason, after.ready ? 'ready' : after.reason]));
   `);
-  const { stdout } = await promisify(execFile)('bash', ['-c', 'ulimit -n 64 && exec "$0" "$1"', process.execPath, script]);
+  const { stdout } = await promisify(execFile)('prlimit', ['--nofile=64', '--', process.execPath, script]);
   assert.deepEqual(JSON.parse(stdout), ['io-busy', 'ready']);
 });
 
