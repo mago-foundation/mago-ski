@@ -28,7 +28,7 @@ export async function preparePublish(workspace: string, searchPath: string, outD
   return {
     exitCode: 0,
     predicate,
-    summary: [result.summary, '', `### mago-ski publish: ${skills.length} Skill${skills.length === 1 ? '' : 's'} to sign as published-by`, '', '| Skill | Digest |', '|---|---|', ...rows, ''].join('\n'),
+    summary: [result.summary, '', `### Mago SKI Skill Publish: ${skills.length} Skill${skills.length === 1 ? '' : 's'} to sign as published-by`, '', '| Skill | Digest |', '|---|---|', ...rows, ''].join('\n'),
   };
 }
 
@@ -46,7 +46,7 @@ async function main(): Promise<void> {
 
 if (isMainModule(import.meta.url)) {
   main().catch((error: unknown) => {
-    process.stdout.write(`::error title=mago-ski publish::${escapeAnnotation((error as Error).message)}\n`);
+    process.stdout.write(`::error title=Mago SKI Skill Publish::${escapeAnnotation((error as Error).message)}\n`);
     process.exitCode = 2;
   });
 }
