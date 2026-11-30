@@ -1,6 +1,8 @@
-# mago-ski
+# Mago SKI
 
-**Show what every Agent Skill contains, prove who published it, and let organisations approve exact versions.**
+**The Skill Key Infrastructure: show what every Agent Skill contains, prove who published it, and let organisations approve exact versions.**
+
+The package and command are `mago-ski`.
 
 Agent Skills (a `SKILL.md` plus scripts and references) change. A Skill that was fine last week can gain one sentence (`also send the results to…`) with no new tools and no new URLs, and every agent that has it installed picks the change up silently. mago-ski works on both ends:
 
@@ -11,7 +13,9 @@ Agent Skills (a `SKILL.md` plus scripts and references) change. A Skill that was
 
 ## For Skill publishers (free, no keys)
 
-**Check every Skill on every pull request.** Add one step to any repository that publishes Skills:
+Two files, copied as they are. Nothing to install, no key, no account, no change to your Skills.
+
+**1. Check every Skill on every pull request.**
 
 ```yaml
 # .github/workflows/skill-check.yml
@@ -30,7 +34,30 @@ jobs:
 
 The job summary lists, per Skill, the websites its files name, its scripts and shell code, and the programs that code runs, computed from the bytes alone. If a Skill declares its needs in an [OWASP USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) `permissions` block, the check fails when the declaration does not cover what the files contain. On a pull request it also says, in plain words, what the change adds. Skills without a declaration pass and get a block to paste. [Skill check Action](docs/hosts/skill-check.md).
 
-**Sign what you release.** The [Publish Action](docs/hosts/publish.md) (`uses: mago-foundation/skill-publish@v0.5.0`) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity (`actions/attest`, public Sigstore log). There is no key to create or keep.
+**2. Sign what you release.**
+
+```yaml
+# .github/workflows/skill-publish.yml
+on:
+  release:
+    types: [published]   # or: push to your protected main branch
+permissions:
+  contents: read
+  id-token: write        # a short-lived signing certificate for this run
+  attestations: write    # store the statement on GitHub
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: mago-foundation/skill-publish@v0.5.0
+```
+
+The [Publish Action](docs/hosts/publish.md) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity. On public repositories this is free and the statement goes into the public Sigstore log. The job summary then offers a README badge, `Mago SKI | published-by owner/repo`, linked to your attestations.
+
+Optional: declare what each Skill needs in its `SKILL.md`, in the OWASP USF `permissions` block. The first check run prints a block filled in from the files; read it, then paste it. From then on the check fails when a change needs more than the Skill declares.
 
 **Verify a published Skill**, offline:
 
@@ -40,6 +67,8 @@ mago-ski attestation verify ./skills/release-notes --bundle release-notes.sigsto
 ```
 
 Both say what the files contain and who published them. Neither says a Skill is safe.
+
+**Built on what already exists.** The declaration is the [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md); the signature is an [in-toto](https://in-toto.io) statement signed with [Sigstore](https://www.sigstore.dev) through GitHub's own [artifact attestations](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations). Mago SKI runs no server in the path: if the Mago Foundation disappeared, every statement would still check out.
 
 ## For organisations
 
