@@ -1,26 +1,62 @@
 # mago-ski
 
-**Skills PKI: approve exact Skill versions, and enforce those approvals on supported agent hosts.**
+**Show what every Agent Skill contains, prove who published it, and let organisations approve exact versions.**
 
-Agent Skills (a `SKILL.md` plus scripts and references) change. A Skill that was fine last week can gain one sentence (`also send the results to…`) with no new tools and no new URLs, and every agent that has it installed picks the change up silently. Scanners can tell you *what* changed. mago-ski checks that *someone in your organization approved exactly these bytes*. In enforce mode, supported hosts block Skills that fail the check, within the limits in the [threat model](docs/threat-model.md).
+Agent Skills (a `SKILL.md` plus scripts and references) change. A Skill that was fine last week can gain one sentence (`also send the results to…`) with no new tools and no new URLs, and every agent that has it installed picks the change up silently. mago-ski works on both ends:
 
-![The desktop GUI's observation tab: three Skills, one changed since it was recorded, with the file diff and the organisation's verdict](docs/images/gui-observe.png)
+- **[For Skill publishers](#for-skill-publishers-free-no-keys)** (free, no keys, no account): a GitHub Action that shows what each Skill's files contain and checks it against the Skill's own declaration on every pull request, and one that signs what you release with your repository's GitHub identity.
+- **[For organisations](#for-organisations)**: approve exact Skill versions with your own keys, and block everything else on supported agent hosts.
 
-*The desktop GUI (proof of concept, run from source) showing a Skill that changed after it was approved. The CLI, the Pi extension and the GitHub Action do the checking; see [Desktop GUI](#desktop-gui).*
+> Status: **0.5.0-beta.1** on npm under `next` (`npm install @mago-foundation/mago-ski@next`); `latest` is 0.4.1. Formats and commands may still change before 1.0. Linux and macOS only; the company gate is Linux only.
 
-> Status: **0.4.0, early release.** Formats and commands may still change before 1.0. Linux and macOS only; the company gate is Linux only.
+## For Skill publishers (free, no keys)
 
-## What 0.4.0 includes
+**Check every Skill on every pull request.** Add one step to any repository that publishes Skills:
+
+```yaml
+# .github/workflows/skill-check.yml
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: mago-foundation/mago-ski/check@v0.5.0-beta.1
+```
+
+The job summary lists, per Skill, the websites its files name, its scripts and shell code, and the programs that code runs, computed from the bytes alone. If a Skill declares its needs in an [OWASP USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) `permissions` block, the check fails when the declaration does not cover what the files contain. On a pull request it also says, in plain words, what the change adds. Skills without a declaration pass and get a block to paste. [Skill check Action](docs/hosts/skill-check.md).
+
+**Sign what you release.** The [Publish Action](docs/hosts/publish.md) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity (`actions/attest`, public Sigstore log). There is no key to create or keep.
+
+**Verify a published Skill**, offline:
+
+```sh
+mago-ski attestation verify ./skills/release-notes --bundle release-notes.sigstore.json \
+  --trusted-root trusted_root.json --cosign ./cosign --repo acme/skills --repo-id 123456789
+```
+
+Both say what the files contain and who published them. Neither says a Skill is safe.
+
+## For organisations
+
+mago-ski checks that *someone in your organization approved exactly these bytes*. In enforce mode, supported hosts block Skills that fail the check, within the limits in the [threat model](docs/threat-model.md).
+
+### What it includes
 
 - **Approval and checking** from the `mago-ski` command: keys, approvers with name scopes and end dates, certificates for exact Skill versions, revocation, `verify`, `verify-all` and `diff`.
 - **Blocking** in the Pi coding agent and in GitHub Actions, with a shadow mode that records what would be blocked.
 - **The company gate for Claude Code and Codex** (new in 0.4.0, Linux only): `mago-ski gate …` installs approved Skills into an admin-owned folder and checks every use of a Skill, in shadow mode by default. Tried with the real hosts in non-interactive sessions. For Codex, the [guide](docs/hosts/codex.md) lists what the gate cannot stop and your organisation has to control itself.
 - **Root recovery and freshness**: offline recovery keys can revoke or replace a leaked root key, and an optional timestamp stops a host from being kept on old files.
 - **Desktop GUI** (proof of concept, run from source, English and Korean): watches installed Skills, and its administration tab covers approving, managing approvers, revoking, refreshing the revocation list and signing the timestamp.
+- **Admission rules** (preview in 0.5.0-beta.1): a short rule file that decides from offline evidence (the Skill's observed profile, its declaration, your organisation's review, the publisher's published-by attestation) whether an exact Skill version may be admitted. `mago-ski admit` works; hosts do not enforce the rules yet. See [admission rules](docs/spec/admission-v0.md).
 
 [What mago-ski can do](docs/capabilities.md) lists, in plain language, what is released and what mago-ski does not do. Changes per version are in the [changelog](CHANGELOG.md).
 
-## How it works
+### How it works
 
 ```
 Root key (offline)  ──signs──▶  trust-root.json    who may approve which Skills, until when
@@ -39,7 +75,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
 - **No maliciousness judgment.** A certificate records who approved what. It does not certify that a Skill is safe.
 - **Shadow mode first.** Log what would be blocked before you enforce.
 
-## Quickstart
+### Quickstart
 
 Requires Node.js 22.23.4, 24.22.1 or 26.12.1 or newer in its line (the October 2026 security releases), on Linux or macOS. One runtime dependency: [`yaml`](https://github.com/eemeli/yaml), to read Skill frontmatter as other YAML readers do.
 
@@ -106,15 +142,15 @@ Only name a policy you trust: run against a checkout you do not control, point `
 
 ## Platforms
 
-mago-ski 0.4 supports **Linux and macOS** (Node.js 22.23.4, 24.22.1 or 26.12.1 or newer in its line (the October 2026 security releases)). **Windows is not supported yet**: it has no POSIX executable bit, so digests made on Windows differ from Linux and macOS ones. npm refuses to install the package on Windows, and the GitHub Action stops on Windows runners. Windows support is planned for a later release.
+mago-ski 0.5 supports **Linux and macOS** (Node.js 22.23.4, 24.22.1 or 26.12.1 or newer in its line (the October 2026 security releases)). **Windows is not supported yet**: it has no POSIX executable bit, so digests made on Windows differ from Linux and macOS ones. npm refuses to install the package on Windows, and the GitHub Action stops on Windows runners. Windows support is planned for a later release.
 
 ## Where it runs
 
 | Host | What it does | Docs |
 |---|---|---|
-| **Pi** | Extension, in enforce mode: unverified Skills are not advertised to the model, `/skill:` cannot load them, file tools refuse their files, and verified files are re-hashed on read | [docs/hosts/pi.md](docs/hosts/pi.md) |
 | **Skill check Action** (free, no keys) | For any Skill repository: shows what each Skill's files contain (websites, scripts, shell code) and, for Skills that declare their needs in an [OWASP USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) manifest, fails when the declaration does not cover it. Lists what a pull request adds | [docs/hosts/skill-check.md](docs/hosts/skill-check.md) |
 | **Publish Action** (keyless) | Signs a published-by statement for each Skill with the repository's own GitHub identity (`actions/attest`, public Sigstore log); `mago-ski attestation verify` checks it offline | [docs/hosts/publish.md](docs/hosts/publish.md) |
+| **Pi** | Extension, in enforce mode: unverified Skills are not advertised to the model, `/skill:` cannot load them, file tools refuse their files, and verified files are re-hashed on read | [docs/hosts/pi.md](docs/hosts/pi.md) |
 | **GitHub Actions** | In enforce mode, fails the check when a Skill found under the policy's `skill_dirs` lacks a valid certificate. Trust comes from the base revision, so a PR cannot approve itself | [docs/hosts/github-action.md](docs/hosts/github-action.md) |
 | **CLI** | `verify`, `verify-all`, `diff`, `digest`, `inspect` and `policy check`, plus the key, root, revoke and approve commands, and the root recovery commands (`recovery`, `root-events`, `timestamp`). Run `mago-ski --help` | |
 | **Claude Code and Codex** (Linux only) | The company gate (`mago-ski gate …`) installs approved Skills into an admin-owned folder and checks every use of a Skill. Tried with the real hosts in non-interactive sessions | [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md), [docs/capabilities.md](docs/capabilities.md), live test results for [Claude Code](docs/spikes/claude-code-gate-live.md) and [Codex](docs/spikes/codex-gate-live.md) |
@@ -123,35 +159,7 @@ mago-ski 0.4 supports **Linux and macOS** (Node.js 22.23.4, 24.22.1 or 26.12.1 o
 
 ## Desktop GUI
 
-The desktop GUI is a proof of concept. It is not published: run it from the [`gui/`](gui/README.md) folder of this repository. It shows its texts in English or Korean, follows the system language and has a language switch in the header.
-
-The observation tab (the picture at the top of this page) lists the installed Skills and shows what changed in the selected one since the version you remember. Observing never approves anything and never blocks a Skill.
-
-![The admin tab: the organisation pin and the template picker](docs/images/gui-admin-templates.png)
-
-The admin tab shows the organisation pin and the fixed templates an approver or administrator works through.
-
-![The Approve template with an approver key loaded and a Skill in INSPECT](docs/images/gui-admin-approve.png)
-
-In the Approve template the approver's key is loaded (IDENTITY) and INSPECT shows the exact version of a Skill before anything is signed.
-
-![The Manage approvers template: TRUST ROOT with the approver list, and POLICY CHECK](docs/images/gui-admin-approvers.png)
-
-In the Manage approvers template TRUST ROOT shows the trust root's approvers, expiry and lifetime controls, and POLICY CHECK shows every Skill's verdict under the host's own loader.
-
-![Revoke: TARGET with the current approvers and a reviewed Skill](docs/images/gui-admin-revoke.png)
-
-In the Revoke template TARGET lists what the loaded key may revoke: current approvers and Skill versions it reviewed.
-
-![Refresh revocation list: REVOCATION REFRESH](docs/images/gui-admin-refresh.png)
-
-Refresh revocation list re-signs the list before it expires.
-
-![Sign timestamp: TIMESTAMP](docs/images/gui-admin-timestamp.png)
-
-Sign timestamp is for the holder of the timestamp key, in an organisation that uses freshness.
-
-Every signature is confirmed in a native dialog that shows exactly what will be signed. Setting up a new organisation and recovering from a leaked root key still use the command line.
+The desktop GUI is a proof of concept for organisations. It is not published: run it from the [`gui/`](gui/README.md) folder of this repository, in English or Korean. It shows which installed Skills changed since the version you remember, and its admin tab covers approving, managing approvers, revoking, refreshing the revocation list and signing the timestamp, each confirmed in a native dialog. Setting up a new organisation and recovering from a leaked root key still use the command line. Screenshots are in the [GUI README](gui/README.md).
 
 ## Verdicts
 
