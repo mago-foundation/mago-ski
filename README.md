@@ -39,8 +39,8 @@ The job summary lists, per Skill, the websites its files name, its scripts and s
 ```yaml
 # .github/workflows/skill-publish.yml
 on:
-  release:
-    types: [published]   # or: push to your protected main branch
+  push:
+    branches: [main]   # or, to sign only releases: release: {types: [published]}
 permissions:
   contents: read
   id-token: write        # a short-lived signing certificate for this run

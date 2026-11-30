@@ -10,8 +10,8 @@ A published-by attestation says who published these bytes, from which repository
 # .github/workflows/publish-skills.yml
 name: publish skills
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]   # or, to sign only releases: release: {types: [published]}
 permissions:
   contents: read
   id-token: write       # lets actions/attest request a short-lived signing certificate
