@@ -335,5 +335,5 @@ test('--lock-user-skill-folders does not follow links: a linked home part is ref
   const c = await w.home('carol');
   await applyInit(await planInit(w.opts({ userHomes: [c], lockUserSkillFolders: true, chattr, isImmutable })), { base: w.base, rootUid: UID, force: true, chattr, isImmutable });
   assert.equal(touched.length, 3);
-  for (const call of touched) assert.match(call, /^.*\|\/proc\/\d+\/fd\/\d+$/u);
+  for (const call of touched) assert.match(call, /^.*\|\/proc\/\d+\/fd\/\d+\/\.$/u);
 });

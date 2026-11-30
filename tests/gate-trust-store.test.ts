@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { chmod, cp, mkdir, readdir, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -223,6 +226,42 @@ test('time persistence interleaved with accept never rolls the manifest back', a
   const cur = await re.current(later);
   assert.ok(cur.ready);
   assert.equal(cur.versions.revocationsVersion, 2);
+});
+
+test('a transient error (EMFILE) fails only that call: io-busy, never a latched state-corrupt', { skip: process.platform !== 'linux' }, async (t) => {
+  const { docs, dir, org } = await setup(t);
+  const store = await openTrustStore(dir, { rootFingerprint: org.rootKeyId, now: T0 });
+  assert.ok((await store.accept(await docs(), T0)).ok);
+  // A child with a small file-descriptor limit: it opens the store, runs out of descriptors, asks, frees them, asks again.
+  const script = path.join(await tempDir(t, 'mago-ski-emfile-'), 'child.ts');
+  await writeFile(script, `
+    import { openSync, closeSync } from 'node:fs';
+    import { openTrustStore } from ${JSON.stringify(path.resolve(import.meta.dirname, '../src/gate/trust-store.ts'))};
+    const now = new Date(${T0.getTime()});
+    const store = await openTrustStore(${JSON.stringify(dir)}, { rootFingerprint: ${JSON.stringify(org.rootKeyId)}, now });
+    const fds = [];
+    try { for (;;) fds.push(openSync('/dev/null', 'r')); } catch (e) { if (e.code !== 'EMFILE') throw e; }
+    const busy = await store.current(now);
+    for (const fd of fds) closeSync(fd);
+    const after = await store.current(now);
+    process.stdout.write(JSON.stringify([busy.ready ? 'ready' : busy.reason, after.ready ? 'ready' : after.reason]));
+  `);
+  const { stdout } = await promisify(execFile)('bash', ['-c', 'ulimit -n 64 && exec "$0" "$1"', process.execPath, script]);
+  assert.deepEqual(JSON.parse(stdout), ['io-busy', 'ready']);
+});
+
+test('a first accept that fails before its commit point leaves a fresh store, not a corrupt one', async (t) => {
+  const { docs, open, dir } = await setup(t);
+  const store = await open();
+  const d = await docs();
+  const blocker = path.join(dir, `revocations.${createHash('sha256').update(d.revocationsBytes).digest('hex')}.json`);
+  await mkdir(path.join(blocker, 'x'), { recursive: true }); // the second write cannot replace a non-empty folder
+  const res = await store.accept(d, T0);
+  assert.ok(!res.ok && res.reason === 'rejected');
+  await rm(blocker, { recursive: true });
+  assert.deepEqual(await readdir(dir), []); // the trust root written first was removed again
+  assert.equal(await reason(await open(), T0), 'no-state');
+  assert.ok((await store.accept(d, T0)).ok);
 });
 
 test('missing manifest with committed documents is state-corrupt, not a fresh store', async (t) => {

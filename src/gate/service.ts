@@ -57,7 +57,7 @@
 // has its own deadline (5 s / 60 s admin) after which the connection closes without a reply.
 // The listen backlog is 4096 (the kernel clamps it to net.core.somaxconn): with Node's default 511 a flood of
 // queued connects made legitimate connects wait for SYN retries (measured 14-17 of 20 answered; 20 of 20 at 4096).
-// check() reads at most 16 certificate files per digest (later files are ignored).
+// check() reads at most 16 certificate files per digest; storing a certificate keeps the 16 newest.
 //
 // DECISION LOG (decision-log.ts, `<stateDir>/log` unless `logDir`). Every decision answer is recorded with minimised fields; the
 // session is a keyed hash (random per-service-instance salt, memory only) of the kernel-derived ref. In enforce mode an
@@ -359,9 +359,9 @@ export function createGateService(config: GateServiceConfig): GateService {
   const verdictCache = new Map<string, { verdict: Verdict; at: number }>();
   const CACHE_TTL_MS = 1000;
   const CACHE_MAX = 4096;
-  async function check(name: string, digest: string, ctx?: { cancelled: boolean }, fresh = false): Promise<Verdict> {
+  async function check(name: string, digest: string, ctx?: { cancelled: boolean }, fresh = false, known?: Awaited<ReturnType<TrustStore['current']>>): Promise<Verdict> {
     const at = now().getTime();
-    const current = await trust!.current(now());
+    const current = known ?? await trust!.current(now()); // one decision: one trust snapshot for all its digests
     if (!current.ready) return 'UNVERIFIABLE';
     const key = `${current.versions.trustRootVersion}|${current.versions.revocationsVersion}|${name}|${digest}`;
     const hit = verdictCache.get(key);
@@ -470,8 +470,9 @@ export function createGateService(config: GateServiceConfig): GateService {
         startedBootMs = info.startedBootMs; uid = info.uid; ref = `${pid}:${startedBootMs}`; meta.ref = ref;
       } catch { return fail('no-session-record'); }
 
-      if (ctx.cancelled) return fail('internal'); // the client is gone; nothing will be written
+      // The token first: a cancelled request is still logged, so it must still be paid for (log flooding).
       if (!takeToken(uid)) { meta.limited = true; return fail('internal'); }
+      if (ctx.cancelled) return fail('internal'); // the client is gone
       if ((inflight.get(uid) ?? 0) >= inflightCap) return fail('internal'); // cheap refusal: this uid already has its share in flight
       inflight.set(uid, (inflight.get(uid) ?? 0) + 1);
       try {
@@ -494,7 +495,7 @@ export function createGateService(config: GateServiceConfig): GateService {
     if (!current.ready) return fail('trust-unavailable');
     meta.versions = current.versions;
     if (ctx.cancelled) return fail('internal');
-    const a = await admission!.assess(ref, request.skill!, (n, d) => check(n, d, ctx));
+    const a = await admission!.assess(ref, request.skill!, (n, d) => check(n, d, ctx, false, current));
     if (a.kind === 'verdict') meta.digests = a.digests;
     if (a.kind === 'verdict') return { ...base, kind: 'verdict', verdict: a.verdict };
     if (a.reason === 'no-session-record') return fail('no-session-record');
@@ -508,6 +509,13 @@ export function createGateService(config: GateServiceConfig): GateService {
     const file = path.join(dir, `${createHash('sha256').update(bytes).digest('hex')}.json`); // name = content hash: no overwrite with other bytes
     if (await lstat(file).then(() => true, () => false)) return;
     await writeFileAtomic(file, bytes, 0o444);
+    // Keep the newest MAX_CERTS_PER_DIGEST: compute() reads no more, and a renewal must not hide behind expired ones.
+    const all = (await readdir(dir)).filter((f) => /^[0-9a-f]{64}\.json$/u.test(f));
+    if (all.length > MAX_CERTS_PER_DIGEST) {
+      const dated = await Promise.all(all.map(async (f) => ({ f, t: (await lstat(path.join(dir, f))).mtimeMs })));
+      dated.sort((a, b) => b.t - a.t);
+      for (const { f } of dated.slice(MAX_CERTS_PER_DIGEST)) if (path.join(dir, f) !== file) await unlink(path.join(dir, f));
+    }
     verdictCache.clear();
   }
 
@@ -787,10 +795,11 @@ export function createGateService(config: GateServiceConfig): GateService {
           return { ok: false, error: refusal };
         }
         await storeCertificate(name, digest, cert);
+        const before = hidden.has(name) ? undefined : (await admission.installed()).find((i) => i.name === name)?.digest;
         await hostLink(name, digest); // hosts can load it from here on
         const p = await stamped((ms) => admission!.publish(name, digest, ms)); // after the generation is visible
         if (p.ok) { hidden.delete(name); await forgetRemoved(name); return { ok: true, digest, created: r.created }; }
-        await hostLink(name, null).catch(() => {}); // not recorded: hide it rather than serve unrecorded bytes
+        await hostLink(name, before ?? null).catch(() => {}); // not recorded: back to the version that was served, or hidden
         return { ok: false, error: `publish refused: ${p.reason}` };
       }
       case 'uninstall': {
@@ -888,8 +897,9 @@ export function createGateService(config: GateServiceConfig): GateService {
       if (reaper) clearInterval(reaper);
       if (refresher) clearInterval(refresher);
       if (reconciler) clearInterval(reconciler);
-      await dlog?.close().catch(() => {});
+      // Sockets first, then the log: no new request can arrive to append to a closed log.
       await Promise.all(servers.splice(0).map((s) => new Promise<void>((r) => { s.close(() => r()); for (const c of live) c.destroy(); })));
+      await dlog?.close().catch(() => {});
     },
   };
 }

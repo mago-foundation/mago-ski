@@ -139,6 +139,22 @@ test('shadow mode is returned in results', { skip: LINUX_ONLY }, async (t) => {
   assert.equal((await decide(f.svc, 'skill-invoke', HOST, 'alpha')).mode, 'shadow');
 });
 
+test('renewing an unchanged Skill keeps only the 16 newest certificates, so the newest is always read', { skip: LINUX_ONLY }, async (t) => {
+  const f = await fixture(t);
+  const dir = await writeSkill(f.work, 'beta');
+  let digest = '';
+  for (let i = 18; i > 0; i--) { // each renewal issued a second later than the one before: distinct bytes, newest last
+    const issued = await approve(f.org, dir, { now: new Date(Date.now() - i * 1000), out: path.join(f.work, `renew-${i}.json`) });
+    const r = await f.svc.handleAdmin({ v: 1, cmd: 'install', skill_name: 'beta', source_dir: dir, certificate_b64: (await readFile(issued.path)).toString('base64') });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    digest = issued.digest;
+  }
+  const certs = await readdir(path.join(f.state, 'certs', 'beta', digest.slice('sha256:'.length)));
+  assert.equal(certs.length, 16);
+  await decide(f.svc, 'session-start', HOST);
+  assert.equal((await decide(f.svc, 'skill-invoke', HOST, 'beta')).verdict, 'VERIFIED');
+});
+
 test('update v1 -> v2: allowed; v1 revoked later denies old sessions only', { skip: LINUX_ONLY }, async (t) => {
   const f = await fixture(t);
   const dir = await writeSkill(f.work, 'beta');

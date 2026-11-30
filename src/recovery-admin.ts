@@ -479,7 +479,13 @@ export async function adoptTrustDocuments(options: {
   const listBytes  = signRevocations(revocations, root.privateKey);
   // Each file is replaced only if it is still the one that was read and re-signed (like every other root write).
   await writeFileAtomic(options.trustRootPath, trustBytes, undefined, { expectSha256: `sha256:${sha256Hex(trustRead)}` });
-  await writeFileAtomic(options.revocationsPath, listBytes, undefined, { expectSha256: `sha256:${sha256Hex(listRead)}` });
+  try {
+    await writeFileAtomic(options.revocationsPath, listBytes, undefined, { expectSha256: `sha256:${sha256Hex(listRead)}` });
+  } catch (error) {
+    // Both documents or neither: put the old trust root back (only if it is still the one written here), so adopt can run again.
+    await writeFileAtomic(options.trustRootPath, trustRead, undefined, { expectSha256: `sha256:${sha256Hex(trustBytes)}` }).catch(() => {});
+    throw error;
+  }
   return { trustRoot, trustRootVersion: trustRoot.version, revocationsVersion: revocations.version };
 }
 

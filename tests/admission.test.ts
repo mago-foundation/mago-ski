@@ -178,6 +178,29 @@ test('publisher conditions: branch and trigger', () => {
   assert.throws(() => parseRules('admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: a, when: { publisher: { repository_id: "1", tag: v1 } }, action: ALLOW }\n'), /unknown key "tag"/u);
 });
 
+test('gemini audit: publisher anchors, wildcard and trailing-dot websites, unreadable declarations, transferred repositories', () => {
+  // branch or trigger alone would match every repository on GitHub
+  for (const p of ['{ branch: main }', '{ trigger: [release] }', '{ branch: main, trigger: [push] }'])
+    assert.throws(() => parseRules(`admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: a, when: { publisher: ${p} }, action: ALLOW }\n`), /must name a repository_id or owner_id/u);
+  assert.equal(parseRules('admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: a, when: { publisher: { owner_id: "9", branch: main } }, action: ALLOW }\n').rules.length, 1);
+  const block = (sites: string, extra = '') => parseRules(`admission_version: mago.admission/v0\ndefault: ALLOW\nrules:\n  - { id: b, when: { capabilities: { ${extra}websites: ${sites} } }, action: BLOCK, reason: r }\n`);
+  const allow = (hosts: string[]) => skill({ declaration: { files: { read: [], write: [], deny_write: [] }, network: { allow: hosts, deny: '*' }, shell: false, tools: [], requires: { binaries: [], min_runtime_version: null }, unknownKeys: [] } });
+  assert.equal(evaluate(block('[api.evil.example]'), facts(allow(['*.evil.example'])), T0).action, 'BLOCK'); // a declared wildcard covers it
+  assert.equal(evaluate(block('["evil.example."]'), facts(skill({ profile: profile(['evil.example']) })), T0).action, 'BLOCK'); // trailing dot
+  assert.equal(evaluate(block('["[::1]"]'), facts(skill({ profile: profile(['[::1]']) })), T0).action, 'BLOCK'); // IPv6
+  assert.equal(evaluate(block('[api.evil.example]'), facts(allow(['*.good.example'])), T0).action, 'ALLOW');
+  // undeclared: an unreadable declaration declares nothing
+  const undeclared = parseRules('admission_version: mago.admission/v0\ndefault: ALLOW\nrules:\n  - { id: u, when: { capabilities: { undeclared: true } }, action: BLOCK, reason: r }\n');
+  assert.equal(evaluate(undeclared, facts(skill({ declaration_error: 'two readings differ' })), T0).action, 'BLOCK');
+  assert.equal(evaluate(undeclared, facts(skill()), T0).action, 'ALLOW'); // no declaration at all: that is no_declaration
+  // same_publisher: a transferred repository keeps its id but not its owner
+  const rules = parseRules(RULES);
+  const base = skill({ digest: 'sha256:' + 'c'.repeat(64), reviewed_by: review, published_by: publisher('333') });
+  const next = skill({ published_by: publisher('333') });
+  assert.equal(evaluate(rules, facts(next, base), T0).rule_id, 'plain-updates');
+  assert.equal(evaluate(rules, facts({ ...next, published_by: { ...publisher('333'), owner_id: '10' } }, base), T0).action, 'REQUIRE_REVIEW');
+});
+
 test('review 008: removed or unreadable declarations, new unknown keys and a dropped deny escalate', () => {
   const decl = { files: { read: [], write: [], deny_write: [] }, network: { allow: [], deny: '*' }, shell: false, tools: [], requires: { binaries: [], min_runtime_version: null }, unknownKeys: [] };
   const base = skill({ digest: 'sha256:' + 'c'.repeat(64), reviewed_by: review, published_by: publisher('333'), declaration: decl });

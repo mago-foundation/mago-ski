@@ -320,13 +320,13 @@ async function lockHome(a: Extract<PlannedAction, { kind: 'lock' }>, rootUid: nu
     ];
     const locked: string[] = [];
     for (const d of dirs) {
-      if (await isImmutable(d.dir, viaHandle(d.handle))) { locked.push(d.dir); continue; } // a re-run
+      if (await isImmutable(d.dir, viaHandle(d.handle, '.'))) { locked.push(d.dir); continue; } // a re-run
       // The plan saw these folders empty; a Skill added since then must not be locked in.
       const left = d.empty ? await readdir(viaHandle(d.handle)) : [];
       if (left.length > 0) throw new Error(`${d.dir} now holds ${left.slice(0, 3).join(', ')}; it was empty when the lock was planned. Remove it and run gate init again`);
       await d.handle.chown(rootUid, gid);
       await d.handle.chmod(0o755);
-      await chattr(d.dir, viaHandle(d.handle)); // a failure (an unsupported file system) stops the command
+      await chattr(d.dir, viaHandle(d.handle, '.')); // `/.`: lsattr/chattr refuse the fd link itself (EOPNOTSUPP); a failure (an unsupported file system) stops the command
       locked.push(d.dir);
     }
     return locked;
@@ -947,7 +947,8 @@ async function codexDoctor(c: InstanceConfig, p: InstancePaths, homes: CodexHome
   if (homes.userHomes.length > 0) {
     const isImmutable = opts.isImmutable ?? defaultIsImmutable;
     const open: string[] = [];
-    for (const h of homes.userHomes) for (const d of [`${h}/.agents/skills`, `${h}/.codex/skills`]) if (!(await isImmutable(d))) open.push(d);
+    // ~/.agents too: unlocked, its skills folder could be renamed away and replaced.
+    for (const h of homes.userHomes) for (const d of [`${h}/.agents/skills`, `${h}/.codex/skills`, `${h}/.agents`]) if (!(await isImmutable(d))) open.push(d);
     if (open.length > 0) add('Skill folder lock', 'WARN', `not locked (gate init --lock-user-skill-folders): ${open.join(', ')}`);
     else add('Skill folder lock', 'PASS', 'the user Skill folders are locked (immutable)');
   }

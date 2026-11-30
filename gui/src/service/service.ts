@@ -59,8 +59,12 @@ function toFileRecords(tree: SkillTree): FileRecord[] {
   return tree.files.map(({ path: p, size, sha256, exec }) => ({ path: p, size, sha256, exec }));
 }
 
-function shellQuote(value: string): string {
-  return /^[A-Za-z0-9_./~:@%+=-]+$/u.test(value) ? value : `'${value.replaceAll("'", `'\\''`)}'`;
+export function shellQuote(value: string): string {
+  if (/^[A-Za-z0-9_./~:@%+=-]+$/u.test(value)) return value;
+  // Control bytes (a terminal escape in a folder name) go in bash/zsh $'...' as \xHH (\uHHHH for C1, so the UTF-8 bytes stay the same), so a copied command shows and runs no raw escapes.
+  if (/[\u0000-\u001f\u007f-\u009f]/u.test(value))
+    return `$'${value.replace(/[\\'\u0000-\u001f\u007f-\u009f]/gu, (c) => (c === '\\' || c === "'" ? `\\${c}` : c < '\u0080' ? `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}` : `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`))}'`;
+  return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
 function decodeText(bytes: Buffer): string | null {
@@ -634,7 +638,7 @@ export class ObservationService extends EventEmitter {
     const previousVersions = [];
     for (const b of [...instance.previousBaselines].reverse()) {
       let retained = b.coverage.complete;
-      for (const file of b.files) if (retained && !(await this.store.getBlob(file.sha256))) retained = false;
+      for (const file of b.files) if (retained && !(await this.store.hasBlob(file.sha256))) retained = false; // presence only: reading every old blob per click was slow
       previousVersions.push({ digest: b.digest, recordedAt: b.recordedAt, supersededAt: b.supersededAt ?? null, retained });
     }
     return {

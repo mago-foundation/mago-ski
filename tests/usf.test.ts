@@ -9,7 +9,7 @@ import { buildBaseRepoUrl, checkoutBaseRevision, validateBaseSha } from '../host
 import { runSkillCheck } from '../hosts/github/check.ts';
 import { observeSkill } from '../src/profile.ts';
 import { checkSkill, describeAdditions, suggestedManifest } from '../src/usf-check.ts';
-import { hostAllowed, readUsf } from '../src/usf.ts';
+import { frontmatter, hostAllowed, readUsf } from '../src/usf.ts';
 import { tempDir, writeSkill } from './helpers.ts';
 
 const md = (front: string, body = '# demo\n') => `---\nname: demo\ndescription: A demo.\n${front}---\n${body}`;
@@ -201,6 +201,15 @@ test('review 007: an address with a backslash lists the host each URL parser rea
 test('review 008: percent-encoded and IPv6 hosts after a backslash are listed', async (t) => {
   const dir = await writeSkill(await tempDir(t), 'demo', { 'SKILL.md': md('', 'https://ok.example\\@ev%69l.example/ and https://ok.example\\@[::1]/\n') });
   assert.deepEqual((await observeSkill(dir)).web_hosts, ['[::1]', 'evil.example', 'ok.example']);
+});
+
+test('gemini audit: IPv6 hosts in any case or after user@, punctuation after a backslash host, and programs after inline fences', async (t) => {
+  const dir = await writeSkill(await tempDir(t), 'demo', {
+    'SKILL.md': md('', 'HTTPS://[::1]/secret and https://ok@[::ffff:169.254.169.254]/ and https://ok.example\\@evil.example.\n\n```x```\n\n```bash\ncurl x\n``` # not a close\nrm y\n```\n'),
+  });
+  const profile = await observeSkill(dir);
+  assert.deepEqual(profile.web_hosts, ['[::1]', '[::ffff:a9fe:a9fe]', 'evil.example', 'ok.example']);
+  assert.deepEqual(profile.programs, ['curl', 'rm']);
 });
 
 test('inline code that looks like a fence cannot hide a shell block', async (t) => {
@@ -397,4 +406,18 @@ test('check/action.yml fetches the base revision via check-base.ts instead of ac
   const actionYml = await readFile(path.resolve(import.meta.dirname, '..', 'check', 'action.yml'), 'utf8');
   assert.equal(actionYml.includes('actions/checkout'), false);
   assert.match(actionYml, /hosts\/github\/check-base\.ts/u);
+});
+
+test('the verify action.yml fetches the base revision into RUNNER_TEMP, never inside the workspace', async () => {
+  const actionYml = await readFile(path.resolve(import.meta.dirname, '..', 'action.yml'), 'utf8');
+  assert.equal(actionYml.includes('actions/checkout'), false);
+  assert.equal(actionYml.includes('.mago-ski-base'), false);
+  assert.match(actionYml, /check-base\.ts" mago-ski-base/u);
+  assert.match(actionYml, /policy_root="\$RUNNER_TEMP\/mago-ski-base"/u);
+});
+
+test('a huge SKILL.md is not split into lines: an unclosed frontmatter stops at the size limit', () => {
+  assert.throws(() => frontmatter(`---\n${'\n'.repeat(32 * 1024 * 1024)}`), /larger than/u);
+  assert.throws(() => frontmatter(`---\na: 1\n`), /no closing/u);
+  assert.equal(frontmatter('---\r\na: 1\r\nb: 2\r\n---\r\nbody'), 'a: 1\nb: 2');
 });

@@ -319,6 +319,15 @@ test('service: a flooding uid is rate-limited; refused requests are counted, not
   assert.ok(refused >= 990);
 });
 
+test('service: a flood of requests cancelled by their own client is rate-limited too, never logged unthrottled', { skip: LINUX_ONLY }, async (t) => {
+  const f = await fixture(t, { logMaxSegmentBytes: 64 * 1024, logMaxSegments: 2, maxRequestsPerSecPerUid: 2 });
+  await ask(f.svc, 'session-start');
+  for (let i = 0; i < 1000; i++) await f.svc.handleDecision({ v: 1, request_id: `c${i}`, event: 'skill-invoke', session: HOST, skill: 'alpha' }, { cancelled: true });
+  const recs = await all(f.log);
+  assert.equal(recs[0]!['seq'], 1);
+  assert.ok(recs.length <= 12, `logged ${recs.length}`);
+});
+
 test('service: a connection destroyed at its processing deadline cancels the remaining work on the real socket', { skip: LINUX_ONLY }, async (t) => {
   const f = await fixture(t, { processingMs: 100, processInfo: async (pid) => { await new Promise((r) => setTimeout(r, 300)); return processInfo(pid); } });
   const c = net.connect(f.svc.sockets.decision);
