@@ -45,10 +45,6 @@ Both say what the files contain and who published them. Neither says a Skill is 
 
 mago-ski checks that *someone in your organization approved exactly these bytes*. In enforce mode, supported hosts block Skills that fail the check, within the limits in the [threat model](docs/threat-model.md).
 
-![The desktop GUI's observation tab: three Skills, one changed since it was recorded, with the file diff and the organisation's verdict](docs/images/gui-observe.png)
-
-*The desktop GUI (proof of concept, run from source) showing a Skill that changed after it was approved. The CLI, the Pi extension and the GitHub Action do the checking; see [Desktop GUI](#desktop-gui).*
-
 ### What it includes
 
 - **Approval and checking** from the `mago-ski` command: keys, approvers with name scopes and end dates, certificates for exact Skill versions, revocation, `verify`, `verify-all` and `diff`.
@@ -163,35 +159,7 @@ mago-ski 0.5 supports **Linux and macOS** (Node.js 22.23.4, 24.22.1 or 26.12.1 o
 
 ## Desktop GUI
 
-The desktop GUI is a proof of concept. It is not published: run it from the [`gui/`](gui/README.md) folder of this repository. It shows its texts in English or Korean, follows the system language and has a language switch in the header.
-
-The observation tab (the picture at the top of this page) lists the installed Skills and shows what changed in the selected one since the version you remember. Observing never approves anything and never blocks a Skill.
-
-![The admin tab: the organisation pin and the template picker](docs/images/gui-admin-templates.png)
-
-The admin tab shows the organisation pin and the fixed templates an approver or administrator works through.
-
-![The Approve template with an approver key loaded and a Skill in INSPECT](docs/images/gui-admin-approve.png)
-
-In the Approve template the approver's key is loaded (IDENTITY) and INSPECT shows the exact version of a Skill before anything is signed.
-
-![The Manage approvers template: TRUST ROOT with the approver list, and POLICY CHECK](docs/images/gui-admin-approvers.png)
-
-In the Manage approvers template TRUST ROOT shows the trust root's approvers, expiry and lifetime controls, and POLICY CHECK shows every Skill's verdict under the host's own loader.
-
-![Revoke: TARGET with the current approvers and a reviewed Skill](docs/images/gui-admin-revoke.png)
-
-In the Revoke template TARGET lists what the loaded key may revoke: current approvers and Skill versions it reviewed.
-
-![Refresh revocation list: REVOCATION REFRESH](docs/images/gui-admin-refresh.png)
-
-Refresh revocation list re-signs the list before it expires.
-
-![Sign timestamp: TIMESTAMP](docs/images/gui-admin-timestamp.png)
-
-Sign timestamp is for the holder of the timestamp key, in an organisation that uses freshness.
-
-Every signature is confirmed in a native dialog that shows exactly what will be signed. Setting up a new organisation and recovering from a leaked root key still use the command line.
+The desktop GUI is a proof of concept for organisations. It is not published: run it from the [`gui/`](gui/README.md) folder of this repository, in English or Korean. It shows which installed Skills changed since the version you remember, and its admin tab covers approving, managing approvers, revoking, refreshing the revocation list and signing the timestamp, each confirmed in a native dialog. Setting up a new organisation and recovering from a leaked root key still use the command line. Screenshots are in the [GUI README](gui/README.md).
 
 ## Verdicts
 
