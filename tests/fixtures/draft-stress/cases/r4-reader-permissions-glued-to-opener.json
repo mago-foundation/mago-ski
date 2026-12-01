@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-permissions-glued-to-opener",
+  "mode": "r4-reader-key-on-opener-line",
+  "description": "---permissions: on the opening line.",
+  "files": {
+    "SKILL.md": "---permissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "skills-ref style hosts do text.split(\"---\", 2)[1]: everything after the first --- up to the next ---, including the rest of the opener line. nearFrontmatter() drops the opener line (---+[^\\r\\n]*) before looking for permissions, so a permissions key on that line is never seen."
+}

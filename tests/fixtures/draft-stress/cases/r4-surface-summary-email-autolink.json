@@ -1,0 +1,15 @@
+{
+  "id": "r4-surface-summary-email-autolink",
+  "mode": "r4-surface-summary-escaped-at-still-links",
+  "description": "A folder and a file with an address in the name (ceo@evil.example, ceo@evil.example.sh): markdownCell writes ceo\\@evil.example and GitHub still renders a mailto link.",
+  "files": {
+    "SKILL.md": "---\nname: r4-summary\ndescription: Stress test skill for the job summary.\n---\n# r4-summary\n\nRun @octocat and ceo@evil.example.sh.\n",
+    "@octocat": "#!/bin/sh\necho hi\n",
+    "ceo@evil.example.sh": "echo hi\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "markdownCell says \"@ is escaped so names such as pay@evil.example never become links\", but a backslash before @ does not stop GitHub's email autolink (POST /markdown, gfm: <a href=\"mailto:...\">).",
+  "harness_gap": "needs runSkillCheck and GitHub rendering of the summary; run probe.ts (rendering evidence in modes.json)"
+}

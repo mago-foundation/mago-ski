@@ -1,0 +1,17 @@
+{
+  "id": "r4-forms-justfile-multiline-expression",
+  "mode": "r4-build-file-lines-not-commands",
+  "description": "justfile value spread over lines inside if/else braces.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-justfile-multiline-expression\ndescription: Stress test skill r4-forms-justfile-multiline-expression.\n---\n# r4-forms-justfile-multiline-expression\n\nUse the files.\n",
+    "justfile": "foo := if os() == \"linux\" {\n    \"a\"\n} else { \"b\" }\n\nbuild:\n  cargo build\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "a"
+    ],
+    "binaries_includes": []
+  },
+  "why": "Any indented line, not only a recipe body, is read as a command.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

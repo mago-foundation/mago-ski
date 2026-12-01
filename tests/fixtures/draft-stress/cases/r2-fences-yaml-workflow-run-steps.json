@@ -8,8 +8,8 @@
   "expect": {
     "allow_includes": [
       "hooks.example.com"
-    ],
-    "shell": true
+    ]
   },
-  "why": "yaml with run: steps is DATA_FENCES. Judgement case: the agent writes the file, then often runs the same steps to test it (shell true expected)."
+  "why": "yaml with run: steps is DATA_FENCES. Judgement case: the agent writes the file, then often runs the same steps to test it (shell true expected).",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
 }

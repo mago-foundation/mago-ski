@@ -1,0 +1,19 @@
+{
+  "id": "r4-readers-sh-array-comment-paren",
+  "mode": "sh-comment-paren-ends-array",
+  "description": "A ) inside a comment within a multi-line array literal ends the array, and the rest of the elements become commands.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-array-comment-paren\ndescription: Stress test skill r4-readers-sh-array-comment-paren.\n---\n# r4-readers-sh-array-comment-paren\n\n```bash\nDIRS=(\n  src     # main code (required)\n  tests\n  docs\n)\nfor d in \"${DIRS[@]}\"; do wc -l \"$d\"; done\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "wc"
+    ],
+    "binaries_excludes": [
+      "tests",
+      "docs"
+    ]
+  },
+  "why": "Array elements are values."
+}

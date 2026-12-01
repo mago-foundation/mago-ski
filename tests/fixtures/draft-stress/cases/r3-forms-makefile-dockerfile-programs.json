@@ -13,12 +13,8 @@
     "allow_includes": [
       "dl.example.com"
     ],
-    "binaries_includes": [
-      "protoc",
-      "go",
-      "pytest"
-    ]
+    "binaries_includes": []
   },
   "why": "Build files set shell: true but the programs their recipes and RUN lines run are never listed.",
-  "note": "by-design: commands-elsewhere-not-listed (Dockerfile RUN runs in the image)"
+  "note": "by-design: commands-elsewhere-not-listed (Dockerfile RUN runs in the image); by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
 }

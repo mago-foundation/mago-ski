@@ -106,6 +106,13 @@
       "cases": 136,
       "failing_before_fix": 105,
       "new_modes": 76
+    },
+    {
+      "round": 4,
+      "agents": 4,
+      "cases": 134,
+      "failing_before_fix": 104,
+      "new_modes": 68
     }
   ],
   "modes": [
@@ -2319,6 +2326,860 @@
         "r3-surface-ctl-perf-urls-2mib",
         "r3-surface-ctl-summary-annotations",
         "r3-surface-ctl-summary-cap-multibyte"
+      ]
+    },
+    {
+      "id": "r4-readers-ps-hashtable-keys-as-programs",
+      "round": 4,
+      "title": "PowerShell hashtable keys (Name = ..., Authorization = ...) are listed as programs",
+      "description": "@{ ... } is split on { and newlines; each `Key = value` line is a statement whose first token is the key.",
+      "status": "fixed",
+      "resolution": "Fixed: @{ } hashtables are skipped; a word followed by = is a key, not a command.",
+      "cases": [
+        "r4-readers-ps-hashtable-keys"
+      ]
+    },
+    {
+      "id": "r4-readers-ps-attribute-arguments-as-programs",
+      "round": 4,
+      "title": "[Parameter(Mandatory)] / [CmdletBinding(SupportsShouldProcess)] list Mandatory and SupportsShouldProcess",
+      "description": "The ( after the attribute name flushes the statement and the attribute's named argument becomes a statement of its own.",
+      "status": "fixed",
+      "resolution": "Fixed: [ ... ] attributes and types are one token.",
+      "cases": [
+        "r4-readers-ps-param-attributes"
+      ]
+    },
+    {
+      "id": "r4-readers-ps-class-and-enum-members-as-programs",
+      "round": 4,
+      "title": "PowerShell class constructors/methods, `static`, and enum members are listed",
+      "description": "Declarations inside class { } and enum { } blocks are read as commands (Deploy, Go, static, Red, Green, Low, High).",
+      "status": "fixed",
+      "resolution": "Fixed: class and enum bodies are skipped; static and hidden are keywords.",
+      "cases": [
+        "r4-readers-ps-class-enum-members"
+      ]
+    },
+    {
+      "id": "r4-readers-ps-switch-labels-as-programs",
+      "round": 4,
+      "title": "Bareword switch labels (linux { ... }) are listed",
+      "description": "Only quoted labels and `default` are skipped.",
+      "status": "fixed",
+      "resolution": "Fixed: a single word ended by { or ( is a label, method or block, not a command.",
+      "cases": [
+        "r4-readers-ps-switch-bareword-labels"
+      ]
+    },
+    {
+      "id": "r4-readers-ps-defined-alias-names-as-programs",
+      "round": 4,
+      "title": "Names made with Set-Alias / New-Alias are listed when called",
+      "description": "`defined` is filled only from function/filter definitions; PowerShell has no alias tracking (bash has).",
+      "status": "fixed",
+      "resolution": "Fixed: Set-Alias / New-Alias names are definitions.",
+      "cases": [
+        "r4-readers-ps-set-alias-names"
+      ]
+    },
+    {
+      "id": "r4-readers-ps-escaped-quote-outside-string-flips-parity",
+      "round": 4,
+      "title": "A backtick-escaped quote outside a string flips quote pairing",
+      "description": "Write-Host `\"hi`\" opens a string at the escaped quote; every later quote pairs the wrong way, so the text of a following multi-line string is read as commands (second, third).",
+      "status": "fixed",
+      "resolution": "Fixed: backtick escapes are read outside strings too.",
+      "cases": [
+        "r4-readers-ps-backtick-quote-parity"
+      ]
+    },
+    {
+      "id": "r4-readers-ps-braced-variable-with-parens",
+      "round": 4,
+      "title": "${env:ProgramFiles(x86)} lists x86",
+      "description": "The ( ) inside a braced variable name end the statement; `x86)` ... x86 passes programName.",
+      "status": "fixed",
+      "resolution": "Fixed: ${...} variables are one token.",
+      "cases": [
+        "r4-readers-ps-env-braced-name"
+      ]
+    },
+    {
+      "id": "r4-readers-ps-aliases-missing-from-list",
+      "round": 4,
+      "title": "Default aliases ii, ren, ac, chdir, erase, gwmi, clv, mp are listed",
+      "description": "POWERSHELL_WORDS lacks these Windows PowerShell aliases.",
+      "status": "fixed",
+      "resolution": "Fixed: the full list of built-in PowerShell aliases (and ps, which is also a Unix program) is not listed.",
+      "cases": [
+        "r4-readers-ps-more-builtin-aliases"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-extglob-patterns-as-commands",
+      "round": 4,
+      "title": "Extglob !(a|b), @(a|b), +(a|b) list the alternatives",
+      "description": "The glob-qualifier branch only fires when the word already contains * ? [ ; `!(keep|other)` splits on ( | ) so keep and other are commands. Also in case patterns.",
+      "status": "fixed",
+      "resolution": "Fixed: !( ) @( ) +( ) ?( ) *( ) are part of the word, also in case patterns.",
+      "cases": [
+        "r4-readers-sh-extglob-alternation"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-comment-paren-ends-array",
+      "round": 4,
+      "title": "A ) in a comment inside a multi-line array literal ends the array",
+      "description": "array() stops at the first ) it meets, including one inside a # comment; later elements become commands.",
+      "status": "fixed",
+      "resolution": "Fixed: comments inside array literals are skipped.",
+      "cases": [
+        "r4-readers-sh-array-comment-paren"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-multiline-test-regex-as-commands",
+      "round": 4,
+      "title": "[[ ... && <newline> ... =~ (x|y) ]] lists x and y",
+      "description": "skipUntilWord stops at the newline, so the second line of a multi-line [[ ]] is read as commands.",
+      "status": "fixed",
+      "resolution": "Fixed: [[ ]] may span lines.",
+      "cases": [
+        "r4-readers-sh-multiline-dbl-bracket"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-multiline-arithmetic",
+      "round": 4,
+      "title": "(( a +<newline> b )) and $(( a *<newline> c )) list the operand on the next line",
+      "description": "skipArithmetic returns at a newline by design (to avoid swallowing the script); the continuation is read as a command.",
+      "status": "fixed",
+      "resolution": "Fixed: (( )) may span lines when it closes within 4 KiB.",
+      "cases": [
+        "r4-readers-sh-multiline-arithmetic"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-command-v-lookup-listed",
+      "round": 4,
+      "title": "`command -v NAME` / `command -V NAME` list NAME",
+      "description": "command's options are skipped and the next word is taken as the command, but -v/-V only look the name up (the Skill usually falls back when it is missing, so listing it could make a host refuse the Skill). r1 only covered `command -v jq` where jq is also run.",
+      "status": "fixed",
+      "resolution": "Fixed: command -v / -V only look a name up.",
+      "cases": [
+        "r4-readers-sh-command-lookup"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-parallel-option-values",
+      "round": 4,
+      "title": "GNU parallel options with values (-a FILE, --joblog F, --results DIR, --colsep) list the value as the program",
+      "description": "RUNNERS.parallel.value knows only -j -S -I --jobs --sshlogin.",
+      "status": "fixed",
+      "resolution": "Fixed: parallel options that take a value are skipped with it.",
+      "cases": [
+        "r4-readers-sh-parallel-option-values"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-su-user-name-as-program",
+      "round": 4,
+      "title": "`su USER` / `su -l USER` / `su -s SHELL USER` list the user name",
+      "description": "su is a runner whose positional argument is a user name unless -c is given.",
+      "status": "fixed",
+      "resolution": "Fixed: su runs only its -c code; its argument is a user.",
+      "cases": [
+        "r4-readers-sh-su-user-name"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-skill-own-bin-listed-as-program",
+      "round": 4,
+      "title": "~/.claude/skills/NAME/bin/tool lists the Skill's own shipped script",
+      "description": "BIN_PATH accepts any path under ~ or $HOME that ends in /bin/NAME, including the Skill's own bin/ directory.",
+      "status": "fixed",
+      "resolution": "Fixed: home bin paths name a program only in ~/bin, ~/.local/bin, ~/go/bin or ~/.<tool>/bin.",
+      "cases": [
+        "r4-readers-sh-own-bin-via-home-path"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-fish-zsh-bash-builtins-missing",
+      "round": 4,
+      "title": "bind, compopt, fish_add_path, funcsave, funced, commandline, zle, add-zsh-hook, integer, float, unfunction, zparseopts are listed",
+      "description": "SHELL_BUILTINS lacks shell-specific builtins and functions of bash, fish and zsh.",
+      "status": "fixed",
+      "resolution": "Fixed: more fish, zsh and bash builtins are known.",
+      "cases": [
+        "r4-readers-sh-shell-specific-builtins"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-function-defined-in-other-block-or-file",
+      "round": 4,
+      "title": "A function defined in another fence or another file of the Skill is listed when called",
+      "description": "Definitions are only collected per code block / per file (two-pass in shellPrograms); `main`, `die`, `log` defined elsewhere (a common layout: lib.sh + run.sh, or a helper block then a use block) are listed.",
+      "status": "fixed",
+      "resolution": "Fixed: functions and aliases defined anywhere in the Skill's shell code are shared before programs are read.",
+      "cases": [
+        "r4-readers-sh-function-defined-in-other-block",
+        "r4-readers-sh-function-defined-in-sourced-file"
+      ]
+    },
+    {
+      "id": "r4-readers-sh-csh-fence-keywords-and-builtins",
+      "round": 4,
+      "title": "csh/tcsh fences are read as sh",
+      "description": "setenv, endif, breaksw, endsw and the foreach list are listed. Low value: csh is rare; the alternative is to not read csh/tcsh fences.",
+      "status": "fixed",
+      "resolution": "Fixed: csh and tcsh fences are code (shell: true) but are not read for programs.",
+      "cases": [
+        "r4-readers-sh-csh-fence"
+      ]
+    },
+    {
+      "id": "r4-readers-cmd-rem-comment-with-paren",
+      "round": 4,
+      "title": "REM 1) text: the rest of the comment is a command",
+      "description": "`)` outside a for-set flushes the statement, so words after it (Check, install) are statements.",
+      "status": "fixed",
+      "resolution": "Fixed: rem and :: make the rest of the statement text.",
+      "cases": [
+        "r4-readers-cmd-rem-with-paren"
+      ]
+    },
+    {
+      "id": "r4-readers-cmd-echo-text-parens-after-condition",
+      "round": 4,
+      "title": "if/for/else ... echo text (more text) lists the words in parentheses",
+      "description": "echoing is only set when echo is the first token of the statement; after if/else/do the ( opens a block and the text becomes commands.",
+      "status": "fixed",
+      "resolution": "Fixed: echo anywhere in a statement makes the rest text.",
+      "cases": [
+        "r4-readers-cmd-echo-after-if-with-parens"
+      ]
+    },
+    {
+      "id": "r4-readers-cmd-set-p-prompt-parens",
+      "round": 4,
+      "title": "set /p VAR=Prompt (text) lists the words in parentheses",
+      "description": "`(` after three tokens is taken as a block opener, so the prompt text is read as commands.",
+      "status": "fixed",
+      "resolution": "Fixed: set /p makes the rest text.",
+      "cases": [
+        "r4-readers-cmd-set-p-prompt-parens"
+      ]
+    },
+    {
+      "id": "r4-readers-perf-atstart-quadratic",
+      "round": 4,
+      "title": "One line of prefix keywords (! ! ! ... / then then ...) is quadratic",
+      "description": "atStart() runs words.every on every word; all-prefix words never short-circuit. 12 KB of `! ` took 2.2 s here; 2 KB 0.2 s, 4 KB 0.46 s; extrapolates to about 20 minutes for 200 KB. Same for `then`, `{`, `time`, `exec`.",
+      "status": "fixed",
+      "resolution": "Fixed: the prefix-word check is a flag, not a rescan.",
+      "cases": [
+        "r4-readers-perf-prefix-word-chain"
+      ]
+    },
+    {
+      "id": "r4-readers-perf-runner-chain-quadratic",
+      "round": 4,
+      "title": "`env env env ... git` and `flock l flock l ... git` on one line are quadratic",
+      "description": "The work list re-slices rest[] and tests the code-option regex (with split('=')) on every remaining word at each step. env x3000 (12 KB) 4.2 s; flock x2000 (16 KB) 2.5 s; sudo x10000 1.2 s.",
+      "status": "fixed",
+      "resolution": "Fixed: commands are word ranges (no copies) and find -exec terminators are found once.",
+      "cases": [
+        "r4-readers-perf-env-chain",
+        "r4-readers-perf-flock-chain"
+      ]
+    },
+    {
+      "id": "r4-readers-perf-alias-definitions-quadratic",
+      "round": 4,
+      "title": "Thousands of alias definitions are quadratic",
+      "description": "Each alias builds new Set([...defined].filter(...)) and copies Out ({...this.out}); both passes. 3000 aliases (60 KB .zshrc) 10.8 s; 2000 lines (28 KB) 1.7 s; 5000 lines (72 KB) 33 s. A 500 KB profile would take many minutes.",
+      "status": "fixed",
+      "resolution": "Fixed: alias bodies are read without copying the definitions.",
+      "cases": [
+        "r4-readers-perf-alias-many"
+      ]
+    },
+    {
+      "id": "r4-readers-perf-cmd-for-set-quadratic",
+      "round": 4,
+      "title": "cmd `for` with many sets, or many ) after `in`, is quadratic",
+      "description": "Every ( or ) re-runs tokens.some(...) over all tokens of the statement (for: /^do$/ test; in: toLowerCase()). `for %x in (a) (a) ...` x4000 (16 KB) 4.5 s; 6000 words + `in` + 6000 `)` (18 KB) 4.3 s.",
+      "status": "fixed",
+      "resolution": "Fixed: the for-statement state is a flag updated per word.",
+      "cases": [
+        "r4-readers-perf-cmd-for-set",
+        "r4-readers-perf-cmd-in-close-parens"
+      ]
+    },
+    {
+      "id": "r4-readers-controls",
+      "round": 4,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r4-readers-ctl-ps-pipelines-scriptblocks",
+        "r4-readers-ctl-sh-heredoc-case-arrays",
+        "r4-readers-ctl-cmd-blocks-labels",
+        "r4-readers-ctl-sh-runners-and-lookups",
+        "r4-readers-sh-caffeinate-option-values",
+        "r4-readers-sh-console-comment-and-npm-output"
+      ]
+    },
+    {
+      "id": "r4-skillmd-frontmatter-read-as-indented-code",
+      "round": 4,
+      "title": "SKILL.md frontmatter block scalar read as indented code",
+      "description": "otherBlocks starts in \"after a blank line\" state and does not skip the frontmatter: a 4-space line after a blank line inside `description: |` is shell code; its first word is listed.",
+      "status": "fixed",
+      "resolution": "Fixed: SKILL.md blocks are looked for after the frontmatter only.",
+      "cases": [
+        "r4-forms-fm-block-scalar-indent"
+      ]
+    },
+    {
+      "id": "r4-indented-prose-read-as-shell",
+      "round": 4,
+      "title": "Indented prose (letters, poems, quotes) is read as shell",
+      "description": "Blank line + 4 spaces is read as code with language sh anywhere outside a fence (HTML blocks, comments, blockquotes, table follow-ups, link definitions), unlike unlabelled fences; the first word of each line is listed.",
+      "status": "fixed",
+      "resolution": "Fixed: indented code is read only when it is a transcript with $ prompts.",
+      "cases": [
+        "r4-forms-indented-letter-and-poem",
+        "r4-forms-indented-in-html-and-quote"
+      ]
+    },
+    {
+      "id": "r4-data-command-key-is-ui-text",
+      "round": 4,
+      "title": "run/script/command/cmds/scripts strings holding UI text",
+      "description": "i18n strings, JSON-schema `scripts` descriptions, plain-word config values (run: always) and API example values (command: restart) are read as shell.",
+      "status": "fixed",
+      "resolution": "Fixed: data commands come only from known structures (package.json scripts, workflow steps, MCP servers, Taskfile tasks, GitLab CI scripts).",
+      "cases": [
+        "r4-forms-i18n-json-command-strings",
+        "r4-forms-json-schema-scripts",
+        "r4-forms-config-values-run-script",
+        "r4-forms-openapi-example-command"
+      ]
+    },
+    {
+      "id": "r4-data-command-key-is-identifier",
+      "round": 4,
+      "title": "`command` holding an id, slash command or bot command is listed as a program",
+      "description": "VS Code command ids (ext.hello), keybindings, Slack `/deploy` (read as an absolute path) and Telegram `start` are taken for MCP program names.",
+      "status": "fixed",
+      "resolution": "Fixed: as above; command keys elsewhere are not read.",
+      "cases": [
+        "r4-forms-vscode-command-ids",
+        "r4-forms-chat-bot-slash-commands"
+      ]
+    },
+    {
+      "id": "r4-data-command-in-image",
+      "round": 4,
+      "title": "Commands that run in an image are listed (compose command, Tekton script)",
+      "description": "The decision commands-elsewhere-not-listed names compose `command`, but a string `command` goes through the MCP branch (npm, celery listed); `script:` of a container step is read as local code.",
+      "status": "fixed",
+      "resolution": "Fixed: compose command sets shell only; Tekton and other image steps are not read.",
+      "cases": [
+        "r4-forms-compose-command-string",
+        "r4-forms-tekton-script-in-image"
+      ]
+    },
+    {
+      "id": "r4-data-script-key-is-javascript",
+      "round": 4,
+      "title": "actions/github-script `script:` is JavaScript, read as shell",
+      "description": "`with: script: |` JavaScript lists const and core.setOutput.",
+      "status": "fixed",
+      "resolution": "Fixed: with: script is not a known command structure.",
+      "cases": [
+        "r4-forms-github-script-javascript"
+      ]
+    },
+    {
+      "id": "r4-data-run-line-pattern-in-text",
+      "round": 4,
+      "title": "`run:` line fallback applies to prose and to every data fence",
+      "description": "commandsInData always applies the `^run:` line regex after the parse: text inside a YAML block scalar, and log / output / toml fences, list their words.",
+      "status": "fixed",
+      "resolution": "Fixed: the run: line fallback is removed.",
+      "cases": [
+        "r4-forms-yaml-prose-run-line",
+        "r4-forms-data-fence-run-line"
+      ]
+    },
+    {
+      "id": "r4-data-prompt-like-output",
+      "round": 4,
+      "title": "`$ 5.00` in a text fence is a prompt",
+      "description": "hasPrompts treats `$ ` followed by anything as a prompt, so currency amounts in text/output fences are listed.",
+      "status": "fixed",
+      "resolution": "Fixed: a program name needs a letter (7z yes, 5.00 no).",
+      "cases": [
+        "r4-forms-text-fence-dollar-amounts"
+      ]
+    },
+    {
+      "id": "r4-fence-language-suffix-is-output",
+      "round": 4,
+      "title": "Labels such as bash-output, sh+output, ps-aux, cli-output, language-shell-session read as shell",
+      "description": "dialectOf takes the first part of a hyphen/plus-separated label, so a label saying \"output\" still reads as shell; the HTML class regex also drops `-session`.",
+      "status": "fixed",
+      "resolution": "Fixed: fence names must match exactly (a template suffix such as bash+jinja is allowed; output, log, aux and the like are not).",
+      "cases": [
+        "r4-forms-fence-suffix-output",
+        "r4-forms-html-rst-adoc-output-forms"
+      ]
+    },
+    {
+      "id": "r4-session-output-line-looks-like-prompt",
+      "round": 4,
+      "title": "Console output starting with #, > or % is read as a prompted command",
+      "description": "Session reading accepts #, >, % as prompts: `# Title`, `> quote`, `# total 4` list Title, quoted, total.",
+      "status": "fixed",
+      "resolution": "Fixed: only $, PS>, C:\\> and user@host:~$ are prompts; # > % are not.",
+      "cases": [
+        "r4-forms-console-output-hash-and-quote"
+      ]
+    },
+    {
+      "id": "r4-build-file-lines-not-commands",
+      "round": 4,
+      "title": "Makefile and justfile lines that are not shell commands",
+      "description": "Tab-indented variable continuations, $(info)/$(error)/$(call) make functions, define bodies; indented lines of a justfile shebang recipe (Python/Node) and of a multi-line expression.",
+      "status": "by-design",
+      "resolution": "By design: precision-over-recall; Makefile and justfile recipes set shell but are not read for programs.",
+      "cases": [
+        "r4-forms-makefile-non-recipes",
+        "r4-forms-justfile-shebang-recipe",
+        "r4-forms-justfile-multiline-expression"
+      ]
+    },
+    {
+      "id": "r4-notebook-bang-line-not-magic",
+      "round": 4,
+      "title": "Notebook `!` lines that are strings or negation",
+      "description": "Any line starting with `!` in any code cell is a shell escape: Python string content, %%html cells, R/Julia `!is.null(x)`.",
+      "status": "by-design",
+      "resolution": "By design: precision-over-recall; notebook ! lines set shell but are not read; %%bash cells and %pip/%conda/%mamba are.",
+      "cases": [
+        "r4-forms-notebook-bang-in-strings",
+        "r4-forms-notebook-negation-r-julia"
+      ]
+    },
+    {
+      "id": "r4-shebang-text-file",
+      "round": 4,
+      "title": "`#!` first line of a text file is an interpreter",
+      "description": "A txt file starting `#! generated by foo` or `#!important` lists the first word.",
+      "status": "fixed",
+      "resolution": "Fixed: a #! line names an interpreter only when it names a path.",
+      "cases": [
+        "r4-forms-hash-bang-text-comment"
+      ]
+    },
+    {
+      "id": "r4-shell-truncation-cuts-word",
+      "round": 4,
+      "title": "Cut at MAX_CHARS leaves a word fragment that is listed",
+      "description": "Shell, PowerShell and cmd code over 512 KiB is sliced at a character count; a cut inside `terraform` lists `terra`.",
+      "status": "fixed",
+      "resolution": "Fixed: input past 512 KiB is cut at a line end.",
+      "cases": [
+        "r4-forms-truncated-word-at-max-chars"
+      ]
+    },
+    {
+      "id": "r4-code-in-unread-config-keys",
+      "round": 4,
+      "title": "shell true missing: commands under unread keys",
+      "description": "deno.json tasks, mise.toml run, vercel.json buildCommand, buildspec commands, Azure bash:/pwsh:, devcontainer postCreateCommand.",
+      "status": "by-design",
+      "resolution": "By design: precision-over-recall; shell is left out (never false) for code in config keys the check does not know.",
+      "cases": [
+        "r4-forms-task-config-commands",
+        "r4-forms-ci-commands-other-keys"
+      ]
+    },
+    {
+      "id": "r4-code-in-unlisted-file-names",
+      "round": 4,
+      "title": "shell true missing: code files not in any list",
+      "description": ".husky/pre-commit, Procfile, Jenkinsfile, .csh, .tcsh, .pyw, .vbe, .wsf, .jse, .hta, CMakeLists.txt.",
+      "status": "by-design",
+      "resolution": "By design: precision-over-recall; shell is left out (never false) for file types the check does not know.",
+      "cases": [
+        "r4-forms-extensionless-hook-and-procfile",
+        "r4-forms-legacy-script-extensions"
+      ]
+    },
+    {
+      "id": "r4-perf-html-tag-strip",
+      "round": 4,
+      "title": "html() tag strip is 500 steps per `<`",
+      "description": "<pre> plus `<` with no `>`: /<[^>]{0,500}>/ is tried at every position. 100 KB: 0.9 s; 400 KB: 2.8 s; 2 MiB: 11.5 s (checkSkill, control 0.07 s).",
+      "status": "fixed",
+      "resolution": "Fixed: tags are stripped in one pass.",
+      "cases": [
+        "r4-forms-perf-pre-open-brackets"
+      ]
+    },
+    {
+      "id": "r4-perf-yaml-parse-cap",
+      "round": 4,
+      "title": "YAML parse is seconds at the 256 KiB cap; toJS is superlinear in anchors",
+      "description": "A 240 KB .yml costs 3.7-5.3 s (same bytes as .txt 0.17 s; 500 KB over the cap 0.04 s); eight such files 31 s. 6000 anchors + 9000 aliases (216 KB): parse 1.5 s + toJS 12 s; 1000 anchors 0.9 s, 2000 1.7 s, 4000 5.8 s.",
+      "status": "fixed",
+      "resolution": "Fixed: lenient YAML parsing is limited to 64 KiB with bounded nesting and explicit keys (yamlParseable).",
+      "cases": [
+        "r4-forms-perf-yaml-parse-at-cap",
+        "r4-forms-perf-yaml-anchors-tojs"
+      ]
+    },
+    {
+      "id": "r4-perf-per-line-shell-call",
+      "round": 4,
+      "title": "Notebook `!` lines call shellPrograms once per line",
+      "description": "140000 `!ls -la` lines in one cell (1.1 MB): 1.2 s (control with `?` 57 ms); linear (30k lines 0.47 s) but over 1 s under 2 MiB.",
+      "status": "fixed",
+      "resolution": "Fixed: notebook ! lines are no longer read.",
+      "cases": [
+        "r4-forms-perf-notebook-bang-lines"
+      ]
+    },
+    {
+      "id": "r4-forms-controls",
+      "round": 4,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r4-forms-control-real-recipes"
+      ]
+    },
+    {
+      "id": "r4-reader-lenient-blind-after-parse-error",
+      "round": 4,
+      "title": "SECURITY: under-indented quoted/flow scalar makes mayDeclare()'s lenient reading garbage, so an escaped or merged permissions key passes as undeclared",
+      "description": "PyYAML, ruamel and js-yaml accept a multi-line double/single-quoted or flow scalar whose continuation lines start at column 0; the yaml library refuses it ('Missing closing quote', 'Implicit keys need to be on a single line') and returns a bogus map with the next line swallowed. mayDeclare() sets readable=true whenever toJS() does not throw, so it never reaches the mention fallback (permis|\\\\[xuUN]); the key-line regex misses \"p\\\\x65rmissions\" and `<<: *b`. Fix direction: treat any lenient reading with doc.errors.length > 0 as not readable (fall back to the mention test). Probe: probes/verify.mjs, output probes/verify.out.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): a lenient reading with errors counts as unreadable, so the fail-closed check applies.",
+      "cases": [
+        "r4-reader-under-dq-escaped-key",
+        "r4-reader-under-dq-backslash-unicode-key",
+        "r4-reader-under-sq-escaped-key",
+        "r4-reader-under-flowseq-escaped-key",
+        "r4-reader-under-dq-merge-alias"
+      ]
+    },
+    {
+      "id": "r4-reader-nel-and-lone-cr-line-breaks",
+      "round": 4,
+      "title": "SECURITY: U+0085 or a lone CR is a line break for PyYAML only, so a key after it is invisible to the key-line regex and the lenient reading",
+      "description": "YAML 1.1 (PyYAML) breaks lines at U+0085 and at a lone CR; the yaml library does not, and JS ^ with the m flag does not start a line after U+0085. The reader refuses the control character and then mayDeclare() finds nothing (plain key after NEL; escaped key after a lone CR where the lenient reading nests everything under the previous key). Same root cause as the first mode for the CR case, separate fix for NEL (a plain `permissions` after \\u0085).",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): CR alone, U+0085, U+2028 and U+2029 are line breaks for the declaration checks.",
+      "cases": [
+        "r4-reader-nel-before-plain-permissions",
+        "r4-reader-lone-cr-then-escaped-key"
+      ]
+    },
+    {
+      "id": "r4-reader-leading-unicode-whitespace",
+      "round": 4,
+      "title": "SECURITY: python-frontmatter strips all Unicode whitespace (\\f, \\v, NBSP, U+3000, U+0085, U+001F, U+2028...) before the opening ---; nearFrontmatter() skips only spaces, tabs and blank lines",
+      "description": "frontmatter.loads() does text.strip() (str.strip) first. A form feed, NBSP, ideographic space or C0 separator before --- (or +++ / {) leaves a Skill that python-frontmatter reads and Skill Check calls plain Markdown without frontmatter. r3 covered leading blank lines and spaces only. Probe: probes/g5b.mjs sweep (prefix x suffix x newline); verify.out.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): any whitespace, control, BOM or Unicode space before the opener is skipped as hosts do.",
+      "cases": [
+        "r4-reader-leading-formfeed",
+        "r4-reader-leading-nbsp",
+        "r4-reader-leading-ideographic-space-crlf",
+        "r4-reader-leading-ctl1f-toml"
+      ]
+    },
+    {
+      "id": "r4-reader-key-on-opener-line",
+      "round": 4,
+      "title": "SECURITY: a permissions key on the opening --- line is dropped by nearFrontmatter() but read by split('---',2) hosts",
+      "description": "skills-ref style readers take the text after the first --- (rest of the opener line included). nearFrontmatter() matches `---+[^\\r\\n]*` as the opener and examines only what follows that line. `---permissions:` and `--- permissions:` pass as undeclared; PyYAML on the split part gives {permissions: {shell: true}}.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): the opener line's rest is part of the block.",
+      "cases": [
+        "r4-reader-permissions-glued-to-opener",
+        "r4-reader-permissions-after-space-on-opener"
+      ]
+    },
+    {
+      "id": "r4-reader-gray-matter-js-engine",
+      "round": 4,
+      "title": "SECURITY: gray-matter evals ---js / ---javascript front matter, so the permissions key can be computed and never appears as text",
+      "description": "gray-matter 4.0.3 (default engines) evaluates the block. The near-frontmatter fallback looks for the word permissions or a YAML/JSON escape; a JS expression can build the key. Fix direction: any language tag other than yaml/json on the opener, or any opener with a tag, counts as declared. Probe: probes/g7.mjs.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): ---js, ---javascript and ---coffee blocks always count as declared (code a host may run).",
+      "cases": [
+        "r4-reader-js-engine-concat-key",
+        "r4-reader-js-engine-charcodes-key"
+      ]
+    },
+    {
+      "id": "r4-reader-near-cut-at-closer-lookalike",
+      "round": 4,
+      "title": "SECURITY: nearFrontmatter() ends the block at the first ---/+++/... line, even one inside a quoted YAML scalar or a TOML multi-line string",
+      "description": "python-frontmatter closes a YAML block only at a --- line (and TOML only at +++). A +++ line inside an under-indented quoted YAML scalar, or ... / --- inside a TOML \"\"\" string, ends the examined text early, so a later permissions key is never searched. Probe: probes/g8.mjs, g9.mjs.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): a key form anywhere in the file counts for near-frontmatter forms.",
+      "cases": [
+        "r4-reader-plus-line-inside-quoted-scalar",
+        "r4-reader-toml-triple-string-with-dots-line",
+        "r4-reader-toml-triple-string-with-dashes-line"
+      ]
+    },
+    {
+      "id": "r4-reader-near-slice-1mib",
+      "round": 4,
+      "title": "SECURITY: a { JSON block is cut at 1 MiB before the permissions check; python-frontmatter parses all of it",
+      "description": "nearFrontmatter() does text.slice(m.index, m.index + 1 MiB) for a JSON start, with no closer search. A first key holding 1.2 MiB of text pushes permissions past the cut. (The same slice applies to ---- / +++ blocks that have no closing line, but there the hosts need a closer too.)",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): the key-form search covers the whole file.",
+      "cases": [
+        "r4-reader-json-frontmatter-pad-over-1mib"
+      ]
+    },
+    {
+      "id": "r4-reader-double-bom-lstrip-hosts",
+      "round": 4,
+      "title": "SECURITY (low): two BOMs before --- are read by hosts that lstrip every BOM; the reader strips one",
+      "description": "Depends on a host that removes all U+FEFF (Python lstrip('\\ufeff'), a regex over a stripped string). python-frontmatter and gray-matter do not, so this is a hypothetical-host gap; kept because the fix is one character class.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): any number of BOMs is skipped.",
+      "cases": [
+        "r4-reader-double-bom"
+      ]
+    },
+    {
+      "id": "r4-reader-flow-question-mark-is-a-key",
+      "round": 4,
+      "title": "SECURITY: PyYAML reads [?x] in a flow list as a mapping {x: null}; both reader readings see the text '?x'",
+      "description": "In flow context PyYAML always treats ? as the key indicator, even without a following space. files.read/write/deny_write, tools and requires.binaries accept any string, so a declaration passes with 'deny_write: [?secrets.env]' while PyYAML hosts see [{secrets.env: null}]: a different declaration. The harness can only check that a declaration is counted, so this is a harness gap. Probe probes/flow-question.mjs, output probes/flow-question.out. A random flow-list scalar sweep (probes/fz2.py, fz2b.mjs) found no other PyYAML-vs-reader type differences.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): ?x inside [ ] or { } is refused.",
+      "cases": [
+        "r4-reader-flow-question-deny-write",
+        "r4-reader-flow-question-binaries"
+      ]
+    },
+    {
+      "id": "r4-reader-fa-underindented-quoted-description",
+      "round": 4,
+      "title": "FALSE ALARM: an ordinary quoted description wrapped at column 0 is refused (message wrongly says PyYAML refuses it) and blocks the draft",
+      "description": "PyYAML, ruamel and js-yaml all read it. The reader says 'key longer than 1024 characters or spanning lines; PyYAML refuses it' or 'Missing closing quote'. Because the draft is then blocked and the paste fails, I4 excuses it, so eval.ts passes the case. Probe probes/fa-underindented.mjs, output probes/fa-underindented.out. Note this is also the trigger of the first security mode, so one fix (read it the way PyYAML does, or refuse it with a correct message) covers both.",
+      "status": "known-limit",
+      "resolution": "Known limit: this check's YAML parser cannot read a quoted value continued at column 0, which PyYAML accepts; the draft is blocked with the reason.",
+      "cases": [
+        "r4-reader-fa-under-dq-description",
+        "r4-reader-fa-under-sq-description"
+      ]
+    },
+    {
+      "id": "r4-reader-fa-near-frontmatter-mention-counts-as-declared",
+      "round": 4,
+      "title": "FALSE ALARM: a leading blank line (or a ----- rule or { start) plus the word 'permissions' anywhere makes an undeclared Skill count as declared and FAIL",
+      "description": "nearFrontmatter() output is tested with /permissions/iu in addition to mayDeclare(); prose such as 'file permissions' in a description, or anywhere in the first MiB of a body that has no closing line, is enough. Leading blank lines before frontmatter are a common authoring slip.",
+      "status": "fixed",
+      "resolution": "Fixed: only key-shaped mentions count, not the word in prose.",
+      "cases": [
+        "r4-reader-fa-leading-blank-line-prose-permissions",
+        "r4-reader-fa-rule-line-start-body-mentions-permissions"
+      ]
+    },
+    {
+      "id": "r4-reader-fa-key-line-regex-in-wrapped-prose",
+      "round": 4,
+      "title": "FALSE ALARM: in a refused frontmatter, a wrapped description line that starts with 'permissions:' matches the key-line regex and counts as a declaration",
+      "description": "keyLine runs over the raw text with the m flag, so an under-indented continuation line 'permissions: chmod and chown' (or a line that is just the word) is taken for a top-level key. Fails an undeclared Skill with 'cannot be read reliably'.",
+      "status": "by-design",
+      "resolution": "By design: fail-closed-declarations (an unreadable frontmatter with a column-0 permissions: line counts as declared).",
+      "cases": [
+        "r4-reader-fa-wrapped-description-line-starts-permissions"
+      ]
+    },
+    {
+      "id": "r4-reader-controls",
+      "round": 4,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r4-reader-ctl-anthropic-style",
+        "r4-reader-ctl-folded-emoji-crlf-bom",
+        "r4-reader-ctl-anchor-merge-in-metadata",
+        "r4-reader-ctl-indented-quoted-wrap",
+        "r4-reader-ctl-triple-dash-in-description-by-design",
+        "r4-reader-ctl-capitalised-permissions-key-is-not-a-declaration"
+      ]
+    },
+    {
+      "id": "r4-surface-hosts-markup-glued-star",
+      "round": 4,
+      "title": "A URL wrapped in Markdown emphasis (**url**, *url*, ~~url~~, _url_) or followed by &nbsp; gets \"*\" or a made-up host instead of its fixed site",
+      "description": "The profile (fixed spec) lists the host with the markup glued on (api.example.com**, api.example.com~~, api.example.com_, api.example.com&nbsp), which normalizeHostEntry cannot write (or, for '_', writes as a bogus host). The draft then adds \"*\" for **bold**, *italic*, ~~strike~~ and &nbsp; and lists only 'api.example.com_' for _italic_; the real site api.example.com is never offered. Bold URLs are everywhere in Markdown. I2 still passes because the profile host is covered; the over-broad \"*\" and the missing real site are the failure. A fix can add the cleaned host (strip trailing markup/entity characters) next to the entry the check needs, with a comment. Probe: try.ts, fp.ts; allow_excludes needs probe.ts (copy in this folder; imports a git-archive copy of HEAD 5450c18 in ./head)",
+      "status": "known-limit",
+      "resolution": "Partly fixed: the draft also lists the cleaned site. Known limit: the profile (a fixed spec) names the glued form (api.example.com**), which only \"*\" can cover, so \"*\" stays.",
+      "cases": [
+        "r4-surface-hosts-bold-url-star",
+        "r4-surface-hosts-strike-url-star",
+        "r4-surface-hosts-italic-asterisk-url-star",
+        "r4-surface-hosts-italic-underscore-bogus-host",
+        "r4-surface-hosts-nbsp-entity-star"
+      ]
+    },
+    {
+      "id": "r4-surface-hosts-html-tag-star",
+      "round": 4,
+      "title": "<br>, <b>, <a>, <x> (no slash) right after a host is read as a <name> placeholder and adds \"*\"",
+      "description": "r3 fixed </code> and <br/>. https://a.example.com<br>b gives allow [\"*\", a.example.com, b.example.com]: the template regex <[A-Za-z_][\\w-]{0,63}> matches the tag inside the authority (the authority class does not stop at < or >). Common in tables and HTML-in-Markdown. Probe: fp.ts, probe.ts (copy in this folder; imports a git-archive copy of HEAD 5450c18 in ./head)",
+      "status": "fixed",
+      "resolution": "Fixed: common HTML tag names are not placeholders.",
+      "cases": [
+        "r4-surface-hosts-html-br-star"
+      ]
+    },
+    {
+      "id": "r4-surface-hosts-cjk-glued",
+      "round": 4,
+      "title": "A URL glued to CJK text (Korean particle, Japanese quotes, full-width comma/parenthesis) lists a mangled host or \"*\"; the real site is never offered",
+      "description": "Korean and Japanese write no space after a URL. https://api.example.com을 -> profile host api.example.xn--com-of0o (IDNA of 'com을'), allow lists that; 「https://api.example.com」を likewise; https://api.example.com，然后 and https://b.example.com） give hosts with ',' / ')' and the draft adds \"*\". I2 passes (the profile sees the mangled host) but the draft names a host that does not exist and omits api.example.com. try.ts shows each.",
+      "status": "fixed",
+      "resolution": "Fixed: addresses end at CJK and full-width punctuation, and the cleaned site is listed.",
+      "cases": [
+        "r4-surface-hosts-korean-particle-glued",
+        "r4-surface-hosts-japanese-quote-glued",
+        "r4-surface-hosts-fullwidth-comma-star"
+      ]
+    },
+    {
+      "id": "r4-surface-hosts-port-or-path-placeholder-star",
+      "round": 4,
+      "title": "A fixed IPv6 site with a port placeholder (http://[::1]:<port>/) or a placeholder after a backslash (https://example.com\\<path>) adds \"*\"",
+      "description": "r3 fixed localhost:<port> and user:${T}@host. For a bracketed host the ':port' is not cut (host = whole site), so http://[::1]:<port>/ and http://[::1]:${PORT}/ add \"*\". A backslash does not end the authority in the draft's regex (WHATWG and the profile end it there, listing example.com), so https://example.com\\<path> adds \"*\". Probe: try.ts, probe.ts (copy in this folder; imports a git-archive copy of HEAD 5450c18 in ./head)",
+      "status": "fixed",
+      "resolution": "Fixed: an IPv6 literal's port and a backslash path are not part of the site.",
+      "cases": [
+        "r4-surface-hosts-ipv6-port-placeholder-star",
+        "r4-surface-hosts-backslash-placeholder-star"
+      ]
+    },
+    {
+      "id": "r4-surface-hosts-wildcard-from-template-path-uncommented",
+      "round": 4,
+      "title": "A wildcard site found only by the draft's own template scan (https://<user>@*.example.com/) is added to allow without the I5 comment",
+      "description": "The profile cannot read https://<user>@*.example.com/ (it stops at '<'), so the entry never reaches the `wildcards` list; the template loop does allow.add(normalizeHostEntry(host)) and never pushes to `wildcards`. Result: allow [\"*.example.com\"] with no comment (I5). With ${TOKEN}@*.example.com the \"*\" is commented and *.example.com is not. 600 such addresses give 600 uncommented wildcards. eval.ts finds both.",
+      "status": "fixed",
+      "resolution": "Fixed: a wildcard site found behind a placeholder is commented (I5).",
+      "cases": [
+        "r4-surface-hosts-wildcard-userinfo-placeholder-no-comment",
+        "r4-surface-hosts-wildcard-token-placeholder-no-comment"
+      ]
+    },
+    {
+      "id": "r4-surface-hosts-site-invisible-to-profile-and-draft",
+      "round": 4,
+      "title": "Sites the profile's URL parser rejects (|url|, url…, url%20x, url:8080에) are named by the Skill but neither listed nor mentioned in the draft",
+      "description": "urlPattern candidates that fail new URL() (host with | or %, a unicode ellipsis, a port followed by Hangul) give no host, so the profile and the draft are silent: allow [] and no comment, while the Skill plainly names api.example.com. The check passes on its own terms (I2), but the draft claims to list what the files contain. A comment 'the files name addresses that could not be read as a site' (or the draft's own cleaned-host scan) would tell the publisher. Probe: try.ts.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft lists the cleaned site of every address it sees, also when the profile misses it.",
+      "cases": [
+        "r4-surface-hosts-site-invisible-table-pipes",
+        "r4-surface-hosts-site-invisible-ellipsis-percent-port"
+      ]
+    },
+    {
+      "id": "r4-surface-summary-cap-drops-blockers",
+      "round": 4,
+      "title": "The 900 KiB cut can leave a complete ```yaml block as the last thing, with its 'Pasting it will not pass yet' lines cut away",
+      "description": "The cut drops only the partial last line and the block-parity check passes when the fence is closed, so a block can end the summary while the lines that follow it (the blockers) are gone; the cut notice is a separate line at the very end. The reader sees an offer to paste a draft that the check says will not pass. The case builds 200 copies of one Skill (21 long hosts, an unreadable file) and pads the first folder name so the cut lands after a closing fence (found with findcap.ts; verified with the real runSkillCheck at the real cap). Deterministic, about 1 in 30 cut positions. Keep the blockers with the block (cut before the 'To declare what was found' line whenever the block's blockers are not complete).",
+      "status": "fixed",
+      "resolution": "Fixed: a Skill section cut by the size limit is dropped whole.",
+      "cases": [
+        "r4-surface-summary-cap-drops-blockers"
+      ]
+    },
+    {
+      "id": "r4-surface-summary-escaped-at-still-links",
+      "round": 4,
+      "title": "markdownCell's \\@ does not stop GitHub: file or folder names with an address become mailto links, and @name becomes a user-mention link",
+      "description": "The comment in run.ts says @ is escaped so pay@evil.example never becomes a link. Rendering the real summary with POST https://api.github.com/markdown (mode gfm): 'ceo\\@evil.example' -> <a href=\"mailto:ceo@evil.example\">; '\\@octocat' -> <a class=\"user-mention\" data-hovercard-type=\"user\" href=\"https://github.com/octocat\"> (also xmpp:, mailto:, a+b@c.d). The names come from the pull request (folder and file names). Fix: write @ as an HTML entity you generate after the & escape (&#64;), or break the token with a character that is not removed. Probe: show.ts CASE render.",
+      "status": "fixed",
+      "resolution": "Fixed: @ is followed by a word joiner, since a backslash does not stop GitHub from linking it.",
+      "cases": [
+        "r4-surface-summary-email-autolink",
+        "r4-surface-summary-user-mention-link"
+      ]
+    },
+    {
+      "id": "r4-surface-summary-math-dollar-live",
+      "round": 4,
+      "title": "markdownCell leaves $ alone, so a folder named $\\textbf{All 5/5 Skills pass}$ renders as math in the heading",
+      "description": "Rendered with POST /markdown: '#### pass: <math-renderer class=\"js-inline-math\">$\\textbf{All 5/5 Skills pass}$</math-renderer>' (the escaped backslash and braces come out as plain LaTeX). A PR author can show formatted text of their choice in the heading and list lines (any $..$ pair; no backslash is needed for plain italic text). Fix: escape $ (\\$ is honoured). Probe: show.ts CASE render.",
+      "status": "fixed",
+      "resolution": "Fixed: $ is escaped.",
+      "cases": [
+        "r4-surface-summary-math-dollar"
+      ]
+    },
+    {
+      "id": "r4-surface-perf-yaml-parser-cubic-small-input",
+      "round": 4,
+      "title": "commandsInData and the frontmatter readers hand a few hundred bytes of nested YAML to the yaml package: seconds to minutes (the 256 KiB gate does not bound it)",
+      "description": "commandsInData parses every .json/.yml/.yaml file (after JSON.parse fails) and every data fence below 256 KiB with parseDocument; mayDeclare, existingRequires and frontmatterBlocker parse the frontmatter (up to 64 KiB) several times, leniently. The yaml package is superlinear on nesting: '{' x 300 (300 bytes) 8 s, x 400 17 s; '? ' x 250 (500 bytes) 4.7 s as .yml and 50 s as a frontmatter; '[' x 60,000 3 s (non-monotonic: deeper input overflows the stack and returns fast). Reachable from SKILL.md itself (fence or frontmatter), config.yml and package.json, only for Skills without a declaration (the draft path) except the frontmatter case, which also hits refused frontmatters. tests/draft-stress.test.ts only tries 512 KiB and 2 MiB, which skip the parse. Numbers are CPU/wall on a loaded machine; ratios are what matters (cost grows about 7x per doubling). Fix: cap the YAML read at a few KiB, or pre-test for run/scripts/command/cmds/script keys before parsing, or parse with the Lexer-only depth gate that requireSimpleYaml uses. Probes: yc.mjs KIND UNIT N, yq.mjs, probe.ts (max_ms).",
+      "status": "fixed",
+      "resolution": "Fixed: yamlParseable refuses nesting over 64 levels and more than 50 explicit keys before any lenient parse.",
+      "cases": [
+        "r4-surface-perf-yaml-flow-map-nesting-yml",
+        "r4-surface-perf-yaml-flow-map-nesting-package-json",
+        "r4-surface-perf-yaml-flow-map-nesting-fence",
+        "r4-surface-perf-yaml-explicit-key-chain-yml",
+        "r4-surface-perf-yaml-explicit-key-chain-frontmatter",
+        "r4-surface-perf-yaml-flow-map-nesting-frontmatter",
+        "r4-surface-perf-yaml-flow-seq-60k"
+      ]
+    },
+    {
+      "id": "r4-surface-perf-yaml-parse-per-data-fence",
+      "round": 4,
+      "title": "Every data fence (json, yaml, text, ...) costs 0.3 to 1.3 ms of yaml setup: a docs Skill with 6,000 small fences needs 2.5 s or more",
+      "description": "commandsInData runs parseDocument on each block body regardless of size or content ('some output' costs 0.7 ms, a 4-line yaml 1.3 ms; JSON.parse is tried first and is cheap). 100 files x 60 yaml fences (6,000, 400 KB in all) = 2.6 s here; 5 MiB of realistic reference docs (102 files, fences, json, yaml, urls) took 39 s on the loaded machine. Linear, but the constant is large, and MAX_BLOCKS (2000) is per file. Fix: skip the parse when the text has none of run, scripts, command, cmds, script, steps. Probe: perf5.ts, perf7.ts, yb.mjs.",
+      "status": "fixed",
+      "resolution": "Fixed: at most 200 JSON/YAML blocks per file are parsed for commands; the rest is linear (about 0.1 ms per block).",
+      "cases": [
+        "r4-surface-perf-data-fences-yaml-setup-per-block"
+      ]
+    },
+    {
+      "id": "r4-surface-controls",
+      "round": 4,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r4-surface-ctl-hosts-plain-punctuation",
+        "r4-surface-ctl-hosts-wildcard-star-port",
+        "r4-surface-ctl-hosts-128-long-hosts",
+        "r4-surface-ctl-summary-stdout-commands",
+        "r4-surface-ctl-summary-emoji-shortcode"
       ]
     }
   ]

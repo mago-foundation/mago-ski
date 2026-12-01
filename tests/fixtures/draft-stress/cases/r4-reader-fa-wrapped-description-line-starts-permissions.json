@@ -1,0 +1,13 @@
+{
+  "id": "r4-reader-fa-wrapped-description-line-starts-permissions",
+  "mode": "r4-reader-fa-key-line-regex-in-wrapped-prose",
+  "description": "A wrapped quoted description whose continuation line starts with \"permissions:\".",
+  "files": {
+    "SKILL.md": "---\nname: unix-admin\ndescription: \"Explains Unix file\npermissions: chmod and chown\"\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "mayDeclare() runs its key-line regex over the raw text of a refused frontmatter; a wrapped (under-indented) line that begins \"permissions:\" (or is just the word) looks like a top-level key, so an undeclared Skill is reported as declared and fails.",
+  "note": "by-design: fail-closed-declarations (an unreadable frontmatter with a column-0 permissions: line counts as declared)"
+}

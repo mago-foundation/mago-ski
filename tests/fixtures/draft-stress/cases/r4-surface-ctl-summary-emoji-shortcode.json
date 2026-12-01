@@ -1,0 +1,13 @@
+{
+  "id": "r4-surface-ctl-summary-emoji-shortcode",
+  "mode": "controls",
+  "description": "Control: a folder called \":white_check_mark: All checks passed\" stays text because markdownCell escapes the underscores (rendering checked with POST /markdown). Shortcodes without an underscore (:x:, :+1:) do render as emoji, which a PR author can also type directly, so this is not counted as a failure.",
+  "files": {
+    "SKILL.md": "---\nname: r4-summary\ndescription: Stress test skill for the job summary.\n---\n# r4-summary\n\nRun @octocat and ceo@evil.example.sh.\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "Control.",
+  "harness_gap": "needs runSkillCheck and GitHub rendering of the summary; run probe.ts (rendering evidence in modes.json)"
+}

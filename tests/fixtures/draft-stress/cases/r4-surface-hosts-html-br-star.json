@@ -1,0 +1,17 @@
+{
+  "id": "r4-surface-hosts-html-br-star",
+  "mode": "r4-surface-hosts-html-tag-star",
+  "description": "https://a.example.com<br>b : <br> (no slash) right after a host is read as a <name> placeholder. r3 fixed <br/> and </code> only.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-html-br-star\ndescription: Stress test skill r4-surface-hosts-html-br-star.\n---\n# r4-surface-hosts-html-br-star\n\nPrimary: https://a.example.com<br>Backup: https://b.example.com<br>\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "A line break tag after a URL in a Markdown table or paragraph is common; both sites are fixed.",
+  "harness_gap": "allow_excludes is checked by probe.ts"
+}

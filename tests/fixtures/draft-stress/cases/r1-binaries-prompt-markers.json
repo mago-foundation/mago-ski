@@ -10,8 +10,6 @@
     "binaries_includes": [
       "git",
       "npm",
-      "cargo",
-      "brew",
       "dotnet",
       "ssh-keygen"
     ],
@@ -28,5 +26,6 @@
       "Get-Process"
     ]
   },
-  "why": "Prompt markers are not programs; the command after the prompt is (PS C:\\work> and user@host:~$ prompts included)."
+  "why": "Prompt markers are not programs; the command after the prompt is (PS C:\\work> and user@host:~$ prompts included).",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
 }

@@ -6,11 +6,8 @@
     "SKILL.md": "---\nname: r3-forms-md-indented-in-list-and-quote\ndescription: Stress test skill r3-forms-md-indented-in-list-and-quote.\n---\n# r3-forms-md-indented-in-list-and-quote\n\n1. Install:\n\n        npm ci\n        npm run build\n\n> Then:\n>\n>     docker compose up -d\n"
   },
   "expect": {
-    "shell": true,
-    "binaries_includes": [
-      "npm",
-      "docker"
-    ]
+    "binaries_includes": []
   },
-  "why": "Indented code is only read outside lists and blockquotes, so 8-space code in a list item and >     code are never read."
+  "why": "Indented code is only read outside lists and blockquotes, so 8-space code in a list item and >     code are never read.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
 }

@@ -1,0 +1,29 @@
+{
+  "id": "r4-readers-ctl-sh-heredoc-case-arrays",
+  "mode": "controls",
+  "description": "Controls: heredocs, case, arrays, arithmetic, extglob with a star, process substitution.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ctl-sh-heredoc-case-arrays\ndescription: Stress test skill r4-readers-ctl-sh-heredoc-case-arrays.\n---\n# r4-readers-ctl-sh-heredoc-case-arrays\n\n```bash\narr=(a b c)\ncat <<'END'\nnot a command (really) | foo\nEND\ncase \"$1\" in\n  start|run) git pull ;;\n  *) make ;;\nesac\nrm -v !(*.md)\n(( n++ ))\ndiff <(sort a) <(sort b)\nx=$(( $(wc -l < f) + 1 ))\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "make",
+      "rm",
+      "diff",
+      "sort",
+      "wc"
+    ],
+    "binaries_excludes": [
+      "start",
+      "run",
+      "foo",
+      "really",
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  "why": "Must keep passing."
+}

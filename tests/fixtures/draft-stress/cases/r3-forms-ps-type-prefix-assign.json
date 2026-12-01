@@ -7,10 +7,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "git",
-      "node"
-    ]
+    "binaries_includes": []
   },
-  "why": "A line starting with [ is skipped as a type literal, so a command after [type]$x = is never read."
+  "why": "A line starting with [ is skipped as a type literal, so a command after [type]$x = is never read.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
 }

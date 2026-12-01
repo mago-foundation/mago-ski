@@ -1,0 +1,15 @@
+{
+  "id": "r4-surface-hosts-italic-underscore-bogus-host",
+  "mode": "r4-surface-hosts-markup-glued-star",
+  "description": "_https://api.example.com_ : underscore is a legal host character, so the draft lists the made-up host \"api.example.com_\" and not the real site.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-italic-underscore-bogus-host\ndescription: Stress test skill r4-surface-hosts-italic-underscore-bogus-host.\n---\n# r4-surface-hosts-italic-underscore-bogus-host\n\nCall _https://api.example.com_ now.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "The draft lists a host nobody can reach and omits the real one."
+}

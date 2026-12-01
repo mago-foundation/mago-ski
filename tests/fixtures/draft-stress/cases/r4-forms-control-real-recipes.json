@@ -1,0 +1,20 @@
+{
+  "id": "r4-forms-control-real-recipes",
+  "mode": "controls",
+  "description": "Real Makefile, justfile, MCP and compose tools that must still be read.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-control-real-recipes\ndescription: Stress test skill r4-forms-control-real-recipes.\n---\n# r4-forms-control-real-recipes\n\nUse the files.\n",
+    "Makefile": "all:\n\tgcc -o x x.c\n\t@npm test\n",
+    "justfile": "build:\n  cargo build\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"pkg\"\n      ]\n    }\n  }\n}",
+    "run.md": "Run:\n\n    make build\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "npx"
+    ],
+    "shell": true
+  },
+  "why": "Control.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

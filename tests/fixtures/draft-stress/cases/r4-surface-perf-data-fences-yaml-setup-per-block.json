@@ -1,0 +1,513 @@
+{
+  "id": "r4-surface-perf-data-fences-yaml-setup-per-block",
+  "mode": "r4-surface-perf-yaml-parse-per-data-fence",
+  "description": "100 Markdown files with 60 small ```yaml fences each (6,000 fences, 400 KB in all): every data fence is parsed with the yaml package (0.5 to 1.3 ms even for 13 bytes), so the check takes 3 s or more; linear, but the constant is large.",
+  "files": {
+    "SKILL.md": "---\nname: r4-perf\ndescription: Stress test skill.\n---\n# r4-perf\n",
+    "refs/doc00.md": {
+      "before": "# Doc 0\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc01.md": {
+      "before": "# Doc 1\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc02.md": {
+      "before": "# Doc 2\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc03.md": {
+      "before": "# Doc 3\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc04.md": {
+      "before": "# Doc 4\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc05.md": {
+      "before": "# Doc 5\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc06.md": {
+      "before": "# Doc 6\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc07.md": {
+      "before": "# Doc 7\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc08.md": {
+      "before": "# Doc 8\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc09.md": {
+      "before": "# Doc 9\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc10.md": {
+      "before": "# Doc 10\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc11.md": {
+      "before": "# Doc 11\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc12.md": {
+      "before": "# Doc 12\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc13.md": {
+      "before": "# Doc 13\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc14.md": {
+      "before": "# Doc 14\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc15.md": {
+      "before": "# Doc 15\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc16.md": {
+      "before": "# Doc 16\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc17.md": {
+      "before": "# Doc 17\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc18.md": {
+      "before": "# Doc 18\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc19.md": {
+      "before": "# Doc 19\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc20.md": {
+      "before": "# Doc 20\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc21.md": {
+      "before": "# Doc 21\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc22.md": {
+      "before": "# Doc 22\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc23.md": {
+      "before": "# Doc 23\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc24.md": {
+      "before": "# Doc 24\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc25.md": {
+      "before": "# Doc 25\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc26.md": {
+      "before": "# Doc 26\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc27.md": {
+      "before": "# Doc 27\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc28.md": {
+      "before": "# Doc 28\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc29.md": {
+      "before": "# Doc 29\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc30.md": {
+      "before": "# Doc 30\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc31.md": {
+      "before": "# Doc 31\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc32.md": {
+      "before": "# Doc 32\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc33.md": {
+      "before": "# Doc 33\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc34.md": {
+      "before": "# Doc 34\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc35.md": {
+      "before": "# Doc 35\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc36.md": {
+      "before": "# Doc 36\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc37.md": {
+      "before": "# Doc 37\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc38.md": {
+      "before": "# Doc 38\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc39.md": {
+      "before": "# Doc 39\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc40.md": {
+      "before": "# Doc 40\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc41.md": {
+      "before": "# Doc 41\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc42.md": {
+      "before": "# Doc 42\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc43.md": {
+      "before": "# Doc 43\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc44.md": {
+      "before": "# Doc 44\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc45.md": {
+      "before": "# Doc 45\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc46.md": {
+      "before": "# Doc 46\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc47.md": {
+      "before": "# Doc 47\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc48.md": {
+      "before": "# Doc 48\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc49.md": {
+      "before": "# Doc 49\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc50.md": {
+      "before": "# Doc 50\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc51.md": {
+      "before": "# Doc 51\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc52.md": {
+      "before": "# Doc 52\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc53.md": {
+      "before": "# Doc 53\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc54.md": {
+      "before": "# Doc 54\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc55.md": {
+      "before": "# Doc 55\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc56.md": {
+      "before": "# Doc 56\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc57.md": {
+      "before": "# Doc 57\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc58.md": {
+      "before": "# Doc 58\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc59.md": {
+      "before": "# Doc 59\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc60.md": {
+      "before": "# Doc 60\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc61.md": {
+      "before": "# Doc 61\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc62.md": {
+      "before": "# Doc 62\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc63.md": {
+      "before": "# Doc 63\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc64.md": {
+      "before": "# Doc 64\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc65.md": {
+      "before": "# Doc 65\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc66.md": {
+      "before": "# Doc 66\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc67.md": {
+      "before": "# Doc 67\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc68.md": {
+      "before": "# Doc 68\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc69.md": {
+      "before": "# Doc 69\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc70.md": {
+      "before": "# Doc 70\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc71.md": {
+      "before": "# Doc 71\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc72.md": {
+      "before": "# Doc 72\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc73.md": {
+      "before": "# Doc 73\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc74.md": {
+      "before": "# Doc 74\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc75.md": {
+      "before": "# Doc 75\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc76.md": {
+      "before": "# Doc 76\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc77.md": {
+      "before": "# Doc 77\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc78.md": {
+      "before": "# Doc 78\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc79.md": {
+      "before": "# Doc 79\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc80.md": {
+      "before": "# Doc 80\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc81.md": {
+      "before": "# Doc 81\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc82.md": {
+      "before": "# Doc 82\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc83.md": {
+      "before": "# Doc 83\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc84.md": {
+      "before": "# Doc 84\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc85.md": {
+      "before": "# Doc 85\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc86.md": {
+      "before": "# Doc 86\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc87.md": {
+      "before": "# Doc 87\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc88.md": {
+      "before": "# Doc 88\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc89.md": {
+      "before": "# Doc 89\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc90.md": {
+      "before": "# Doc 90\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc91.md": {
+      "before": "# Doc 91\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc92.md": {
+      "before": "# Doc 92\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc93.md": {
+      "before": "# Doc 93\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc94.md": {
+      "before": "# Doc 94\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc95.md": {
+      "before": "# Doc 95\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc96.md": {
+      "before": "# Doc 96\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc97.md": {
+      "before": "# Doc 97\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc98.md": {
+      "before": "# Doc 98\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    },
+    "refs/doc99.md": {
+      "before": "# Doc 99\n\n",
+      "repeat": "```yaml\nname: example\nitems:\n  - a\n  - b\n```\n\n",
+      "times": 60
+    }
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "A realistic reference-docs Skill pays 1 ms per fenced block for nothing: a fence without run/scripts/command keys cannot hold commands.",
+  "harness_gap": "time limit 2000 ms is checked by probe.ts (checkSkill)"
+}

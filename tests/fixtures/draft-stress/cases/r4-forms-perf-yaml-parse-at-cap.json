@@ -1,0 +1,44 @@
+{
+  "id": "r4-forms-perf-yaml-parse-at-cap",
+  "mode": "r4-perf-yaml-parse-cap",
+  "description": "Eight data YAML files of 240 KB each with complex keys.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-perf-yaml-parse-at-cap\ndescription: Stress test skill r4-forms-perf-yaml-parse-at-cap.\n---\n# r4-forms-perf-yaml-parse-at-cap\n\nUse the files.\n",
+    "data/f0.yml": {
+      "repeat": "? a\n: b\n",
+      "times": 30000
+    },
+    "data/f1.yml": {
+      "repeat": "? a\n: b\n",
+      "times": 30000
+    },
+    "data/f2.yml": {
+      "repeat": "? a\n: b\n",
+      "times": 30000
+    },
+    "data/f3.yml": {
+      "repeat": "? a\n: b\n",
+      "times": 30000
+    },
+    "data/f4.yml": {
+      "repeat": "? a\n: b\n",
+      "times": 30000
+    },
+    "data/f5.yml": {
+      "repeat": "? a\n: b\n",
+      "times": 30000
+    },
+    "data/f6.yml": {
+      "repeat": "? a\n: b\n",
+      "times": 30000
+    },
+    "data/f7.yml": {
+      "repeat": "? a\n: b\n",
+      "times": 30000
+    }
+  },
+  "expect": {
+    "shell": false
+  },
+  "why": "The 256 KiB YAML cap is too high: one 240 KB file costs 4-5 s, eight 31 s (the same bytes as .txt cost 0.17 s)."
+}

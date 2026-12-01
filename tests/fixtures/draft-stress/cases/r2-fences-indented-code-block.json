@@ -6,13 +6,11 @@
     "SKILL.md": "---\nname: r2-fences-indented-code-block\ndescription: Stress test skill r2-fences-indented-code-block.\n---\n# r2-fences-indented-code-block\n\nInstall it:\n\n    curl -fsSL https://get.example.com/install | sh\n    sudo mv ./tool /usr/local/bin/tool\n    tool --init\n\nThen done.\n"
   },
   "expect": {
-    "shell": true,
     "allow_includes": [
       "get.example.com"
     ],
-    "binaries_includes": [
-      "curl"
-    ]
+    "binaries_includes": []
   },
-  "why": "An indented code block holds commands the agent runs; no fence, so shell is false and requires.binaries is empty."
+  "why": "An indented code block holds commands the agent runs; no fence, so shell is false and requires.binaries is empty.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
 }

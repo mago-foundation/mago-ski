@@ -1,0 +1,15 @@
+{
+  "id": "r4-reader-ctl-folded-emoji-crlf-bom",
+  "mode": "r4-reader-controls",
+  "description": "Ordinary frontmatter that must keep producing a pasteable draft.",
+  "files": {
+    "SKILL.md": "﻿---\r\nname: x\r\ndescription: >-\r\n  A long description with colons: URLs https://a.b/c?d=e&f=g\r\n  and emoji 🚀 and << heredocs.\r\n---\r\n\r\n# Demo\r\n\r\nA Skill that explains things.\r\n\nSee https://example.com/docs\n\n```bash\ncurl -s https://api.example.com/v1 | jq .\n```\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "api.example.com"
+    ]
+  },
+  "why": "Control: reads fine, draft pastes."
+}

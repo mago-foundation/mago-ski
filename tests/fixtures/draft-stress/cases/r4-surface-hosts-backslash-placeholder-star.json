@@ -1,0 +1,16 @@
+{
+  "id": "r4-surface-hosts-backslash-placeholder-star",
+  "mode": "r4-surface-hosts-port-or-path-placeholder-star",
+  "description": "https://example.com\\<path> : the backslash ends the authority for WHATWG URL parsers (the profile lists example.com), but the draft reads <path> as part of the site and adds \"*\".",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-backslash-placeholder-star\ndescription: Stress test skill r4-surface-hosts-backslash-placeholder-star.\n---\n# r4-surface-hosts-backslash-placeholder-star\n\nWindows style: https://example.com\\<path>\\file.txt\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "The site is fixed; the placeholder is in the path.",
+  "harness_gap": "allow_excludes is checked by probe.ts"
+}

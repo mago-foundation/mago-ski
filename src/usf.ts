@@ -46,7 +46,7 @@ const ipv6Pattern = /^\[[0-9a-f:.]+\]$/u;
  * Lines end at LF or CRLF, as in the Markdown frontmatter convention hosts follow.
  */
 export function frontmatter(skillMd: string): string | null {
-  const text = skillMd.startsWith('﻿') ? skillMd.slice(1) : skillMd;
+  const text = skillMd.startsWith('\ufeff') ? skillMd.slice(1) : skillMd;
   const open = /^---[ \t]*\r?\n/u.exec(text);
   if (!open) return null;
   // Line by line from the opening line, never past the size limit: a huge SKILL.md is not split into lines first.
@@ -104,6 +104,8 @@ function requireSimpleYaml(text: string): void {
     // << is a merge key only before a colon; as a value PyYAML refuses it.
     if (pendingMergeValue && type !== 'space' && type !== 'map-value-ind') throw new UsfError('the frontmatter has the value <<, which PyYAML refuses; quote it');
     if (type !== 'space') pendingMergeValue = type === '' && source === '<<';
+    // In a flow collection PyYAML reads ?x as a key (a map); this parser reads text.
+    if (type === '' && flowDepth > 0 && source.startsWith('?')) throw new UsfError(`the frontmatter has ${source.slice(0, 20)} in a [ ] or { } list, which PyYAML reads as a key; quote it`);
     if (type === '' && (source === '=' || source.startsWith(':'))) throw new UsfError(`the frontmatter has the value ${source.slice(0, 20)}, which PyYAML refuses or reads differently; quote it`);
     if (type === '' && /^\d{4}-\d\d?-\d\d?(?:[Tt]|[ \t]+)\d\d?:\d\d:\d\d(?:\.\d*)?[ \t]*(?:Z|[-+]\d\d?(?::?\d\d)?)?$/u.test(source)) {
       const offset = /[-+](\d\d?)(?::?\d\d)?$/u.exec(source);
@@ -147,29 +149,54 @@ function depthOver(value: unknown, limit: number): boolean {
  * that has the key, counts; so does any text that mentions it when no lenient reading succeeds or the text is too
  * large to read. Prose such as "file permissions: read" in a value of a readable frontmatter does not count.
  */
-function mayDeclare(text: string): boolean {
+/**
+ * Whether lenient YAML parsing of this text stays cheap: at most 64 KiB, flow nesting of at most 64 levels and at most
+ * 50 explicit ? keys. The parser's cost grows faster than linearly (a few hundred nested { took seconds), so text that
+ * fails this is treated as unreadable. One linear scan.
+ */
+export function yamlParseable(text: string): boolean {
+  if (text.length > 64 * 1024) return false;
+  let depth = 0;
+  let explicit = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i]!;
+    if (c === '{' || c === '[') { depth += 1; if (depth > 64) return false; }
+    else if (c === '}' || c === ']') depth = Math.max(0, depth - 1);
+    else if (c === '?' && (i === 0 || /[\s,[{]/u.test(text[i - 1]!)) && /[\s]/u.test(text[i + 1] ?? ' ')) { explicit += 1; if (explicit > 50) return false; }
+  }
+  return true;
+}
+
+function mayDeclare(raw: string): boolean {
+  // Every line break any reader honours (PyYAML: CR alone and U+0085 too) is a line break here.
+  const text = raw.replace(/\r\n?|[\u0085\u2028\u2029]/gu, '\n');
   // A top-level key line (column 0: a block frontmatter's keys start there; indented text is a value).
   const keyLine = /^(?:\?[ \t]*)?(?:[!&][^\s]*[ \t]+)*["']?permissions["']?[ \t]*(?::|=|$)|^\[permissions[\].\]]/mu;
   if (keyLine.test(text)) return true;
-  const mentions = /permis|\\[xuUN]/iu;
-  // Lenient YAML readings cost more than linear time: above 256 KiB, any mention counts (fail closed).
-  if (text.length > 256 * 1024) return mentions.test(text);
+  // When no reading works: a key-shaped mention (at a line start or after { or , in a flow map), an escape or a merge.
+  const mentions = /(?:^|[{,])[ \t]*["']?permis[\w\\]*["']?[ \t]*:|\\[xuUN]|<</imu;
+  // Lenient YAML readings cost more than linear time: above 64 KiB, any mention counts (fail closed).
+  if (text.length > 64 * 1024) return mentions.test(text);
   const hasKey = (value: unknown) => isMap(value) && Object.keys(value).some((key) => key.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').trim().toLowerCase() === 'permissions');
   // Lenient readings of the whole text and of the part before a first --- (where some hosts end the frontmatter).
+  // A reading with errors may have dropped the key (the parser recovers into a different map): it counts as unreadable.
   const cut = text.indexOf('---');
   let readable = false;
   for (const part of cut >= 0 ? [text, text.slice(0, cut)] : [text]) {
+    if (!yamlParseable(part)) continue;
     for (const version of ['1.1', '1.2'] as const) {
       try {
-        const value = parseDocument(part, { version, merge: version === '1.1', uniqueKeys: false, strict: false }).toJS({ maxAliasCount: MAX_ALIASES }) as unknown;
-        readable = true;
+        const doc = parseDocument(part, { version, merge: version === '1.1', uniqueKeys: false, strict: false });
+        const value = doc.toJS({ maxAliasCount: MAX_ALIASES }) as unknown;
         if (hasKey(value)) return true;
+        if (doc.errors.length === 0) readable = true;
       } catch {
         // try the next reading
       }
     }
     try {
       if (hasKey(JSON.parse(part))) return true;
+      readable = true;
     } catch {
       // not JSON
     }
@@ -177,16 +204,29 @@ function mayDeclare(text: string): boolean {
   return readable ? false : mentions.test(text);
 }
 
-/** Where a SKILL.md starts with something other hosts' frontmatter splitters read and this reader does not: ----, a
- * --- line with more on it, blank lines or spaces before ---, JSON { } or TOML +++. Returns that text, or null. */
-function nearFrontmatter(skillMd: string): string | null {
-  const text = skillMd.replace(/^\ufeff/u, '');
-  const m = /^(?:[ \t]*\r?\n)*[ \t]*(---+[^\r\n]*|\+\+\+[^\r\n]*|\{)/u.exec(text);
-  if (!m) return null;
-  if (m[1] === '{') return text.slice(m.index, m.index + 1024 * 1024);
-  const rest = text.slice(m[0].length);
-  const close = /^(?:---|\+\+\+|\.\.\.)[ \t]*$/mu.exec(rest);
-  return close ? rest.slice(0, close.index) : rest.slice(0, 1024 * 1024);
+/** Leading characters frontmatter splitters skip (python-frontmatter strips all whitespace, BOMs and controls). */
+const LEADING = /^[\s\u0000-\u001f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]*/u;
+/** A `permissions` key anywhere, in YAML, JSON or TOML form, at the start of a line. Prose mentions do not count. */
+const KEY_ANYWHERE = /^[ \t]*(?:\?[ \t]*)?["']?permissions["']?[ \t]*[:=]|^[ \t]*\[permissions[\].\]]|"permissions"[ \t]*:/mu;
+
+/**
+ * Whether a SKILL.md starts with something other hosts' frontmatter splitters read and this reader does not (----,
+ * a --- line with more on it, characters before ---, JSON { } or TOML +++), and that may hold a declaration: a key on
+ * the opener line, a key form anywhere in the file, or a lenient reading of the block. `---js` blocks are code a host
+ * may run, so they always count.
+ */
+function nearDeclares(skillMd: string): boolean {
+  const text = skillMd.replace(/\r\n?|[\u0085\u2028\u2029]/gu, '\n');
+  const lead = LEADING.exec(text)![0].length;
+  const rest = text.slice(lead);
+  const m = /^(---+|\+\+\+|\{)([^\n]*)/u.exec(rest);
+  if (!m) return false;
+  if (m[1]!.startsWith('-') && /^[ \t]*(?:js|javascript|coffee|coffeescript)\b/iu.test(m[2]!)) return true;
+  // The block starts right after the opener's dashes (---permissions: x counts); a key form anywhere counts too.
+  const block = m[1] === '{' ? rest : rest.slice(m[1]!.length);
+  if (KEY_ANYWHERE.test(block.replace(/^[ \t]+/u, ''))) return true;
+  const close = /\n(?:---|\+\+\+|\.\.\.)[ \t]*(?:\n|$)/u.exec(block);
+  return mayDeclare(close ? block.slice(0, close.index) : block.slice(0, 64 * 1024));
 }
 
 function readYaml(text: string, version: '1.1' | '1.2'): unknown {
@@ -314,8 +354,7 @@ export function readUsf(skillMd: string): UsfReading {
     throw error;
   }
   if (text === null) {
-    const near = nearFrontmatter(skillMd);
-    if (near !== null && (mayDeclare(near) || /permissions/iu.test(near))) return none('SKILL.md starts with a frontmatter form some hosts read and this check does not (----, a --- line with more on it, blank lines or spaces before ---, JSON or TOML); start the file with a plain --- line', true);
+    if (nearDeclares(skillMd)) return none('SKILL.md starts with a frontmatter form some hosts read and this check does not (----, a --- line with more on it, characters before ---, ---js, JSON or TOML); start the file with a plain --- line', true);
     return none(null);
   }
   // Some hosts end the frontmatter at the first --- anywhere, even inside a line.

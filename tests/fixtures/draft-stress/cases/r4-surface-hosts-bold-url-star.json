@@ -1,0 +1,16 @@
+{
+  "id": "r4-surface-hosts-bold-url-star",
+  "mode": "r4-surface-hosts-markup-glued-star",
+  "description": "A bold URL (**https://api.example.com**): the profile host is \"api.example.com**\", which cannot be written, so the draft falls back to \"*\" and loses the fixed site.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-bold-url-star\ndescription: Stress test skill r4-surface-hosts-bold-url-star.\n---\n# r4-surface-hosts-bold-url-star\n\nCall **https://api.example.com** for data.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Bold, italic and strike-through URLs are everywhere in Markdown; a fixed site must not become an any-site entry.",
+  "harness_gap": "allow_excludes is checked by probe.ts"
+}

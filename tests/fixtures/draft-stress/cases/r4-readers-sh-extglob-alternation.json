@@ -1,0 +1,28 @@
+{
+  "id": "r4-readers-sh-extglob-alternation",
+  "mode": "sh-extglob-patterns-as-commands",
+  "description": "!(a|b), @(a|b), +(a|b) in arguments and case patterns split on ( | ) and the alternatives are listed (only globs containing * ? [ are handled).",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-extglob-alternation\ndescription: Stress test skill r4-readers-sh-extglob-alternation.\n---\n# r4-readers-sh-extglob-alternation\n\n```bash\nshopt -s extglob\nrm -rf !(keep|other)\nls @(a|b).txt\ncp +(x|y) backup/\ncase \"$1\" in\n  @(start|run)) git pull ;;\nesac\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rm",
+      "ls",
+      "cp",
+      "git"
+    ],
+    "binaries_excludes": [
+      "keep",
+      "other",
+      "a",
+      "b",
+      "x",
+      "y",
+      "start",
+      "run"
+    ]
+  },
+  "why": "Extglob alternatives are file name patterns, not commands."
+}

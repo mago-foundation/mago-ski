@@ -46,7 +46,9 @@ export function markdownCell(value: string): string {
     .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/gu, '')
     // @ and : are escaped too, and www. written www\., so names such as www.evil.example or pay@evil.example never become links.
     // & too, so an entity such as &lrm; or &colon; cannot bring back what was removed or escaped.
-    .replace(/[\\`*_[\]<>|#!~(){}@:&]/gu, (char) => `\\${char}`)
+    // $ starts math on GitHub; a backslash does not stop @ from linking there, so a word joiner follows it.
+    .replace(/[\\`*_[\]<>|#!~(){}:&$]/gu, (char) => `\\${char}`)
+    .replace(/@/gu, '@\u2060')
     .replace(/www\./giu, (www) => `${www.slice(0, 3)}\\.`)
     .replace(/^([\s\S]{500})[\s\S]+$/u, (_, kept: string) => `${/[\ud800-\udbff]$/u.test(kept) ? kept.slice(0, -1) : kept} \\[cut\\]`);
 }

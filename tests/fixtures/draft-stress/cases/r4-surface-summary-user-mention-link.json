@@ -1,0 +1,15 @@
+{
+  "id": "r4-surface-summary-user-mention-link",
+  "mode": "r4-surface-summary-escaped-at-still-links",
+  "description": "A file named @octocat (a script): the summary line reads \"\\@octocat\" and GitHub renders a user-mention link with hover card.",
+  "files": {
+    "SKILL.md": "---\nname: r4-summary\ndescription: Stress test skill for the job summary.\n---\n# r4-summary\n\nRun @octocat and ceo@evil.example.sh.\n",
+    "@octocat": "#!/bin/sh\necho hi\n",
+    "ceo@evil.example.sh": "echo hi\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "Same root cause as the email case: the \\@ escape does not stop mention rendering (POST /markdown: <a class=\"user-mention\" ...>).",
+  "harness_gap": "needs runSkillCheck and GitHub rendering of the summary; run probe.ts (rendering evidence in modes.json)"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "r4-readers-ps-switch-bareword-labels",
+  "mode": "ps-switch-labels-as-programs",
+  "description": "Bareword switch labels (linux { ... }) are listed as programs; only quoted labels and default are skipped.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ps-switch-bareword-labels\ndescription: Stress test skill r4-readers-ps-switch-bareword-labels.\n---\n# r4-readers-ps-switch-bareword-labels\n\n```powershell\nswitch -Regex ($target) {\n  linux { sudo apt-get update }\n  macos { brew update }\n  windows { winget upgrade }\n}\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "brew"
+    ],
+    "binaries_excludes": [
+      "linux",
+      "macos",
+      "windows"
+    ]
+  },
+  "why": "A switch label is a value to match, not a command."
+}

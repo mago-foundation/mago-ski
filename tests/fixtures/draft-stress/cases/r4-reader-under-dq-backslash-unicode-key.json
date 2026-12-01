@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-under-dq-backslash-unicode-key",
+  "mode": "r4-reader-lenient-blind-after-parse-error",
+  "description": "Same with a backslash line continuation and a \\u0065 escape.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: \"first line \\\nsecond line\"\n\"p\\u0065rmissions\": {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "PyYAML (and ruamel, js-yaml) accept a multi-line quoted or flow scalar whose continuation lines are not indented, so every host reads the escaped key as permissions. The yaml library refuses it and its lenient reading is garbage (the next line is swallowed into a bogus key). mayDeclare() counts that as \"readable\", sees no permissions key, and skips the mention fallback; the key is escaped, so the key-line regex misses it too. Check passes the Skill as undeclared."
+}

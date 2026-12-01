@@ -1,0 +1,10 @@
+{
+  "id": "r4-reader-ctl-triple-dash-in-description-by-design",
+  "mode": "r4-reader-controls",
+  "description": "A description with --- inside a line is refused by design (skills-ref splits on the first ---); the draft is blocked with a blocker.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use for A --- B\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "By design (r3-reader-closer-inside-line): kept as a control."
+}

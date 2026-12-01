@@ -1,0 +1,20 @@
+{
+  "id": "r4-readers-sh-command-lookup",
+  "mode": "sh-command-v-lookup-listed",
+  "description": "`command -v NAME`, `command -V NAME` look a program up without running it, but NAME is listed as a required program.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-command-lookup\ndescription: Stress test skill r4-readers-sh-command-lookup.\n---\n# r4-readers-sh-command-lookup\n\n```bash\ncommand -v rg >/dev/null 2>&1 || grep -r TODO .\nif command -v fzf >/dev/null; then echo found; fi\ncommand -V node\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "grep"
+    ],
+    "binaries_excludes": [
+      "rg",
+      "fzf",
+      "node"
+    ]
+  },
+  "why": "The Skill falls back when the program is missing; listing it would make a host refuse the Skill on machines without it."
+}

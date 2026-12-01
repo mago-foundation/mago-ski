@@ -1,0 +1,20 @@
+{
+  "id": "r4-readers-ps-param-attributes",
+  "mode": "ps-attribute-arguments-as-programs",
+  "description": "Named arguments inside [Parameter(...)] / [CmdletBinding(...)] attributes spanning lines are read as commands.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ps-param-attributes\ndescription: Stress test skill r4-readers-ps-param-attributes.\n---\n# r4-readers-ps-param-attributes\n\n```powershell\n[CmdletBinding(SupportsShouldProcess)]\nparam(\n  [Parameter(Mandatory = $true)]\n  [string]$Name,\n  [Parameter(Mandatory, ValueFromPipeline)]\n  [ValidateSet('a','b')]\n  [string]$Mode\n)\nnode $Name\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node"
+    ],
+    "binaries_excludes": [
+      "Mandatory",
+      "SupportsShouldProcess",
+      "ValueFromPipeline"
+    ]
+  },
+  "why": "Attribute named arguments are not programs."
+}

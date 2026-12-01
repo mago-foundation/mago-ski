@@ -1,0 +1,21 @@
+{
+  "id": "r4-surface-ctl-hosts-plain-punctuation",
+  "mode": "controls",
+  "description": "Fixed sites with ordinary punctuation or markup around them stay exact: <url>, (url), [t](url), url., url, \"url\", `url`.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-ctl-hosts-plain-punctuation\ndescription: Stress test skill r4-surface-ctl-hosts-plain-punctuation.\n---\n# r4-surface-ctl-hosts-plain-punctuation\n\nSee <https://a.example.com>, (https://b.example.com), [t](https://c.example.com/p), https://d.example.com. \"https://e.example.com\" `https://f.example.com`\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com",
+      "c.example.com",
+      "d.example.com",
+      "e.example.com",
+      "f.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Control.",
+  "harness_gap": "allow_excludes is checked by probe.ts"
+}

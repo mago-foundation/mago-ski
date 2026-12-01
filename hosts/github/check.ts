@@ -132,8 +132,9 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   let summary = lines.join('\n');
   if (Buffer.byteLength(summary) > MAX_SUMMARY_BYTES) {
     summary = Buffer.from(summary).subarray(0, MAX_SUMMARY_BYTES).toString('utf8').replace(/\n[^\n]*$/u, '').replace(/\uFFFD+$/u, '');
-    // A block cut in half could be pasted as if it were whole: drop it, and the line that offers it.
-    if ((summary.match(/^```/gmu) ?? []).length % 2 === 1) summary = summary.slice(0, summary.lastIndexOf('\n```')).replace(/\n+To declare what was found[^\n]*\n*$/u, '');
+    // A Skill's section cut in part could mislead (a block without its warnings, a block cut in half): drop it whole.
+    const lastSection = summary.lastIndexOf('\n#### ');
+    if (lastSection > 0) summary = summary.slice(0, lastSection);
     summary += '\n\n_The summary was cut at its size limit; run `mago-ski check` locally for the rest._';
   }
   return { checks, additions, exitCode: failures.length > 0 ? 1 : 0, summary };

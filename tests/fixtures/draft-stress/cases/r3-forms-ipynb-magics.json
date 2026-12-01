@@ -12,10 +12,9 @@
       "github.com"
     ],
     "binaries_includes": [
-      "pip",
-      "git",
       "ffmpeg"
     ]
   },
-  "why": "The notebook counts as code (shell true) but its ! and %%bash cells are not read, so no program is listed."
+  "why": "The notebook counts as code (shell true) but its ! and %%bash cells are not read, so no program is listed.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
 }

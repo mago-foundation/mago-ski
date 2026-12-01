@@ -1,0 +1,16 @@
+{
+  "id": "r4-surface-hosts-nbsp-entity-star",
+  "mode": "r4-surface-hosts-markup-glued-star",
+  "description": "An HTML entity glued to a URL (https://api.example.com&nbsp;docs): host \"api.example.com&nbsp\", \"*\" for a fixed site.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-nbsp-entity-star\ndescription: Stress test skill r4-surface-hosts-nbsp-entity-star.\n---\n# r4-surface-hosts-nbsp-entity-star\n\nOpen https://api.example.com&nbsp;for the docs.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "See bold case.",
+  "harness_gap": "allow_excludes is checked by probe.ts"
+}

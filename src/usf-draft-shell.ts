@@ -10,7 +10,7 @@ import path from 'node:path';
 const MAX_DEPTH = 24;
 /** Longer input is cut: nothing in a real Skill needs more, and the cost stays bounded. */
 const MAX_CHARS = 512 * 1024;
-const programName = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$/u;
+const programName = /^(?=[^A-Za-z]*[A-Za-z])[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$/u; // a letter somewhere: 7z yes, 5.00 no
 
 /** Shell keywords and builtins (sh, bash, zsh, fish): never a program to declare. */
 const SHELL_BUILTINS = new Set([
@@ -22,12 +22,14 @@ const SHELL_BUILTINS = new Set([
   // direnv's stdlib in .envrc files
   'use', 'layout', 'source_env', 'source_env_if_exists', 'source_up', 'source_up_if_exists', 'dotenv', 'dotenv_if_exists', 'PATH_add', 'path_add', 'watch_file',
   'log_status', 'log_error', 'has', 'expand_path', 'strict_env', 'unstrict_env', 'env_vars_required', 'on_git_branch', 'fetchurl', 'direnv_load',
+  'bind', 'compopt', 'fish_add_path', 'funcsave', 'funced', 'zle', 'add-zsh-hook', 'integer', 'float', 'unfunction', 'unhash', 'vared', 'sched', 'ttyctl', 'limit',
+  'unlimit', 'zparseopts', 'zcompile', 'zformat', 'zregexparse', 'pushln', 'disable', 'shift', 'local', 'commandline', 'complete', 'isatty', 'fish_config',
   'emulate', 'setopt', 'unsetopt', 'autoload', 'zmodload', 'bindkey', 'print', 'whence', 'where', 'rehash', 'noglob', 'nocorrect', 'foreach', 'repeat', 'compinit', 'compdef', 'zstyle',
 ]);
 /** Words that only prefix the real command (with the options and values some of them take). */
 const PREFIX_KEYWORDS = new Set(['!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until', 'time', 'exec', 'command', 'builtin', 'noglob', 'nocorrect', 'coproc', 'not', 'and', 'or', '{', 'begin', 'repeat']);
 /** External programs that run another program: listed themselves, and the program they run is read too. */
-interface Runner { value?: RegExp; positional?: number; /** Options whose value is shell code. */ code?: RegExp; /** The first argument is shell code. */ codeArg?: boolean }
+interface Runner { value?: RegExp; positional?: number; /** Options whose value is shell code. */ code?: RegExp; /** The first argument is shell code. */ codeArg?: boolean; /** Arguments are not a command (su USER): only the code option runs code. */ noUnwrap?: boolean }
 const RUNNERS: Record<string, Runner> = {
   sudo: { value: /^-[ugCDhprtU]$|^--(?:user|group|chdir|host|prompt|role|type|other-user)$/u },
   doas: { value: /^-[uC]$/u },
@@ -37,12 +39,12 @@ const RUNNERS: Record<string, Runner> = {
   timeout: { value: /^-[sk]$|^--(?:signal|kill-after)$/u, positional: 1 },
   stdbuf: { value: /^-[ioe]$/u },
   xargs: { value: /^-[aILnPsEd]$|^--(?:arg-file|replace|max-lines|max-args|max-procs|delimiter|eof)$/u },
-  parallel: { value: /^-[jSI]$|^--(?:jobs|sshlogin)$/u, codeArg: true },
+  parallel: { value: /^-[jSIa]$|^--(?:jobs|sshlogin|arg-file|joblog|results|tmpdir|workdir|basefile|sshloginfile|halt|delay|timeout|retries|memfree|load|tagstring|colsep)$/u, codeArg: true },
   flock: { value: /^-[wE]$|^--(?:timeout|conflict-exit-code)$/u, positional: 1, code: /^-c$|^--command$/u },
   'xvfb-run': { value: /^-[nsfe]$|^--(?:server-num|server-args|auth-file|error-file)$/u },
   taskset: { value: /^-c$|^--cpu-list$/u, positional: 1 },
   runuser: { value: /^-[ugl]$|^--(?:user|group)$/u, code: /^-c$|^--command$/u },
-  su: { value: /^-[gGs]$|^--(?:group|shell)$/u, code: /^-c$|^--command$/u },
+  su: { value: /^-[gGs]$|^--(?:group|shell)$/u, code: /^-c$|^--command$/u, noUnwrap: true },
   watch: { value: /^-n$|^--interval$/u, codeArg: true },
   chroot: { positional: 1 },
   // /usr/bin/time, written \time or by path; the time keyword is handled as a prefix.
@@ -55,7 +57,7 @@ const SHELLS = new Set(['sh', 'bash', 'zsh', 'ksh', 'dash', 'ash', 'fish', 'mksh
 /** Programs whose arguments run on another machine or inside an image: only the client is listed. */
 const ELSEWHERE = new Set(['ssh', 'docker', 'podman', 'kubectl', 'oc', 'nerdctl', 'lxc', 'vagrant', 'gcloud', 'az', 'aws']);
 /** Directories whose programs are named by path; other paths are the Skill's own files. */
-const BIN_PATH = /^(?:\/(?:usr\/(?:local\/)?)?s?bin|\/opt\/homebrew\/bin|\/opt\/[^/]+\/bin|(?:~|\$HOME|\$\{HOME\})(?:\/[^/]+)*\/bin)\/[^/]+$/u;
+const BIN_PATH = /^(?:\/(?:usr\/(?:local\/)?)?s?bin|\/opt\/homebrew\/bin|\/opt\/[^/]+\/bin|(?:~|\$HOME|\$\{HOME\})(?:\/\.local|\/go|\/\.[a-z0-9-]+)?\/bin)\/[^/]+$/u; // ~/.claude/skills/x/bin/tool is the Skill's own file
 const WINDOWS_PATH = /^(?:[A-Za-z]:[\\/]|\\\\)/u;
 
 /** The program a command word names, or null: a bin-directory or Windows path gives its file name. */
@@ -91,9 +93,10 @@ class ShellReader {
 
   run(): void {
     let words: Word[] = [];
-    const flush = () => { if (words.length > 0) this.command(words); words = []; };
-    // Only words that just prefix a command came so far: `if [[`, `then case`, `{ for ((`.
-    const atStart = () => words.every((w) => !w.quotedFirst && PREFIX_KEYWORDS.has(w.text));
+    // Only words that just prefix a command came so far: `if [[`, `then case`, `{ for ((`. Kept as a flag, not rescanned.
+    let onlyPrefixes = true;
+    const flush = () => { if (words.length > 0) this.command(words); words = []; onlyPrefixes = true; };
+    const atStart = () => onlyPrefixes;
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
       if (c === '\n') { flush(); this.i += 1; this.readHeredocs(); continue; }
@@ -116,11 +119,12 @@ class ShellReader {
       if (atStart() && !w.quoted) {
         if (w.text === 'case') { flush(); this.caseHeader(); continue; }
         if (w.text === 'for' || w.text === 'select') { flush(); this.forHeader(); continue; }
-        if (w.text === '[[') { this.skipUntilWord(']]'); continue; }
+        if (w.text === '[[') { this.skipUntilWord(']]', true); continue; }
         if (w.text === 'function') { this.skipBlanks(); const name = this.word(); if (name) this.out.defined.add(name.text); continue; }
         if (/^[A-Za-z_][\w.-]*$/u.test(w.text) && /^[ \t]*\([ \t]*\)/u.test(this.s.slice(this.i, this.i + 16))) { this.out.defined.add(w.text); this.i = this.s.indexOf(')', this.i) + 1; continue; }
       }
       words.push(w);
+      if (w.quotedFirst || !PREFIX_KEYWORDS.has(w.text)) onlyPrefixes = false;
     }
     flush();
   }
@@ -143,7 +147,8 @@ class ShellReader {
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
       if (c === '(' && !this.inArray && /(?:^|[^\\])[+]?=$/u.test(text) && !quoted) { this.array(); text += '()'; continue; } // arr=(a b)
-      if (c === '(' && /[*?[]/u.test(text) && !text.includes('=')) { const end = this.s.indexOf(')', this.i); this.i = end < 0 ? this.s.length : end + 1; continue; } // *(N) glob qualifier
+      // *(N) glob qualifiers and !(a|b), @(x|y), +(z) extglobs are part of the word
+      if (c === '(' && (/[*?[]/u.test(text) || /[!@+]$/u.test(text)) && !text.includes('=')) { const end = this.s.indexOf(')', this.i); this.i = end < 0 ? this.s.length : end + 1; continue; } // *(N) glob qualifier
       if (' \t\r\n;&|()<>'.includes(c)) break;
       if (this.i === start) quotedFirst = c === '\\' || c === '\'' || c === '"';
       if (c === '\\') { quoted = true; if (this.s[this.i + 1] !== '\n') text += this.s[this.i + 1] ?? ''; this.i += 2; continue; }
@@ -168,6 +173,7 @@ class ShellReader {
     while (this.i < this.s.length && this.s[this.i] !== ')') {
       const c = this.s[this.i]!;
       if (c === ' ' || c === '\t' || c === '\n' || c === '\r') { this.i += 1; continue; }
+      if (c === '#') { this.skipTo('\n'); continue; }
       if (this.word() === null) this.i += 1;
     }
     this.inArray = false;
@@ -271,6 +277,7 @@ class ShellReader {
   /** (( ... )) or $(( ... )): arithmetic, but $( ) inside it are read. `offset` is 1 for the leading $. */
   private skipArithmetic(offset = 0): void {
     this.i += offset + 2;
+    const start = this.i;
     let depth = 0;
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
@@ -280,7 +287,7 @@ class ShellReader {
       else if (c === ')') {
         if (depth === 0 && this.s[this.i + 1] === ')') { this.i += 2; return; }
         depth = Math.max(0, depth - 1);
-      } else if (c === '\n') return; // arithmetic does not span lines here: an unclosed $(( cannot swallow the rest
+      } else if (c === '\n' && (this.i - start > 4096 || this.s.indexOf('))', this.i) < 0 || this.s.indexOf('))', this.i) - start > 4096)) return; // an unclosed (( cannot swallow the rest
       this.i += 1;
     }
   }
@@ -322,10 +329,11 @@ class ShellReader {
     }
   }
 
-  private skipUntilWord(target: string): void {
+  private skipUntilWord(target: string, acrossLines = false): void {
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
-      if (c === '\n') return;
+      if (c === '\n' && !acrossLines) return;
+      if (c === '\n') { this.i += 1; continue; }
       if (c === ' ' || c === '\t' || c === '(' || c === ')' || c === '|' || c === '&' || c === '<' || c === '>' || c === ';') { this.i += 1; continue; }
       const w = this.word();
       if (w === null) { this.i += 1; continue; }
@@ -351,76 +359,89 @@ class ShellReader {
   /** Skips a case pattern such as `start|begin)`, `'two words'|"c")` or `(*)`, if one is next. */
   private casePattern(): void {
     const rest = this.s.slice(this.i, this.i + 1024);
-    const alt = String.raw`(?:'[^'\n]*'|"[^"\n]*"|[^\s()|;'"]+)`;
+    const alt = String.raw`(?:'[^'\n]*'|"[^"\n]*"|[!@+?*]\([^()\n]*\)|[^\s()|;'"]+)`;
     const m = new RegExp(String.raw`^\s*\(?${alt}(?:[ \t]*\|[ \t]*${alt})*[ \t]*\)`, 'u').exec(rest);
     if (m && !/^\s*esac\b/u.test(rest)) this.i += m[0].length;
   }
 
   /** One simple command, and the commands it runs (runners, -c strings, find -exec), with a work list instead of recursion. */
   private command(initial: Word[]): void {
-    const work: Array<{ words: Word[]; bypass: boolean }> = [{ words: initial, bypass: false }];
+    // Work items are ranges of one word array (no copies): a chain of runners stays linear.
+    const work: Array<{ words: Word[]; from: number; to: number; bypass: boolean }> = [{ words: initial, from: 0, to: initial.length, bypass: false }];
     let steps = 0;
     while (work.length > 0 && steps < 10_000) {
       steps += 1;
-      const { words, bypass: bypassAtStart } = work.pop()!;
+      const { words, from, to, bypass: bypassAtStart } = work.pop()!;
       let bypass = bypassAtStart;
-      let k = 0;
-      while (k < words.length) {
+      let k = from;
+      while (k < to) {
         const w = words[k]!;
         if (!w.quoted && /^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=/u.test(w.text)) { k += 1; continue; }
         if (!w.quotedFirst && PREFIX_KEYWORDS.has(w.text)) {
           k += 1;
-          if (w.text === 'command' || w.text === 'builtin') { bypass = true; while (words[k]?.text.startsWith('-')) k += 1; } // command -p ls: the real ls, also when a function shadows it
-          if (w.text === 'exec') while (words[k]?.text.startsWith('-')) k += words[k]!.text === '-a' ? 2 : 1;
-          if (w.text === 'time') while (words[k]?.text.startsWith('-')) k += /^-[fo]$|^--(?:format|output)$/u.test(words[k]!.text) ? 2 : 1;
+          if (w.text === 'command' || w.text === 'builtin') {
+            // command -v NAME and -V only look NAME up; command -p ls runs the real ls, also when a function shadows it.
+            if (w.text === 'command' && /^-[a-zA-Z]*[vV]/u.test(words[k]?.text ?? '')) { k = to; break; }
+            bypass = true;
+            while (k < to && words[k]!.text.startsWith('-')) k += 1;
+          }
+          if (w.text === 'exec') while (k < to && words[k]!.text.startsWith('-')) k += words[k]!.text === '-a' ? 2 : 1;
+          if (w.text === 'time') while (k < to && words[k]!.text.startsWith('-')) k += /^-[fo]$|^--(?:format|output)$/u.test(words[k]!.text) ? 2 : 1;
           if (w.text === 'repeat' && /^[0-9]+$/u.test(words[k]?.text ?? '')) k += 1;
-          if (w.text === 'coproc' && (words[k + 1]?.text === '{' || (k === words.length - 1 && /^[A-Z_][A-Z0-9_]*$/u.test(words[k]?.text ?? '')))) k += words[k + 1]?.text === '{' ? 2 : 1; // coproc NAME { ...; } or coproc NAME (...)
+          if (w.text === 'coproc' && (words[k + 1]?.text === '{' || (k === to - 1 && /^[A-Z_][A-Z0-9_]*$/u.test(words[k]?.text ?? '')))) k += words[k + 1]?.text === '{' ? 2 : 1; // coproc NAME { ...; } or coproc NAME (...)
           continue;
         }
         break;
       }
-      const first = words[k];
-      if (!first) continue;
+      if (k >= to) continue;
+      const first = words[k]!;
       if (!first.quotedFirst && first.text === 'alias') {
-        for (const w of words.slice(k + 1)) {
+        for (let j = k + 1; j < to; j += 1) {
+          const w = words[j]!;
           const eq = w.text.indexOf('=');
           if (eq <= 0) continue;
           const name = w.text.slice(0, eq);
-          this.out.defined.add(name);
-          // The alias body runs the real program even when it has the alias's name (alias ls='ls --color').
+          // The alias body runs the real program even when it has the alias's name (alias ls='ls --color'): read it
+          // with the name briefly undefined (no copy of the set, so many aliases stay linear).
+          const had = this.out.defined.has(name);
+          this.out.defined.delete(name);
           const body = new Set<string>();
-          read(w.text.slice(eq + 1), { ...this.out, programs: body, defined: new Set([...this.out.defined].filter((d) => d !== name)) });
+          read(w.text.slice(eq + 1), { ...this.out, programs: body });
+          if (had || this.out.definitionsOnly) this.out.defined.add(name);
+          this.out.defined.add(name);
           if (!this.out.definitionsOnly) for (const p of body) this.out.programs.add(p);
         }
         continue;
       }
       if (!first.quotedFirst && first.text === 'eval') {
         let j = k + 1;
-        while (words[j]?.text === 'eval') j += 1; // eval eval x is eval x
-        read(words.slice(j).map((w) => w.text).join(' '), this.out);
+        while (j < to && words[j]!.text === 'eval') j += 1; // eval eval x is eval x
+        read(words.slice(j, to).map((w) => w.text).join(' '), this.out);
         continue;
       }
-      if (!first.quotedFirst && first.text === 'trap') { if (words[k + 1]) read(words[k + 1]!.text, this.out); continue; }
+      if (!first.quotedFirst && first.text === 'trap') { if (k + 1 < to) read(words[k + 1]!.text, this.out); continue; }
       if (this.out.definitionsOnly) continue;
       const name = !bypass && this.out.defined.has(first.text) ? null : programOf(first.text, first.quotedFirst);
       if (name === null) continue;
       this.out.programs.add(name);
-      const rest = words.slice(k + 1);
+      const r = k + 1; // the arguments: words[r .. to)
       const runner = RUNNERS[name];
       if (runner) {
         // A code option anywhere (flock FILE -c 'cmd', env --split-string='python3 -u'): that string is the command.
-        const codeAt = runner.code ? rest.findIndex((w) => runner.code!.test(w.text.split('=')[0]!)) : -1;
+        let codeAt = -1;
+        if (runner.code) for (let j = r; j < to; j += 1) if (runner.code.test(words[j]!.text.split('=')[0]!)) { codeAt = j; break; }
         if (codeAt >= 0) {
-          const option = rest[codeAt]!.text;
-          const value = option.includes('=') ? option.slice(option.indexOf('=') + 1) : rest[codeAt + 1]?.text;
-          if (value !== undefined) read(value, this.out, name !== 'env');
+          const option = words[codeAt]!.text;
+          const value = option.includes('=') ? option.slice(option.indexOf('=') + 1) : words[codeAt + 1]?.text;
+          if (value !== undefined && (option.includes('=') || codeAt + 1 < to)) read(value, this.out, name !== 'env');
           continue;
         }
-        let j = 0;
+        if (runner.noUnwrap) continue;
+        let j = r;
         let gaveValue = false;
-        while (j < rest.length && rest[j]!.text.startsWith('-') && rest[j]!.text !== '-') {
-          const option = rest[j]!.text.split('=')[0]!;
-          const attached = rest[j]!.text.includes('=');
+        while (j < to && words[j]!.text.startsWith('-') && words[j]!.text !== '-') {
+          const option = words[j]!.text.split('=')[0]!;
+          const attached = words[j]!.text.includes('=');
           j += 1;
           if (option === '--') break;
           // A cluster such as -nu takes the value of its last letter (-u deploy).
@@ -428,29 +449,38 @@ class ShellReader {
           if (runner.value?.test(last) && !attached) { j += 1; if (POSITIONAL_UNLESS.get(name)?.test(last)) gaveValue = true; }
         }
         if (runner.positional && !gaveValue) j += runner.positional;
-        if (runner.codeArg && rest[j]) { read(rest.slice(j).map((w) => w.text).join(' ').split(' ::: ')[0]!, this.out, true); continue; }
-        if (j < rest.length) work.push({ words: rest.slice(j), bypass: false });
+        if (runner.codeArg && j < to) { read(words.slice(j, to).map((w) => w.text).join(' ').split(' ::: ')[0]!, this.out, true); continue; }
+        if (j < to) work.push({ words, from: j, to, bypass: false });
         continue;
       }
       if (SHELLS.has(name)) {
         // Options come before the script: bash -c 'cmd', but not bash script.sh -c production.
-        for (let j = 0; j < rest.length && rest[j]!.text.startsWith('-'); j += 1) {
-          if (/^-[a-z]*c[a-z]*$/u.test(rest[j]!.text)) { if (rest[j + 1]) read(rest[j + 1]!.text, this.out, true); break; }
+        for (let j = r; j < to && words[j]!.text.startsWith('-'); j += 1) {
+          if (/^-[a-z]*c[a-z]*$/u.test(words[j]!.text)) { if (j + 1 < to) read(words[j + 1]!.text, this.out, true); break; }
         }
         continue;
       }
       if (name === 'find') {
-        for (let j = 0; j < rest.length; j += 1) {
-          if (!/^-(?:exec|execdir|ok|okdir)$/u.test(rest[j]!.text)) continue;
-          const end = rest.findIndex((w, x) => x > j && (w.text === ';' || w.text === '+'));
-          work.push({ words: rest.slice(j + 1, end < 0 ? undefined : end), bypass: false });
-          if (end < 0) break;
-          j = end;
+        // Each -exec ... ; or + is a command; the next terminator is found once, so long chains stay linear.
+        let j = r;
+        while (j < to) {
+          if (!/^-(?:exec|execdir|ok|okdir)$/u.test(words[j]!.text)) { j += 1; continue; }
+          let end = j + 1;
+          while (end < to && words[end]!.text !== ';' && words[end]!.text !== '+') end += 1;
+          work.push({ words, from: j + 1, to: end, bypass: false });
+          j = end + 1;
         }
         continue;
       }
     }
   }
+}
+
+/** Input past MAX_CHARS is cut at a line end, never inside a word. */
+function cut(code: string): string {
+  if (code.length <= MAX_CHARS) return code;
+  const end = code.lastIndexOf('\n', MAX_CHARS);
+  return code.slice(0, end < 0 ? 0 : end);
 }
 
 function read(code: string, out: Out, newShell = false): void {
@@ -459,7 +489,7 @@ function read(code: string, out: Out, newShell = false): void {
   const scope = newShell ? { ...out, defined: new Set<string>() } : out;
   scope.depth = out.depth + 1;
   try {
-    new ShellReader(code.length > MAX_CHARS ? code.slice(0, MAX_CHARS) : code, scope).run();
+    new ShellReader(cut(code), scope).run();
   } finally {
     scope.depth -= 1;
     if (newShell) out.depth = scope.depth;
@@ -467,15 +497,26 @@ function read(code: string, out: Out, newShell = false): void {
 }
 
 /** Programs that shell code runs. `session` keeps only prompted lines ($, %, #, >, PS>, user@host:~$) and their continuations. */
-export function shellPrograms(code: string, into: Set<string>, session = false): void {
-  const text = session ? promptedLines(code) : code.replace(/^[ \t]*(?:\$|%|[\w.-]+@[\w.-]+:[^\s$#]*[$#])[ \t]+/gmu, '');
-  // Two passes: functions and aliases defined anywhere in real code (not in strings or heredocs) are known before calls.
-  const defined = new Set<string>();
+function shellText(code: string, session: boolean): string {
+  return session ? promptedLines(code) : code.replace(/^[ \t]*(?:\$|[\w.-]+@[\w.-]+:[^\s$#]*[$#])[ \t]+/gmu, '');
+}
+
+/** Functions and aliases that shell code defines in real code (not in strings or heredocs), to share across a Skill's files. */
+export function shellDefinitions(code: string, into: Set<string>, session = false): void {
+  read(shellText(code, session), { programs: new Set(), defined: into, depth: 0, definitionsOnly: true });
+}
+
+/** Programs that shell code runs. Definitions known from elsewhere in the Skill can be given (`defined`). */
+export function shellPrograms(code: string, into: Set<string>, session = false, shared?: ReadonlySet<string>): void {
+  const text = shellText(code, session);
+  // Two passes: functions and aliases defined anywhere in real code are known before calls.
+  const defined = new Set<string>(shared);
   read(text, { programs: new Set(), defined, depth: 0, definitionsOnly: true });
   read(text, { programs: into, defined, depth: 0, definitionsOnly: false });
 }
 
-const PROMPT = /^[ \t]*(?:[$%#>]|PS[^>\n]{0,200}>|[A-Za-z]:\\[^>\n]{0,200}>|[\w.-]+@[\w.-]+:[^\s$#]*[$#])[ \t]+/u;
+// Prompts: $, PS ...>, C:\...>, user@host:~$. Not #, > or %: output lines start with those too.
+const PROMPT = /^[ \t]*(?:\$|PS[^>\n]{0,200}>|[A-Za-z]:\\[^>\n]{0,200}>|[\w.-]+@[\w.-]+:[^\s$#]*[$#])[ \t]+/u;
 
 /** Whether code looks like a transcript: some line starts with a prompt. */
 export function hasPrompts(code: string): boolean {
@@ -502,7 +543,10 @@ const POWERSHELL_WORDS = new Set([
   'break', 'continue', 'exit', 'in', 'for', 'class', 'enum', 'using', 'data', 'dynamicparam', 'workflow', 'parallel', 'sequence', 'inlinescript', '%', '?', 'default',
   'sls', 'ft', 'fl', 'fw', 'fc', 'gal', 'gcm', 'gdr', 'ghy', 'gjb', 'gmo', 'gu', 'gv', 'h', 'history', 'icm', 'ipmo', 'kill', 'man', 'nal', 'ndr', 'nmo', 'nv', 'ogv', 'oh',
   'r', 'rd', 'rjb', 'rmo', 'rv', 'rvpa', 'sajb', 'sal', 'saps', 'sasv', 'sbp', 'set', 'si', 'sleep', 'spjb', 'spps', 'spsv', 'sv', 'wjb', 'diff', 'compare', 'group', 'epal',
-  'epcsv', 'ipal', 'ipcsv', 'start', 'saps', 'curl', 'wget',
+  'epcsv', 'ipal', 'ipcsv', 'start', 'saps', 'curl', 'wget', 'static', 'hidden',
+  'ac', 'asnp', 'chdir', 'clhy', 'cli', 'clp', 'clv', 'cnsn', 'cvpa', 'dbp', 'dnsn', 'ebp', 'epsn', 'erase', 'etsn', 'exsn', 'fhx', 'gbp', 'gcb', 'gcs', 'gcim', 'gin',
+  'gpv', 'gsn', 'gsnp', 'gtz', 'gwmi', 'ihy', 'ii', 'ipsn', 'ise', 'iwmi', 'lp', 'mount', 'mp', 'npssc', 'nsn', 'ps', 'rbp', 'rcjb', 'rcsn', 'rdr', 'ren', 'rmdir', 'rnp',
+  'rp', 'rsn', 'rsnp', 'rujb', 'rwmi', 'scb', 'shcm', 'stz', 'sujb', 'swmi', 'trcm', 'cat', 'ls',
 ]);
 // curl and wget are aliases of Invoke-WebRequest in Windows PowerShell 5; in pwsh they are the programs. Not listed either way.
 /** Approved PowerShell verbs: Verb-Noun is a cmdlet; other hyphenated names (yt-dlp, docker-compose, git-lfs) are programs. */
@@ -548,13 +592,18 @@ function stripPowershellBlocks(code: string): string {
 }
 
 /** PowerShell statements as token lists, with strings kept as tokens and $( ) / @( ) subexpressions read as statements. */
-function powershellStatements(text: string, onStatement: (tokens: string[]) => void, depth: number): void {
+function powershellStatements(text: string, onStatement: (tokens: string[], end: string) => void, depth: number): void {
   let tokens: string[] = [];
   let word = '';
   const flushWord = () => { if (word !== '') tokens.push(word); word = ''; };
-  const flush = () => { flushWord(); if (tokens.length > 0) onStatement(tokens); tokens = []; };
+  // `end` is what ended the statement: a word ended by ( or { (a method, a label, a block) or followed by = is no command.
+  const flush = (end = '') => { flushWord(); if (tokens.length > 0) onStatement(tokens, end); tokens = []; };
   for (let i = 0; i < text.length; i += 1) {
     const c = text[i]!;
+    if (c === '`') { word += text[i + 1] ?? ''; i += 1; continue; } // an escaped character, outside strings too
+    if (c === '$' && text[i + 1] === '{') { const end = text.indexOf('}', i); word += '$V'; i = end < 0 ? text.length : end; continue; } // ${env:ProgramFiles(x86)}
+    if (c === '[' && word === '') { const end = matchBracket(text, i); word += text.slice(i, end + 1); i = end; continue; } // [Parameter(Mandatory)], [int]
+    if (c === '@' && text[i + 1] === '{') { flush(); i = matchBrace(text, i + 1); continue; } // a hashtable: keys and values, no commands
     if (c === '#' && word === '') { const end = text.indexOf('\n', i); i = end < 0 ? text.length : end - 1; continue; }
     if (c === '\'' || c === '"') {
       // A string: one token. In "…", $( ) subexpressions are read as statements.
@@ -579,13 +628,38 @@ function powershellStatements(text: string, onStatement: (tokens: string[]) => v
       i = end;
       continue;
     }
-    if (c === '\n' || c === ';' || c === '{' || c === '}' || c === '(' || c === ')') { flush(); continue; }
+    if (c === '\n' || c === ';' || c === '{' || c === '}' || c === '(' || c === ')') { flush(c); continue; }
     if (c === '|') { flush(); if (text[i + 1] === '|') i += 1; continue; }
     if (c === '&' && text[i + 1] === '&') { flush(); i += 1; continue; }
     if (c === ' ' || c === '\t' || c === '\r') { flushWord(); continue; }
     word += c;
   }
   flush();
+}
+
+/** The index of the ] closing the [ at `open` (nested brackets and quotes respected); the end of the text when unclosed. */
+function matchBracket(text: string, open: number): number {
+  let level = 0;
+  for (let i = open; i < text.length && i < open + 4096; i += 1) {
+    const c = text[i]!;
+    if (c === '\'' || c === '"') { const end = text.indexOf(c, i + 1); if (end < 0) return text.length; i = end; continue; }
+    if (c === '[') level += 1;
+    else if (c === ']') { level -= 1; if (level === 0) return i; }
+    else if (c === '\n') return i - 1;
+  }
+  return Math.min(text.length, open + 4096);
+}
+
+/** The index of the } closing the { at `open`, with quotes respected; the end of the text when unclosed. */
+function matchBrace(text: string, open: number): number {
+  let level = 0;
+  for (let i = open; i < text.length; i += 1) {
+    const c = text[i]!;
+    if (c === '\'' || c === '"') { const end = text.indexOf(c, i + 1); if (end < 0) return text.length; i = end; continue; }
+    if (c === '{') level += 1;
+    else if (c === '}') { level -= 1; if (level === 0) return i; }
+  }
+  return text.length;
 }
 
 /** The index of the ) closing the ( at `open`, with quotes respected; the end of the text when unclosed. */
@@ -603,6 +677,21 @@ function matchParen(text: string, open: number): number {
 const unquote = (token: string) => token.replace(/^(['"])([\s\S]*)\1$/u, '$2');
 
 /** Programs PowerShell code runs: `& 'C:\...\git.exe'`, `git push`, `Start-Process node`, `Invoke-Expression "gh ..."`, `cmd /c npm test`. */
+/** PowerShell without class and enum bodies: their members are not commands. One pass. */
+function withoutTypeBodies(text: string): string {
+  let out = '';
+  let at = 0;
+  const head = /\b(?:class|enum)[ \t]+[\w.]+[^{\n]*\{/giu;
+  for (let m = head.exec(text); m !== null; m = head.exec(text)) {
+    const open = m.index + m[0].length - 1;
+    const close = matchBrace(text, open);
+    out += `${text.slice(at, m.index)}\n`;
+    at = close + 1;
+    head.lastIndex = at;
+  }
+  return out + text.slice(at);
+}
+
 export function powershellPrograms(code: string, into: Set<string>, depth = 0, session = false): void {
   if (depth > MAX_DEPTH) return;
   if (session) {
@@ -617,10 +706,15 @@ export function powershellPrograms(code: string, into: Set<string>, depth = 0, s
     }
     code = kept.join('\n');
   }
-  const text = stripPowershellBlocks(code.length > MAX_CHARS ? code.slice(0, MAX_CHARS) : code).replace(/`\r?\n/gu, ' ');
+  const text = stripPowershellBlocks(cut(code)).replace(/`\r?\n/gu, ' ');
   const defined = new Set<string>();
   for (const m of text.matchAll(/\b(?:function|filter)[ \t]+([\w-]+)/giu)) defined.add(m[1]!.toLowerCase());
-  powershellStatements(text, (tokens) => {
+  // Set-Alias / New-Alias names run what they alias, not a program of that name.
+  for (const m of text.matchAll(/\b(?:set|new)-alias[ \t]+(?:-name[ \t]+)?['"]?([\w-]+)/giu)) defined.add(m[1]!.toLowerCase());
+  powershellStatements(withoutTypeBodies(text), (tokens, end) => {
+    // A word ended by ( or { is a method, a label or a block keyword (Name() { }, linux { }, class X {); one followed by = is a key or assignment.
+    if (tokens.length === 1 && (end === '(' || end === '{')) return;
+    if (tokens[1] === '=' || /^[-+*/%]?=/u.test(tokens[1] ?? '') || /=$/u.test(tokens[0] ?? '')) { if (!tokens[0]?.startsWith('$')) return; }
     let k = 0;
     while (/^\[[^\]]*\]$/u.test(tokens[k] ?? '')) k += 1; // [string] $h = ...
     if (/^(?:\[[^\]]*\])+\$/u.test(tokens[k] ?? '')) tokens[k] = tokens[k]!.replace(/^(?:\[[^\]]*\])+/u, ''); // [string]$h = ...
@@ -677,9 +771,13 @@ const CMD_COMPARE = new Set(['equ', 'neq', 'lss', 'leq', 'gtr', 'geq']);
 function cmdStatements(text: string, onStatement: (tokens: string[]) => void): void {
   let tokens: string[] = [];
   let word = '';
-  const flushWord = () => { if (word !== '') tokens.push(word); word = ''; };
-  const flush = () => { flushWord(); if (tokens.length > 0) onStatement(tokens); tokens = []; };
+  const flushWord = () => {
+    if (word !== '') { tokens.push(word); if (tokens.length === 1 && /^@?for$/iu.test(word)) forOpen = true; else if (/^do$/iu.test(word)) forOpen = false; }
+    word = '';
+  };
+  const flush = () => { flushWord(); if (tokens.length > 0) onStatement(tokens); tokens = []; forOpen = false; };
   let echoing = false; // after echo, the rest of the statement is text, parentheses included
+  let forOpen = false; // a for statement before its do: ( ) hold its set
   for (let i = 0; i < text.length; i += 1) {
     const c = text[i]!;
     if (c === '^') { word += text[i + 1] ?? ''; i += 1; continue; }
@@ -687,7 +785,7 @@ function cmdStatements(text: string, onStatement: (tokens: string[]) => void): v
     if (c === '\n') { flush(); echoing = false; continue; }
     if (c === '&' || c === '|') { flush(); echoing = false; if (text[i + 1] === c) i += 1; continue; }
     // In a for statement, ( ) hold its set until do: for /f %%a in ('git rev-parse HEAD') do ...
-    if (/^@?for$/iu.test(tokens[0] ?? '') && !tokens.some((x) => /^do$/iu.test(x)) && (c === '(' || c === ')')) {
+    if (forOpen && (c === '(' || c === ')')) {
       if (c === '(') { const end = text.indexOf(')', i); const j = end < 0 ? text.length : end; flushWord(); tokens.push(text.slice(i, j + 1)); i = j; }
       continue;
     }
@@ -707,7 +805,13 @@ function cmdStatements(text: string, onStatement: (tokens: string[]) => void): v
       i -= 1;
       continue;
     }
-    if (c === ' ' || c === '\t' || c === '\r') { flushWord(); if (tokens.length === 1 && /^@?echo$/iu.test(tokens[0]!)) echoing = true; continue; }
+    if (c === ' ' || c === '\t' || c === '\r') {
+      flushWord();
+      // After echo (also after an if condition), rem, :: or set /p, the rest of the statement is text.
+      const last = tokens.at(-1)?.toLowerCase() ?? '';
+      if (/^@?(?:echo|rem)$/u.test(last) || last.startsWith('::') || (last === '/p' && /^@?set$/iu.test(tokens.at(-2) ?? ''))) echoing = true;
+      continue;
+    }
     word += c;
   }
   flush();
@@ -716,7 +820,7 @@ function cmdStatements(text: string, onStatement: (tokens: string[]) => void): v
 /** Programs cmd code runs: `git push`, `C:\tools\x.exe`, `start /b node`, `cmd /c npm test`, `if exist x npm ci`, `for /f %%a in ('git ...') do echo %%a`. */
 export function cmdPrograms(code: string, into: Set<string>, depth = 0, session = false): void {
   if (depth > MAX_DEPTH) return;
-  let text = code.length > MAX_CHARS ? code.slice(0, MAX_CHARS) : code;
+  let text = cut(code);
   // A transcript (C:\> prompts): only the prompted lines are commands.
   if (session || /^[ \t]*[A-Za-z]:\\[^>\n]{0,200}>/mu.test(text)) {
     text = text.split(/\r?\n/u).flatMap((line) => { const m = /^[ \t]*[A-Za-z]:\\[^>\n]{0,200}>[ \t]?/u.exec(line); return m ? [line.slice(m[0].length)] : []; }).join('\n');

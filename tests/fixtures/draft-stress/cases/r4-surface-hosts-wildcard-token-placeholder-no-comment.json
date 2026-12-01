@@ -1,0 +1,12 @@
+{
+  "id": "r4-surface-hosts-wildcard-token-placeholder-no-comment",
+  "mode": "r4-surface-hosts-wildcard-from-template-path-uncommented",
+  "description": "https://${TOKEN}@*.example.com/ gives \"*\" (commented) and \"*.example.com\" (not commented).",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-wildcard-token-placeholder-no-comment\ndescription: Stress test skill r4-surface-hosts-wildcard-token-placeholder-no-comment.\n---\n# r4-surface-hosts-wildcard-token-placeholder-no-comment\n\nUse https://${TOKEN}@*.example.com/ with the token.\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "I5, see the sibling case."
+}

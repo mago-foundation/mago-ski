@@ -1,0 +1,21 @@
+{
+  "id": "r4-forms-console-output-hash-and-quote",
+  "mode": "r4-session-output-line-looks-like-prompt",
+  "description": "A console transcript whose output has `# Title`, `> quoted` and `# total 4` lines.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-console-output-hash-and-quote\ndescription: Stress test skill r4-forms-console-output-hash-and-quote.\n---\n# r4-forms-console-output-hash-and-quote\n\nUse the files.\n",
+    "references/t.md": "```console\n$ cat README.md\n# Title here\n> quoted line\n```\n\n```console\n$ ls\n# total 4\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "Title",
+      "quoted",
+      "total"
+    ],
+    "binaries_includes": [
+      "cat",
+      "ls"
+    ]
+  },
+  "why": "Session reading accepts #, > and % as prompts, so output that starts with a heading, quote or comment is a command."
+}

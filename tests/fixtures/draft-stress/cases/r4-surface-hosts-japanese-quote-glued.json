@@ -1,0 +1,15 @@
+{
+  "id": "r4-surface-hosts-japanese-quote-glued",
+  "mode": "r4-surface-hosts-cjk-glued",
+  "description": "Japanese corner brackets and a particle: 「https://api.example.com」を使う.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-japanese-quote-glued\ndescription: Stress test skill r4-surface-hosts-japanese-quote-glued.\n---\n# r4-surface-hosts-japanese-quote-glued\n\n「https://api.example.com」を使います。\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "See Korean case."
+}

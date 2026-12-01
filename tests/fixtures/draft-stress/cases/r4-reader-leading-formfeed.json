@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-leading-formfeed",
+  "mode": "r4-reader-leading-unicode-whitespace",
+  "description": "A form feed before the opening ---.",
+  "files": {
+    "SKILL.md": "\f---\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "python-frontmatter calls str.strip() on the whole text, which removes any Unicode whitespace (form feed, vertical tab, NBSP, U+3000, U+0085, U+001C-U+001F, U+2028 ...), then reads the --- block. nearFrontmatter() only skips spaces, tabs and blank lines before the opener, so the Skill is not seen as near-frontmatter and passes as undeclared."
+}

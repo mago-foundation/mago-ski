@@ -1,0 +1,20 @@
+{
+  "id": "r4-readers-sh-console-comment-and-npm-output",
+  "mode": "sh-transcript-comment-and-output-prompts",
+  "description": "In a console transcript, `# comment` lines and the `> jest` line npm echoes are read as root/continuation prompt commands.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-console-comment-and-npm-output\ndescription: Stress test skill r4-readers-sh-console-comment-and-npm-output.\n---\n# r4-readers-sh-console-comment-and-npm-output\n\n```console\n# Install the tool first\n$ brew install foo\n$ npm test\n\n> app@1.0.0 test\n> jest\n\nPASS  src/a.test.js\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "brew",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "Install",
+      "jest"
+    ]
+  },
+  "why": "Comments and npm lifecycle output are not commands the reader typed."
+}

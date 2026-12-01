@@ -1,0 +1,20 @@
+{
+  "id": "r4-readers-sh-caffeinate-option-values",
+  "mode": "sh-runner-option-values-numbers",
+  "description": "caffeinate -t SECONDS / -w PID: the number is read as the program (now filtered when the word has no letter; see report).",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-caffeinate-option-values\ndescription: Stress test skill r4-readers-sh-caffeinate-option-values.\n---\n# r4-readers-sh-caffeinate-option-values\n\n```bash\ncaffeinate -t 3600 make all\ncaffeinate -w 4242 node server.js\ncaffeinate -t 7z archive\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "caffeinate"
+    ],
+    "binaries_excludes": [
+      "3600",
+      "4242",
+      "archive"
+    ]
+  },
+  "why": "A number is not a program."
+}

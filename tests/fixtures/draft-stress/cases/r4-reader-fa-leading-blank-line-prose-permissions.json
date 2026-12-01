@@ -1,0 +1,10 @@
+{
+  "id": "r4-reader-fa-leading-blank-line-prose-permissions",
+  "mode": "r4-reader-fa-near-frontmatter-mention-counts-as-declared",
+  "description": "Blank first line, then ordinary frontmatter whose description says \"file permissions\".",
+  "files": {
+    "SKILL.md": "\n---\nname: unix-admin\ndescription: Explains Unix file permissions, chmod and chown\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "No declaration at all, but a file the reader treats as near-frontmatter (leading blank line, ---- rule, JSON-looking start) is counted as declared when the word \"permissions\" appears anywhere in the text it examined (prose in the description, or the whole body when there is no closing line), so the check FAILS an undeclared Skill with \"cannot be read reliably\"."
+}

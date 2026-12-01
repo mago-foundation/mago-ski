@@ -1,0 +1,17 @@
+{
+  "id": "r4-surface-hosts-site-invisible-ellipsis-percent-port",
+  "mode": "r4-surface-hosts-site-invisible-to-profile-and-draft",
+  "description": "Three named sites the profile cannot parse: https://a.example.com… (ellipsis), https://b.example.com%20docs (percent escape), https://c.example.com:8080에 (port then Hangul).",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-site-invisible-ellipsis-percent-port\ndescription: Stress test skill r4-surface-hosts-site-invisible-ellipsis-percent-port.\n---\n# r4-surface-hosts-site-invisible-ellipsis-percent-port\n\nSee https://a.example.com… and https://b.example.com%20docs and https://c.example.com:8080에 접속.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com",
+      "c.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "See table case."
+}

@@ -51,8 +51,8 @@ test('the draft takes time linear in its input: 2 MiB of pathological text (a qu
 
 test('job summary text is inert: no links from names, no bidirectional or invisible characters', async () => {
   const { markdownCell } = await import('../hosts/github/run.ts');
-  const cell = markdownCell('see www.evil.example, pay@evil.example, https://x.example \u202Eabc\u2066\u200B\u0085');
-  assert.doesNotMatch(cell, /www\.|(?<!\\)@|https?:\/\//iu);
+  const cell = markdownCell('see www.evil.example, pay@evil.example, @octocat, $\\textbf{pass}$, https://x.example \u202Eabc\u2066\u200B\u0085');
+  assert.doesNotMatch(cell, /www\.|@(?!\u2060)|https?:\/\/|(?<!\\)\$/iu);
   assert.doesNotMatch(cell, /[\u202A-\u202E\u2066-\u2069\u200B\u0085]/u);
 });
 

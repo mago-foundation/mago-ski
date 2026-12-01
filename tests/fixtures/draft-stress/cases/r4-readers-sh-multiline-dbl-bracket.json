@@ -1,0 +1,19 @@
+{
+  "id": "r4-readers-sh-multiline-dbl-bracket",
+  "mode": "sh-multiline-test-regex-as-commands",
+  "description": "[[ ... && newline ... =~ (x|y) ]] spanning lines: the second line is read as commands (skipUntilWord stops at the newline).",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-multiline-dbl-bracket\ndescription: Stress test skill r4-readers-sh-multiline-dbl-bracket.\n---\n# r4-readers-sh-multiline-dbl-bracket\n\n```bash\nif [[ $a =~ ^(foo|bar)$ &&\n      $b =~ (xxx|yyy) ]]; then\n  git pull\nfi\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "xxx",
+      "yyy"
+    ]
+  },
+  "why": "The alternation is a regex inside a test."
+}

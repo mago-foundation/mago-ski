@@ -1,0 +1,14 @@
+{
+  "id": "r4-forms-ci-commands-other-keys",
+  "mode": "r4-code-in-unread-config-keys",
+  "description": "buildspec.yml `commands:`, Azure Pipelines `bash:` / `pwsh:`, devcontainer postCreateCommand.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-ci-commands-other-keys\ndescription: Stress test skill r4-forms-ci-commands-other-keys.\n---\n# r4-forms-ci-commands-other-keys\n\nUse the files.\n",
+    "buildspec.yml": "phases:\n  build:\n    commands:\n      - npm ci\n",
+    "azure-pipelines.yml": "steps:\n  - bash: npm test\n  - pwsh: Write-Host hi\n",
+    ".devcontainer/devcontainer.json": "{\n  \"postCreateCommand\": \"npm install\"\n}"
+  },
+  "expect": {},
+  "why": "CI step keys other than run/script are not recognised.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}
