@@ -383,7 +383,7 @@ Run mago-ski admission check --help or mago-ski admission diff --help for detail
   'attestation verify': `Usage: mago-ski attestation verify SKILL_DIR --bundle FILE --trusted-root FILE --cosign FILE --repo OWNER/NAME
                                    [--workflow .github/workflows/FILE.yml] [--repo-id ID]
 
-Checks a published-by attestation (made by the mago-ski publish Action through actions/attest) for the
+Checks a published-by attestation (made by the Skill Publish Action through actions/attest) for the
 Skill's exact current bytes, offline:
 
   - the Sigstore signature, certificate chain and transparency-log proof, against --trusted-root
@@ -439,7 +439,7 @@ Exit 0 when nothing changes, 1 when something would, 2 for usage errors.`,
 
 Prints the Skill's observed profile (mago.observed-profile/v1: websites, scripts and shell code, programs
 named in shell code, files not searched) and, when SKILL.md declares its needs in an OWASP Universal Skill
-Format manifest, whether the declaration covers the profile. The same check as the Skill check Action.
+Format manifest, whether the declaration covers the profile. The same check as the Skill Check Action.
 It states what the files contain; it does not say that a Skill is safe.
 
   --require-manifest   fail when SKILL.md has no readable USF declaration

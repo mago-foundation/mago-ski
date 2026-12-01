@@ -1,10 +1,10 @@
-name: mago-ski publish
+name: Mago SKI Skill Publish
 
 description: >-
   Signs a published-by statement for every Skill in the repository: "this repository published these exact
   Skill bytes, with this declaration and this observed profile". Keyless: it uses the repository's own GitHub
   identity through actions/attest, and public repositories are recorded in the public Sigstore log. Every Skill
-  must pass the mago-ski skill check first. It states who published what; it does not say a Skill is safe.
+  must pass the Skill Check first. It states who published what; it does not say a Skill is safe.
 
 branding:
   icon: award
@@ -35,7 +35,7 @@ runs:
       if: runner.os == 'Windows'
       shell: bash
       run: |
-        echo "::error title=mago-ski publish::Windows runners are not supported yet. Use ubuntu or macos runners."
+        echo "::error title=Mago SKI Skill Publish::Windows runners are not supported yet. Use ubuntu or macos runners."
         exit 2
 
     # Signing runs with the repository's identity: never for code a pull request proposes.
@@ -43,7 +43,7 @@ runs:
       if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target' || github.event_name == 'workflow_run'
       shell: bash
       run: |
-        echo "::error title=mago-ski publish::the publish Action signs with the repository's identity and does not run on pull_request, pull_request_target or workflow_run events; run it on release or on pushes to a protected branch"
+        echo "::error title=Mago SKI Skill Publish::the publish Action signs with the repository's identity and does not run on pull_request, pull_request_target or workflow_run events; run it on release or on pushes to a protected branch"
         exit 2
 
     - name: Set up Node.js

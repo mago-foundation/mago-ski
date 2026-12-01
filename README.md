@@ -15,7 +15,7 @@ Agent Skills (a `SKILL.md` plus scripts and references) change. A Skill that was
 
 Two files, copied as they are. Nothing to install, no key, no account, no change to your Skills.
 
-**1. Check every Skill on every pull request.**
+**1. Get your Skills into the USF format at a glance, and check every pull request.**
 
 ```yaml
 # .github/workflows/skill-check.yml
@@ -32,7 +32,9 @@ jobs:
       - uses: mago-foundation/skill-check@v0.5.0
 ```
 
-The job summary lists, per Skill, the websites its files name, its scripts and shell code, and the programs that code runs, computed from the bytes alone. If a Skill declares its needs in an [OWASP USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) `permissions` block, the check fails when the declaration does not cover what the files contain. On a pull request it also says, in plain words, what the change adds. Skills without a declaration pass and get a block to paste. [Skill check Action](docs/hosts/skill-check.md).
+Every run drafts each Skill's [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF) `permissions` block from its files: the websites they name, the scripts and shell code, and the programs that code runs, computed from the bytes alone. The draft is shown in the job summary and never written into your files; read it and paste it into `SKILL.md` to declare. From then on, the check fails when a change needs more than the Skill declares. Skills without a declaration pass.
+
+On a pull request it also says, in plain words, what the change adds: a new website, script or program. For collections that take contributions from other people, that is the line to read before merging. [Skill Check Action](docs/hosts/skill-check.md).
 
 **2. Sign what you release.**
 
@@ -55,9 +57,7 @@ jobs:
       - uses: mago-foundation/skill-publish@v0.5.0
 ```
 
-The [Publish Action](docs/hosts/publish.md) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity. On public repositories this is free and the statement goes into the public Sigstore log. The job summary then offers a README badge, `Mago SKI | published-by owner/repo`, linked to your attestations.
-
-Optional: declare what each Skill needs in its `SKILL.md`, in the OWASP USF `permissions` block. The first check run prints a block filled in from the files; read it, then paste it. From then on the check fails when a change needs more than the Skill declares.
+The [Skill Publish Action](docs/hosts/publish.md) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity. On public repositories this is free and the statement goes into the public Sigstore log. The job summary then offers a README badge, `Mago SKI | published-by owner/repo`, linked to your attestations.
 
 **Verify a published Skill**, offline:
 
@@ -153,7 +153,7 @@ The policy decides who is trusted, so no tool reads it implicitly from the proje
 
 - **CLI:** `--policy FILE`, else `$MAGO_SKI_POLICY` (an absolute path, or starting with `~/`), else `~/.mago-ski/policy.json`. Never a file in the current directory.
 - **Pi:** only `$MAGO_SKI_POLICY` or `~/.mago-ski/policy.json`, and it refuses a policy that sits inside the project. For Pi, copy the policy, trust root and revocations to `~/.mago-ski/` ([Pi host](docs/hosts/pi.md)).
-- **GitHub Action:** the policy from the pull request's base revision.
+- **Approval Check Action:** the policy from the pull request's base revision.
 
 Approve and verify. A Skill is any directory with a `SKILL.md`; create one to try it. This local demo keeps the policy in `.mago-ski/`, so it names it explicitly with `--policy`:
 
@@ -175,16 +175,23 @@ mago-ski 0.5 supports **Linux and macOS** (Node.js 22.23.4, 24.22.1 or 26.12.1 o
 
 ## Where it runs
 
+### For Skill publishers (free, no keys)
+
 | Host | What it does | Docs |
 |---|---|---|
-| **Skill check Action** (free, no keys) | For any Skill repository: shows what each Skill's files contain (websites, scripts, shell code) and, for Skills that declare their needs in an [OWASP USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) manifest, fails when the declaration does not cover it. Lists what a pull request adds | [docs/hosts/skill-check.md](docs/hosts/skill-check.md) |
-| **Publish Action** (keyless) | Signs a published-by statement for each Skill with the repository's own GitHub identity (`actions/attest`, public Sigstore log); `mago-ski attestation verify` checks it offline | [docs/hosts/publish.md](docs/hosts/publish.md) |
-| **Pi** | Extension, in enforce mode: unverified Skills are not advertised to the model, `/skill:` cannot load them, file tools refuse their files, and verified files are re-hashed on read | [docs/hosts/pi.md](docs/hosts/pi.md) |
-| **GitHub Actions** | In enforce mode, fails the check when a Skill found under the policy's `skill_dirs` lacks a valid certificate. Trust comes from the base revision, so a PR cannot approve itself | [docs/hosts/github-action.md](docs/hosts/github-action.md) |
-| **CLI** | `verify`, `verify-all`, `diff`, `digest`, `inspect` and `policy check`, plus the key, root, revoke and approve commands, and the root recovery commands (`recovery`, `root-events`, `timestamp`). Run `mago-ski --help` | |
-| **Claude Code and Codex** (Linux only) | The company gate (`mago-ski gate …`) installs approved Skills into an admin-owned folder and checks every use of a Skill. Tried with the real hosts in non-interactive sessions | [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md), [docs/capabilities.md](docs/capabilities.md), live test results for [Claude Code](docs/spikes/claude-code-gate-live.md) and [Codex](docs/spikes/codex-gate-live.md) |
-| Other agents | Planned through the same hook points | [docs/hosts/adapter-interface.md](docs/hosts/adapter-interface.md) |
+| **Skill Check Action** (free, no keys) | For any Skill repository: shows what each Skill's files contain (websites, scripts, shell code) and, for Skills that declare their needs in an [OWASP USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) manifest, fails when the declaration does not cover it. Lists what a pull request adds | [docs/hosts/skill-check.md](docs/hosts/skill-check.md) |
+| **Skill Publish Action** (keyless) | Signs a published-by statement for each Skill with the repository's own GitHub identity (`actions/attest`, public Sigstore log); `mago-ski attestation verify` checks it offline | [docs/hosts/publish.md](docs/hosts/publish.md) |
+| **CLI** | `mago-ski check` (the same check locally) and `mago-ski attestation verify` (checks a published-by statement offline). Run `mago-ski --help` | |
+
+### For organisations
+
+| Host | What it does | Docs |
+|---|---|---|
+| **Approval Check Action** (GitHub Actions) | In enforce mode, fails the check when a Skill found under the policy's `skill_dirs` lacks a valid certificate. Trust comes from the base revision, so a PR cannot approve itself | [docs/hosts/github-action.md](docs/hosts/github-action.md) |
+| **Coding harnesses**: Pi, Claude Code, Codex (the ones we support) | **Pi** (Linux, macOS): a mago-ski extension; in enforce mode unverified Skills are not advertised to the model, `/skill:` cannot load them, file tools refuse their files, and verified files are re-hashed on read. **Claude Code and Codex** (Linux only): the company gate (`mago-ski gate …`) installs approved Skills into an admin-owned folder and checks every use of a Skill; tried with the real hosts in non-interactive sessions. The Codex guide lists what the gate cannot stop | [Pi](docs/hosts/pi.md), [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md), [docs/capabilities.md](docs/capabilities.md), live test results for [Claude Code](docs/spikes/claude-code-gate-live.md) and [Codex](docs/spikes/codex-gate-live.md) |
 | **Desktop GUI** (PoC) | Watches installed Pi and Agent Skills, shows what changed since the version you remember, and shows each Skill's PKI verdict from the host policy. Never writes host state. Its administration rack covers approving Skill versions, managing approvers, revoking, refreshing the revocation list and signing the timestamp, each confirmed in a native dialog, with the role proven by the key against an admin-owned organisation pin ([spec](docs/spec/gui-admin-rack-v1.md)). English and Korean | [gui/README.md](gui/README.md) |
+| **CLI** | `verify`, `verify-all`, `diff`, `digest`, `inspect` and `policy check`, plus the key, root, revoke and approve commands, and the root recovery commands (`recovery`, `root-events`, `timestamp`). Run `mago-ski --help` | |
+| Other agents | Planned through the same hook points | [docs/hosts/adapter-interface.md](docs/hosts/adapter-interface.md) |
 
 ## Desktop GUI
 
@@ -204,7 +211,7 @@ Capability scanners such as SkilLock report what a Skill change does at pull-req
 - [Threat model](docs/threat-model.md): what is and is not protected
 - Specs: [tree digest](docs/spec/skill-tree-v2.md), [certificate](docs/spec/skill-certificate-v1.md), [trust documents and policy](docs/spec/trust-documents-v1.md), [verification order](docs/spec/verification.md), [root recovery](docs/spec/root-recovery-v1.md), [observed profile](docs/spec/observed-profile-v1.md) (draft), [admission rules](docs/spec/admission-v0.md) (draft), [GUI administration rack](docs/spec/gui-admin-rack-v1.md) (draft)
 - [Test vectors](tests/vectors/) for other implementations
-- Hosts: [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md), [Pi](docs/hosts/pi.md), [GitHub Action](docs/hosts/github-action.md), [Skill check Action](docs/hosts/skill-check.md), [Publish Action](docs/hosts/publish.md), [adapter interface](docs/hosts/adapter-interface.md)
+- Hosts: [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md), [Pi](docs/hosts/pi.md), [Approval Check Action](docs/hosts/github-action.md), [Skill Check Action](docs/hosts/skill-check.md), [Skill Publish Action](docs/hosts/publish.md), [adapter interface](docs/hosts/adapter-interface.md)
 - [Live scenario guide](scenarios/START-HERE.md): try the gate with Claude Code or Codex in an isolated Linux environment
 - [Pi interception spike](docs/phase1/pi-interception.md), [Claude Code interception spike](docs/spikes/claude-code-interception.md), gate live tests for [Claude Code](docs/spikes/claude-code-gate-live.md) and [Codex](docs/spikes/codex-gate-live.md)
 - [Security policy](SECURITY.md): how to report a vulnerability

@@ -1,4 +1,4 @@
-name: mago-ski verify
+name: Mago SKI Approval Check
 
 description: >-
   Verifies Skills found under the policy's skill_dirs against certificates
@@ -23,7 +23,7 @@ runs:
       if: runner.os == 'Windows'
       shell: bash
       run: |
-        echo "::error title=mago-ski::Windows runners are not supported yet (no POSIX executable bit). Use ubuntu or macos runners."
+        echo "::error title=Mago SKI Approval Check::Windows runners are not supported yet (no POSIX executable bit). Use ubuntu or macos runners."
         exit 2
 
     - name: Set up Node.js
@@ -58,11 +58,11 @@ runs:
           policy_root="$RUNNER_TEMP/mago-ski-base"
           # Trust must come from the base revision itself: a real folder at that path, checked out at the base commit.
           if [[ -L "$policy_root" || ! -d "$policy_root" || -L "$policy_root/.git" ]]; then
-            echo "::error title=mago-ski::the base checkout is not a real folder"
+            echo "::error title=Mago SKI Approval Check::the base checkout is not a real folder"
             exit 2
           fi
           if [[ "$(git -C "$policy_root" rev-parse HEAD)" != "$MAGO_BASE_SHA" ]]; then
-            echo "::error title=mago-ski::the base checkout is not at the base revision"
+            echo "::error title=Mago SKI Approval Check::the base checkout is not at the base revision"
             exit 2
           fi
         fi

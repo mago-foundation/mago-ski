@@ -1,4 +1,4 @@
-# GitHub Action
+# Approval Check Action
 
 In enforce mode, fails the check when a Skill found under the policy's `skill_dirs` is not covered by a valid certificate for its exact bytes.
 

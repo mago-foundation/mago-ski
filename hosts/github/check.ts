@@ -42,7 +42,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   const root = path.resolve(workspace);
   const additions = new Map<string, string[]>();
   const failed = (error: string): SkillCheckRun => ({
-    checks: [], additions, error, exitCode: 2, summary: `### mago-ski skill check: could not run\n\n${markdownCell(error)}\n`,
+    checks: [], additions, error, exitCode: 2, summary: `### Mago SKI Skill Check: could not run\n\n${markdownCell(error)}\n`,
   });
 
   let skillDirs: string[];
@@ -79,7 +79,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   const ordered = [...failures, ...checks.filter((check) => check.ok)];
   const shown = ordered.slice(0, MAX_SUMMARY_ROWS);
   const lines = [
-    `### mago-ski skill check: ${checks.length - failures.length}/${checks.length} Skills pass`,
+    `### Mago SKI Skill Check: ${checks.length - failures.length}/${checks.length} Skills pass`,
     '',
     '_Shows what each Skill\'s files contain, and, for Skills that declare their needs in an OWASP Universal Skill Format manifest, whether the declaration covers it. It does not say a Skill is safe._',
     '',
@@ -115,16 +115,16 @@ async function main(): Promise<void> {
   const [workspace, searchPath, requireManifest, baseRoot] = process.argv.slice(2);
   if (!workspace || !searchPath || (requireManifest !== 'true' && requireManifest !== 'false')) throw new Error('usage: check.ts WORKSPACE PATH true|false [BASE_ROOT]');
   const result = await runSkillCheck({ workspace, searchPath, requireManifest: requireManifest === 'true', ...(baseRoot ? { baseRoot } : {}) });
-  if (result.error) process.stdout.write(`::error title=mago-ski skill check::${escapeAnnotation(result.error)}\n`);
+  if (result.error) process.stdout.write(`::error title=Mago SKI Skill Check::${escapeAnnotation(result.error)}\n`);
   let annotations = 0;
   for (const check of result.checks) {
     if (check.ok) continue;
     if (annotations >= MAX_ANNOTATIONS) {
-      process.stdout.write(`::notice title=mago-ski skill check::${MAX_ANNOTATIONS} annotations shown; see the job summary for the rest\n`);
+      process.stdout.write(`::notice title=Mago SKI Skill Check::${MAX_ANNOTATIONS} annotations shown; see the job summary for the rest\n`);
       break;
     }
     annotations += 1;
-    process.stdout.write(annotationLine('error', path.join(check.dir, 'SKILL.md'), 'skill check', check.problems.join('; ')));
+    process.stdout.write(annotationLine('error', path.join(check.dir, 'SKILL.md'), 'Skill Check', check.problems.join('; ')));
   }
   process.stdout.write(`${result.summary}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${result.summary}\n${brandFooter()}`);
@@ -133,7 +133,7 @@ async function main(): Promise<void> {
 
 if (isMainModule(import.meta.url)) {
   main().catch((error: unknown) => {
-    process.stdout.write(`::error title=mago-ski skill check::${escapeAnnotation((error as Error).message)}\n`);
+    process.stdout.write(`::error title=Mago SKI Skill Check::${escapeAnnotation((error as Error).message)}\n`);
     process.exitCode = 2;
   });
 }

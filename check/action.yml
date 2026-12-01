@@ -1,4 +1,4 @@
-name: mago-ski skill check
+name: Mago SKI Skill Check
 
 description: >-
   Free check for Skill repositories. Shows what each Skill's files contain (websites, scripts, shell code) and,
@@ -26,7 +26,7 @@ runs:
       if: runner.os == 'Windows'
       shell: bash
       run: |
-        echo "::error title=mago-ski skill check::Windows runners are not supported yet. Use ubuntu or macos runners."
+        echo "::error title=Mago SKI Skill Check::Windows runners are not supported yet. Use ubuntu or macos runners."
         exit 2
 
     - name: Set up Node.js

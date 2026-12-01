@@ -13,7 +13,7 @@ Codex lists every Skill folder it finds in a user's home and in the working fold
 So the control is that no Skill other than the administrator's is there to be listed:
 
 - `gate doctor` FAILs when a listed home has a Skill folder. Run it on a timer.
-- Repositories should require the [mago-ski GitHub Action](github-action.md) check.
+- Repositories should require the [Approval Check Action](github-action.md) check.
 - `gate init --lock-user-skill-folders` can make the user Skill folders empty and immutable (see below).
 - The decision log has no record for a menu-picked Skill, which an audit can notice.
 
@@ -131,16 +131,16 @@ In shadow mode nothing is blocked or hidden, except that a revocation still unin
 
 | What can still happen | Your organisation's control |
 |---|---|
-| A Skill folder created after a check is listed, and a menu pick of it reaches the model with no hook | Not prevented. Detected by `gate doctor` on a timer, by the GitHub Action on repositories, and by missing records in the decision log. Narrowed by `--lock-user-skill-folders` |
+| A Skill folder created after a check is listed, and a menu pick of it reaches the model with no hook | Not prevented. Detected by `gate doctor` on a timer, by the Approval Check Action on repositories, and by missing records in the decision log. Narrowed by `--lock-user-skill-folders` |
 | A hook process crashes, times out or is killed, and Codex continues without it | Execution control (MDM or EDR). The decision log shows the missing decisions |
 | A user runs their own Codex binary, or `codex app-server`, which ignores the managed files | Allow only the managed Codex binary and approved clients, and block `codex app-server` |
-| A repository's `.agents/skills` or `.codex/skills` folder is listed and can be picked from the menu | The gate does not check a menu pick of a repository Skill. The mago-ski GitHub Action narrows this, within the limits below. Start the agent only in working copies at a checked commit |
-| An untracked Skill folder in a working copy. The GitHub Action sees only committed files | The hook still blocks typed plain mentions there. The menu pick is the first row |
+| A repository's `.agents/skills` or `.codex/skills` folder is listed and can be picked from the menu | The gate does not check a menu pick of a repository Skill. The Approval Check Action narrows this, within the limits below. Start the agent only in working copies at a checked commit |
+| An untracked Skill folder in a working copy. The Approval Check Action sees only committed files | The hook still blocks typed plain mentions there. The menu pick is the first row |
 | Start-up tricks, such as a `.env` file that changes `HOME`, or a symlinked `CODEX_HOME` | An admin-owned `CODEX_HOME`, or execution control |
 
-### What the GitHub Action check does and does not cover
+### What the Approval Check Action does and does not cover
 
-Requiring the [GitHub Action](github-action.md) check on a repository is not enough by itself to keep repository Skills away from the Codex menu:
+Requiring the [Approval Check Action](github-action.md) on a repository is not enough by itself to keep repository Skills away from the Codex menu:
 
 - **It checks only the folders in the policy's `skill_dirs`.** A Skill folder that Codex lists but the policy does not name is not looked at. List every `.agents/skills` and `.codex/skills` folder of the repository in `skill_dirs`, including those in subfolders where the agent is started, or forbid these folders outside `skill_dirs` with a repository rule (a push rule or a required path check).
 - **It accepts a certified Skill; it does not remove it.** A repository Skill with a valid certificate passes the check, stays in the repository and can be picked from the Codex menu. That pick reaches the model with no hook, so the gate does not check it and does not record it.

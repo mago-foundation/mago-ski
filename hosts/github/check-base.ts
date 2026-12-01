@@ -170,7 +170,7 @@ async function main(): Promise<void> {
 if (isMainModule(import.meta.url)) {
   main().catch((error: unknown) => {
     const message = sanitizeError(error, process.env.MAGO_TOKEN).message;
-    process.stdout.write(`::error title=mago-ski skill check::${escapeAnnotation(message)}\n`);
+    process.stdout.write(`::error title=Mago SKI Skill Check::${escapeAnnotation(message)}\n`);
     process.exitCode = 2;
   });
 }
