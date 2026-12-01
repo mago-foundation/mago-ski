@@ -1,0 +1,21 @@
+{
+  "id": "r1-binaries-alias-definitions",
+  "mode": "binaries-builtins-as-programs",
+  "description": "Aliases defined and used.",
+  "files": {
+    "SKILL.md": "---\nname: alias-definitions\ndescription: Stress test skill alias-definitions.\n---\n# alias-definitions\n\n```bash\nalias ll='ls -la'\nalias gs=\"git status\"\nll\ngs\nll -h\nunalias ll\nls /tmp\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "ls"
+    ],
+    "binaries_excludes": [
+      "ll",
+      "gs",
+      "alias",
+      "unalias"
+    ]
+  },
+  "why": "ll and gs are aliases defined in the block, not installed programs (ls and git are what they run)."
+}

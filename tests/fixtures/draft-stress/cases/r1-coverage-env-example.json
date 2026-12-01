@@ -1,0 +1,18 @@
+{
+  "id": "r1-coverage-env-example",
+  "mode": "data-files-urls",
+  "description": ".env.example holding bare hosts and URLs.",
+  "files": {
+    "SKILL.md": "---\nname: envy\ndescription: Uses env config.\n---\nCopy .env.example to .env then `node app.js`.\n",
+    ".env.example": "API_BASE=https://api.stripe.com\nDB_HOST=db.internal.corp\nREDIS_URL=redis://cache.internal.corp:6379\n",
+    "app.js": "fetch(process.env.API_BASE)\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.stripe.com"
+    ],
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "DB_HOST and redis:// are non-http hosts the profile cannot see."
+}

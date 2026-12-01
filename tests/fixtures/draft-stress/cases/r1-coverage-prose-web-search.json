@@ -1,0 +1,13 @@
+{
+  "id": "r1-coverage-prose-web-search",
+  "mode": "prose-agent-fetch",
+  "description": "Pure prose that tells the agent to use web search and open results.",
+  "files": {
+    "SKILL.md": "---\nname: fact-check\ndescription: Fact checks claims.\n---\n# Fact check\nSearch the web for three independent sources and open each result to quote it.\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": false
+  },
+  "why": "Web search reaches unpredictable sites."
+}

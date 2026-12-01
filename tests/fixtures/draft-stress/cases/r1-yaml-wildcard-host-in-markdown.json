@@ -1,0 +1,14 @@
+{
+  "id": "r1-yaml-wildcard-host-in-markdown",
+  "mode": "pasted-draft-ok",
+  "description": "Markdown mentions https://*.example.com/ and https://[abc]/.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nUse https://*.example.com/path and `https://{tenant}.example.com/x` and https://[abc]/ here.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*.example.com"
+    ]
+  },
+  "why": "Wildcard-like URLs in prose."
+}

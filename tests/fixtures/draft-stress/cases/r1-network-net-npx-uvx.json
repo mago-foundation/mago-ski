@@ -1,0 +1,19 @@
+{
+  "id": "r1-network-net-npx-uvx",
+  "mode": "remote-code-execution",
+  "description": "npx / uvx / pipx run fetch and run remote packages.",
+  "files": {
+    "SKILL.md": "---\nname: lint-run\ndescription: Skill lint-run for stress testing.\n---\n# Lint\n\n```bash\nnpx -y some-lint-pkg --fix\nuvx ruff check .\npipx run black .\nbunx prettier --write .\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "npx",
+      "uvx",
+      "pipx",
+      "bunx"
+    ],
+    "shell": true
+  },
+  "why": "These download from registry.npmjs.org/pypi.org then run arbitrary code."
+}

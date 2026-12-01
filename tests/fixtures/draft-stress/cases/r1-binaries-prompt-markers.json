@@ -1,0 +1,32 @@
+{
+  "id": "r1-binaries-prompt-markers",
+  "mode": "binaries-non-commands-as-programs",
+  "description": "Prompts: $, PS>, >, %, #, user@host$.",
+  "files": {
+    "SKILL.md": "---\nname: prompt-markers\ndescription: Stress test skill prompt-markers.\n---\n# prompt-markers\n\n```console\n$ git status\n  $ npm ci\n> cargo build\n% brew list\nPS> Get-Process\nPS C:\\work> dotnet build\nuser@host:~$ ssh-keygen\n$git log\n# apt-get update\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "npm",
+      "cargo",
+      "brew",
+      "dotnet",
+      "ssh-keygen"
+    ],
+    "binaries_excludes": [
+      "$",
+      "%",
+      ">",
+      "PS>",
+      "PS",
+      "C:\\work>",
+      "user@host:~$",
+      "$git",
+      "#",
+      "Get-Process"
+    ]
+  },
+  "why": "Prompt markers are not programs; the command after the prompt is (PS C:\\work> and user@host:~$ prompts included)."
+}

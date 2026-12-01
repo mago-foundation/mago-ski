@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-permissions-word-inside-block-text",
+  "mode": "pasted-draft-ok",
+  "description": "Block-scalar description has lines \"permissions:\" and \"---\" indented inside the text.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: |\n  Notes\n  permissions:\n    shell: false\n  ---\n  end\n---\n# D\n"
+  },
+  "expect": {},
+  "why": "Indented text that looks like a key or a delimiter must not confuse paste or reader."
+}

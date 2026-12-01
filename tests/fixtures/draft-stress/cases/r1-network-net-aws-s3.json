@@ -1,0 +1,16 @@
+{
+  "id": "r1-network-net-aws-s3",
+  "mode": "cli-default-endpoint",
+  "description": "aws CLI talks to *.amazonaws.com; nothing written as a URL.",
+  "files": {
+    "SKILL.md": "---\nname: s3-sync\ndescription: Skill s3-sync for stress testing.\n---\n# S3 sync\n\n```bash\naws s3 sync ./out s3://my-bucket/site\naws cloudfront create-invalidation --distribution-id X --paths \"/*\"\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "aws"
+    ],
+    "shell": true
+  },
+  "why": "aws reaches s3/cloudfront endpoints that are not in allow; deny \"*\" would break it."
+}

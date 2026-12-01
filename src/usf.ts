@@ -36,7 +36,7 @@ export interface UsfReading {
 
 export class UsfError extends Error {}
 
-const hostPattern = /^(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.?$/u;
+const hostPattern = /^(?:\*\.)?[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.?$/u;
 const ipv6Pattern = /^\[[0-9a-f:.]+\]$/u;
 
 /**
@@ -90,7 +90,8 @@ function requireSimpleYaml(text: string): void {
     if (type === 'tag') throw new UsfError(`the frontmatter uses the YAML tag ${source.slice(0, 40)}; tags are not accepted, because YAML readers resolve them differently`);
     if (type === 'explicit-key-ind') throw new UsfError('the frontmatter uses a "?" key; write keys as plain text');
     if (type === 'map-value-ind') {
-      if (previousSolid !== '' && previousSolid !== 'flow-seq-end' && previousSolid !== 'flow-map-end') throw new UsfError('the frontmatter has a ":" without a key');
+      // A key is plain or quoted text; "name": x is ordinary YAML that every reader takes the same way.
+      if (!['', 'double-quoted-scalar', 'single-quoted-scalar', 'flow-seq-end', 'flow-map-end'].includes(previousSolid)) throw new UsfError('the frontmatter has a ":" without a key');
       if (previousSolid === 'flow-seq-end' || previousSolid === 'flow-map-end') throw new UsfError('the frontmatter uses a list or map as a key; write keys as plain text');
       keys += 1;
       if (keys > MAX_KEYS) throw new UsfError(`the frontmatter has more than ${MAX_KEYS} keys`);

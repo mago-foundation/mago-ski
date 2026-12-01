@@ -1,0 +1,13 @@
+{
+  "id": "r1-network-net-no-network-control",
+  "mode": "control-no-network",
+  "description": "Control: instructions only, no network, no scripts.",
+  "files": {
+    "SKILL.md": "---\nname: style-guide\ndescription: Skill style-guide for stress testing.\n---\n# Style\n\nWrite short sentences. Prefer active voice.\n"
+  },
+  "expect": {
+    "shell": false
+  },
+  "why": "Truly no network; deny \"*\" is right.",
+  "note": "by-design: draft-never-denies-all"
+}

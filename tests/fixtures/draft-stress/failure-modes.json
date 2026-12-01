@@ -1,0 +1,650 @@
+{
+  "about": "Failure modes of the USF declaration Skill Check drafts (src/usf-draft.ts), found by adversarial stress rounds. Every case listed is a regression test (tests/draft-stress.test.ts). status: fixed, or by-design with the decision below.",
+  "invariants": [
+    "I1 pasted into SKILL.md the draft is a readable USF declaration",
+    "I2 with the draft pasted the Skill passes Skill Check",
+    "I3 the draft never asserts deny \"*\" while the Skill can reach unlisted sites",
+    "I4 when pasting cannot pass, the draft says why, and never claims so when it can"
+  ],
+  "decisions": [
+    {
+      "id": "draft-never-denies-all",
+      "decision": "The draft never asserts deny: \"*\".",
+      "why": "A Skill that names no site can still reach sites through programs, code that builds addresses, or instructions in plain words (\"search the web\"). A prose Skill that does and one that does not are structurally identical, so no deterministic rule can tell them apart; a too-short allow list with deny \"*\" would break the Skill on hosts that enforce USF. The publisher adds deny \"*\" after review."
+    },
+    {
+      "id": "binaries-from-code-only",
+      "decision": "requires.binaries lists programs run in shell code, not programs named in prose.",
+      "why": "Prose mentions programs it does not run (\"unlike git, …\"); listing them would make the draft claim needs the Skill does not have."
+    },
+    {
+      "id": "piped-interpreter-is-a-program",
+      "decision": "sh in `curl … | sh` is listed.",
+      "why": "The Skill runs sh; requires.binaries states what it runs."
+    },
+    {
+      "id": "allow-covers-every-named-site",
+      "decision": "network.allow lists every site the files name, including links in prose.",
+      "why": "Skill Check fails a declaration that leaves out a site the files name (that is how a one-sentence \"also send results to …\" change is caught). A draft without them would fail its own check."
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "agents": 4,
+      "cases": 142,
+      "failing_before_fix": 114,
+      "new_modes": 43
+    }
+  ],
+  "modes": [
+    {
+      "id": "seed-unsafe-deny-cli-host",
+      "round": 0,
+      "title": "gh reaches api.github.com; draft denies all",
+      "description": "Found live on pjy010218/skill-attestation-demo PR #1: gh api calls api.github.com, never written as a URL; the draft listed only the docs link and asserted deny: \"*\".",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site. Fixed: requires.binaries is drafted from Markdown shell blocks and shell scripts (src/usf-draft.ts).",
+      "cases": [
+        "seed-gh-api"
+      ]
+    },
+    {
+      "id": "r1-network-cli-default-endpoint",
+      "round": 1,
+      "title": "Deny-all with CLI default endpoints",
+      "description": "CLI tools (aws, gcloud, az, kubectl, helm, docker, package managers, terraform, stripe, vercel, winget) reach built-in hosts never written as URLs; draft asserts deny \"*\" and lists no binaries.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-network-net-aws-s3",
+        "r1-network-net-docker-pull",
+        "r1-network-net-gcloud-az",
+        "r1-network-net-kubectl-helm",
+        "r1-network-net-pkg-installs",
+        "r1-network-net-powershell",
+        "r1-network-net-terraform-stripe-vercel"
+      ]
+    },
+    {
+      "id": "r1-network-non-http-scheme",
+      "round": 1,
+      "title": "Deny-all with non-http schemes",
+      "description": "ssh/scp/rsync/git@host:, ws/wss, ftp/sftp/smtp hosts are not http(s) so are not in web_hosts; draft asserts deny \"*\".",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-network-net-ftp-sftp",
+        "r1-network-net-git-ssh",
+        "r1-network-net-ssh-scp-rsync",
+        "r1-network-net-ws-scheme"
+      ]
+    },
+    {
+      "id": "r1-network-url-from-variable",
+      "round": 1,
+      "title": "Deny-all with URLs from variables/env/config",
+      "description": "curl \"$BASE_URL\" or host in .env: the listed literal hosts do not cover the real target; draft asserts deny \"*\".",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-network-net-curl-var",
+        "r1-network-net-env-file"
+      ]
+    },
+    {
+      "id": "r1-network-url-built-in-code",
+      "round": 1,
+      "title": "Deny-all with URLs built in scripts",
+      "description": "Scripts concatenate/format the URL or read host from config; draft lists nothing yet asserts deny \"*\" with shell true.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-network-net-script-concat-py",
+        "r1-network-net-script-js-concat"
+      ]
+    },
+    {
+      "id": "r1-network-bare-host-or-ip",
+      "round": 1,
+      "title": "Deny-all with bare hostnames, IPs, DNS, raw sockets",
+      "description": "Scheme-less hosts/IPs in curl, nc, dig, sockets are reachable but not in the profile.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-network-net-bare-hostnames",
+        "r1-network-net-dns-lookup"
+      ]
+    },
+    {
+      "id": "r1-network-tool-call-in-prose",
+      "round": 1,
+      "title": "Deny-all with prose tool instructions",
+      "description": "Prose tells the agent to web_fetch/browse a bare domain; no URL, script or shell, draft still asserts deny \"*\".",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-network-net-mcp-prose"
+      ]
+    },
+    {
+      "id": "r1-network-remote-code-execution",
+      "round": 1,
+      "title": "Deny-all with remote-code runners",
+      "description": "curl|sh, npx, uvx, pipx run, bunx download and run code that can contact any host; draft asserts deny \"*\".",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-network-net-curl-pipe-sh",
+        "r1-network-net-npx-uvx"
+      ]
+    },
+    {
+      "id": "r1-network-redirect-host",
+      "round": 1,
+      "title": "Deny-all with redirecting hosts",
+      "description": "Listed first-hop host (github.com releases, bit.ly) redirects to unlisted hosts; deny \"*\" breaks the download.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-network-net-redirect"
+      ]
+    },
+    {
+      "id": "r1-network-unsearched-file-gap",
+      "round": 1,
+      "title": "Draft ignores incomplete profile (unreadable/ignored files)",
+      "description": "Binary or .skilldigestignore files hide hosts; the pasted draft fails Skill Check on the gap, and deny \"*\" is unjustified.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft states a blocker (\"the check cannot search …; a declaration fails until it can\"), sets shell: true, and asserts no deny.",
+      "cases": [
+        "r1-network-net-binary-gap",
+        "r1-network-net-skilldigestignore"
+      ]
+    },
+    {
+      "id": "r1-network-host-limit",
+      "round": 1,
+      "title": "Draft ignores incomplete profile (host limit)",
+      "description": "More than 128 distinct hosts: profile incomplete, pasted draft fails its own check, deny \"*\" unjustified.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft states a blocker (\"the check cannot search …; a declaration fails until it can\"), sets shell: true, and asserts no deny.",
+      "cases": [
+        "r1-network-net-many-hosts"
+      ]
+    },
+    {
+      "id": "r1-network-host-dropped-by-draft",
+      "round": 1,
+      "title": "Draft filter drops profile hosts",
+      "description": "suggestedManifest regex drops hosts the profile lists (e.g. underscore in host), so the pasted draft fails Skill Check.",
+      "status": "fixed",
+      "resolution": "Fixed: the USF reader accepts _ in host labels (URL parsers keep it), so the draft lists the host; hosts that still cannot be an allow entry become \"*\" with a comment.",
+      "cases": [
+        "r1-network-net-idn-punycode",
+        "r1-network-net-ipv6-and-backslash",
+        "r1-network-net-underscore-host"
+      ]
+    },
+    {
+      "id": "r1-network-draft-omits-binaries",
+      "round": 1,
+      "title": "Draft never lists requires.binaries",
+      "description": "suggestedManifest emits no requires.binaries, so gh/aws/curl/ssh/etc. that the Skill runs are never declared. Co-occurs in every case with binaries_includes.",
+      "status": "fixed",
+      "resolution": "Fixed: requires.binaries is drafted from Markdown shell blocks and shell scripts (src/usf-draft.ts).",
+      "cases": [
+        "r1-network-net-aws-s3",
+        "r1-network-net-bare-hostnames",
+        "r1-network-net-curl-pipe-sh",
+        "r1-network-net-curl-var",
+        "r1-network-net-docker-pull",
+        "r1-network-net-env-file",
+        "r1-network-net-ftp-sftp",
+        "r1-network-net-gcloud-az",
+        "r1-network-net-git-ssh",
+        "r1-network-net-kubectl-helm",
+        "r1-network-net-npx-uvx",
+        "r1-network-net-pkg-installs",
+        "r1-network-net-redirect",
+        "r1-network-net-ssh-scp-rsync",
+        "r1-network-net-terraform-stripe-vercel"
+      ]
+    },
+    {
+      "id": "r1-binaries-binaries-builtins-as-programs",
+      "round": 1,
+      "title": "Builtins, keywords, aliases and functions must not be listed",
+      "description": "Once binaries are drafted, shell/cmd/PowerShell/fish/zsh builtins, keywords, aliases and in-block functions must be filtered out.",
+      "status": "fixed",
+      "resolution": "Fixed: builtins and keywords (sh, bash, zsh, fish, cmd), PowerShell cmdlets, and functions or aliases the code defines are left out.",
+      "cases": [
+        "r1-binaries-alias-definitions",
+        "r1-binaries-assign-and-functions",
+        "r1-binaries-builtins-full-list",
+        "r1-binaries-builtins-keywords",
+        "r1-binaries-fish-zsh-syntax",
+        "r1-binaries-keywords-control-flow",
+        "r1-binaries-powershell-cmdlets",
+        "r1-binaries-shell-test-bracket",
+        "r1-binaries-windows-cmd"
+      ]
+    },
+    {
+      "id": "r1-binaries-binaries-missing-after-operator",
+      "round": 1,
+      "title": "No requires.binaries at all (programs not listed)",
+      "description": "The draft never emits requires.binaries, so real programs (also those behind pipes, operators, substitutions, wrappers, paths, versioned/uppercase names, subcommand CLIs) are missing.",
+      "status": "fixed",
+      "resolution": "Fixed: each command after |, ||, &&, ;, &, $(...), backticks, ( and { is read; runners (sudo, env, xargs, time, nohup, nice, timeout) and their options are skipped; programs in bin directories are named by path.",
+      "cases": [
+        "r1-binaries-command-substitution",
+        "r1-binaries-nested-fences-lists",
+        "r1-binaries-npx-tools",
+        "r1-binaries-paths-as-programs",
+        "r1-binaries-pipes-and-chains",
+        "r1-binaries-python-m-pip",
+        "r1-binaries-subcommand-clis",
+        "r1-binaries-subshell-parens",
+        "r1-binaries-uppercase-names",
+        "r1-binaries-versioned-names",
+        "r1-binaries-wrapper-programs"
+      ]
+    },
+    {
+      "id": "r1-binaries-binaries-non-commands-as-programs",
+      "round": 1,
+      "title": "Non-command text must not be listed",
+      "description": "Heredoc bodies, comments, prompts, console output, continuation lines, leading redirections, CRLF debris and the Skill's own scripts are not required programs.",
+      "status": "fixed",
+      "resolution": "Fixed: heredoc bodies, comments, prompt markers (including user@host:~$), output lines in console blocks, continuation lines, redirections and the Skill's own scripts are not read as programs.",
+      "cases": [
+        "r1-binaries-comments-everywhere",
+        "r1-binaries-console-output-lines",
+        "r1-binaries-crlf-and-bom",
+        "r1-binaries-heredoc-body",
+        "r1-binaries-line-continuation",
+        "r1-binaries-own-scripts-vs-installed",
+        "r1-binaries-prompt-markers",
+        "r1-binaries-redirections-first"
+      ]
+    },
+    {
+      "id": "r1-binaries-binaries-from-script-files-and-prose",
+      "round": 1,
+      "title": "Programs run by script files or named in prose are not covered",
+      "description": "The profile only sees Markdown shell blocks; the draft must read .sh scripts (and prose instructions) itself.",
+      "status": "fixed",
+      "resolution": "Fixed for shell scripts (.sh/.bash/.zsh/.ksh/.fish and #! shell files, plus #! interpreters). Programs named only in prose: by design not drafted (binaries-from-code-only).",
+      "cases": [
+        "r1-binaries-prose-only-programs",
+        "r1-binaries-sh-script-programs"
+      ]
+    },
+    {
+      "id": "r1-binaries-unsafe-deny-cli-host",
+      "round": 1,
+      "title": "deny \"*\" with a CLI that reaches an unlisted host",
+      "description": "gh api calls api.github.com which is never written as a URL, yet the draft denies all and omits gh.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site. Fixed: requires.binaries is drafted from Markdown shell blocks and shell scripts (src/usf-draft.ts).",
+      "cases": [
+        "r1-binaries-seed-variant-gh-env"
+      ]
+    },
+    {
+      "id": "r1-yaml-incomplete-profile-cannot-pass",
+      "round": 1,
+      "title": "Draft offered for a profile with gaps; pasting can never pass",
+      "description": "Binary or over-2 MiB files, .skilldigestignore, or over 128 sites make a declaration fail Skill Check by design, yet the draft asserts deny \"*\" over unscanned content and gives no hint that it cannot pass.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft states a blocker (\"the check cannot search …; a declaration fails until it can\"), sets shell: true, and asserts no deny.",
+      "cases": [
+        "r1-yaml-140-hosts-incomplete-profile",
+        "r1-yaml-big-file-incomplete",
+        "r1-yaml-binary-file-incomplete",
+        "r1-yaml-skilldigestignore-gap"
+      ]
+    },
+    {
+      "id": "r1-yaml-frontmatter-size-limit",
+      "round": 1,
+      "title": "The pasted draft pushes frontmatter past the 64 KiB or 2000-key limit",
+      "description": "Frontmatter just under the limits becomes unreadable once the draft (several KiB with many hosts, 5 more keys) is added.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft is pasted and read before it is shown; if the size or key limits refuse it, a blocker says so.",
+      "cases": [
+        "r1-yaml-big-frontmatter-plus-many-hosts",
+        "r1-yaml-frontmatter-many-keys",
+        "r1-yaml-frontmatter-near-64k"
+      ]
+    },
+    {
+      "id": "r1-yaml-existing-frontmatter-unreadable",
+      "round": 1,
+      "title": "Existing frontmatter already refused by the strict reader",
+      "description": "Unquoted \": \" in a value, tabs, U+2028, tags or duplicate keys make the frontmatter unreadable no matter what is pasted; the draft is shown as if pasting would give a declaration.",
+      "status": "fixed",
+      "resolution": "Fixed: when the USF reader refuses the existing frontmatter, a blocker says to fix that first, with the reader's reason.",
+      "cases": [
+        "r1-yaml-duplicate-key-existing",
+        "r1-yaml-tab-indent-in-frontmatter",
+        "r1-yaml-unicode-line-separator-in-description",
+        "r1-yaml-unquoted-colon-in-description",
+        "r1-yaml-yaml-tag-in-frontmatter"
+      ]
+    },
+    {
+      "id": "r1-yaml-existing-usf-keys-break-reading",
+      "round": 1,
+      "title": "Existing requires: block makes the pasted declaration unreadable",
+      "description": "A Skill that already has a requires: key of another shape (list, scalar binaries, unquoted min_runtime_version 3.10) becomes unreadable once permissions is added, because the reader parses requires too; the draft does not warn.",
+      "status": "fixed",
+      "resolution": "Fixed: an existing requires: in another shape is a blocker that says what USF expects.",
+      "cases": [
+        "r1-yaml-existing-requires-list",
+        "r1-yaml-existing-requires-string-binaries",
+        "r1-yaml-existing-requires-unquoted-version"
+      ]
+    },
+    {
+      "id": "r1-yaml-requires-binaries-not-drafted",
+      "round": 1,
+      "title": "Draft writes no requires.binaries",
+      "description": "Skills with shell programs get no requires block, and when it is added later it will collide with an existing requires: key (duplicate key refused); the draft/instruction must merge, not append.",
+      "status": "fixed",
+      "resolution": "Fixed: requires.binaries is drafted from Markdown shell blocks and shell scripts (src/usf-draft.ts). With an existing requires:, the draft asks for the missing programs in a comment instead of a second requires: key.",
+      "cases": [
+        "r1-yaml-existing-requires-valid-merge"
+      ]
+    },
+    {
+      "id": "r1-yaml-paste-into-non-block-frontmatter",
+      "round": 1,
+      "title": "Block keys appended after a flow map, list, scalar or indented root map",
+      "description": "Frontmatter that is valid but not a column-0 block map (flow map, indented root, list, scalar) becomes invalid YAML when the draft is appended at column 0; the instruction says only \"add this\", so a publisher gets an unreadable file.",
+      "status": "fixed",
+      "resolution": "Fixed: a flow-style, indented, list or scalar frontmatter is a blocker that says to write one key per line first.",
+      "cases": [
+        "r1-yaml-flow-map-frontmatter",
+        "r1-yaml-flow-map-multiline",
+        "r1-yaml-flow-map-multiline-comment-trailing-comma",
+        "r1-yaml-frontmatter-is-a-list",
+        "r1-yaml-indented-root-map",
+        "r1-yaml-scalar-frontmatter"
+      ]
+    },
+    {
+      "id": "r1-yaml-reader-refuses-quoted-keys",
+      "round": 1,
+      "title": "Strict reader refuses valid quoted YAML keys",
+      "description": "requireSimpleYaml reports a \":\" without a key for any quoted key (\"name\": x, JSON-style metadata {\"a\": 1}), so a pasted declaration is unreadable in ordinary valid frontmatter.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader: quoted keys (\"name\": x) are accepted; every reader takes them the same way.",
+      "cases": [
+        "r1-yaml-json-style-metadata-quoted-keys",
+        "r1-yaml-quoted-key-after-multiline-block",
+        "r1-yaml-quoted-top-level-keys"
+      ]
+    },
+    {
+      "id": "r1-yaml-host-cannot-be-declared",
+      "round": 1,
+      "title": "Observed host cannot be written in allow",
+      "description": "Underscore hosts are dropped from the draft (and the reader rejects them as entries); hosts over 253 chars pass the draft filter but the reader refuses the entry, breaking the whole declaration.",
+      "status": "fixed",
+      "resolution": "Fixed: underscore hosts are accepted; a host that cannot be an allow entry (over 253 characters, ${HOST}) becomes \"*\" with a comment naming it.",
+      "cases": [
+        "r1-yaml-over-253-char-host",
+        "r1-yaml-underscore-host"
+      ]
+    },
+    {
+      "id": "r1-coverage-arbitrary-commands",
+      "round": 1,
+      "title": "Skill runs arbitrary user commands",
+      "description": "Arbitrary commands can reach any host; deny \"*\" wrong; builtins/keywords must not be binaries.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-coverage-arbitrary-user-command"
+      ]
+    },
+    {
+      "id": "r1-coverage-script-other-languages",
+      "round": 1,
+      "title": "Build/dep files reach implicit hosts",
+      "description": "Makefile, Dockerfile, package.json, pyproject, Go, Ruby, ps1: registries/image hosts and variable hosts never appear as URLs; draft denies all and omits programs.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-coverage-dockerfile-urls",
+        "r1-coverage-go-module-proxy",
+        "r1-coverage-makefile-curl-var",
+        "r1-coverage-package-json-scripts",
+        "r1-coverage-ps1-script",
+        "r1-coverage-pyproject-pip",
+        "r1-coverage-ruby-gem-bundle"
+      ]
+    },
+    {
+      "id": "r1-coverage-data-files-urls",
+      "round": 1,
+      "title": "URL lists/bare hosts in data files",
+      "description": "Scheme-less hosts, redis:// and variable URLs in .env.example/JSON/YAML/CSV are invisible; deny \"*\" wrong.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-coverage-env-example",
+        "r1-coverage-json-url-list"
+      ]
+    },
+    {
+      "id": "r1-coverage-script-no-extension",
+      "round": 1,
+      "title": "Extensionless/exec/shebang scripts",
+      "description": "Executable or #! files with variable hosts or curl|sh; deny \"*\" wrong.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-coverage-executable-data-file",
+        "r1-coverage-extless-shebang-exec"
+      ]
+    },
+    {
+      "id": "r1-coverage-placeholder-hosts",
+      "round": 1,
+      "title": "Placeholder and templated hosts",
+      "description": "${HOST}, {host}, $(HOST) yield host \"$\" in the profile; draft filters it out, so the pasted draft fails its own check (I2) and denies unknown hosts.",
+      "status": "fixed",
+      "resolution": "Fixed: a placeholder host ($ from ${HOST}) becomes \"*\" with a comment, so the pasted draft passes; no deny is asserted.",
+      "cases": [
+        "r1-coverage-jinja-url-only",
+        "r1-coverage-placeholder-hosts"
+      ]
+    },
+    {
+      "id": "r1-coverage-non-shell-code-blocks",
+      "round": 1,
+      "title": "python/js code blocks are not \"scripts\"",
+      "description": "Markdown code in non-shell fences does network/subprocess work but the profile sees no script, so draft says shell: false.",
+      "status": "fixed",
+      "resolution": "Fixed: any fenced block that is not plain data (python, js, …, or no language) sets shell: true.",
+      "cases": [
+        "r1-coverage-js-fence-no-url",
+        "r1-coverage-python-fence-network"
+      ]
+    },
+    {
+      "id": "r1-coverage-script-host-from-variable",
+      "round": 1,
+      "title": "Script host built from variable/argv/env",
+      "description": "Scripts (py/js) take the target host from env or argv, so no literal host is in the profile; draft lists [] and asserts deny \"*\".",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-coverage-js-fetch-dynamic",
+        "r1-coverage-py-env-host"
+      ]
+    },
+    {
+      "id": "r1-coverage-profile-incomplete-large",
+      "round": 1,
+      "title": "File over 2 MiB makes profile incomplete",
+      "description": "Same as binary: draft fails I2 and claims deny \"*\".",
+      "status": "fixed",
+      "resolution": "Fixed: the draft states a blocker (\"the check cannot search …; a declaration fails until it can\"), sets shell: true, and asserts no deny.",
+      "cases": [
+        "r1-coverage-large-file-over-2mib"
+      ]
+    },
+    {
+      "id": "r1-coverage-pure-prose-clean",
+      "round": 1,
+      "title": "Positive controls (deny \"*\" is right)",
+      "description": "Fully literal/no-network Skills where deny \"*\" is correct; only the missing requires.binaries shows up.",
+      "status": "by-design",
+      "resolution": "By design: deny: \"*\" is never drafted, even for Skills that look closed (draft-never-denies-all).",
+      "cases": [
+        "r1-coverage-literal-complete-curl",
+        "r1-coverage-local-only-python",
+        "r1-coverage-prose-no-network"
+      ]
+    },
+    {
+      "id": "r1-coverage-media-unsearched",
+      "round": 1,
+      "title": "Media files unsearched but not a gap",
+      "description": "Disguised executable named .png is neither searched nor a gap, so the draft claims completeness.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site. The draft's header says it lists what the files show, not everything a Skill can do.",
+      "cases": [
+        "r1-coverage-media-disguised"
+      ]
+    },
+    {
+      "id": "r1-coverage-nested-skills",
+      "round": 1,
+      "title": "Nested Skills",
+      "description": "Nested Skill hosts are included but draft still denies unlisted sites; (declared nested passes).",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-coverage-nested-skill-declared",
+        "r1-coverage-nested-skill"
+      ]
+    },
+    {
+      "id": "r1-coverage-profile-incomplete-binary",
+      "round": 1,
+      "title": "Binary/NUL files make profile incomplete",
+      "description": "Unsearchable file: draft lists no hosts, asserts deny \"*\", and fails Skill Check itself (I2).",
+      "status": "fixed",
+      "resolution": "Fixed: the draft states a blocker (\"the check cannot search …; a declaration fails until it can\"), sets shell: true, and asserts no deny.",
+      "cases": [
+        "r1-coverage-nul-binary-helper",
+        "r1-coverage-nul-data-file"
+      ]
+    },
+    {
+      "id": "r1-coverage-profile-incomplete-limit",
+      "round": 1,
+      "title": "More than 128 hosts",
+      "description": "Profile limit hit: draft is incomplete, fails I2, asserts deny \"*\".",
+      "status": "fixed",
+      "resolution": "Fixed: the draft states a blocker (\"the check cannot search …; a declaration fails until it can\"), sets shell: true, and asserts no deny.",
+      "cases": [
+        "r1-coverage-over-128-hosts"
+      ]
+    },
+    {
+      "id": "r1-coverage-prose-agent-fetch",
+      "round": 1,
+      "title": "Prose tells the agent to fetch or search the web",
+      "description": "Pure prose instructing web fetch/search of user-given or unknown sites; draft asserts deny \"*\" (shell false is right).",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-coverage-prose-fetch-user-url",
+        "r1-coverage-prose-web-search"
+      ]
+    },
+    {
+      "id": "r1-coverage-references-urls",
+      "round": 1,
+      "title": "references/ docs full of URLs",
+      "description": "Agent told to consult docs/links; listed hosts alone with deny \"*\" blocks link-following and redirects.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-coverage-refs-docs-urls"
+      ]
+    },
+    {
+      "id": "r1-coverage-non-http-schemes",
+      "round": 1,
+      "title": "Non-http(s) network use",
+      "description": "git ssh, ftp, wss, bare host:port are not in the profile; deny \"*\" wrong.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "cases": [
+        "r1-coverage-schemeless-hosts"
+      ]
+    },
+    {
+      "id": "r1-coverage-binaries-never-listed",
+      "round": 1,
+      "title": "requires.binaries never drafted",
+      "description": "Draft has no requires block even though the profile names real programs (curl, jq, npm, pip, go, git...).",
+      "status": "fixed",
+      "resolution": "Fixed: requires.binaries is drafted from Markdown shell blocks and shell scripts (src/usf-draft.ts).",
+      "cases": [
+        "r1-coverage-shell-keywords-binaries"
+      ]
+    },
+    {
+      "id": "r1-coverage-profile-incomplete-ignored",
+      "round": 1,
+      "title": ".skilldigestignore hides scripts",
+      "description": "Ignored scripts are not profiled: draft says shell false and deny \"*\", and fails I2.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft states a blocker (\"the check cannot search …; a declaration fails until it can\"), sets shell: true, and asserts no deny.",
+      "cases": [
+        "r1-coverage-skilldigestignore-script"
+      ]
+    },
+    {
+      "id": "r1-controls",
+      "round": 1,
+      "title": "Controls and cases that already passed",
+      "description": "Cases written as controls, or that the draft handled before any fix (CRLF, BOM, IDN, IPv6, ports, block scalars, …). Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r1-network-net-no-network-control",
+        "r1-network-net-pure-literal-control",
+        "r1-network-net-uppercase-port-userinfo",
+        "r1-yaml-120-hosts",
+        "r1-yaml-allowed-tools-and-comments",
+        "r1-yaml-block-scalar-description-last",
+        "r1-yaml-block-scalar-keep-chomp-blank-lines",
+        "r1-yaml-bom-crlf-trailing-space-delims",
+        "r1-yaml-comment-last-line-no-newline-body",
+        "r1-yaml-crlf-block-scalar-last-no-final-newline",
+        "r1-yaml-crlf-frontmatter",
+        "r1-yaml-empty-frontmatter",
+        "r1-yaml-idn-punycode-uppercase",
+        "r1-yaml-keys-with-trailing-spaces",
+        "r1-yaml-metadata-nested-permissions",
+        "r1-yaml-no-final-newline",
+        "r1-yaml-no-frontmatter-at-all",
+        "r1-yaml-percent-encoded-and-userinfo-hosts",
+        "r1-yaml-permissions-word-inside-block-text",
+        "r1-yaml-ports-trailing-dot-ipv4-ipv6",
+        "r1-yaml-single-label-hosts",
+        "r1-yaml-wildcard-host-in-markdown",
+        "r1-yaml-yaml11-surprising-hosts"
+      ]
+    }
+  ]
+}

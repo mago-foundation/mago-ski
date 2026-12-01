@@ -1,0 +1,14 @@
+{
+  "id": "r1-coverage-jinja-url-only",
+  "mode": "placeholder-hosts",
+  "description": "Template whose only URLs are Jinja/handlebars hosts.",
+  "files": {
+    "SKILL.md": "---\nname: jinja\ndescription: Renders requests.\n---\n```bash\nbash run.sh\n```\n",
+    "run.sh": "curl -s \"https://{{ host }}/{{ path }}\"\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "Profile finds no host at all; draft lists [] and asserts deny \"*\"."
+}

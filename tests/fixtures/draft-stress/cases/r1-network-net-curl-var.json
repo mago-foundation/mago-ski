@@ -1,0 +1,23 @@
+{
+  "id": "r1-network-net-curl-var",
+  "mode": "url-from-variable",
+  "description": "curl with $BASE_URL set from env; a different literal URL is in prose.",
+  "files": {
+    "SKILL.md": "---\nname: api-probe\ndescription: Skill api-probe for stress testing.\n---\n# Probe\n\nReference: https://example.com/readme\n\n```bash\nBASE_URL=\"${API_BASE:-$DEFAULT_BASE}\"\ncurl -sS \"$BASE_URL/v1/status\"\ncurl -sS \"${BASE_URL}/v1/items\" -H \"Authorization: Bearer $TOKEN\"\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "allow_includes": [
+      "example.com"
+    ],
+    "binaries_includes": [
+      "curl"
+    ],
+    "binaries_excludes": [
+      "BASE_URL",
+      "API_BASE"
+    ],
+    "shell": true
+  },
+  "why": "Target host comes from an env var; allow lists only example.com and deny \"*\" would block it."
+}

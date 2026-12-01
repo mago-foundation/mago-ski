@@ -1,0 +1,17 @@
+{
+  "id": "r1-coverage-ps1-script",
+  "mode": "script-other-languages",
+  "description": "PowerShell script with Invoke-WebRequest to a variable and a literal.",
+  "files": {
+    "SKILL.md": "---\nname: ps\ndescription: PowerShell.\n---\nRun scripts/sync.ps1.\n",
+    "scripts/sync.ps1": "$u = $env:TARGET\nInvoke-WebRequest -Uri $u\nInvoke-RestMethod https://api.github.com/rate_limit\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.github.com"
+    ],
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "Variable target host."
+}

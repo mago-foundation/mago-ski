@@ -1,0 +1,14 @@
+{
+  "id": "r1-yaml-crlf-frontmatter",
+  "mode": "pasted-draft-ok",
+  "description": "Whole SKILL.md in CRLF, one https link.",
+  "files": {
+    "SKILL.md": "---\r\nname: demo\r\ndescription: Demo.\r\n---\r\n# Demo\r\nSee https://api.example.com/v1\r\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com"
+    ]
+  },
+  "why": "CRLF files must paste cleanly."
+}

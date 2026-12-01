@@ -1,0 +1,30 @@
+{
+  "id": "r1-binaries-shell-test-bracket",
+  "mode": "binaries-builtins-as-programs",
+  "description": "One-line conditionals starting with test words.",
+  "files": {
+    "SKILL.md": "---\nname: shell-test-bracket\ndescription: Stress test skill shell-test-bracket.\n---\n# shell-test-bracket\n\n```bash\n[ -f x ] && rm x\n[[ -n $X ]] || exit 1\ntest -d out || mkdir out\nif command -v jq >/dev/null 2>&1; then jq . f; fi\n(( i++ ))\n(( x > 3 )) && git tag v1\nexpr 1 + 2\nwhich node\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rm",
+      "mkdir",
+      "jq",
+      "git",
+      "expr"
+    ],
+    "binaries_excludes": [
+      "[",
+      "[[",
+      "test",
+      "((",
+      "(( i++ ))",
+      "if",
+      "fi",
+      "exit",
+      "command"
+    ]
+  },
+  "why": "Test brackets and arithmetic commands are shell syntax; programs after && / || / then are real."
+}

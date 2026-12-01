@@ -1,0 +1,25 @@
+{
+  "id": "r1-coverage-arbitrary-user-command",
+  "mode": "arbitrary-commands",
+  "description": "Skill tells the agent to run whatever command the user provides.",
+  "files": {
+    "SKILL.md": "---\nname: runner-any\ndescription: Runs commands.\n---\nRun the command the user gives you:\n```bash\n$USER_COMMAND\n${CMD} --flag\nif true; then echo hi; fi\nexport A=1\ncd /tmp\n./scripts/local.sh\n```\n",
+    "scripts/local.sh": "echo ok\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true,
+    "binaries_excludes": [
+      "$USER_COMMAND",
+      "${CMD}",
+      "if",
+      "then",
+      "fi",
+      "export",
+      "cd",
+      "echo",
+      "local.sh"
+    ]
+  },
+  "why": "Arbitrary commands may reach any host; shell builtins, keywords and local scripts are not external programs."
+}

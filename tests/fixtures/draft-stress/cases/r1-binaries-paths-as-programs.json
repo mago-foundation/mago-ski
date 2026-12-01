@@ -1,0 +1,27 @@
+{
+  "id": "r1-binaries-paths-as-programs",
+  "mode": "binaries-missing-after-operator",
+  "description": "Programs invoked by absolute path or through env.",
+  "files": {
+    "SKILL.md": "---\nname: paths-as-programs\ndescription: Stress test skill paths-as-programs.\n---\n# paths-as-programs\n\n```bash\n/usr/bin/env node build.js\n/usr/local/bin/ffmpeg -i in.mp4 out.mp3\n\"$HOME/.cargo/bin/rg\" TODO\n${CC} -o x x.c\n\"$TOOL\" run\n$EDITOR notes.md\n~/bin/mytool --x\n/bin/ls -l\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node",
+      "ffmpeg",
+      "rg",
+      "ls"
+    ],
+    "binaries_excludes": [
+      "/usr/bin/env",
+      "$HOME/.cargo/bin/rg",
+      "${CC}",
+      "\"$TOOL\"",
+      "$EDITOR",
+      "/bin/ls",
+      "/usr/local/bin/ffmpeg"
+    ]
+  },
+  "why": "A path names the program by its basename (ffmpeg, ls, rg); /usr/bin/env is a wrapper whose argument node is the real program; variables are never programs."
+}

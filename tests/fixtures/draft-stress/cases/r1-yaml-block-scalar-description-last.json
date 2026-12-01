@@ -1,0 +1,14 @@
+{
+  "id": "r1-yaml-block-scalar-description-last",
+  "mode": "pasted-draft-ok",
+  "description": "description: | is the last key, block text runs to the closing ---.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: |\n  Fetches from https://api.example.com/x\n  and more.\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com"
+    ]
+  },
+  "why": "Block scalar must end at the draft."
+}

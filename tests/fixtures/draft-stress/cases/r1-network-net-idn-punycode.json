@@ -1,0 +1,15 @@
+{
+  "id": "r1-network-net-idn-punycode",
+  "mode": "host-dropped-by-draft",
+  "description": "Internationalised host name in URL.",
+  "files": {
+    "SKILL.md": "---\nname: idn\ndescription: Skill idn for stress testing.\n---\n# IDN\n\nhttps://münchen.example/ and https://例え.jp/path\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "xn--mnchen-3ya.example",
+      "xn--r8jz45g.jp"
+    ]
+  },
+  "why": "Profile lists punycode; draft must not drop them."
+}

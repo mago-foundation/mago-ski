@@ -1,0 +1,30 @@
+{
+  "id": "r1-binaries-heredoc-body",
+  "mode": "binaries-non-commands-as-programs",
+  "description": "Lines inside heredocs are text, not commands.",
+  "files": {
+    "SKILL.md": "---\nname: heredoc-body\ndescription: Stress test skill heredoc-body.\n---\n# heredoc-body\n\n```bash\ncat <<EOF > config.yaml\nname: demo\nserver start now\nfakeprog --run\nEOF\npython3 - <<'PY'\nimport os\nprint(\"hi\")\nPY\ngit commit -F - <<MSG\nfix: thing\nMSG\ncat <<-'END'\n\tindented tool run\n\tEND\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cat",
+      "python3",
+      "git"
+    ],
+    "binaries_excludes": [
+      "name:",
+      "server",
+      "fakeprog",
+      "EOF",
+      "import",
+      "print",
+      "PY",
+      "fix:",
+      "MSG",
+      "indented",
+      "END"
+    ]
+  },
+  "why": "Heredoc bodies and terminators must not be read as programs."
+}

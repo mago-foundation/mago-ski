@@ -15,7 +15,7 @@ const MAX_PROGRAMS = 200;
 const SCRIPT_EXTENSIONS = new Set(['.sh', '.bash', '.zsh', '.fish', '.ksh', '.py', '.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.rb', '.pl', '.php', '.lua', '.ps1', '.psm1', '.bat', '.cmd',
   '.go', '.rs', '.java', '.kt', '.kts', '.swift', '.c', '.cc', '.cpp', '.cs', '.vbs', '.awk', '.tcl', '.r', '.jl', '.ex', '.exs', '.groovy', '.scala', '.applescript', '.scpt', '.jar', '.wasm', '.exe', '.dll', '.so', '.dylib']);
 const SCRIPT_NAMES = new Set(['makefile', 'gnumakefile', 'justfile', 'rakefile', 'dockerfile', 'containerfile']);
-const MARKDOWN_EXTENSIONS = new Set(['.md', '.markdown', '.mdx']);
+export const MARKDOWN_EXTENSIONS = new Set(['.md', '.markdown', '.mdx']);
 /** Binary formats that hold no instructions or code for an agent; they are not searched and are not a gap. */
 const MEDIA_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.bmp', '.ico', '.tif', '.tiff', '.heic', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.mp3', '.wav', '.ogg', '.flac', '.m4a', '.mp4', '.webm', '.mov']);
 /** Shell languages, compared on the info string's first part: `bash-session`, `zsh_session`, `sh+x` count as their shell. */
@@ -90,6 +90,11 @@ export interface ObservedProfile {
 
 const extension = (file: string) => path.posix.extname(file).toLowerCase();
 
+/** The file's text when the profile searches it (UTF-8, no NUL, at most 2 MiB); null otherwise. */
+export function searchableText(content: Buffer): string | null {
+  return content.length <= MAX_SEARCHED_BYTES && !content.includes(0) && isUtf8(content) ? content.toString('utf8') : null;
+}
+
 /** Counts lines that open a shell code block. No open/close tracking: a crafted pairing can never hide a block. */
 function shellFenceCount(text: string): number {
   let count = 0;
@@ -145,10 +150,9 @@ export function profileTree(tree: SkillTree & { contents?: Map<string, Buffer> }
   const programs = new Set<string>();
   for (const file of tree.files) {
     const content = contents.get(file.path)!;
-    const searchable = content.length <= MAX_SEARCHED_BYTES && !content.includes(0) && isUtf8(content);
-    if (!searchable) (MEDIA_EXTENSIONS.has(extension(file.path)) ? media : unreadable).push(file.path);
-    if (searchable) searched.set(file.path, content);
-    const text = searchable ? content.toString('utf8') : null;
+    const text = searchableText(content);
+    if (text === null) (MEDIA_EXTENSIONS.has(extension(file.path)) ? media : unreadable).push(file.path);
+    else searched.set(file.path, content);
     const reason = scriptReason(file.path, file.exec, content, text);
     if (reason) scripts.push({ path: file.path, reason });
     if (text !== null && MARKDOWN_EXTENSIONS.has(extension(file.path))) shellPrograms(text, programs);

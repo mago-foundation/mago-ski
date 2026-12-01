@@ -1,0 +1,13 @@
+{
+  "id": "r1-coverage-nul-data-file",
+  "mode": "profile-incomplete-binary",
+  "description": "A .dat file with NUL bytes and a normal script.",
+  "files": {
+    "SKILL.md": "---\nname: dat\ndescription: Uses a data blob.\n---\nRead data/blob.dat.\n",
+    "data/blob.dat": "a\u0000b\u0000c"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "An unsearchable file means the profile is incomplete; the draft cannot honestly say deny \"*\"."
+}

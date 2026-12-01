@@ -1,0 +1,18 @@
+{
+  "id": "r1-coverage-pyproject-pip",
+  "mode": "script-other-languages",
+  "description": "pyproject.toml with deps; markdown tells to pip install.",
+  "files": {
+    "SKILL.md": "---\nname: py-tool\ndescription: Python tool.\n---\n```sh\npip install .\npython -m tool\n```\n",
+    "pyproject.toml": "[project]\nname=\"tool\"\ndependencies=[\"httpx\"]\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true,
+    "binaries_includes": [
+      "pip",
+      "python"
+    ]
+  },
+  "why": "pip reaches pypi.org implicitly; programs not listed."
+}

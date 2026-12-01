@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-no-final-newline",
+  "mode": "pasted-draft-ok",
+  "description": "Closing --- is the last bytes of the file, no newline, no body.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo.\n---"
+  },
+  "expect": {},
+  "why": "EOF right after closing delimiter."
+}

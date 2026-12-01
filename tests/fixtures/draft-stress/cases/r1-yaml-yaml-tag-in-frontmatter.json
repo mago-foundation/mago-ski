@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-yaml-tag-in-frontmatter",
+  "mode": "existing-frontmatter-unreadable",
+  "description": "description: !!str Demo tag.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: !!str Demo\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {},
+  "why": "Tags refused."
+}

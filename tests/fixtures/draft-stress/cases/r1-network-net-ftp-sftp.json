@@ -1,0 +1,17 @@
+{
+  "id": "r1-network-net-ftp-sftp",
+  "mode": "non-http-scheme",
+  "description": "ftp:// and sftp:// and smtp hosts.",
+  "files": {
+    "SKILL.md": "---\nname: upload-feed\ndescription: Skill upload-feed for stress testing.\n---\n# Upload\n\nFiles go to ftp://files.vendor.example.com/inbox and sftp://sftp.vendor.example.com/drop.\n\n```bash\nlftp -e \"put report.csv\" ftp.vendor.example.com\nswaks --to a@b.c --server smtp.mail.example.net\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "lftp",
+      "swaks"
+    ],
+    "shell": true
+  },
+  "why": "ftp/sftp/smtp schemes are invisible to the profile."
+}

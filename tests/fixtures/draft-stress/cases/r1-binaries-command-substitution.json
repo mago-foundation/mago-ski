@@ -1,0 +1,28 @@
+{
+  "id": "r1-binaries-command-substitution",
+  "mode": "binaries-missing-after-operator",
+  "description": "Programs inside $(...) and backticks, including in assignments.",
+  "files": {
+    "SKILL.md": "---\nname: command-substitution\ndescription: Stress test skill command-substitution.\n---\n# command-substitution\n\n```bash\nVERSION=$(git describe --tags)\necho \"built on $(date +%F) by $(whoami)\"\nSIZE=`du -sh dist | cut -f1`\nfiles=($(find . -name '*.md'))\ndiff <(sort a) <(sort b)\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "date",
+      "whoami",
+      "du",
+      "cut",
+      "find",
+      "diff",
+      "sort"
+    ],
+    "binaries_excludes": [
+      "VERSION=$(git",
+      "echo",
+      "SIZE=`du",
+      "files=($(find"
+    ]
+  },
+  "why": "An assignment line starts with VAR=; the program is inside the substitution and must still be listed."
+}

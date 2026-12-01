@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-flow-map-multiline-comment-trailing-comma",
+  "mode": "paste-into-non-block-frontmatter",
+  "description": "Frontmatter written as a flow map over lines with a comment and a trailing comma.",
+  "files": {
+    "SKILL.md": "---\n{ name: demo, description: \"Demo\", # note\n  metadata: { a: 1 }, }\n---\n# D\n"
+  },
+  "expect": {},
+  "why": "Another flow map form."
+}

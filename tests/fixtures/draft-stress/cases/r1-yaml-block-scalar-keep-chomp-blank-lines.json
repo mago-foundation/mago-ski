@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-block-scalar-keep-chomp-blank-lines",
+  "mode": "pasted-draft-ok",
+  "description": "description: |+ with trailing blank lines before the close.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: |+\n  text\n\n\n\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {},
+  "why": "Keep-chomped block scalar then paste."
+}

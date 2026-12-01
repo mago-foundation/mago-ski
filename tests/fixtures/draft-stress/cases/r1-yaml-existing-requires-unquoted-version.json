@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-existing-requires-unquoted-version",
+  "mode": "existing-usf-keys-break-reading",
+  "description": "Frontmatter has requires: with min_runtime_version: 3.10 (a float in YAML).",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\nrequires:\n  binaries: [python3]\n  min_runtime_version: 3.10\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {},
+  "why": "Pasting permissions makes the reader read requires too, which is a number: the whole declaration becomes unreadable."
+}

@@ -1,0 +1,35 @@
+{
+  "id": "r1-binaries-pipes-and-chains",
+  "mode": "binaries-missing-after-operator",
+  "description": "Programs after |, &&, ||, ; on the same line.",
+  "files": {
+    "SKILL.md": "---\nname: pipes-and-chains\ndescription: Stress test skill pipes-and-chains.\n---\n# pipes-and-chains\n\n```bash\ncat data.json | jq '.items[]' | sort -u | uniq -c\nmake && npm test || echo failed\nmkdir -p out; cp a out/; tar czf out.tgz out\ncurl -s https://example.com/x | tee x.json >/dev/null\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cat",
+      "jq",
+      "sort",
+      "uniq",
+      "make",
+      "npm",
+      "mkdir",
+      "cp",
+      "tar",
+      "curl",
+      "tee"
+    ],
+    "binaries_excludes": [
+      "echo",
+      "|",
+      "&&",
+      "||",
+      ";"
+    ],
+    "allow_includes": [
+      "example.com"
+    ]
+  },
+  "why": "Only the first word of each line is observed; the draft must find programs after pipes and operators."
+}

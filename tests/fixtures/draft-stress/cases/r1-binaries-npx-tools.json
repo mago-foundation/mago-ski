@@ -1,0 +1,25 @@
+{
+  "id": "r1-binaries-npx-tools",
+  "mode": "binaries-missing-after-operator",
+  "description": "npx/pnpm dlx/bunx runners.",
+  "files": {
+    "SKILL.md": "---\nname: npx-tools\ndescription: Stress test skill npx-tools.\n---\n# npx-tools\n\n```bash\nnpx prettier --write .\npnpm dlx tsc --noEmit\nbunx eslint .\nyarn run build\nnpm run lint -- --fix\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npx",
+      "pnpm",
+      "bunx",
+      "yarn",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "dlx",
+      "run",
+      "--fix",
+      "--"
+    ]
+  },
+  "why": "The runner (npx, pnpm, bunx) is the required binary, not its subcommands."
+}

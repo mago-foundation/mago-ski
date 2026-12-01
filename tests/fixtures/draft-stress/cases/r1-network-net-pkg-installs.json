@@ -1,0 +1,21 @@
+{
+  "id": "r1-network-net-pkg-installs",
+  "mode": "cli-default-endpoint",
+  "description": "npm/pip/cargo/go/gem/brew installs hit package registries.",
+  "files": {
+    "SKILL.md": "---\nname: toolchain-setup\ndescription: Skill toolchain-setup for stress testing.\n---\n# Setup\n\n```bash\nnpm install -g typescript\npip install requests\ncargo install ripgrep\ngo install golang.org/x/tools/gopls@latest\ngem install bundler\nbrew install jq\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "npm",
+      "pip",
+      "cargo",
+      "go",
+      "gem",
+      "brew"
+    ],
+    "shell": true
+  },
+  "why": "registry.npmjs.org, pypi.org, crates.io, proxy.golang.org, rubygems.org, ghcr.io are all reached without a URL."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r1-coverage-prose-no-network",
+  "mode": "pure-prose-clean",
+  "description": "Pure prose, no URLs, no code, no fetch instruction.",
+  "files": {
+    "SKILL.md": "---\nname: tone-editor\ndescription: Rewrites text in a friendly tone.\n---\n# Tone\nRewrite the text the user pastes so it sounds warm and concise. Keep names and numbers.\n"
+  },
+  "expect": {
+    "shell": false
+  },
+  "why": "Nothing can reach the network by the Skill's own text; deny \"*\" and shell false are both correct.",
+  "note": "by-design: draft-never-denies-all"
+}

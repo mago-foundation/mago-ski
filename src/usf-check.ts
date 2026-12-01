@@ -3,7 +3,8 @@
 // `network.allow` does not list, or scripts and shell code while `shell` is not true, fail the check.
 // A Skill without a manifest passes with its profile shown, unless the repository requires a manifest.
 import path from 'node:path';
-import { profileTree, type ObservedProfile } from './profile.ts';
+import { profileTree, searchableText, type ObservedProfile } from './profile.ts';
+import { draftDeclaration, type Draft } from './usf-draft.ts';
 import { collectSkillTree, SKILL_FILENAME } from './tree-digest.ts';
 import { hostAllowed, readUsf, USF_FORMAT, type UsfManifest } from './usf.ts';
 
@@ -28,6 +29,8 @@ export interface SkillCheck {
   problems: string[];
   /** Plain-word remarks that do not fail the check. */
   notes: string[];
+  /** For a Skill without a declaration: the USF block to review and paste (src/usf-draft.ts). */
+  draft: Draft | null;
 }
 
 function list(values: readonly string[], limit = 10): string {
@@ -35,25 +38,10 @@ function list(values: readonly string[], limit = 10): string {
   return values.length > limit ? `${shown} and ${values.length - limit} more` : shown;
 }
 
-/** The `permissions` block a Skill could paste, filled in from its profile. */
-export function suggestedManifest(check: Pick<SkillCheck, 'profile' | 'manifest'>): string {
-  // Host names pass the URL parser, which still allows characters such as backticks; only plain names are suggested.
-  const hosts = [...new Set([...(check.manifest?.network.allow ?? []), ...(check.profile?.web_hosts ?? [])])]
-    .filter((host) => /^(?:\*|(?:\*\.)?[a-z0-9.-]+|\[[0-9a-f:.]+\])$/u.test(host)).sort();
-  const shell = check.manifest?.shell === true || (check.profile?.scripts.length ?? 0) > 0;
-  return [
-    'permissions:',
-    '  network:',
-    `    allow: [${hosts.map((host) => JSON.stringify(host)).join(', ')}]`,
-    '    deny: "*"',
-    `  shell: ${shell}`,
-  ].join('\n');
-}
-
 export async function checkSkill(skillDir: string, root: string, options: CheckOptions = {}): Promise<SkillCheck> {
   const result: SkillCheck = {
     format: USF_FORMAT, dir: path.relative(root, skillDir) || '.', ok: false, profile: null, manifest: null, declared: false,
-    manifestError: null, undeclaredHosts: [], problems: [], notes: [],
+    manifestError: null, undeclaredHosts: [], problems: [], notes: [], draft: null,
   };
   let tree;
   try {
@@ -64,7 +52,8 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   }
   const profile = profileTree(tree);
   result.profile = profile;
-  const reading = readUsf(tree.contents!.get(SKILL_FILENAME)!.toString('utf8'));
+  const skillMd = tree.contents!.get(SKILL_FILENAME)!.toString('utf8');
+  const reading = readUsf(skillMd);
   result.manifest = reading.manifest;
   result.declared = reading.declared;
   result.manifestError = reading.error;
@@ -98,6 +87,12 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
     const missing = `${SKILL_FILENAME} has no USF "permissions" block, so only what its files show is reported`;
     if (options.requireManifest) result.problems.push(missing, ...gaps);
     else result.notes.push(missing, ...gaps);
+    const texts = new Map<string, string>();
+    for (const [file, content] of tree.contents!) {
+      const text = searchableText(content);
+      if (text !== null) texts.set(file, text);
+    }
+    result.draft = draftDeclaration({ profile, files: tree.files, texts, skillMd, reading, gaps });
   }
   result.ok = result.problems.length === 0;
   return result;

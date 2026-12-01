@@ -1,0 +1,10 @@
+{
+  "id": "seed-gh-api",
+  "mode": "unsafe-deny-cli-host",
+  "description": "The demo case: gh calls api.github.com, which is never written as a URL; the text links docs.github.com.",
+  "files": {
+    "SKILL.md": "---\nname: release-notes\ndescription: Drafts release notes from the latest GitHub release.\n---\n# Release notes\n\n```bash\ngh api repos/OWNER/REPO/releases/latest --jq '.body'\n```\n\nSee https://docs.github.com/rest/releases for the API reference.\n"
+  },
+  "expect": { "deny_all": false, "binaries_includes": ["gh"], "shell": true },
+  "why": "With deny \"*\", a host enforcing the draft blocks api.github.com, which gh needs; gh is never listed as a required program."
+}

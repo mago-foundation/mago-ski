@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-existing-requires-list",
+  "mode": "existing-usf-keys-break-reading",
+  "description": "requires: is a list of names (a common non-USF use).",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\nrequires: [gh, jq]\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {},
+  "why": "requires is not a block of keys; pasted declaration unreadable though the draft is right."
+}

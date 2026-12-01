@@ -1,0 +1,23 @@
+{
+  "id": "r1-binaries-nested-fences-lists",
+  "mode": "binaries-missing-after-operator",
+  "description": "Fenced blocks in lists, blockquotes, tildes, and other info strings.",
+  "files": {
+    "SKILL.md": "---\nname: nested-fences-lists\ndescription: Stress test skill nested-fences-lists.\n---\n# nested-fences-lists\n\n1. Install:\n\n   ```sh\n   brew install ripgrep\n   ```\n\n> Tip:\n>\n> ```zsh\n> fd -e md\n> ```\n\n~~~shell-session\n$ tmux new -s work\n~~~\n\n````bash title=\"x\"\nbat README.md\n````\n\n```text\nnotaprogram --just text\n```\n\n```json\n{\"cmd\": \"jsonprog\"}\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "brew",
+      "fd",
+      "tmux",
+      "bat"
+    ],
+    "binaries_excludes": [
+      "notaprogram",
+      "{\"cmd\":",
+      "jsonprog"
+    ]
+  },
+  "why": "Programs in list-nested, quoted, tilde and long fences count; text and json blocks do not."
+}

@@ -1,0 +1,34 @@
+{
+  "id": "r1-binaries-subcommand-clis",
+  "mode": "binaries-missing-after-operator",
+  "description": "CLIs with subcommands, global flags, env prefix and sudo.",
+  "files": {
+    "SKILL.md": "---\nname: subcommand-clis\ndescription: Stress test skill subcommand-clis.\n---\n# subcommand-clis\n\n```bash\ndocker compose up -d\nkubectl --context prod apply -f k.yaml\ngit -C repo status\nGH_TOKEN=x gh pr list\nsudo gh run watch\ntime gh api repos/o/r\naws --profile p s3 ls\nhelm upgrade --install app ./chart\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "docker",
+      "kubectl",
+      "git",
+      "gh",
+      "aws",
+      "helm"
+    ],
+    "binaries_excludes": [
+      "compose",
+      "up",
+      "--context",
+      "apply",
+      "-C",
+      "repo",
+      "pr",
+      "run",
+      "api",
+      "--profile",
+      "upgrade",
+      "sudo-gh"
+    ]
+  },
+  "why": "Subcommands and global flag values are not programs. gh is run behind an env prefix, sudo and time."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r1-network-net-script-js-concat",
+  "mode": "url-built-in-code",
+  "description": "Node script with fetch to a URL joined from config.",
+  "files": {
+    "SKILL.md": "---\nname: node-fetch\ndescription: Skill node-fetch for stress testing.\n---\n# Fetch\n\nRun scripts/get.mjs.\n",
+    "scripts/get.mjs": "import cfg from './config.json' with { type: 'json' };\nconst res = await fetch(cfg.protocol + '://' + cfg.host + '/api');\nconsole.log(await res.text());\n",
+    "scripts/config.json": "{\"protocol\":\"https\",\"host\":\"data.service.example\"}\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "Host is split across a JSON config (host without scheme); no literal URL anywhere."
+}

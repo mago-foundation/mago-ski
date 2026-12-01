@@ -6,7 +6,7 @@ import { appendFile, lstat } from 'node:fs/promises';
 import path from 'node:path';
 import { isMainModule } from '../../src/main-module.ts';
 import { findSkillDirs } from '../../src/policy.ts';
-import { checkSkill, describeAdditions, suggestedManifest, type SkillCheck } from '../../src/usf-check.ts';
+import { checkSkill, describeAdditions, type SkillCheck } from '../../src/usf-check.ts';
 import { annotationLine, escapeAnnotation, markdownCell, MAX_ANNOTATIONS, MAX_SUMMARY_ROWS, withinReal } from './run.ts';
 import { brandFooter } from './brand.ts';
 
@@ -71,7 +71,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   for (const directory of tooDeep) {
     checks.push({
       format: 'owasp.usf/v1.0', dir: path.relative(root, directory), ok: false, profile: null, manifest: null, declared: false, manifestError: null, undeclaredHosts: [],
-      problems: ['this folder is too deeply nested; Skills below it were not checked. Point the path input closer to the Skills'], notes: [],
+      problems: ['this folder is too deeply nested; Skills below it were not checked. Point the path input closer to the Skills'], notes: [], draft: null,
     });
   }
 
@@ -102,8 +102,11 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     }
     for (const note of check.notes) lines.push(`- _note:_ ${markdownCell(note)}`);
     if ((check.profile !== null && !check.declared) || (!check.ok && check.manifest !== null)) {
-      // suggestedManifest lists only plain host names, which cannot close this fence.
-      lines.push('', `To declare what was found, add this to the SKILL.md frontmatter (review it first: it lists what the files contain, not what the Skill should be allowed to do):`, '', '```yaml', suggestedManifest(check), '```');
+      // The draft holds only plain host names, program names and fixed comments, which cannot close this fence.
+      if (check.draft) {
+        lines.push('', 'To declare what was found, add this to the SKILL.md frontmatter (review it first: it lists what the files contain, not what the Skill should be allowed to do):', '', '```yaml', check.draft.text, '```');
+        if (check.draft.blockers.length > 0) lines.push('', 'Pasting it will not pass yet:', ...check.draft.blockers.map((blocker) => `- ${markdownCell(blocker)}`));
+      }
     }
     lines.push('');
   }

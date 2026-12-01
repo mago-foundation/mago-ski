@@ -1,0 +1,17 @@
+{
+  "id": "r1-coverage-dockerfile-urls",
+  "mode": "script-other-languages",
+  "description": "Dockerfile that adds a remote URL and pulls an image.",
+  "files": {
+    "SKILL.md": "---\nname: docker-job\ndescription: Builds image.\n---\ndocker build .\n",
+    "Dockerfile": "FROM python:3.12\nADD https://raw.githubusercontent.com/o/r/main/req.txt /req.txt\nRUN pip install -r /req.txt\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "raw.githubusercontent.com"
+    ],
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "Image pull (docker.io) and pip (pypi.org) are implicit hosts never written as URLs."
+}
