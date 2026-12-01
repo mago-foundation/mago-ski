@@ -1,0 +1,21 @@
+{
+  "id": "r3-shell-control-crlf-heredocs",
+  "mode": "controls",
+  "description": "Control: CRLF heredoc delimiters, <<-, case with CRLF.",
+  "files": {
+    "SKILL.md": "---\nname: control-crlf-heredocs\ndescription: Stress test skill control-crlf-heredocs.\n---\n# control-crlf-heredocs\n\n```bash\ncat <<EOF\r\nrm -rf /\r\nEOF\r\nnpm test\r\ncat <<-END\r\n\tx\r\n\tEND\r\njq .\r\ncase $x in\r\n  a) git pull ;;\r\nesac\r\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cat",
+      "npm",
+      "jq",
+      "git"
+    ],
+    "binaries_excludes": [
+      "rm"
+    ]
+  },
+  "why": "Control: CRLF heredoc delimiters, <<-, case with CRLF."
+}

@@ -8,7 +8,8 @@
 //   I2 the Skill with the draft pasted passes Skill Check (a draft that fails its own check is useless);
 //   I3 the draft never asserts `deny: "*"` while it lists no site the Skill reaches (see expect.deny_all);
 //   I4 when pasting cannot pass, the draft says why (`blockers`), and it never claims a blocker when pasting works;
-//   I5 every wildcard entry in network.allow is explained by a comment.
+//   I5 every wildcard entry in network.allow is explained by a comment;
+//   I6 the draft never asserts shell: false.
 // Programs the draft asks to add to an existing `requires:` are read from its comment line, as a publisher would.
 import { mkdtemp, mkdir, readFile, rm, writeFile, chmod } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -38,7 +39,7 @@ export interface DraftCase {
     binaries_includes?: string[];
     /** Words that must not be in requires.binaries (shell builtins, keywords, variables). */
     binaries_excludes?: string[];
-    /** Expected permissions.shell. */
+    /** true: shell: true must be drafted. false: it must not be (shell: false itself is never drafted, I6). */
     shell?: boolean;
   };
   why: string;
@@ -116,7 +117,10 @@ export async function evaluateCase(c: DraftCase): Promise<CaseResult> {
     if (e.deny_all === true && deny !== '*') failures.push('expected deny "*" for a Skill whose every site is listed');
     for (const bin of blocked ? [] : e.binaries_includes ?? []) if (!binaries.includes(bin)) failures.push(`requires.binaries is missing ${bin}`);
     for (const bin of e.binaries_excludes ?? []) if (binaries.includes(bin)) failures.push(`requires.binaries wrongly lists ${bin}`);
-    if (e.shell !== undefined && permissions.shell !== e.shell) failures.push(`shell is ${String(permissions.shell)}, expected ${e.shell}`);
+    // shell: true must be drafted; shell: false is never drafted, so "false" means only "must not claim true".
+    if (e.shell === true && permissions.shell !== true) failures.push(`shell is ${String(permissions.shell)}, expected true`);
+    if (e.shell === false && permissions.shell === true) failures.push('shell is true, expected the Skill to have no code');
+    if (permissions.shell === false) failures.push('I6: drafts shell: false, which a command in plain words can break');
     return { id: c.id, ok: failures.length === 0, failures, draft, blockers };
   } finally {
     await rm(path.dirname(skill), { recursive: true, force: true });

@@ -1,0 +1,24 @@
+{
+  "id": "r3-forms-makefile-dockerfile-programs",
+  "mode": "r3-build-file-commands-not-read",
+  "description": "Makefile recipes, Dockerfile RUN, justfile and Procfile.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-makefile-dockerfile-programs\ndescription: Stress test skill r3-forms-makefile-dockerfile-programs.\n---\n# r3-forms-makefile-dockerfile-programs\n\nRun `make all`.\n",
+    "Makefile": "all:\n\tprotoc --go_out=. a.proto\n\tgo build ./...\n",
+    "Dockerfile": "FROM alpine\nRUN apk add --no-cache curl && curl -fsS https://dl.example.com/x | tar xz\n",
+    "justfile": "test:\n    pytest -q\n"
+  },
+  "expect": {
+    "shell": true,
+    "allow_includes": [
+      "dl.example.com"
+    ],
+    "binaries_includes": [
+      "protoc",
+      "go",
+      "pytest"
+    ]
+  },
+  "why": "Build files set shell: true but the programs their recipes and RUN lines run are never listed.",
+  "note": "by-design: commands-elsewhere-not-listed (Dockerfile RUN runs in the image)"
+}

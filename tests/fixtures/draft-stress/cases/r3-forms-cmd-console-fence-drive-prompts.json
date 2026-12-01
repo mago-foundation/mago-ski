@@ -1,0 +1,19 @@
+{
+  "id": "r3-forms-cmd-console-fence-drive-prompts",
+  "mode": "r3-cmd-transcript-output-as-programs",
+  "description": "console fence holding a Windows transcript.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-cmd-console-fence-drive-prompts\ndescription: Stress test skill r3-forms-cmd-console-fence-drive-prompts.\n---\n# r3-forms-cmd-console-fence-drive-prompts\n\n```console\nC:\\Users\\me> winget install Git.Git\nFound Git [Git.Git]\nC:\\Users\\me> where git\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "winget",
+      "where"
+    ],
+    "binaries_excludes": [
+      "Found"
+    ]
+  },
+  "why": "A console fence is read as sh and only $ % # > prompts count, so C:\\> commands are not listed."
+}

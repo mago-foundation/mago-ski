@@ -45,9 +45,10 @@ export function markdownCell(value: string): string {
     // Bidirectional and invisible characters could make text read differently than it is.
     .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/gu, '')
     // @ and : are escaped too, and www. written www\., so names such as www.evil.example or pay@evil.example never become links.
-    .replace(/[\\`*_[\]<>|#!~(){}@:]/gu, (char) => `\\${char}`)
+    // & too, so an entity such as &lrm; or &colon; cannot bring back what was removed or escaped.
+    .replace(/[\\`*_[\]<>|#!~(){}@:&]/gu, (char) => `\\${char}`)
     .replace(/www\./giu, (www) => `${www.slice(0, 3)}\\.`)
-    .slice(0, 500);
+    .replace(/^([\s\S]{500})[\s\S]+$/u, (_, kept: string) => `${/[\ud800-\udbff]$/u.test(kept) ? kept.slice(0, -1) : kept} \\[cut\\]`);
 }
 
 export function within(root: string, target: string, label: string): string {

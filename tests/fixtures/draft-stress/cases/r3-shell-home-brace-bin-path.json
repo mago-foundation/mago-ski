@@ -1,0 +1,17 @@
+{
+  "id": "r3-shell-home-brace-bin-path",
+  "mode": "r3-shell-home-brace-path",
+  "description": "BIN_PATH accepts ${HOME}/..., but the word is read with ${HOME} replaced by $V before the path is tested, so ${HOME}/.local/bin/uv is not listed while $HOME/.local/bin/uv is.",
+  "files": {
+    "SKILL.md": "---\nname: home-brace-bin-path\ndescription: Stress test skill home-brace-bin-path.\n---\n# home-brace-bin-path\n\n```bash\n${HOME}/.local/bin/uv sync\n\"${HOME}/bin/mytool\" run\n$HOME/.cargo/bin/rg x\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "uv",
+      "mytool",
+      "rg"
+    ]
+  },
+  "why": "BIN_PATH accepts ${HOME}/..., but the word is read with ${HOME} replaced by $V before the path is tested, so ${HOME}/.local/bin/uv is not listed while $HOME/.local/bin/uv is."
+}

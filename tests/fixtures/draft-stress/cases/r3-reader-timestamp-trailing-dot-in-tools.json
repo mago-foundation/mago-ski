@@ -1,0 +1,14 @@
+{
+  "id": "r3-reader-timestamp-trailing-dot-in-tools",
+  "mode": "r3-reader-pyyaml-timestamp-trailing-dot",
+  "description": "tools lists 2001-01-01T10:00:00. (a timestamp with an empty fraction).",
+  "files": {
+    "SKILL.md": "---\nname: x\npermissions:\n  shell: false\n  tools:\n    - 2001-01-01T10:00:00.\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "PyYAML resolves it as a datetime (its regex allows \"\\.[0-9]*\"); yaml 1.1 and 1.2 both read text, so the reader reports no ambiguity and returns tools: [\"2001-01-01T10:00:00.\"]; a PyYAML host sees a datetime.",
+  "note": "asserts only that the declaration is seen; the finding is that FIELDS compares yaml-1.1 with 1.2, and yaml-1.1 does not match PyYAML for this scalar.",
+  "harness_gap": true
+}

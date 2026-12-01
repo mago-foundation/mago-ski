@@ -1,11 +1,13 @@
 // Programs a piece of shell, PowerShell or cmd code runs, for the drafted requires.binaries (src/usf-draft.ts).
-// Report-only and best effort, but linear in the input and never confused by text that is not a command: quoted and
-// escaped text, comments, heredoc bodies, arithmetic, parameter expansions, case patterns and redirections.
-// Commands inside $(...), backticks, <(...), `sh -c '...'`, `eval`, `trap`, `watch`, `find -exec` and the like are read;
-// commands that run elsewhere (`ssh host cmd`, `docker run img cmd`) are not.
+// Precision over recall: a name that is not a program must never be listed (a host may refuse a Skill whose required
+// program is missing), while a missed program only leaves the list incomplete, which the draft says.
+// One pass over the text with bounded nesting and no recursion per command, so the time is linear in the input.
+// Commands inside $(...), backticks, <(...), arithmetic, ${...}, `sh -c '...'`, `eval`, `trap`, `watch`, `flock -c`,
+// `find -exec`, heredocs fed to a shell and the like are read; commands that run elsewhere (`ssh host cmd`,
+// `docker run img cmd`) are not.
 import path from 'node:path';
 
-const MAX_DEPTH = 12;
+const MAX_DEPTH = 24;
 /** Longer input is cut: nothing in a real Skill needs more, and the cost stays bounded. */
 const MAX_CHARS = 512 * 1024;
 const programName = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$/u;
@@ -17,34 +19,39 @@ const SHELL_BUILTINS = new Set([
   'trap', 'wait', 'jobs', 'bg', 'fg', 'kill', 'umask', 'ulimit', 'hash', 'type', 'builtin', 'command', 'pushd', 'popd', 'dirs', 'let', 'printf', 'pwd', 'times', 'break',
   'continue', 'getopts', 'shopt', 'complete', 'compgen', 'history', 'fc', 'disown', 'suspend', 'logout', 'mapfile', 'readarray', 'caller', 'enable', 'help', ':', '{', '}',
   '!', 'time', 'coproc', 'end', 'begin', 'not', 'and', 'or', 'switch', 'functions', 'set_color', 'string', 'math', 'status', 'contains', 'argparse', 'count', 'abbr',
+  // direnv's stdlib in .envrc files
+  'use', 'layout', 'source_env', 'source_env_if_exists', 'source_up', 'source_up_if_exists', 'dotenv', 'dotenv_if_exists', 'PATH_add', 'path_add', 'watch_file',
+  'log_status', 'log_error', 'has', 'expand_path', 'strict_env', 'unstrict_env', 'env_vars_required', 'on_git_branch', 'fetchurl', 'direnv_load',
   'emulate', 'setopt', 'unsetopt', 'autoload', 'zmodload', 'bindkey', 'print', 'whence', 'where', 'rehash', 'noglob', 'nocorrect', 'foreach', 'repeat', 'compinit', 'compdef', 'zstyle',
 ]);
-/** Words that only prefix the real command. */
-const PREFIX_KEYWORDS = new Set(['!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until', 'time', 'exec', 'command', 'builtin', 'noglob', 'nocorrect', 'coproc', 'not', 'and', 'or', '{', 'begin']);
+/** Words that only prefix the real command (with the options and values some of them take). */
+const PREFIX_KEYWORDS = new Set(['!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until', 'time', 'exec', 'command', 'builtin', 'noglob', 'nocorrect', 'coproc', 'not', 'and', 'or', '{', 'begin', 'repeat']);
 /** External programs that run another program: listed themselves, and the program they run is read too. */
-const RUNNERS: Record<string, { value?: RegExp; positional?: number }> = {
+interface Runner { value?: RegExp; positional?: number; /** Options whose value is shell code. */ code?: RegExp; /** The first argument is shell code. */ codeArg?: boolean }
+const RUNNERS: Record<string, Runner> = {
   sudo: { value: /^-[ugCDhprtU]$|^--(?:user|group|chdir|host|prompt|role|type|other-user)$/u },
   doas: { value: /^-[uC]$/u },
-  env: { value: /^-[uCS]$|^--(?:unset|chdir|split-string)$/u },
+  env: { value: /^-[uC]$|^--(?:unset|chdir)$/u, code: /^-S$|^--split-string$/u },
   nohup: {}, setsid: {}, chronic: {}, unbuffer: {}, caffeinate: {}, strace: { value: /^-[eoopsSPIuE]$/u }, ltrace: { value: /^-[eoopsSu]$/u },
   nice: { value: /^-n$|^--adjustment$/u }, ionice: { value: /^-[cnp]$/u },
   timeout: { value: /^-[sk]$|^--(?:signal|kill-after)$/u, positional: 1 },
   stdbuf: { value: /^-[ioe]$/u },
-  xargs: { value: /^-[aIiLlnPsEde]$|^--(?:arg-file|replace|max-lines|max-args|max-procs|delimiter|eof)$/u },
-  parallel: { value: /^-[jSI]$|^--(?:jobs|sshlogin)$/u },
-  flock: { value: /^-[wE]$|^--(?:timeout|conflict-exit-code)$/u, positional: 1 },
+  xargs: { value: /^-[aILnPsEd]$|^--(?:arg-file|replace|max-lines|max-args|max-procs|delimiter|eof)$/u },
+  parallel: { value: /^-[jSI]$|^--(?:jobs|sshlogin)$/u, codeArg: true },
+  flock: { value: /^-[wE]$|^--(?:timeout|conflict-exit-code)$/u, positional: 1, code: /^-c$|^--command$/u },
   'xvfb-run': { value: /^-[nsfe]$|^--(?:server-num|server-args|auth-file|error-file)$/u },
   taskset: { value: /^-c$|^--cpu-list$/u, positional: 1 },
-  runuser: { value: /^-[ugl]$|^--(?:user|group)$/u },
-  watch: { value: /^-[nd]$|^--(?:interval|differences)$/u },
+  runuser: { value: /^-[ugl]$|^--(?:user|group)$/u, code: /^-c$|^--command$/u },
+  su: { value: /^-[gGs]$|^--(?:group|shell)$/u, code: /^-c$|^--command$/u },
+  watch: { value: /^-n$|^--interval$/u, codeArg: true },
   chroot: { positional: 1 },
   // /usr/bin/time, written \time or by path; the time keyword is handled as a prefix.
   time: { value: /^-[fo]$|^--(?:format|output)$/u },
 };
 /** Runners whose positional argument is skipped only when the matching option did not already give it. */
 const POSITIONAL_UNLESS = new Map([['taskset', /^-c$|^--cpu-list$/u]]);
-/** Programs whose `-c` string is shell code to read. */
-const SHELLS = new Set(['sh', 'bash', 'zsh', 'ksh', 'dash', 'ash', 'fish', 'mksh', 'su', 'busybox']);
+/** Shells: `-c STRING` and a heredoc fed to them are code. */
+const SHELLS = new Set(['sh', 'bash', 'zsh', 'ksh', 'dash', 'ash', 'fish', 'mksh', 'busybox']);
 /** Programs whose arguments run on another machine or inside an image: only the client is listed. */
 const ELSEWHERE = new Set(['ssh', 'docker', 'podman', 'kubectl', 'oc', 'nerdctl', 'lxc', 'vagrant', 'gcloud', 'az', 'aws']);
 /** Directories whose programs are named by path; other paths are the Skill's own files. */
@@ -58,6 +65,7 @@ function programOf(word: string, literal: boolean): string | null {
   else if (word.includes('/')) {
     if (!BIN_PATH.test(word)) return null;
     name = path.posix.basename(word);
+    literal = true; // /bin/echo and /usr/bin/time are the programs, not the builtins
   } else if (word.startsWith('$') || word.startsWith('%') || word.startsWith('-')) return null;
   name = name.replace(/\.exe$/iu, '');
   if (!programName.test(name) || /^[A-Za-z]+-[A-Z][A-Za-z]+$/u.test(name)) return null; // Get-Process is a PowerShell cmdlet
@@ -66,12 +74,14 @@ function programOf(word: string, literal: boolean): string | null {
 }
 
 interface Word { text: string; /** Some character was quoted or escaped: `\time` is the program, not the keyword. */ quotedFirst: boolean; quoted: boolean }
-interface Out { programs: Set<string>; defined: Set<string>; depth: number }
+interface Out { programs: Set<string>; defined: Set<string>; depth: number; /** Pass 1 only collects definitions. */ definitionsOnly: boolean }
 
-/** Reads shell code into commands; calls back with each simple command's words. Linear: one pass, bounded nesting. */
+/** Reads shell code into commands. Linear: one pass, bounded nesting, commands handled with a work list. */
 class ShellReader {
   private i = 0;
-  private readonly pendingHeredocs: Array<{ delimiter: string; stripTabs: boolean }> = [];
+  /** Inside an array literal, `x=(` is a word, not another array: no nesting, no recursion. */
+  private inArray = false;
+  private readonly pendingHeredocs: Array<{ delimiter: string; stripTabs: boolean; quoted: boolean; toShell: boolean }> = [];
   private readonly s: string;
   private readonly out: Out;
   constructor(s: string, out: Out) {
@@ -82,6 +92,8 @@ class ShellReader {
   run(): void {
     let words: Word[] = [];
     const flush = () => { if (words.length > 0) this.command(words); words = []; };
+    // Only words that just prefix a command came so far: `if [[`, `then case`, `{ for ((`.
+    const atStart = () => words.every((w) => !w.quotedFirst && PREFIX_KEYWORDS.has(w.text));
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
       if (c === '\n') { flush(); this.i += 1; this.readHeredocs(); continue; }
@@ -95,18 +107,19 @@ class ShellReader {
         if (c === '&' && this.s[this.i + 1] === '>') { this.i += this.s[this.i + 2] === '>' ? 3 : 2; this.skipBlanks(); this.word(); continue; }
         flush(); this.i += this.s[this.i + 1] === c ? 2 : 1; continue;
       }
-      // (( ... )) arithmetic, also after if, while, until or !.
-      if (c === '(' && this.s[this.i + 1] === '(' && words.every((w) => !w.quotedFirst && PREFIX_KEYWORDS.has(w.text))) { this.skipArithmetic(); continue; }
+      if (c === '(' && this.s[this.i + 1] === '(' && atStart()) { this.skipArithmetic(); continue; }
       if (c === '(' || c === ')') { flush(); this.i += 1; continue; }
       if ((c === '<' || c === '>') && this.s[this.i + 1] === '(') { this.i += 2; this.sub(')'); continue; }
-      if (c === '<' || c === '>' || (/[0-9]/u.test(c) && /^[0-9]+[<>]/u.test(this.s.slice(this.i, this.i + 12)))) { this.redirect(); continue; }
+      if (c === '<' || c === '>' || (/[0-9]/u.test(c) && /^[0-9]+[<>]/u.test(this.s.slice(this.i, this.i + 12)))) { this.redirect(words); continue; }
       const w = this.word();
       if (w === null) { this.i += 1; continue; }
-      if (words.length === 0 && w.text === 'case' && !w.quoted) { flush(); this.caseHeader(); continue; }
-      if (words.length === 0 && (w.text === 'for' || w.text === 'select') && !w.quoted) { this.forHeader(); continue; }
-      if (words.length === 0 && w.text === '[[' && !w.quoted) { this.skipUntilWord(']]'); continue; }
-      if (words.length === 0 && /^[A-Za-z_][\w-]*$/u.test(w.text) && /^\s*\(\s*\)/u.test(this.s.slice(this.i, this.i + 16))) { this.out.defined.add(w.text); this.i = this.s.indexOf(')', this.i) + 1; continue; }
-      if (words.length === 0 && w.text === 'function' && !w.quoted) { this.skipBlanks(); const name = this.word(); if (name) this.out.defined.add(name.text); continue; }
+      if (atStart() && !w.quoted) {
+        if (w.text === 'case') { flush(); this.caseHeader(); continue; }
+        if (w.text === 'for' || w.text === 'select') { flush(); this.forHeader(); continue; }
+        if (w.text === '[[') { this.skipUntilWord(']]'); continue; }
+        if (w.text === 'function') { this.skipBlanks(); const name = this.word(); if (name) this.out.defined.add(name.text); continue; }
+        if (/^[A-Za-z_][\w.-]*$/u.test(w.text) && /^[ \t]*\([ \t]*\)/u.test(this.s.slice(this.i, this.i + 16))) { this.out.defined.add(w.text); this.i = this.s.indexOf(')', this.i) + 1; continue; }
+      }
       words.push(w);
     }
     flush();
@@ -129,11 +142,9 @@ class ShellReader {
     const start = this.i;
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
-      if (' \t\r\n;&|()<>'.includes(c)) {
-        // <( and >( inside a word (diff <(a) <(b)) are process substitutions.
-        if ((c === '<' || c === '>') && this.s[this.i + 1] === '(' && this.i > start) break;
-        break;
-      }
+      if (c === '(' && !this.inArray && /(?:^|[^\\])[+]?=$/u.test(text) && !quoted) { this.array(); text += '()'; continue; } // arr=(a b)
+      if (c === '(' && /[*?[]/u.test(text) && !text.includes('=')) { const end = this.s.indexOf(')', this.i); this.i = end < 0 ? this.s.length : end + 1; continue; } // *(N) glob qualifier
+      if (' \t\r\n;&|()<>'.includes(c)) break;
       if (this.i === start) quotedFirst = c === '\\' || c === '\'' || c === '"';
       if (c === '\\') { quoted = true; if (this.s[this.i + 1] !== '\n') text += this.s[this.i + 1] ?? ''; this.i += 2; continue; }
       if (c === '\'') { quoted = true; const end = this.s.indexOf('\'', this.i + 1); text += this.s.slice(this.i + 1, end < 0 ? undefined : end); this.i = end < 0 ? this.s.length : end + 1; continue; }
@@ -142,12 +153,25 @@ class ShellReader {
       if (c === '`') { this.i += 1; this.sub('`'); text += '$S'; continue; }
       if (c === '$' && this.s[this.i + 1] === '(' && this.s[this.i + 2] === '(') { this.skipArithmetic(1); text += '$N'; continue; }
       if (c === '$' && this.s[this.i + 1] === '(') { this.i += 2; this.sub(')'); text += '$S'; continue; }
-      if (c === '$' && this.s[this.i + 1] === '{') { this.i += 2; this.braceExpansion(); text += '$V'; continue; }
+      if (c === '$' && this.s[this.i + 1] === '{') { this.i += 2; text += this.braceExpansion(); continue; }
       text += c;
       this.i += 1;
     }
     if (this.i === start) return null;
     return { text, quoted, quotedFirst };
+  }
+
+  /** An array literal after `name=(`: its words are values, but substitutions in it are read. */
+  private array(): void {
+    this.i += 1;
+    this.inArray = true;
+    while (this.i < this.s.length && this.s[this.i] !== ')') {
+      const c = this.s[this.i]!;
+      if (c === ' ' || c === '\t' || c === '\n' || c === '\r') { this.i += 1; continue; }
+      if (this.word() === null) this.i += 1;
+    }
+    this.inArray = false;
+    this.i += 1;
   }
 
   private ansiC(): string {
@@ -168,55 +192,90 @@ class ShellReader {
       if (c === '`') { this.i += 1; this.sub('`'); text += '$S'; continue; }
       if (c === '$' && this.s[this.i + 1] === '(' && this.s[this.i + 2] === '(') { this.skipArithmetic(1); continue; }
       if (c === '$' && this.s[this.i + 1] === '(') { this.i += 2; this.sub(')'); text += '$S'; continue; }
-      if (c === '$' && this.s[this.i + 1] === '{') { this.i += 2; this.braceExpansion(); text += '$V'; continue; }
+      if (c === '$' && this.s[this.i + 1] === '{') { this.i += 2; text += this.braceExpansion(); continue; }
       text += c; this.i += 1;
     }
     this.i += 1;
     return text;
   }
 
-  /** Reads $(...), backticks or <(...) as commands, from the current position to the closing character. */
+  /**
+   * Reads $(...), backticks or <(...) as commands: finds the end with quotes, nesting, case patterns and heredoc
+   * bodies respected, then reads the inside as its own code.
+   */
   private sub(close: ')' | '`'): void {
     const start = this.i;
     let depth = 0;
-    // Find the end with quotes and nesting respected, then read the inside as its own code.
+    let caseDepth = 0;
+    const heredocs: string[] = [];
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
       if (c === '\\') { this.i += 2; continue; }
-      if (c === '\'' && close === ')') { const end = this.s.indexOf('\'', this.i + 1); this.i = end < 0 ? this.s.length : end + 1; continue; }
-      if (c === '"' && close === ')') { this.i += 1; while (this.i < this.s.length && this.s[this.i] !== '"') this.i += this.s[this.i] === '\\' ? 2 : 1; this.i += 1; continue; }
+      if (c === '\n' && heredocs.length > 0) {
+        // Skip heredoc bodies: their quotes and parentheses are text.
+        this.i += 1;
+        while (heredocs.length > 0 && this.i < this.s.length) {
+          const end = this.s.indexOf('\n', this.i);
+          const line = this.s.slice(this.i, end < 0 ? undefined : end).replace(/\r$/u, '').replace(/^\t+/u, '');
+          this.i = end < 0 ? this.s.length : end + 1;
+          if (line === heredocs[0]) heredocs.shift();
+        }
+        continue;
+      }
+      if (close === ')' && c === '\'') { const end = this.s.indexOf('\'', this.i + 1); this.i = end < 0 ? this.s.length : end + 1; continue; }
+      if (close === ')' && c === '"') { this.i += 1; while (this.i < this.s.length && this.s[this.i] !== '"') this.i += this.s[this.i] === '\\' ? 2 : 1; this.i += 1; continue; }
       if (close === '`' && c === '`') break;
+      if (c === '<' && this.s[this.i + 1] === '<' && this.s[this.i + 2] !== '<') {
+        const m = /^<<-?[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([A-Za-z_][\w-]*))/u.exec(this.s.slice(this.i, this.i + 200));
+        if (m) { heredocs.push(m[1] ?? m[2] ?? m[3]!); this.i += m[0].length; continue; }
+      }
+      // case ... esac inside: a pattern's ) does not close the substitution.
+      if (/[a-z]/u.test(c) && (this.i === 0 || /[\s;(&|]/u.test(this.s[this.i - 1]!))) {
+        if (this.s.startsWith('case', this.i) && /\s/u.test(this.s[this.i + 4] ?? '')) caseDepth += 1;
+        else if (this.s.startsWith('esac', this.i) && !/[\w]/u.test(this.s[this.i + 4] ?? '')) caseDepth = Math.max(0, caseDepth - 1);
+      }
       if (close === ')' && c === '(') depth += 1;
-      if (close === ')' && c === ')') { if (depth === 0) break; depth -= 1; }
+      if (close === ')' && c === ')') {
+        if (depth === 0 && caseDepth > 0) { this.i += 1; continue; }
+        if (depth === 0) break;
+        depth -= 1;
+      }
       this.i += 1;
     }
-    const inner = this.s.slice(start, this.i);
+    let inner = this.s.slice(start, this.i);
     this.i += 1;
+    if (close === '`') inner = inner.replace(/\\([`\\$])/gu, '$1'); // nested backticks are escaped inside backticks
     read(inner, this.out);
   }
 
-  /** ${...}: only the commands inside it count (${V:-$(git rev-parse HEAD)}). */
-  private braceExpansion(): void {
+  /** ${...}: its substitutions are read (${V:-$(git rev-parse HEAD)}); ${HOME} stays a readable $HOME. */
+  private braceExpansion(): string {
     const start = this.i;
     let depth = 0;
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
       if (c === '\\') { this.i += 2; continue; }
+      if (c === '\'') { const end = this.s.indexOf('\'', this.i + 1); this.i = end < 0 ? this.s.length : end + 1; continue; }
+      if (c === '"') { this.i += 1; this.doubleQuoted(); continue; }
+      if (c === '`') { this.i += 1; this.sub('`'); continue; }
+      if (c === '$' && this.s[this.i + 1] === '(' && this.s[this.i + 2] !== '(') { this.i += 2; this.sub(')'); continue; }
       if (c === '{') depth += 1;
       if (c === '}') { if (depth === 0) break; depth -= 1; }
       this.i += 1;
     }
     const inner = this.s.slice(start, this.i);
     this.i += 1;
-    for (const match of inner.matchAll(/\$\(([^()]*(?:\([^()]*\)[^()]*)*)\)|`([^`]*)`/gu)) read(match[1] ?? match[2] ?? '', this.out);
+    return /^[A-Za-z_]\w*$/u.test(inner) ? `$${inner}` : '$V';
   }
 
-  /** (( ... )) or $(( ... )): arithmetic, no commands. `offset` is 1 for the leading $. */
+  /** (( ... )) or $(( ... )): arithmetic, but $( ) inside it are read. `offset` is 1 for the leading $. */
   private skipArithmetic(offset = 0): void {
     this.i += offset + 2;
     let depth = 0;
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
+      if (c === '$' && this.s[this.i + 1] === '(' && this.s[this.i + 2] !== '(') { this.i += 2; this.sub(')'); continue; }
+      if (c === '`') { this.i += 1; this.sub('`'); continue; }
       if (c === '(') depth += 1;
       else if (c === ')') {
         if (depth === 0 && this.s[this.i + 1] === ')') { this.i += 2; return; }
@@ -226,15 +285,18 @@ class ShellReader {
     }
   }
 
-  private redirect(): void {
+  private redirect(words: Word[]): void {
     while (this.i < this.s.length && /[0-9]/u.test(this.s[this.i]!)) this.i += 1;
     const op = /^(?:<<<|<<-?|<>|>>|>\||<&|>&|<|>)/u.exec(this.s.slice(this.i, this.i + 3))?.[0] ?? this.s[this.i]!;
     this.i += op.length;
     if (op === '<&' || op === '>&') { while (this.i < this.s.length && /[0-9-]/u.test(this.s[this.i]!)) this.i += 1; if (/[0-9-]/u.test(this.s[this.i - 1]!)) return; }
-    while (this.s[this.i] === ' ' || this.s[this.i] === '\t') this.i += 1;
+    this.skipBlanks();
     if (op === '<<' || op === '<<-') {
       const target = this.word();
-      if (target) this.pendingHeredocs.push({ delimiter: target.text, stripTabs: op === '<<-' });
+      // bash <<EOF and sh -s <<EOF run the body here: it is code.
+      const first = words.find((w) => !PREFIX_KEYWORDS.has(w.text) && !/^[A-Za-z_]\w*=/u.test(w.text));
+      const toShell = first !== undefined && SHELLS.has(path.posix.basename(first.text));
+      if (target) this.pendingHeredocs.push({ delimiter: target.text, stripTabs: op === '<<-', quoted: target.quoted, toShell });
       return;
     }
     if (this.s[this.i] === '(' && (op === '<' || op === '>')) return;
@@ -243,13 +305,20 @@ class ShellReader {
 
   private readHeredocs(): void {
     while (this.pendingHeredocs.length > 0) {
-      const { delimiter, stripTabs } = this.pendingHeredocs.shift()!;
+      const { delimiter, stripTabs, quoted, toShell } = this.pendingHeredocs.shift()!;
+      const start = this.i;
+      let bodyEnd = this.s.length;
       while (this.i < this.s.length) {
         const end = this.s.indexOf('\n', this.i);
         const line = this.s.slice(this.i, end < 0 ? undefined : end).replace(/\r$/u, '');
+        const lineStart = this.i;
         this.i = end < 0 ? this.s.length : end + 1;
-        if ((stripTabs ? line.replace(/^\t+/u, '') : line) === delimiter) break;
+        if ((stripTabs ? line.replace(/^\t+/u, '') : line) === delimiter) { bodyEnd = lineStart; break; }
       }
+      const body = this.s.slice(start, bodyEnd);
+      if (toShell) read(body, this.out, true);
+      // An unquoted heredoc expands $( ) and backticks in its body.
+      else if (!quoted) for (const m of body.matchAll(/\$\(([^()]{0,4096})\)|`([^`]{0,4096})`/gu)) read(m[1] ?? m[2] ?? '', this.out);
     }
   }
 
@@ -257,7 +326,7 @@ class ShellReader {
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
       if (c === '\n') return;
-      if (c === ' ' || c === '\t') { this.i += 1; continue; }
+      if (c === ' ' || c === '\t' || c === '(' || c === ')' || c === '|' || c === '&' || c === '<' || c === '>' || c === ';') { this.i += 1; continue; }
       const w = this.word();
       if (w === null) { this.i += 1; continue; }
       if (w.text === target) return;
@@ -265,7 +334,7 @@ class ShellReader {
   }
 
   private forHeader(): void {
-    while (this.s[this.i] === ' ' || this.s[this.i] === '\t') this.i += 1;
+    this.skipBlanks();
     if (this.s.startsWith('((', this.i)) { this.skipArithmetic(); return; }
     while (this.i < this.s.length && this.s[this.i] !== '\n' && this.s[this.i] !== ';') {
       // fish: for f in (seq 1 10)
@@ -279,95 +348,138 @@ class ShellReader {
     this.casePattern();
   }
 
-  /** Skips a case pattern such as `start|begin)` or `(*)`, if one is next. */
+  /** Skips a case pattern such as `start|begin)`, `'two words'|"c")` or `(*)`, if one is next. */
   private casePattern(): void {
-    const rest = this.s.slice(this.i, this.i + 512);
-    const m = /^[\s]*\(?[^\s()|;]+(?:[ \t]*\|[ \t]*[^\s()|;]+)*[ \t]*\)/u.exec(rest);
+    const rest = this.s.slice(this.i, this.i + 1024);
+    const alt = String.raw`(?:'[^'\n]*'|"[^"\n]*"|[^\s()|;'"]+)`;
+    const m = new RegExp(String.raw`^\s*\(?${alt}(?:[ \t]*\|[ \t]*${alt})*[ \t]*\)`, 'u').exec(rest);
     if (m && !/^\s*esac\b/u.test(rest)) this.i += m[0].length;
   }
 
-  private command(words: Word[]): void {
-    let k = 0;
-    while (k < words.length) {
-      const w = words[k]!;
-      if (!w.quoted && /^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=/u.test(w.text)) { k += 1; continue; }
-      if (!w.quotedFirst && PREFIX_KEYWORDS.has(w.text)) {
-        k += 1;
-        if (w.text === 'time') while (words[k]?.text.startsWith('-')) k += words[k]!.text === '-f' || words[k]!.text === '--format' || words[k]!.text === '-o' ? 2 : 1;
+  /** One simple command, and the commands it runs (runners, -c strings, find -exec), with a work list instead of recursion. */
+  private command(initial: Word[]): void {
+    const work: Array<{ words: Word[]; bypass: boolean }> = [{ words: initial, bypass: false }];
+    let steps = 0;
+    while (work.length > 0 && steps < 10_000) {
+      steps += 1;
+      const { words, bypass: bypassAtStart } = work.pop()!;
+      let bypass = bypassAtStart;
+      let k = 0;
+      while (k < words.length) {
+        const w = words[k]!;
+        if (!w.quoted && /^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=/u.test(w.text)) { k += 1; continue; }
+        if (!w.quotedFirst && PREFIX_KEYWORDS.has(w.text)) {
+          k += 1;
+          if (w.text === 'command' || w.text === 'builtin') { bypass = true; while (words[k]?.text.startsWith('-')) k += 1; } // command -p ls: the real ls, also when a function shadows it
+          if (w.text === 'exec') while (words[k]?.text.startsWith('-')) k += words[k]!.text === '-a' ? 2 : 1;
+          if (w.text === 'time') while (words[k]?.text.startsWith('-')) k += /^-[fo]$|^--(?:format|output)$/u.test(words[k]!.text) ? 2 : 1;
+          if (w.text === 'repeat' && /^[0-9]+$/u.test(words[k]?.text ?? '')) k += 1;
+          if (w.text === 'coproc' && (words[k + 1]?.text === '{' || (k === words.length - 1 && /^[A-Z_][A-Z0-9_]*$/u.test(words[k]?.text ?? '')))) k += words[k + 1]?.text === '{' ? 2 : 1; // coproc NAME { ...; } or coproc NAME (...)
+          continue;
+        }
+        break;
+      }
+      const first = words[k];
+      if (!first) continue;
+      if (!first.quotedFirst && first.text === 'alias') {
+        for (const w of words.slice(k + 1)) {
+          const eq = w.text.indexOf('=');
+          if (eq <= 0) continue;
+          const name = w.text.slice(0, eq);
+          this.out.defined.add(name);
+          // The alias body runs the real program even when it has the alias's name (alias ls='ls --color').
+          const body = new Set<string>();
+          read(w.text.slice(eq + 1), { ...this.out, programs: body, defined: new Set([...this.out.defined].filter((d) => d !== name)) });
+          if (!this.out.definitionsOnly) for (const p of body) this.out.programs.add(p);
+        }
         continue;
       }
-      break;
-    }
-    const first = words[k];
-    if (!first) return;
-    if (!first.quotedFirst && first.text === 'alias') {
-      for (const w of words.slice(k + 1)) {
-        const eq = w.text.indexOf('=');
-        if (eq > 0) { this.out.defined.add(w.text.slice(0, eq)); read(w.text.slice(eq + 1), this.out); }
+      if (!first.quotedFirst && first.text === 'eval') {
+        let j = k + 1;
+        while (words[j]?.text === 'eval') j += 1; // eval eval x is eval x
+        read(words.slice(j).map((w) => w.text).join(' '), this.out);
+        continue;
       }
-      return;
-    }
-    if (!first.quotedFirst && (first.text === 'eval' || first.text === 'trap')) {
-      if (first.text === 'eval') read(words.slice(k + 1).map((w) => w.text).join(' '), this.out);
-      else if (words[k + 1]) read(words[k + 1]!.text, this.out);
-      return;
-    }
-    const name = this.out.defined.has(first.text) ? null : programOf(first.text, first.quotedFirst);
-    if (name === null) return;
-    this.out.programs.add(name);
-    const rest = words.slice(k + 1);
-    const runner = RUNNERS[name];
-    if (runner) {
-      let j = 0;
-      let gaveValue = false;
-      while (j < rest.length && rest[j]!.text.startsWith('-')) {
-        const option = rest[j]!.text;
-        j += 1;
-        if (option === '--') break;
-        if (runner.value?.test(option)) { j += 1; if (POSITIONAL_UNLESS.get(name)?.test(option)) gaveValue = true; }
+      if (!first.quotedFirst && first.text === 'trap') { if (words[k + 1]) read(words[k + 1]!.text, this.out); continue; }
+      if (this.out.definitionsOnly) continue;
+      const name = !bypass && this.out.defined.has(first.text) ? null : programOf(first.text, first.quotedFirst);
+      if (name === null) continue;
+      this.out.programs.add(name);
+      const rest = words.slice(k + 1);
+      const runner = RUNNERS[name];
+      if (runner) {
+        // A code option anywhere (flock FILE -c 'cmd', env --split-string='python3 -u'): that string is the command.
+        const codeAt = runner.code ? rest.findIndex((w) => runner.code!.test(w.text.split('=')[0]!)) : -1;
+        if (codeAt >= 0) {
+          const option = rest[codeAt]!.text;
+          const value = option.includes('=') ? option.slice(option.indexOf('=') + 1) : rest[codeAt + 1]?.text;
+          if (value !== undefined) read(value, this.out, name !== 'env');
+          continue;
+        }
+        let j = 0;
+        let gaveValue = false;
+        while (j < rest.length && rest[j]!.text.startsWith('-') && rest[j]!.text !== '-') {
+          const option = rest[j]!.text.split('=')[0]!;
+          const attached = rest[j]!.text.includes('=');
+          j += 1;
+          if (option === '--') break;
+          // A cluster such as -nu takes the value of its last letter (-u deploy).
+          const last = /^-[A-Za-z]{2,}$/u.test(option) ? `-${option.slice(-1)}` : option;
+          if (runner.value?.test(last) && !attached) { j += 1; if (POSITIONAL_UNLESS.get(name)?.test(last)) gaveValue = true; }
+        }
+        if (runner.positional && !gaveValue) j += runner.positional;
+        if (runner.codeArg && rest[j]) { read(rest.slice(j).map((w) => w.text).join(' ').split(' ::: ')[0]!, this.out, true); continue; }
+        if (j < rest.length) work.push({ words: rest.slice(j), bypass: false });
+        continue;
       }
-      if (runner.positional && !gaveValue) j += runner.positional;
-      if (name === 'watch' && rest[j]) { read(rest.slice(j).map((w) => w.text).join(' '), this.out); return; }
-      if (j < rest.length) this.command(rest.slice(j));
-      return;
+      if (SHELLS.has(name)) {
+        // Options come before the script: bash -c 'cmd', but not bash script.sh -c production.
+        for (let j = 0; j < rest.length && rest[j]!.text.startsWith('-'); j += 1) {
+          if (/^-[a-z]*c[a-z]*$/u.test(rest[j]!.text)) { if (rest[j + 1]) read(rest[j + 1]!.text, this.out, true); break; }
+        }
+        continue;
+      }
+      if (name === 'find') {
+        for (let j = 0; j < rest.length; j += 1) {
+          if (!/^-(?:exec|execdir|ok|okdir)$/u.test(rest[j]!.text)) continue;
+          const end = rest.findIndex((w, x) => x > j && (w.text === ';' || w.text === '+'));
+          work.push({ words: rest.slice(j + 1, end < 0 ? undefined : end), bypass: false });
+          if (end < 0) break;
+          j = end;
+        }
+        continue;
+      }
     }
-    if (SHELLS.has(name)) {
-      const c = rest.findIndex((w) => w.text === '-c' || /^-[a-z]*c$/u.test(w.text));
-      if (c >= 0 && rest[c + 1]) read(rest[c + 1]!.text, this.out);
-      return;
-    }
-    if (name === 'find') {
-      for (let j = 0; j < rest.length; j += 1) if (/^-(?:exec|execdir|ok|okdir)$/u.test(rest[j]!.text) && rest[j + 1]) this.command(rest.slice(j + 1).filter((w) => w.text !== ';' && w.text !== '+'));
-      return;
-    }
-    if (ELSEWHERE.has(name)) return;
   }
 }
 
-function read(code: string, out: Out): void {
+function read(code: string, out: Out, newShell = false): void {
   if (out.depth >= MAX_DEPTH) return;
-  out.depth += 1;
+  // Code run by a new shell (sh -c, a heredoc fed to bash, flock -c) has its own functions and aliases.
+  const scope = newShell ? { ...out, defined: new Set<string>() } : out;
+  scope.depth = out.depth + 1;
   try {
-    new ShellReader(code.length > MAX_CHARS ? code.slice(0, MAX_CHARS) : code, out).run();
+    new ShellReader(code.length > MAX_CHARS ? code.slice(0, MAX_CHARS) : code, scope).run();
   } finally {
-    out.depth -= 1;
+    scope.depth -= 1;
+    if (newShell) out.depth = scope.depth;
   }
 }
 
 /** Programs that shell code runs. `session` keeps only prompted lines ($, %, #, >, PS>, user@host:~$) and their continuations. */
 export function shellPrograms(code: string, into: Set<string>, session = false): void {
   const text = session ? promptedLines(code) : code.replace(/^[ \t]*(?:\$|%|[\w.-]+@[\w.-]+:[^\s$#]*[$#])[ \t]+/gmu, '');
-  // Functions and aliases defined anywhere: a call before its definition still runs no program.
+  // Two passes: functions and aliases defined anywhere in real code (not in strings or heredocs) are known before calls.
   const defined = new Set<string>();
-  for (const m of text.matchAll(/^[ \t]*(?:function[ \t]+([A-Za-z_][\w.-]*)|([A-Za-z_][\w.-]*)[ \t]*\([ \t]*\)|alias[ \t]+(?:-[a-z][ \t]+)?([A-Za-z_][\w.-]*)=)/gmu)) defined.add((m[1] ?? m[2] ?? m[3])!);
-  read(text, { programs: into, defined, depth: 0 });
+  read(text, { programs: new Set(), defined, depth: 0, definitionsOnly: true });
+  read(text, { programs: into, defined, depth: 0, definitionsOnly: false });
 }
 
-const PROMPT = /^[ \t]*(?:[$%#>]|PS[^>\n]{0,200}>|[\w.-]+@[\w.-]+:[^\s$#]*[$#])[ \t]+/u;
+const PROMPT = /^[ \t]*(?:[$%#>]|PS[^>\n]{0,200}>|[A-Za-z]:\\[^>\n]{0,200}>|[\w.-]+@[\w.-]+:[^\s$#]*[$#])[ \t]+/u;
 
 /** Whether code looks like a transcript: some line starts with a prompt. */
 export function hasPrompts(code: string): boolean {
-  return code.split('\n').some((line) => /^[ \t]*(?:\$|PS[^>]{0,200}>|[\w.-]+@[\w.-]+:[^\s$#]*[$#])[ \t]+\S/u.test(line));
+  return code.split('\n').some((line) => /^[ \t]*(?:\$|PS[^>]{0,200}>|[A-Za-z]:\\[^>]{0,200}>|[\w.-]+@[\w.-]+:[^\s$#]*[$#])[ \t]+\S/u.test(line));
 }
 
 function promptedLines(code: string): string {
@@ -382,15 +494,27 @@ function promptedLines(code: string): string {
   return out.join('\n');
 }
 
-/** PowerShell cmdlet aliases and keywords: never a program to declare. */
+/** PowerShell aliases and keywords: never a program to declare. */
 const POWERSHELL_WORDS = new Set([
   'iex', 'iwr', 'irm', 'gci', 'gc', 'gi', 'gm', 'gp', 'gps', 'gsv', 'sc', 'sl', 'gl', 'cls', 'clc', 'cpi', 'mi', 'ri', 'rni', 'ni', 'sp', 'select', 'where', 'foreach', 'sort',
-  'measure', 'tee', 'echo', 'write', 'cd', 'ls', 'dir', 'cat', 'type', 'copy', 'cp', 'move', 'mv', 'del', 'rm', 'rmdir', 'md', 'mkdir', 'pwd', 'popd', 'pushd', 'cls', 'clear',
+  'measure', 'tee', 'echo', 'write', 'cd', 'ls', 'dir', 'cat', 'type', 'copy', 'cp', 'move', 'mv', 'del', 'rm', 'rmdir', 'md', 'mkdir', 'pwd', 'popd', 'pushd', 'clear',
   'if', 'else', 'elseif', 'function', 'filter', 'param', 'return', 'try', 'catch', 'finally', 'while', 'do', 'until', 'switch', 'begin', 'process', 'end', 'throw', 'trap',
-  'break', 'continue', 'exit', 'in', 'for', 'class', 'enum', 'using', 'data', 'dynamicparam', 'workflow', 'parallel', 'sequence', 'inlinescript', '%', '?',
+  'break', 'continue', 'exit', 'in', 'for', 'class', 'enum', 'using', 'data', 'dynamicparam', 'workflow', 'parallel', 'sequence', 'inlinescript', '%', '?', 'default',
   'sls', 'ft', 'fl', 'fw', 'fc', 'gal', 'gcm', 'gdr', 'ghy', 'gjb', 'gmo', 'gu', 'gv', 'h', 'history', 'icm', 'ipmo', 'kill', 'man', 'nal', 'ndr', 'nmo', 'nv', 'ogv', 'oh',
-  'r', 'rd', 'rjb', 'rmo', 'rv', 'rvpa', 'sajb', 'sal', 'saps', 'sasv', 'sbp', 'set', 'si', 'sleep', 'spjb', 'spps', 'spsv', 'sv', 'wjb', 'write', 'diff', 'compare', 'group', 'epal', 'epcsv', 'ipal', 'ipcsv',
+  'r', 'rd', 'rjb', 'rmo', 'rv', 'rvpa', 'sajb', 'sal', 'saps', 'sasv', 'sbp', 'set', 'si', 'sleep', 'spjb', 'spps', 'spsv', 'sv', 'wjb', 'diff', 'compare', 'group', 'epal',
+  'epcsv', 'ipal', 'ipcsv', 'start', 'saps', 'curl', 'wget',
 ]);
+// curl and wget are aliases of Invoke-WebRequest in Windows PowerShell 5; in pwsh they are the programs. Not listed either way.
+/** Approved PowerShell verbs: Verb-Noun is a cmdlet; other hyphenated names (yt-dlp, docker-compose, git-lfs) are programs. */
+const POWERSHELL_VERBS = new Set(['add', 'approve', 'assert', 'backup', 'block', 'build', 'checkpoint', 'clear', 'close', 'compare', 'complete', 'compress', 'confirm', 'connect',
+  'convert', 'convertfrom', 'convertto', 'copy', 'debug', 'deny', 'deploy', 'disable', 'disconnect', 'dismount', 'edit', 'enable', 'enter', 'exit', 'expand', 'export', 'find',
+  'foreach', 'format', 'get', 'grant', 'group', 'hide', 'import', 'initialize', 'install', 'invoke', 'join', 'limit', 'lock', 'measure', 'merge', 'mount', 'move', 'new', 'open',
+  'optimize', 'out', 'ping', 'pop', 'protect', 'publish', 'push', 'read', 'receive', 'redo', 'register', 'remove', 'rename', 'repair', 'request', 'reset', 'resize', 'resolve',
+  'restart', 'restore', 'resume', 'revoke', 'save', 'search', 'select', 'send', 'set', 'show', 'skip', 'sort', 'split', 'start', 'step', 'stop', 'submit', 'suspend', 'switch',
+  'sync', 'tee', 'test', 'trace', 'unblock', 'undo', 'uninstall', 'unlock', 'unprotect', 'unpublish', 'unregister', 'update', 'use', 'wait', 'watch', 'where', 'write']);
+const isCmdlet = (word: string) => /^[A-Za-z]+-[A-Za-z][\w]*$/u.test(word) && POWERSHELL_VERBS.has(word.slice(0, word.indexOf('-')).toLowerCase());
+/** Start-Process switches (no value); every other -Parameter takes one. */
+const START_PROCESS_SWITCHES = /^-(?:wait|nonewwindow|passthru|usenewenvironment|loaduserprofile|whatif|confirm)$/iu;
 
 /**
  * PowerShell with <# ... #> comments and @" ... "@ / @' ... '@ here-strings removed, in one pass: an opener without
@@ -400,10 +524,13 @@ function stripPowershellBlocks(code: string): string {
   let out = '';
   let at = 0;
   const opener = /@["']\r?\n/gu;
+  let hereAt = -2;
   for (;;) {
+    if (hereAt !== -1 && hereAt < at) {
+      opener.lastIndex = at;
+      hereAt = opener.exec(code)?.index ?? -1; // found once per position past the last one: one pass in total
+    }
     const comment = code.indexOf('<#', at);
-    opener.lastIndex = at;
-    const hereAt = opener.exec(code)?.index ?? -1;
     if (comment < 0 && hereAt < 0) return out + code.slice(at);
     if (hereAt < 0 || (comment >= 0 && comment < hereAt)) {
       out += `${code.slice(at, comment)} `;
@@ -420,65 +547,222 @@ function stripPowershellBlocks(code: string): string {
   }
 }
 
-/** Programs PowerShell code runs: `& 'C:\...\git.exe'`, `git push`, `Start-Process node`, `Invoke-Expression "gh ..."`. */
-export function powershellPrograms(code: string, into: Set<string>, depth = 0, session = false): void {
-  if (depth > MAX_DEPTH) return;
-  // A transcript: only the lines after a PS prompt are commands; the rest is output.
-  if (session) code = code.split(/\r?\n/u).filter((line) => /^[ \t]*PS[^>\n]{0,200}>/u.test(line)).join('\n');
-  const text = stripPowershellBlocks(code.length > MAX_CHARS ? code.slice(0, MAX_CHARS) : code)
-    .replace(/`\r?\n/gu, ' ')
-    .replace(/^[ \t]*PS[^>\n]{0,200}>[ \t]*/gmu, '');
-  for (const statement of text.split(/\r?\n|;|\|\|?|&&|[{}()]/u)) {
-    const line = statement.replace(/(^|\s)#.*$/u, '').trim();
-    if (line === '') continue;
-    const tokens = line.match(/'[^']*'|"[^"]*"|\S+/gu) ?? [];
-    let k = 0;
-    if (tokens[0]?.startsWith('$') && tokens[1] === '=') k = 2; // $out = git rev-parse HEAD
-    if (tokens[k] === '&' || tokens[k] === '.') k += 1;
-    const raw = tokens[k];
-    if (raw === undefined || raw.startsWith('$') || raw.startsWith('-') || raw.startsWith('[') || raw.startsWith('@')) continue;
-    const word = raw.replace(/^['"]|['"]$/gu, '');
-    if (/^[A-Za-z]+-[A-Za-z]+$/u.test(word)) {
-      // A cmdlet. Two of them start programs.
-      if (/^Start-Process$/iu.test(word)) {
-        const target = tokens.slice(k + 1).find((t) => !t.startsWith('-'));
-        const name = target && programOf(target.replace(/^['"]|['"]$/gu, ''), true);
-        if (name) into.add(name);
-      } else if (/^Invoke-Expression$/iu.test(word) && tokens[k + 1]) powershellPrograms(tokens.slice(k + 1).join(' ').replace(/^['"]|['"]$/gu, ''), into, depth + 1);
+/** PowerShell statements as token lists, with strings kept as tokens and $( ) / @( ) subexpressions read as statements. */
+function powershellStatements(text: string, onStatement: (tokens: string[]) => void, depth: number): void {
+  let tokens: string[] = [];
+  let word = '';
+  const flushWord = () => { if (word !== '') tokens.push(word); word = ''; };
+  const flush = () => { flushWord(); if (tokens.length > 0) onStatement(tokens); tokens = []; };
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i]!;
+    if (c === '#' && word === '') { const end = text.indexOf('\n', i); i = end < 0 ? text.length : end - 1; continue; }
+    if (c === '\'' || c === '"') {
+      // A string: one token. In "…", $( ) subexpressions are read as statements.
+      let j = i + 1;
+      let body = '';
+      while (j < text.length) {
+        const d = text[j]!;
+        if (d === c && text[j + 1] === c) { body += d; j += 2; continue; }
+        if (d === c) break;
+        if (c === '"' && d === '`') { body += text[j + 1] ?? ''; j += 2; continue; }
+        if (c === '"' && d === '$' && text[j + 1] === '(') { const end = matchParen(text, j + 1); if (depth < MAX_DEPTH) powershellStatements(text.slice(j + 2, end), onStatement, depth + 1); j = end + 1; continue; }
+        body += d; j += 1;
+      }
+      word += `${c}${body}${c}`;
+      i = j;
       continue;
     }
-    if (POWERSHELL_WORDS.has(word.toLowerCase()) || /^\.[\\/]/u.test(word)) continue;
-    const name = programOf(word, true);
-    if (name) into.add(name);
+    if ((c === '$' || c === '@') && text[i + 1] === '(') {
+      const end = matchParen(text, i + 1);
+      if (depth < MAX_DEPTH) powershellStatements(text.slice(i + 2, end), onStatement, depth + 1);
+      word += '$S';
+      i = end;
+      continue;
+    }
+    if (c === '\n' || c === ';' || c === '{' || c === '}' || c === '(' || c === ')') { flush(); continue; }
+    if (c === '|') { flush(); if (text[i + 1] === '|') i += 1; continue; }
+    if (c === '&' && text[i + 1] === '&') { flush(); i += 1; continue; }
+    if (c === ' ' || c === '\t' || c === '\r') { flushWord(); continue; }
+    word += c;
   }
+  flush();
+}
+
+/** The index of the ) closing the ( at `open`, with quotes respected; the end of the text when unclosed. */
+function matchParen(text: string, open: number): number {
+  let level = 0;
+  for (let i = open; i < text.length; i += 1) {
+    const c = text[i]!;
+    if (c === '\'' || c === '"') { const end = text.indexOf(c, i + 1); if (end < 0) return text.length; i = end; continue; }
+    if (c === '(') level += 1;
+    else if (c === ')') { level -= 1; if (level === 0) return i; }
+  }
+  return text.length;
+}
+
+const unquote = (token: string) => token.replace(/^(['"])([\s\S]*)\1$/u, '$2');
+
+/** Programs PowerShell code runs: `& 'C:\...\git.exe'`, `git push`, `Start-Process node`, `Invoke-Expression "gh ..."`, `cmd /c npm test`. */
+export function powershellPrograms(code: string, into: Set<string>, depth = 0, session = false): void {
+  if (depth > MAX_DEPTH) return;
+  if (session) {
+    // A transcript: lines after a PS prompt, and their >> continuation lines, are commands; the rest is output.
+    const kept: string[] = [];
+    let inCommand = false;
+    for (const line of code.split(/\r?\n/u)) {
+      const prompt = /^[ \t]*PS[^>\n]{0,200}>[ \t]?/u.exec(line);
+      if (prompt) { kept.push(line.slice(prompt[0].length)); inCommand = true; }
+      else if (inCommand && /^[ \t]*>>[ \t]?/u.test(line)) kept.push(line.replace(/^[ \t]*>>[ \t]?/u, ''));
+      else inCommand = false;
+    }
+    code = kept.join('\n');
+  }
+  const text = stripPowershellBlocks(code.length > MAX_CHARS ? code.slice(0, MAX_CHARS) : code).replace(/`\r?\n/gu, ' ');
+  const defined = new Set<string>();
+  for (const m of text.matchAll(/\b(?:function|filter)[ \t]+([\w-]+)/giu)) defined.add(m[1]!.toLowerCase());
+  powershellStatements(text, (tokens) => {
+    let k = 0;
+    while (/^\[[^\]]*\]$/u.test(tokens[k] ?? '')) k += 1; // [string] $h = ...
+    if (/^(?:\[[^\]]*\])+\$/u.test(tokens[k] ?? '')) tokens[k] = tokens[k]!.replace(/^(?:\[[^\]]*\])+/u, ''); // [string]$h = ...
+    if (tokens[k]?.startsWith('$') && /^[-+*/%]?=$/u.test(tokens[k + 1] ?? '')) k += 2; // $x = git rev-parse HEAD
+    for (;;) {
+      const t = tokens[k]?.toLowerCase();
+      if (t === 'else' || t === 'try' || t === 'finally' || t === 'do' || t === 'begin' || t === 'process' || t === 'end') { k += 1; continue; }
+      if (t === 'catch') { k += 1; while (/^\[[^\]]*\]$/u.test(tokens[k] ?? '')) k += 1; continue; }
+      break;
+    }
+    let raw = tokens[k];
+    if (raw === undefined) return;
+    let called = false;
+    if (raw === '&' || raw === '.') { called = raw === '&'; k += 1; raw = tokens[k]; if (raw === undefined) return; if (!called) return; }
+    // A string, number or variable alone is a value (switch labels, output), not a command, unless called with &.
+    if (!called && (/^['"$@[0-9-]/u.test(raw) || /^-?[0-9]/u.test(raw))) return;
+    const word = unquote(raw);
+    const lower = word.toLowerCase();
+    if (/^(?:function|filter|param|return|throw|exit|break|continue|class|enum|using|if|elseif|while|until|switch|foreach|for|default)$/u.test(lower)) return;
+    if (isCmdlet(word)) {
+      if (/^start-process$/u.test(lower)) {
+        const rest = tokens.slice(k + 1);
+        let target: string | undefined;
+        for (let j = 0; j < rest.length; j += 1) {
+          const p = rest[j]!;
+          if (/^-(?:filepath|path|fi|fp)$/iu.test(p)) { target = rest[j + 1]; break; }
+          if (p.startsWith('-')) { if (!START_PROCESS_SWITCHES.test(p)) j += 1; continue; }
+          target ??= p;
+        }
+        const name = target && programOf(unquote(target), true);
+        if (name) into.add(name);
+      } else if (/^invoke-expression$/u.test(lower) && tokens[k + 1]) powershellPrograms(tokens.slice(k + 1).map(unquote).join(' '), into, depth + 1);
+      return;
+    }
+    if (lower === 'iex' && tokens[k + 1]) { powershellPrograms(tokens.slice(k + 1).map(unquote).join(' '), into, depth + 1); return; }
+    if (!called && (POWERSHELL_WORDS.has(lower) || defined.has(lower))) return;
+    if (/^\.{1,2}[\\/]/u.test(word) || /\.ps1$/iu.test(word)) return; // the Skill's own script
+    const name = programOf(word, true);
+    if (!name) return;
+    into.add(name);
+    const rest = tokens.slice(k + 1);
+    if (name.toLowerCase() === 'cmd') { const c = rest.findIndex((x) => /^\/[ck]$/iu.test(x)); if (c >= 0) cmdPrograms(rest.slice(c + 1).map(unquote).join(' '), into, depth + 1); }
+    if (/^(?:powershell|pwsh)$/iu.test(name)) { const c = rest.findIndex((x) => /^-(?:c|command|encodedcommand)$/iu.test(x)); if (c >= 0 && !/^-enc/iu.test(rest[c]!)) powershellPrograms(rest.slice(c + 1).map(unquote).join(' '), into, depth + 1); }
+  }, depth);
 }
 
 /** cmd builtins: never a program to declare. */
-const CMD_BUILTINS = new Set(['set', 'echo', 'cd', 'chdir', 'call', 'start', 'move', 'mklink', 'chcp', 'copy', 'del', 'erase', 'dir', 'if', 'for', 'goto', 'setlocal',
+const CMD_BUILTINS = new Set(['set', 'echo', 'echo.', 'cd', 'chdir', 'call', 'start', 'move', 'mklink', 'chcp', 'copy', 'del', 'erase', 'dir', 'if', 'for', 'goto', 'setlocal',
   'endlocal', 'pause', 'exit', 'title', 'ver', 'vol', 'type', 'ren', 'rename', 'md', 'mkdir', 'rd', 'rmdir', 'cls', 'pushd', 'popd', 'shift', 'rem', 'prompt', 'path',
   'assoc', 'ftype', 'color', 'date', 'time', 'verify', 'break', 'else', 'not', 'exist', 'defined', 'do', 'in']);
+const CMD_COMPARE = new Set(['equ', 'neq', 'lss', 'leq', 'gtr', 'geq']);
 
-/** Programs cmd code runs: `git push`, `C:\tools\x.exe`, `start /b node`, `cmd /c npm test`. */
-export function cmdPrograms(code: string, into: Set<string>, depth = 0): void {
+/** cmd statements as token lists: quotes kept, ^ escapes applied, redirections dropped, ( ) blocks opened. */
+function cmdStatements(text: string, onStatement: (tokens: string[]) => void): void {
+  let tokens: string[] = [];
+  let word = '';
+  const flushWord = () => { if (word !== '') tokens.push(word); word = ''; };
+  const flush = () => { flushWord(); if (tokens.length > 0) onStatement(tokens); tokens = []; };
+  let echoing = false; // after echo, the rest of the statement is text, parentheses included
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i]!;
+    if (c === '^') { word += text[i + 1] ?? ''; i += 1; continue; }
+    if (c === '"') { const end = text.indexOf('"', i + 1); const stop = end < 0 || text.slice(i, end).includes('\n') ? text.indexOf('\n', i) : end; const j = stop < 0 ? text.length : stop; word += text.slice(i, j + 1); i = j; continue; }
+    if (c === '\n') { flush(); echoing = false; continue; }
+    if (c === '&' || c === '|') { flush(); echoing = false; if (text[i + 1] === c) i += 1; continue; }
+    // In a for statement, ( ) hold its set until do: for /f %%a in ('git rev-parse HEAD') do ...
+    if (/^@?for$/iu.test(tokens[0] ?? '') && !tokens.some((x) => /^do$/iu.test(x)) && (c === '(' || c === ')')) {
+      if (c === '(') { const end = text.indexOf(')', i); const j = end < 0 ? text.length : end; flushWord(); tokens.push(text.slice(i, j + 1)); i = j; }
+      continue;
+    }
+    if (!echoing && (c === '(' || c === ')')) {
+      // A ( at the start of a command opens a block; elsewhere it belongs to the word (or is a for set).
+      if (c === '(' && word === '' && (tokens.length === 0 || /^(?:do|else|if|not|exist|defined)$/iu.test(tokens.at(-1)!) || /==|^(?:equ|neq|lss|leq|gtr|geq)$/iu.test(tokens.at(-1)!) || tokens.length >= 3)) {
+        flush(); continue;
+      }
+      if (c === ')' && !tokens.some((t) => t.toLowerCase() === 'in') ) { flush(); continue; }
+      word += c; continue;
+    }
+    if (!echoing && /[0-9<>]/u.test(c) && word === '' && /^[0-9]?(?:>>?|<)&?[0-9]?/u.test(text.slice(i, i + 5))) {
+      // A redirection and its target.
+      const op = /^[0-9]?(?:>>?|<)(&[0-9])?/u.exec(text.slice(i, i + 5))![0];
+      i += op.length;
+      if (!op.includes('&')) { while (text[i] === ' ' || text[i] === '\t') i += 1; while (i < text.length && !/[\s&|()]/u.test(text[i]!)) i += 1; }
+      i -= 1;
+      continue;
+    }
+    if (c === ' ' || c === '\t' || c === '\r') { flushWord(); if (tokens.length === 1 && /^@?echo$/iu.test(tokens[0]!)) echoing = true; continue; }
+    word += c;
+  }
+  flush();
+}
+
+/** Programs cmd code runs: `git push`, `C:\tools\x.exe`, `start /b node`, `cmd /c npm test`, `if exist x npm ci`, `for /f %%a in ('git ...') do echo %%a`. */
+export function cmdPrograms(code: string, into: Set<string>, depth = 0, session = false): void {
   if (depth > MAX_DEPTH) return;
-  const text = (code.length > MAX_CHARS ? code.slice(0, MAX_CHARS) : code).replace(/\^\r?\n/gu, ' ').replace(/^[ \t]*[A-Za-z]:\\[^>\n]{0,200}>/gmu, '');
-  for (const statement of text.split(/\r?\n|&&|\|\||[&|()]/u)) {
-    const line = statement.trim().replace(/^@/u, '');
-    if (line === '' || /^(?:rem\b|::)/iu.test(line)) continue;
-    const tokens = line.match(/"[^"]*"|\S+/gu) ?? [];
+  let text = code.length > MAX_CHARS ? code.slice(0, MAX_CHARS) : code;
+  // A transcript (C:\> prompts): only the prompted lines are commands.
+  if (session || /^[ \t]*[A-Za-z]:\\[^>\n]{0,200}>/mu.test(text)) {
+    text = text.split(/\r?\n/u).flatMap((line) => { const m = /^[ \t]*[A-Za-z]:\\[^>\n]{0,200}>[ \t]?/u.exec(line); return m ? [line.slice(m[0].length)] : []; }).join('\n');
+  }
+  text = text.replace(/\^\r?\n/gu, '');
+  const command = (tokens: string[]): void => {
     let k = 0;
     for (;;) {
-      const t = tokens[k]?.toLowerCase();
+      const t = tokens[k]?.replace(/^@/u, '').toLowerCase();
+      if (t === undefined) return;
+      if (t === 'rem' || t.startsWith('::') || t.startsWith(':')) return;
+      if (t === 'if') {
+        k += 1;
+        if (tokens[k]?.toLowerCase() === '/i') k += 1;
+        if (tokens[k]?.toLowerCase() === 'not') k += 1;
+        const cond = tokens[k]?.toLowerCase();
+        if (cond === 'exist' || cond === 'defined' || cond === 'errorlevel' || cond === 'cmdextversion') k += 2;
+        else if (tokens[k]?.includes('==')) k += 1;
+        else if (CMD_COMPARE.has(tokens[k + 1]?.toLowerCase() ?? '')) k += 3;
+        else k += 1;
+        continue;
+      }
+      if (t === 'else') { k += 1; continue; }
+      if (t === 'for') {
+        const inAt = tokens.findIndex((x, j) => j > k && x.toLowerCase() === 'in');
+        const doAt = tokens.findIndex((x, j) => j > inAt && x.toLowerCase() === 'do');
+        if (inAt < 0) return;
+        // for /f ... in ('command') or (`command`) with usebackq: the set is a command.
+        const set = tokens.slice(inAt + 1, doAt < 0 ? undefined : doAt).join(' ').replace(/^\(|\)$/gu, '').trim();
+        if (/^\/f$/iu.test(tokens[k + 1] ?? '') && /^(['`]).*\1$/u.test(set)) cmdPrograms(set.slice(1, -1), into, depth + 1);
+        if (doAt < 0) return;
+        k = doAt + 1;
+        continue;
+      }
       if (t === 'start') { k += 1; while (tokens[k] && (tokens[k]!.startsWith('/') || tokens[k]!.startsWith('"'))) k += 1; continue; }
-      if (t === 'cmd' || t === 'cmd.exe') { const c = tokens.findIndex((x) => /^\/[ck]$/iu.test(x)); if (c >= 0) cmdPrograms(tokens.slice(c + 1).join(' ').replace(/^"|"$/gu, ''), into, depth + 1); k = tokens.length; break; }
       if (t === 'call') { k += 1; continue; }
+      if (t === 'cmd' || t === 'cmd.exe') { into.add('cmd'); const c = tokens.findIndex((x) => /^\/[ck]$/iu.test(x)); if (c >= 0) cmdPrograms(tokens.slice(c + 1).join(' ').replace(/^"|"$/gu, ''), into, depth + 1); return; }
       break;
     }
     const raw = tokens[k];
-    if (raw === undefined || raw.startsWith('%') || raw.startsWith(':') || raw.startsWith('/')) continue;
-    const word = raw.replace(/^"|"$/gu, '');
-    if (CMD_BUILTINS.has(word.toLowerCase()) || /\.(?:bat|cmd)$/iu.test(word) || /^\.\\/u.test(word)) continue;
+    if (raw === undefined || /^[%!:/]/u.test(raw)) return;
+    const word = raw.replace(/^@/u, '').replace(/^"|"$/gu, '');
+    const lower = word.toLowerCase();
+    if (CMD_BUILTINS.has(lower) || /^echo[.(:;\\/]/u.test(lower) || /\.(?:bat|cmd)$/iu.test(word) || /^\.{1,2}\\/u.test(word) || word.includes('%')) return;
     const name = programOf(word, true);
     if (name) into.add(name);
-  }
+  };
+  cmdStatements(text, command);
 }

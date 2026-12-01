@@ -1,0 +1,22 @@
+{
+  "id": "r3-forms-ps-session-prompt-forms",
+  "mode": "controls",
+  "description": "PS prompt variants: Linux path, parentheses, bracket path, no space.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-ps-session-prompt-forms\ndescription: Stress test skill r3-forms-ps-session-prompt-forms.\n---\n# r3-forms-ps-session-prompt-forms\n\n```ps1con\nPS /home/me/repo> dotnet --version\n8.0.100\nPS C:\\Program Files (x86)> winget list\nName   Id\nPS Microsoft.PowerShell.Core\\FileSystem::\\\\srv\\share> robocopy a b\nPS C:\\>terraform init\nInitializing the backend...\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "dotnet",
+      "winget",
+      "robocopy",
+      "terraform"
+    ],
+    "binaries_excludes": [
+      "Initializing",
+      "Name"
+    ]
+  },
+  "why": "Prompt forms: PS with a UNC provider path, or a command typed right after > with no space."
+}

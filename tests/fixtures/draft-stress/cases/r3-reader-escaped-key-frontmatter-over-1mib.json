@@ -1,0 +1,17 @@
+{
+  "id": "r3-reader-escaped-key-frontmatter-over-1mib",
+  "mode": "r3-reader-escaped-key-evades-lenient-check",
+  "description": "Escaped key in a frontmatter over 1 MiB (SKILL.md under 2 MiB).",
+  "files": {
+    "SKILL.md": {
+      "before": "---\n\"permis\\x73ions\": {shell: true}\ndescription: |\n",
+      "repeat": "  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+      "times": 14400,
+      "then": "---\n# Demo\n\nA Skill that explains things.\n"
+    }
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "mayDeclare() skips the lenient parse above 1 MiB and returns false, so the over-64 KiB refusal passes as undeclared; PyYAML reads the declaration."
+}

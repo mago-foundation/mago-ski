@@ -1,0 +1,19 @@
+{
+  "id": "r3-shell-abs-path-builtin-named",
+  "mode": "r3-shell-abs-path-builtin-name",
+  "description": "A program named by its bin path is an external program even when a shell builtin has the same name (/usr/bin/time, /bin/echo): programOf is called with literal=false so it is dropped, and for /usr/bin/time the program it runs (jq) is lost with it. The comment on RUNNERS.time says \"written \\time or by path\".",
+  "files": {
+    "SKILL.md": "---\nname: abs-path-builtin-named\ndescription: Stress test skill abs-path-builtin-named.\n---\n# abs-path-builtin-named\n\n```bash\n/usr/bin/time -v jq . data.json\n/bin/echo done\n/usr/bin/printf '%s\\n' x\n/bin/kill -0 1\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "time",
+      "jq",
+      "echo",
+      "printf",
+      "kill"
+    ]
+  },
+  "why": "A program named by its bin path is an external program even when a shell builtin has the same name (/usr/bin/time, /bin/echo): programOf is called with literal=false so it is dropped, and for /usr/bin/time the program it runs (jq) is lost with it. The comment on RUNNERS.time says \"written \\time or by path\"."
+}

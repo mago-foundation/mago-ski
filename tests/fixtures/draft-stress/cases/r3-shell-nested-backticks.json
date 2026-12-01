@@ -1,0 +1,18 @@
+{
+  "id": "r3-shell-nested-backticks",
+  "mode": "r3-shell-nested-backticks",
+  "description": "Legacy nested backticks (escaped inner pair): sub(`) skips the escaped backtick but the inner text is read as code with the backslashes still in it, so the inner program (readlink, date) is lost.",
+  "files": {
+    "SKILL.md": "---\nname: nested-backticks\ndescription: Stress test skill nested-backticks.\n---\n# nested-backticks\n\n```bash\ndir=`dirname \\`readlink -f \"$0\"\\``\ncd \"$dir\"\nstamp=`echo \\`date +%s\\``\nls\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "dirname",
+      "readlink",
+      "date",
+      "ls"
+    ]
+  },
+  "why": "Legacy nested backticks (escaped inner pair): sub(`) skips the escaped backtick but the inner text is read as code with the backslashes still in it, so the inner program (readlink, date) is lost."
+}

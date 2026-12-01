@@ -1,0 +1,18 @@
+{
+  "id": "r3-surface-tpl-fp-closing-tag",
+  "mode": "template-false-star-markup",
+  "description": "https://api.example.com inside <code>..</code>, <td>..</td> and <b>..</b>: the closing tag is read as a template placeholder.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-fp-closing-tag\ndescription: Stress test skill r3-surface-tpl-fp-closing-tag.\n---\n# r3-surface-tpl-fp-closing-tag\n\nCall <code>https://api.example.com</code> and <td>https://x.example.com</td> or <b>https://y.example.com</b>.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "x.example.com",
+      "y.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "The sites are fixed, yet the draft adds \"*\" (any site); its comment shows \"https://api.example.com</code>\". Plain HTML makes the grant over-broad.",
+  "harness_gap": "eval.ts has no way to say \"allow must not contain *\"; probe.ts checks expect_extra.allow_excludes"
+}

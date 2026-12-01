@@ -1,0 +1,21 @@
+{
+  "id": "r3-forms-ps-start-process-order",
+  "mode": "r3-ps-start-process-parameter-order",
+  "description": "Start-Process with parameters in other orders.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-ps-start-process-order\ndescription: Stress test skill r3-forms-ps-start-process-order.\n---\n# r3-forms-ps-start-process-order\n\n```powershell\nStart-Process -WindowStyle Hidden node server.js\nStart-Process -ArgumentList \"--port 80\" -FilePath caddy\nStart-Process -Wait -NoNewWindow -FilePath \"C:\\Tools\\ffmpeg.exe\" -ArgumentList \"-i a b\"\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node",
+      "caddy",
+      "ffmpeg"
+    ],
+    "binaries_excludes": [
+      "Hidden",
+      "--port 80"
+    ]
+  },
+  "why": "The first non-dash token after Start-Process is taken as the program, so the value of -WindowStyle or of -ArgumentList is listed and the real program is lost."
+}

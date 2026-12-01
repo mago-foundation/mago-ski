@@ -9,6 +9,20 @@ import { findSkillDirs } from '../../src/policy.ts';
 import { checkSkill, describeAdditions, type SkillCheck } from '../../src/usf-check.ts';
 import { annotationLine, escapeAnnotation, markdownCell, MAX_ANNOTATIONS, MAX_SUMMARY_ROWS, withinReal } from './run.ts';
 
+/** A list for one summary line, cut between items (never inside a name), saying how many were left out. */
+function listCell(values: readonly string[], max = 480): string {
+  if (values.length === 0) return 'none';
+  const shown: string[] = [];
+  let length = 0;
+  for (const value of values) {
+    const cell = markdownCell(value);
+    if (shown.length > 0 && length + cell.length + 2 > max) break;
+    shown.push(cell);
+    length += cell.length + 2;
+  }
+  return values.length > shown.length ? `${shown.join(', ')} and ${values.length - shown.length} more` : shown.join(', ');
+}
+
 /** Bytes of job summary written at most (GitHub's limit is 1 MiB). */
 const MAX_SUMMARY_BYTES = 900 * 1024;
 import { brandFooter } from './brand.ts';
@@ -93,9 +107,9 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     if (check.profile) {
       const p = check.profile;
       const none = (values: readonly string[]) => (values.length === 0 ? 'none' : values.slice(0, 20).join(', ') + (values.length > 20 ? ` and ${values.length - 20} more` : ''));
-      lines.push(`- Websites in its files: ${markdownCell(none(p.web_hosts))}`);
-      lines.push(`- Scripts and shell code: ${markdownCell(none(p.scripts.map((s) => `${s.path} (${s.reason})`)))}`);
-      if (p.programs.length > 0) lines.push(`- Programs named in shell code: ${markdownCell(none(p.programs))}`);
+      lines.push(`- Websites in its files: ${listCell(p.web_hosts)}`);
+      lines.push(`- Scripts and shell code: ${listCell(p.scripts.map((s) => `${s.path} (${s.reason})`))}`);
+      if (p.programs.length > 0) lines.push(`- Programs named in shell code: ${listCell(p.programs)}`);
       lines.push(`- Declared in USF: ${check.manifest ? 'yes' : check.declared ? 'unreadable' : 'no'}`);
     }
     const added = additions.get(check.dir);
@@ -118,7 +132,8 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   let summary = lines.join('\n');
   if (Buffer.byteLength(summary) > MAX_SUMMARY_BYTES) {
     summary = Buffer.from(summary).subarray(0, MAX_SUMMARY_BYTES).toString('utf8').replace(/\n[^\n]*$/u, '').replace(/\uFFFD+$/u, '');
-    if ((summary.match(/^```/gmu) ?? []).length % 2 === 1) summary += '\n```';
+    // A block cut in half could be pasted as if it were whole: drop it, and the line that offers it.
+    if ((summary.match(/^```/gmu) ?? []).length % 2 === 1) summary = summary.slice(0, summary.lastIndexOf('\n```')).replace(/\n+To declare what was found[^\n]*\n*$/u, '');
     summary += '\n\n_The summary was cut at its size limit; run `mago-ski check` locally for the rest._';
   }
   return { checks, additions, exitCode: failures.length > 0 ? 1 : 0, summary };

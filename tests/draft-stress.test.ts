@@ -64,3 +64,30 @@ test('the USF reader refuses what PyYAML refuses or reads differently, and never
     assert.equal(readUsf(fm(hidden)).declared, true, hidden.slice(0, 30));
   assert.equal(readUsf(fm('tags: !!str x\ndescription2: "file permissions: read and write"\n')).declared, false);
 });
+
+test('summary lists are cut between items, and a block cut by the size limit is dropped whole', async (t) => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const { runSkillCheck } = await import('../hosts/github/check.ts');
+  const ws = await mkdtemp(path.join(tmpdir(), 'summary-'));
+  t.after(() => rm(ws, { recursive: true, force: true }));
+  const label = (n: number) => `${String(n)}${'a'.repeat(60)}`;
+  const hosts = [`${label(0)}.${label(1)}.${label(2)}.example`, `${label(3)}.${label(4)}.${label(5)}.example`, 'github.com.evil.example'];
+  // 80 Skills with long host lists: the summary passes the size limit.
+  for (let s = 0; s < 80; s += 1) {
+    const dir = path.join(ws, 'skills', `s${s}`);
+    await mkdir(dir, { recursive: true });
+    const many = Array.from({ length: 120 }, (_, k) => `https://h${k}-${'b'.repeat(80)}.s${s}.example/`).join('\n');
+    await writeFile(path.join(dir, 'SKILL.md'), `---\nname: s${s}\ndescription: x\n---\n${hosts.map((h) => `https://${h}/`).join('\n')}\n${many}\n`);
+  }
+  const { summary } = await runSkillCheck({ workspace: ws, searchPath: '.' });
+  for (const line of summary.split('\n').filter((l) => l.startsWith('- Websites in its files: '))) {
+    const items = line.slice('- Websites in its files: '.length).replace(/ and [0-9]+ more$/u, '').split(', ');
+    for (const item of items) assert.match(item.replace(/\\/gu, ''), /^[a-z0-9.-]+\.example$/u, `a listed site is cut: ${item.slice(0, 60)}`);
+  }
+  assert.ok(Buffer.byteLength(summary) <= 900 * 1024 + 200);
+  assert.equal((summary.match(/^```/gmu) ?? []).length % 2, 0, 'every block is closed');
+  const lastBlock = summary.lastIndexOf('```yaml');
+  if (lastBlock >= 0) assert.match(summary.slice(lastBlock), /^```yaml\n[\s\S]*\n```/u, 'the last block is whole');
+});

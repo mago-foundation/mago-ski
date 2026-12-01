@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-escaped-key-with-tag-prefix",
+  "mode": "r3-reader-escaped-key-evades-lenient-check",
+  "description": "Key \"permis\\x73ions\" preceded by a tag on the same line.",
+  "files": {
+    "SKILL.md": "---\n!!str \"permis\\x73ions\": {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The lenient parse in mayDeclare() only runs when a line starts with a quote; here the line starts with !!str, so the escaped key is never decoded."
+}

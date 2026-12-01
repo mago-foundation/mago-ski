@@ -41,7 +41,10 @@ const plainHostPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/u;
  */
 function backslashHost(candidate: string): string | null {
   if (!candidate.includes('\\')) return null;
-  candidate = candidate.replace(/[.,;:!?]+$/u, ''); // sentence punctuation, as the origin scan trims it
+  // Sentence punctuation, as the origin scan trims it (a loop: a regex anchored at the end is quadratic on long runs).
+  let trimmed = candidate.length;
+  while (trimmed > 0 && '.,;:!?'.includes(candidate[trimmed - 1]!)) trimmed -= 1;
+  candidate = candidate.slice(0, trimmed);
   const rest = candidate.slice(candidate.indexOf('://') + 3);
   const end = rest.search(/[/?#]/u);
   const authority = end < 0 ? rest : rest.slice(0, end);
@@ -172,6 +175,8 @@ export function profileTree(tree: SkillTree & { contents?: Map<string, Buffer> }
       }
     }
     for (const match of text.matchAll(ipv6UrlPattern)) {
+      // An IPv6 literal has a colon; without one the URL parser throws anyway, so skip it without the cost of an exception.
+      if (!match[0].slice(match[0].indexOf('[')).includes(':')) continue;
       let host: string;
       try {
         host = new URL(match[0]).hostname;

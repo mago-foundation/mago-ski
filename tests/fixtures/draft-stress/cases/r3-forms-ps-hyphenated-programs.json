@@ -1,0 +1,21 @@
+{
+  "id": "r3-forms-ps-hyphenated-programs",
+  "mode": "r3-ps-hyphenated-native-programs-dropped",
+  "description": "Native programs with a hyphen in the name in a PowerShell fence.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-ps-hyphenated-programs\ndescription: Stress test skill r3-forms-ps-hyphenated-programs.\n---\n# r3-forms-ps-hyphenated-programs\n\n```pwsh\nyt-dlp https://video.example.com/v -o out.mp4\ndocker-compose up -d\ngit-lfs install\npip-compile requirements.in\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "allow_includes": [
+      "video.example.com"
+    ],
+    "binaries_includes": [
+      "yt-dlp",
+      "docker-compose",
+      "git-lfs",
+      "pip-compile"
+    ]
+  },
+  "why": "Anything shaped Word-word is taken for a cmdlet and skipped, so lower-case hyphenated programs are never listed."
+}

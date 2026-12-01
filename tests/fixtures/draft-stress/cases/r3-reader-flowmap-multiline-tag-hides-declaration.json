@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-flowmap-multiline-tag-hides-declaration",
+  "mode": "r3-reader-flow-declaration-hidden-by-refusal",
+  "description": "Multi-line flow map where permissions shares a line with another key, plus a tag.",
+  "files": {
+    "SKILL.md": "---\n{\n  name: a, permissions: {shell: true},\n  d: !!str x\n}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Same as the one-line flow map: the key is on a line that starts with another key."
+}

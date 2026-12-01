@@ -1,0 +1,22 @@
+{
+  "id": "r3-shell-heredoc-in-subst-paren",
+  "mode": "r3-shell-heredoc-in-command-substitution",
+  "description": "An unbalanced ( or a ) in a heredoc body inside $( ) moves the end of the substitution: the programs after it are lost (npm) or the body is read as commands (EOF, done listed).",
+  "files": {
+    "SKILL.md": "---\nname: heredoc-in-subst-paren\ndescription: Stress test skill heredoc-in-subst-paren.\n---\n# heredoc-in-subst-paren\n\n```bash\ngit commit -m \"$(cat <<'EOF'\nfix (parser\nEOF\n)\"\ngit push\nnpm test\nx=$(cat <<'EOF'\n:) done\nEOF\n)\nls\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "cat",
+      "npm",
+      "ls"
+    ],
+    "binaries_excludes": [
+      "EOF",
+      "done"
+    ]
+  },
+  "why": "An unbalanced ( or a ) in a heredoc body inside $( ) moves the end of the substitution: the programs after it are lost (npm) or the body is read as commands (EOF, done listed)."
+}

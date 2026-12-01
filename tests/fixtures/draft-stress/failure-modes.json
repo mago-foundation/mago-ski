@@ -5,7 +5,8 @@
     "I2 with the draft pasted the Skill passes Skill Check",
     "I3 the draft never asserts deny \"*\" while the Skill can reach unlisted sites",
     "I4 when pasting cannot pass, the draft says why, and never claims so when it can",
-    "I5 every wildcard entry in network.allow is explained by a comment"
+    "I5 every wildcard entry in network.allow is explained by a comment",
+    "I6 the draft never asserts shell: false"
   ],
   "decisions": [
     {
@@ -47,6 +48,41 @@
       "id": "merge-keys-refused",
       "decision": "The USF reader refuses << merge keys in the frontmatter.",
       "why": "YAML 1.1 readers (PyYAML) merge them and YAML 1.2 readers do not, so the same file declares different things to different hosts."
+    },
+    {
+      "id": "precision-over-recall",
+      "decision": "requires.binaries must never list a name that is not a program; missing programs are allowed, and the draft says the list is what the check could read.",
+      "why": "A host may refuse a Skill whose required program is missing, so a wrong name can break the Skill; a missed program only leaves the list incomplete, which the publisher can fix."
+    },
+    {
+      "id": "draft-never-asserts-shell-false",
+      "decision": "shell: true is drafted when code is found; otherwise shell is left out with a comment, never set to false.",
+      "why": "Instructions in plain words or inline code can ask for commands; shell: false could make an enforcing host block the Skill."
+    },
+    {
+      "id": "unlabeled-code-no-programs",
+      "decision": "Code blocks without a language set shell: true but list no programs.",
+      "why": "Their language is unknown; reading them as shell could list words that are not programs (precision-over-recall)."
+    },
+    {
+      "id": "inline-code-not-code",
+      "decision": "Inline code (`npm install` in a sentence or table) is not read as code.",
+      "why": "Inline code also holds file names, values and identifiers; shell is never drafted false, so nothing is blocked."
+    },
+    {
+      "id": "arguments-are-not-commands",
+      "decision": "Words given as arguments are not programs (echo curl prints curl).",
+      "why": "Only commands run."
+    },
+    {
+      "id": "bounded-work",
+      "decision": "Nesting (24 levels), work per command and input size are bounded; programs past the bounds may be missed.",
+      "why": "The time must stay linear on any input (r2 and r3 found inputs that took minutes)."
+    },
+    {
+      "id": "fail-closed-declarations",
+      "decision": "When the reader refuses a frontmatter or a near-frontmatter form, it counts it as declared if any lenient reading (YAML 1.1, 1.2, JSON, the part before a first ---) has a permissions key, or when no lenient reading works and the text mentions permissions.",
+      "why": "A Skill must never pass as \"no declaration\" while a host reads one."
     }
   ],
   "rounds": [
@@ -63,6 +99,13 @@
       "cases": 158,
       "failing_before_fix": 66,
       "new_modes": 47
+    },
+    {
+      "round": 3,
+      "agents": 4,
+      "cases": 136,
+      "failing_before_fix": 105,
+      "new_modes": 76
     }
   ],
   "modes": [
@@ -1340,6 +1383,942 @@
         "r2-fences-inline-triple-backtick-line",
         "r2-fences-inline-triple-backtick-line-prose-only",
         "r2-fences-text-bash-split-language"
+      ]
+    },
+    {
+      "id": "r3-forms-ps-assignment-value-as-program",
+      "round": 3,
+      "title": "PowerShell `$x = \"value\"` lists the value as a program",
+      "description": "The token after `$var =` is taken as the command, so `$ErrorActionPreference = \"Stop\"`, `$n = 3` and `$x = 'release'` list Stop, 3 and release in requires.binaries.",
+      "status": "fixed",
+      "resolution": "Fixed: a value alone (string, number, variable) is not a command.",
+      "cases": [
+        "r3-forms-ps-assignment-values"
+      ]
+    },
+    {
+      "id": "r3-forms-ps-quoted-strings-read-as-code",
+      "round": 3,
+      "title": "PowerShell strings are split on ; ( ) | as if code",
+      "description": "powershellPrograms tracks no quotes: Write-Host \"a; then b\", \"(npm install)\", \"yarn | pnpm\" and a here-string with `brew bundle` list then, npm, pnpm, brew.",
+      "status": "fixed",
+      "resolution": "Fixed: PowerShell is tokenised: strings are single tokens; only $( ) inside them is read.",
+      "cases": [
+        "r3-forms-ps-quoted-text-as-code"
+      ]
+    },
+    {
+      "id": "r3-forms-ps-hyphenated-native-programs-dropped",
+      "round": 3,
+      "title": "Lower-case hyphenated programs are taken for cmdlets in PowerShell",
+      "description": "Anything shaped word-word is skipped as a cmdlet, so yt-dlp, docker-compose, git-lfs, pip-compile (no program listed; shell stays true).",
+      "status": "fixed",
+      "resolution": "Fixed: only Verb-Noun names with an approved PowerShell verb are cmdlets; yt-dlp, docker-compose, git-lfs are programs.",
+      "cases": [
+        "r3-forms-ps-hyphenated-programs"
+      ]
+    },
+    {
+      "id": "r3-forms-ps-keywords-labels-functions-as-programs",
+      "round": 3,
+      "title": "PowerShell `default`, switch labels and own functions are listed as programs",
+      "description": "`default`, quoted switch labels ('fast') and a function defined in the same block and then called (deploy) are listed; the sh reader tracks defined functions, this one does not.",
+      "status": "fixed",
+      "resolution": "Fixed: keywords, switch labels, default and functions defined in the code are not programs.",
+      "cases": [
+        "r3-forms-ps-switch-and-functions"
+      ]
+    },
+    {
+      "id": "r3-forms-ps-start-process-parameter-order",
+      "round": 3,
+      "title": "Start-Process lists the value of the wrong parameter",
+      "description": "The first non-dash token after Start-Process is the program: -WindowStyle Hidden node lists Hidden, and -ArgumentList \"x\" -FilePath caddy loses caddy.",
+      "status": "fixed",
+      "resolution": "Fixed: Start-Process reads -FilePath or the first positional argument, skipping parameter values.",
+      "cases": [
+        "r3-forms-ps-start-process-order"
+      ]
+    },
+    {
+      "id": "r3-forms-ps-nested-shell-commands-dropped",
+      "round": 3,
+      "title": "PowerShell: cmd /c, powershell -Command, pwsh -c and iex alias hide the real command",
+      "description": "Only the launcher is listed; the string given to cmd /c, powershell -Command, pwsh -c and `iex` (alias of Invoke-Expression) is not read.",
+      "status": "fixed",
+      "resolution": "Fixed: cmd /c, powershell -Command, pwsh -c and iex strings are read.",
+      "cases": [
+        "r3-forms-ps-nested-shells"
+      ]
+    },
+    {
+      "id": "r3-forms-ps-type-prefix-hides-command",
+      "round": 3,
+      "title": "`[type]$x = native-command` is skipped in PowerShell",
+      "description": "A statement starting with [ is skipped as a type literal, so `[string]$head = git rev-parse HEAD` lists nothing.",
+      "status": "fixed",
+      "resolution": "Fixed: [type]$x = cmd is an assignment of a command.",
+      "cases": [
+        "r3-forms-ps-type-prefix-assign"
+      ]
+    },
+    {
+      "id": "r3-forms-ps-session-continuation-lines-dropped",
+      "round": 3,
+      "title": "PowerShell transcript: commands on `>>` continuation lines are dropped",
+      "description": "In a PS transcript only PS-prompted lines are kept; a pipeline or script block continued on `>>` lines loses its commands (magick).",
+      "status": "fixed",
+      "resolution": "Fixed: >> continuation lines of a transcript are read.",
+      "cases": [
+        "r3-forms-ps-session-continuation"
+      ]
+    },
+    {
+      "id": "r3-forms-cmd-if-for-do-body-dropped",
+      "round": 3,
+      "title": "cmd: command after if-condition, else, or for ... do is dropped",
+      "description": "A statement starting with if/for/do/else is skipped whole, so `if not exist node_modules npm install` and `for %%f in (*.md) do pandoc ...` list nothing unless the command is inside parentheses.",
+      "status": "fixed",
+      "resolution": "Fixed: cmd is tokenised: if conditions, else and for … do bodies are read.",
+      "cases": [
+        "r3-forms-cmd-if-condition-body"
+      ]
+    },
+    {
+      "id": "r3-forms-cmd-for-f-command-set",
+      "round": 3,
+      "title": "cmd: `for /f ... in ('git ...')` and in (`git ...`) lose the command",
+      "description": "The command in the for /f set is quoted with ' or a backtick, so its first word is not a program name.",
+      "status": "fixed",
+      "resolution": "Fixed: for /f sets in quotes or backticks are read as commands.",
+      "cases": [
+        "r3-forms-cmd-for-f-command"
+      ]
+    },
+    {
+      "id": "r3-forms-cmd-redirects-and-echo-text-as-programs",
+      "round": 3,
+      "title": "cmd: `2>&1` lists \"1\", `echo.` is a program, text in parentheses after echo is code",
+      "description": "Splitting on & turns 2>&1 into a command named 1; echo. is not in the builtin list; `echo Installing (this may take a while)` lists this.",
+      "status": "fixed",
+      "resolution": "Fixed: redirections are dropped, echo. is a builtin, and echo's text is not read.",
+      "cases": [
+        "r3-forms-cmd-redirect-and-echo"
+      ]
+    },
+    {
+      "id": "r3-forms-cmd-transcript-output-as-programs",
+      "round": 3,
+      "title": "cmd transcripts: output lines are programs, or the commands are lost",
+      "description": "`C:\\work>` prompts are unknown to hasPrompts and cmdPrograms has no session mode: in a bat/cmd fence output lines (v20.1.0, Volume, Directory, On) are listed; in a console fence the C:\\> commands are not listed.",
+      "status": "fixed",
+      "resolution": "Fixed: C:\\> prompts mark a transcript, also in console fences.",
+      "cases": [
+        "r3-forms-cmd-transcript-output",
+        "r3-forms-cmd-console-fence-drive-prompts"
+      ]
+    },
+    {
+      "id": "r3-forms-html-pre-forms",
+      "round": 3,
+      "title": "HTML: <pre> without <code>, and highlighted <code> with <span> tags",
+      "description": "`<pre class=\"language-bash\">` without <code> is not read at all (npm lost); inside <code>, span tags and &#38; entities are left in the body so rsync and make are lost.",
+      "status": "fixed",
+      "resolution": "Fixed: <pre> with or without <code>, any case, with tags inside stripped and the language read from class.",
+      "cases": [
+        "r3-forms-html-pre-no-code",
+        "r3-forms-html-pre-highlight-spans"
+      ]
+    },
+    {
+      "id": "r3-forms-indented-code-in-list-or-quote",
+      "round": 3,
+      "title": "Indented code in a list item, a blockquote, or right after a heading is not read",
+      "description": "Indented code is only read after a blank line and outside lists/quotes: 8-space code in a list item, `>     code` and code directly under a heading/setext heading leave shell false.",
+      "status": "fixed",
+      "resolution": "Fixed: indented code is found inside list items, blockquotes and after headings.",
+      "cases": [
+        "r3-forms-md-indented-in-list-and-quote",
+        "r3-forms-md-indented-after-heading"
+      ]
+    },
+    {
+      "id": "r3-forms-inline-code-commands",
+      "round": 3,
+      "title": "Commands only as inline code (table cells, list items) leave shell false",
+      "description": "DESIGN QUESTION: instructions such as | Install | `npm install -g acme` | are run by the agent; the draft says shell: false and lists no program (binaries-from-code-only says prose commands are not listed, but shell: false claims no code).",
+      "status": "by-design",
+      "resolution": "By design: inline-code-not-code. shell: false is never drafted (draft-never-asserts-shell-false), so the Skill is not blocked; a comment asks the reviewer.",
+      "cases": [
+        "r3-forms-md-table-inline-commands"
+      ]
+    },
+    {
+      "id": "r3-forms-adoc-rst-block-forms",
+      "round": 3,
+      "title": "AsciiDoc [source]/[,bash]/.... and rst `::` literal blocks are not read",
+      "description": "Only `[source,lang]` + ---- and `.. code-block::` are read: `[source]`, `[,bash]`, `....` literal blocks and rst paragraphs ending in `::` leave shell false.",
+      "status": "fixed",
+      "resolution": "Fixed: [source], [,lang], .... and rst :: literal blocks are code; unlabeled ones list no programs (by design: unlabeled-code-no-programs).",
+      "cases": [
+        "r3-forms-adoc-no-lang-literal-blocks",
+        "r3-forms-rst-double-colon-literal"
+      ]
+    },
+    {
+      "id": "r3-forms-ipynb-cell-commands",
+      "round": 3,
+      "title": "Notebook cells with !cmd and %%bash magics list no program",
+      "description": "A .ipynb sets shell: true but its `!pip install`, `!git clone` and `%%bash` cells are never read.",
+      "status": "fixed",
+      "resolution": "Fixed: notebook !cmd lines, %pip/%conda and %%bash/%%sh cells are read.",
+      "cases": [
+        "r3-forms-ipynb-magics"
+      ]
+    },
+    {
+      "id": "r3-forms-build-file-commands-not-read",
+      "round": 3,
+      "title": "Makefile, Dockerfile and justfile recipes: shell true, no program listed",
+      "description": "Build files count as code but the programs their recipes and RUN lines run (protoc, go, pytest, curl) are never listed.",
+      "status": "fixed",
+      "resolution": "Fixed: Makefile and justfile recipes are read; Dockerfile RUN lines run in the image (by design: commands-elsewhere-not-listed).",
+      "cases": [
+        "r3-forms-makefile-dockerfile-programs"
+      ]
+    },
+    {
+      "id": "r3-forms-yaml-commands-not-read",
+      "round": 3,
+      "title": "docker-compose `command:`, Taskfile `cmds:`, CI `script:` leave shell false",
+      "description": "Only `run:` steps and JSON \"command\" are read in data files; other YAML that runs commands is data.",
+      "status": "fixed",
+      "resolution": "Fixed: YAML and JSON are parsed: run, cmds, script, before_script, after_script and command keys count; a container command sets shell only.",
+      "cases": [
+        "r3-forms-yaml-command-keys"
+      ]
+    },
+    {
+      "id": "r3-forms-package-json-scripts-regex",
+      "round": 3,
+      "title": "A { or } inside a package.json script string hides the whole scripts block",
+      "description": "The scripts object is matched with [^{}]*, so `eslint \"src/**/*.{ts,tsx}\"` makes shell false and lists no program.",
+      "status": "fixed",
+      "resolution": "Fixed: package.json is parsed as JSON, so braces in scripts do not matter.",
+      "cases": [
+        "r3-forms-package-json-brace-in-script"
+      ]
+    },
+    {
+      "id": "r3-forms-mcp-config-command-forms",
+      "round": 3,
+      "title": "MCP config: `cmd /c npx` loses npx; a Windows path with spaces lists \"Program\"",
+      "description": "`\"command\": \"C:\\\\Program Files\\\\nodejs\\\\node.exe\"` lists Program (read as an unquoted shell line); `cmd` + args [/c, npx, ...] lists cmd only.",
+      "status": "fixed",
+      "resolution": "Fixed: MCP command paths with spaces name their program; cmd /c and sh -c args are read.",
+      "cases": [
+        "r3-forms-mcp-config-windows-forms"
+      ]
+    },
+    {
+      "id": "r3-forms-extensionless-config-code",
+      "round": 3,
+      "title": "`.envrc` (direnv) is shell code but shell stays false",
+      "description": "A file with no known extension holding shell (sourced by direnv) is data to the draft; no shebang, no program listed.",
+      "status": "fixed",
+      "resolution": "Fixed: .envrc and shell profiles are shell files; direnv's stdlib names are not programs.",
+      "cases": [
+        "r3-forms-envrc-and-tool-versions"
+      ]
+    },
+    {
+      "id": "r3-forms-shebang-pwsh-script-read-as-sh",
+      "round": 3,
+      "title": "A #!/usr/bin/env pwsh script's commands are not read",
+      "description": "pwsh is listed as the interpreter but the body is neither read as PowerShell nor as sh, so its programs (git) are missing.",
+      "status": "fixed",
+      "resolution": "Fixed: #! pwsh scripts are read as PowerShell.",
+      "cases": [
+        "r3-forms-shebang-forms"
+      ]
+    },
+    {
+      "id": "r3-forms-perf-unclosed-fence-recursion",
+      "round": 3,
+      "title": "Unclosed fences: cubic time, 5 KB takes 9 s",
+      "description": "1000 lines of ```a (5 KB) take about 9 s in draftDeclaration, 1200 lines 7.5 s per check run, 10k lines never finishes; fences() recurses once per unclosed fence and each data block re-parses its body.",
+      "status": "fixed",
+      "resolution": "Fixed: unclosed fences are re-read one level deep only.",
+      "cases": [
+        "r3-forms-perf-unclosed-fences"
+      ]
+    },
+    {
+      "id": "r3-forms-perf-run-regex-whitespace",
+      "round": 3,
+      "title": "`run:` regex is quadratic on a long whitespace line (yaml/json files and data fences)",
+      "description": "`^[ \\t]*-?[ \\t]*run:` has two adjacent unbounded space runs: 20 KB line 2.3 s, 40 KB 9-10 s, 100 KB minutes, 2 MiB hours.",
+      "status": "fixed",
+      "resolution": "Fixed: the run: pattern no longer backtracks on whitespace; YAML is parsed instead.",
+      "cases": [
+        "r3-forms-perf-yaml-whitespace-line",
+        "r3-forms-perf-json-fence-whitespace-line"
+      ]
+    },
+    {
+      "id": "r3-forms-perf-powershell-block-strip",
+      "round": 3,
+      "title": "stripPowershellBlocks is quadratic with many <# #> comments",
+      "description": "Each comment triggers a scan of the rest of the text for a here-string opener: 100 KB 3 s, 200 KB 10.7 s, up to the 512 KB cap minutes.",
+      "status": "fixed",
+      "resolution": "Fixed: the here-string search runs once per position, not once per comment.",
+      "cases": [
+        "r3-forms-perf-powershell-comment-blocks"
+      ]
+    },
+    {
+      "id": "r3-forms-perf-many-blocks-linear-but-slow",
+      "round": 3,
+      "title": "Many small code blocks: linear but about 30 us per block",
+      "description": "60,000 tiny blocks (0.8 MB) take 1.8 s, so a 2 MiB Skill of tiny blocks takes about 5 s per draft (indented, sh, powershell and bat blocks alike).",
+      "status": "fixed",
+      "resolution": "Fixed: linear; covered by the 2 MiB linear-time test.",
+      "cases": [
+        "r3-forms-perf-many-small-blocks"
+      ]
+    },
+    {
+      "id": "r3-forms-controls",
+      "round": 3,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r3-forms-cmd-bat-file-forms",
+        "r3-forms-ps-pipe-native-and-iwr-iex",
+        "r3-forms-ps-session-prompt-forms",
+        "r3-forms-html-pre-no-language",
+        "r3-forms-package-json-scripts-after-config"
+      ]
+    },
+    {
+      "id": "r3-shell-abs-path-builtin-name",
+      "round": 3,
+      "title": "/usr/bin/time, /bin/echo by path are dropped (and the program /usr/bin/time runs)",
+      "description": "programOf is called with literal=false for command words, so a builtin-named program written by bin path is treated as the builtin; /usr/bin/time also hides its child.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): a program named by a bin-directory path is the program (/usr/bin/time, /bin/echo).",
+      "cases": [
+        "r3-shell-abs-path-builtin-named"
+      ]
+    },
+    {
+      "id": "r3-shell-arith-hides-substitution",
+      "round": 3,
+      "title": "$(( $(wc -l < f) + 1 )) never reads the substitution",
+      "description": "Arithmetic is skipped whole, including command substitutions inside it.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): $( ) inside arithmetic is read.",
+      "cases": [
+        "r3-shell-arith-hides-substitution"
+      ]
+    },
+    {
+      "id": "r3-shell-array-assignment-elements",
+      "round": 3,
+      "title": "arr=(a b c) elements read as a command",
+      "description": "The ( after an assignment flushes it and the array words become a command: foo, lint, build, alpha listed.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): array literals are values, read once without nesting.",
+      "cases": [
+        "r3-shell-array-assignment-elements"
+      ]
+    },
+    {
+      "id": "r3-shell-brace-default-nested-subst",
+      "round": 3,
+      "title": "${X:-$(a $(b $(c)))} loses the outer program",
+      "description": "One-level regex for substitutions inside ${...}.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): substitutions inside ${...} are read at any depth.",
+      "cases": [
+        "r3-shell-brace-default-nested-substitution"
+      ]
+    },
+    {
+      "id": "r3-shell-brace-expansion-quoted-brace",
+      "round": 3,
+      "title": "A quoted } or { in ${x:-\"}\"} swallows the rest of the script",
+      "description": "braceExpansion counts braces without respecting quotes.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): ${...} respects quotes.",
+      "cases": [
+        "r3-shell-brace-expansion-quoted-brace"
+      ]
+    },
+    {
+      "id": "r3-shell-case-after-prefix",
+      "round": 3,
+      "title": "case after {, then, else, time lists its patterns",
+      "description": "case is recognised only as the first word.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): case after a prefix word is a case.",
+      "cases": [
+        "r3-shell-case-after-prefix"
+      ]
+    },
+    {
+      "id": "r3-shell-case-in-command-substitution",
+      "round": 3,
+      "title": "case pattern ) ends $( ... ) early",
+      "description": "The end finder has no case awareness: patterns are listed as programs.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): case patterns inside $( ) do not close it.",
+      "cases": [
+        "r3-shell-case-in-command-substitution"
+      ]
+    },
+    {
+      "id": "r3-shell-case-quoted-pattern",
+      "round": 3,
+      "title": "case 'two words'|\"c\") lists c",
+      "description": "casePattern only skips patterns of non-blank characters.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): quoted case patterns are skipped.",
+      "cases": [
+        "r3-shell-case-quoted-pattern"
+      ]
+    },
+    {
+      "id": "r3-shell-controls",
+      "round": 3,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r3-shell-control-crlf-heredocs",
+        "r3-shell-control-fish-zsh-in-sh",
+        "r3-shell-control-function-forms-and-pipelines",
+        "r3-shell-control-runners-with-options",
+        "r3-shell-control-unterminated-constructs"
+      ]
+    },
+    {
+      "id": "r3-shell-coproc-name",
+      "round": 3,
+      "title": "coproc NAME { ...; } lists NAME",
+      "description": "The coprocess name is read as the program.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): coproc NAME { } and coproc NAME ( ) skip the name.",
+      "cases": [
+        "r3-shell-coproc-named"
+      ]
+    },
+    {
+      "id": "r3-shell-dbl-bracket-not-first-word",
+      "round": 3,
+      "title": "[[ ... =~ ^(a|b)$ ]] after if/while/!/{ lists the alternatives",
+      "description": "[[ is skipped only as the first word of a command.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): [[ ]] after if, while, ! or { is a test.",
+      "cases": [
+        "r3-shell-dbl-bracket-after-prefix"
+      ]
+    },
+    {
+      "id": "r3-shell-defined-names-from-text",
+      "round": 3,
+      "title": "Functions/aliases found by regex inside heredocs or strings hide real programs",
+      "description": "The defined-name pre-scan is a regex over the whole text.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): definitions are collected in a first pass over real code only; code in -c strings and heredocs fed to a shell has its own scope.",
+      "cases": [
+        "r3-shell-defined-by-text-scan"
+      ]
+    },
+    {
+      "id": "r3-shell-env-split-string",
+      "round": 3,
+      "title": "env -S / --split-string programs not read",
+      "description": "The split string is skipped as an option value; the script after it is read as the program.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): env -S and --split-string=… are read as the command.",
+      "cases": [
+        "r3-shell-env-split-string"
+      ]
+    },
+    {
+      "id": "r3-shell-eval-chain-amplified",
+      "round": 3,
+      "title": "eval eval eval ... is re-read at every depth level",
+      "description": "A 488 KiB `eval ` list is parsed 12 times (one per depth level): ~4.5 s; 244 KiB ~1.8 s; and the real command after the chain is dropped by the depth limit.",
+      "status": "fixed",
+      "resolution": "Fixed: commands are handled with a work list (no recursion per runner), eval eval x is read as eval x, and nesting and work are bounded.",
+      "cases": [
+        "r3-shell-eval-chain"
+      ]
+    },
+    {
+      "id": "r3-shell-runner-chain-recursion",
+      "round": 3,
+      "title": "A repeated runner word crashes or stalls the reader",
+      "description": "command() recurses through rest.slice() for each runner word / find -exec: `sudo ` x6000 (29 KiB) throws RangeError after ~7-12 s; x3000 takes ~1.8 s; `find . -exec` x8000 (46 KiB) takes ~5 s. The exception is not caught anywhere in the draft, so Skill Check itself fails on a small file.",
+      "status": "fixed",
+      "resolution": "Fixed: commands are handled with a work list (no recursion per runner), eval eval x is read as eval x, and nesting and work are bounded.",
+      "cases": [
+        "r3-shell-find-exec-chain",
+        "r3-shell-sudo-chain"
+      ]
+    },
+    {
+      "id": "r3-shell-for-arith-after-prefix",
+      "round": 3,
+      "title": "then for ((i=0;...)) lists i, i++",
+      "description": "The (( arithmetic check needs every earlier word to be a prefix keyword; for is not one.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): for (( )) after a prefix word is arithmetic.",
+      "cases": [
+        "r3-shell-for-arith-after-prefix"
+      ]
+    },
+    {
+      "id": "r3-shell-heredoc-body-substitution",
+      "round": 3,
+      "title": "Unquoted heredoc body $(...) and backticks not read",
+      "description": "The body of an unquoted heredoc is expanded by the shell.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): $( ) and backticks in an unquoted heredoc body are read.",
+      "cases": [
+        "r3-shell-heredoc-body-substitution"
+      ]
+    },
+    {
+      "id": "r3-shell-heredoc-in-command-substitution",
+      "round": 3,
+      "title": "Heredoc body inside $( ) is scanned for quotes and parens",
+      "description": "An odd apostrophe or an unbalanced paren in a heredoc body inside \"$(cat <<EOF ... )\" swallows or splits the rest of the script (the standard PR/commit idiom).",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): heredoc bodies inside $( ) are skipped when finding its end.",
+      "cases": [
+        "r3-shell-heredoc-in-subst-apostrophe",
+        "r3-shell-heredoc-in-subst-paren"
+      ]
+    },
+    {
+      "id": "r3-shell-heredoc-to-shell",
+      "round": 3,
+      "title": "bash <<EOF / sh -s <<EOF body not read",
+      "description": "The heredoc runs locally as code but is skipped whole.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): a heredoc fed to a shell is read as code in its own scope.",
+      "cases": [
+        "r3-shell-heredoc-to-shell"
+      ]
+    },
+    {
+      "id": "r3-shell-home-brace-path",
+      "round": 3,
+      "title": "${HOME}/.local/bin/uv not listed",
+      "description": "The word has ${HOME} replaced by $V before BIN_PATH is tested.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): ${HOME}/…/bin/x is a bin path.",
+      "cases": [
+        "r3-shell-home-brace-bin-path"
+      ]
+    },
+    {
+      "id": "r3-shell-nested-backticks",
+      "round": 3,
+      "title": "Escaped nested backticks lose the inner program",
+      "description": "The inner text keeps its backslashes when read as code.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): escaped backticks inside backticks are read.",
+      "cases": [
+        "r3-shell-nested-backticks"
+      ]
+    },
+    {
+      "id": "r3-shell-prefix-builtin-options",
+      "round": 3,
+      "title": "command -p, exec -a NAME / -c, zsh repeat N lose the program",
+      "description": "Options/arguments of prefix words are not skipped.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): command -p, exec -a NAME and repeat N are skipped.",
+      "cases": [
+        "r3-shell-prefix-builtin-options"
+      ]
+    },
+    {
+      "id": "r3-shell-runner-command-string",
+      "round": 3,
+      "title": "flock -c, runuser -c, parallel take the command as one shell string",
+      "description": "The string is read as a word (not a program name) so the programs inside are never listed.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): flock -c, runuser -c, su -c and parallel strings are read as code, wherever the option is.",
+      "cases": [
+        "r3-shell-runner-command-string"
+      ]
+    },
+    {
+      "id": "r3-shell-shadowing-name-hides-program",
+      "round": 3,
+      "title": "alias ls='ls --color' / git() { command git; } hides the real program",
+      "description": "Names in `defined` are never listed even when the body runs the real program.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): an alias or function that runs the program of the same name (alias ls='ls --color', command git) lists it.",
+      "cases": [
+        "r3-shell-shadow-alias-same-name"
+      ]
+    },
+    {
+      "id": "r3-shell-script-args-read-as-code",
+      "round": 3,
+      "title": "bash script.sh -c arg reads arg as code",
+      "description": "-c after the script name belongs to the script.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): only options before the script are read for -c.",
+      "cases": [
+        "r3-shell-shell-script-with-c-arg"
+      ]
+    },
+    {
+      "id": "r3-shell-substitution-depth-limit",
+      "round": 3,
+      "title": "Program at 13th level of $( ) nesting is silently dropped",
+      "description": "MAX_DEPTH 12.",
+      "status": "by-design",
+      "resolution": "By design: arguments-are-not-commands (the case runs echo curl, which prints curl); nesting is bounded at 24.",
+      "cases": [
+        "r3-shell-subst-depth-13"
+      ]
+    },
+    {
+      "id": "r3-shell-runner-combined-short-options",
+      "round": 3,
+      "title": "sudo -nu USER cmd / -Eu / -iu: user name listed as the program",
+      "description": "Clustered short options whose last letter takes a value do not match the value pattern; the user is read as the command and the real program is lost.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): a cluster such as -nu takes the value of its last letter.",
+      "cases": [
+        "r3-shell-sudo-combined-short-options"
+      ]
+    },
+    {
+      "id": "r3-shell-runner-optional-arg-options",
+      "round": 3,
+      "title": "watch -d and xargs -i skip the real program",
+      "description": "Options with an optional attached argument are treated as taking the next word.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): watch -d and xargs -i take no separate value.",
+      "cases": [
+        "r3-shell-watch-differences-optional-arg"
+      ]
+    },
+    {
+      "id": "r3-shell-zsh-glob-qualifier",
+      "round": 3,
+      "title": "zsh *(N) / *(N.) lists N",
+      "description": "The glob qualifier paren splits the word.",
+      "status": "fixed",
+      "resolution": "Fixed in the rewritten shell reader (src/usf-draft-shell.ts): glob qualifiers such as *(N) are part of the word.",
+      "cases": [
+        "r3-shell-zsh-glob-qualifier"
+      ]
+    },
+    {
+      "id": "r3-reader-alias-as-permissions-key",
+      "round": 3,
+      "title": "SECURITY: an alias used as the key resolves to permissions",
+      "description": "`k: &k permissions` then `*k :` (block, flow map, or `? *k`) is read by PyYAML and every YAML reader as the key permissions. The reader refuses it (\":\" without a key) and mayDeclare() only knows literal key text, so declared is false.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security). Alias keys are resolved by the lenient readings.",
+      "cases": [
+        "r3-reader-alias-key-block",
+        "r3-reader-alias-key-explicit",
+        "r3-reader-alias-key-flow-map"
+      ]
+    },
+    {
+      "id": "r3-reader-controls",
+      "round": 3,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r3-reader-ctl-flow-map-frontmatter",
+        "r3-reader-ctl-lookalike-keys-are-not-permissions",
+        "r3-reader-ctl-opener-with-tab-and-space",
+        "r3-reader-ctl-single-quoted-key"
+      ]
+    },
+    {
+      "id": "r3-reader-closer-inside-line",
+      "round": 3,
+      "title": "Hosts that split on the first --- anywhere (skills-ref) read a truncated frontmatter",
+      "description": "The reader closes at a line holding only ---; skills-ref does text.split(\"---\", 2), so `# ---` in a comment or `---` inside a value cuts the frontmatter. The reader accepts a declaration that such a host reads partly (comment case) or not at all (value case).",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security). A frontmatter holding --- inside a line is refused (some hosts end the frontmatter there).",
+      "cases": [
+        "r3-reader-dashes-in-comment-truncates-for-split-hosts",
+        "r3-reader-dashes-in-value-truncates-for-split-hosts"
+      ]
+    },
+    {
+      "id": "r3-reader-escaped-key-evades-lenient-check",
+      "round": 3,
+      "title": "SECURITY: escaped permissions key escapes mayDeclare() lenient parse",
+      "description": "The lenient parse only runs when a line starts with a quote and the frontmatter is at most 1 MiB. `!!str \"permis\\x73ions\":`, an escaped key inside a { } flow map, and an escaped key in a frontmatter between 1 MiB and 2 MiB all give declared false.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security). The lenient readings always run (not only for quoted keys); over 1 MiB, any mention of permis or an escape counts.",
+      "cases": [
+        "r3-reader-escaped-key-frontmatter-over-1mib",
+        "r3-reader-escaped-key-in-flow-map-with-tag",
+        "r3-reader-escaped-key-with-tag-prefix"
+      ]
+    },
+    {
+      "id": "r3-reader-flow-declaration-hidden-by-refusal",
+      "round": 3,
+      "title": "SECURITY: top-level permissions key not at the start of a line (flow map, JSON-style, merged from a flow anchor) in a refused frontmatter counts as undeclared",
+      "description": "mayDeclare() only matches a permissions key at the start of a line (or after anchors/tags/?), so when the reader refuses the frontmatter (a tag, a duplicate key) and the key sits in a { } flow map, in JSON-style text or arrives through a << merge of a flow-style anchor, declared is false and the Skill passes as undeclared while PyYAML reads the declaration.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security). A refused frontmatter is read leniently (YAML 1.1 with merges, YAML 1.2, JSON); a permissions key in any of them, or in the part before a first ---, counts as declared.",
+      "cases": [
+        "r3-reader-flowmap-multiline-tag-hides-declaration",
+        "r3-reader-flowmap-tag-hides-declaration",
+        "r3-reader-json-style-dupkey-hides-declaration",
+        "r3-reader-merge-via-flow-anchor-dupkey",
+        "r3-reader-merge-via-flow-anchor-hides-declaration"
+      ]
+    },
+    {
+      "id": "r3-reader-non-yaml-frontmatter",
+      "round": 3,
+      "title": "SECURITY: JSON ({ ... }) and TOML (+++) frontmatter without --- are read by python-frontmatter",
+      "description": "python-frontmatter has JSON and TOML handlers that need no --- line. The reader returns no frontmatter, so a permissions object there passes as undeclared.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security). JSON { } and TOML +++ frontmatter are treated the same way.",
+      "cases": [
+        "r3-reader-json-frontmatter-without-delimiter",
+        "r3-reader-toml-frontmatter-without-yaml"
+      ]
+    },
+    {
+      "id": "r3-reader-lenient-frontmatter-opener",
+      "round": 3,
+      "title": "SECURITY: openers that python-frontmatter, gray-matter or skills-ref accept but the reader does not",
+      "description": "readUsf requires the first line to be exactly --- plus blanks. python-frontmatter strips leading whitespace and accepts ----/---<NBSP>; skills-ref uses startswith(\"---\") (so `--- # c`); gray-matter accepts ---json. For each, the Skill has no frontmatter for the reader (declared false, passes) and a declaration for the host. The draft also pastes a second frontmatter in front of the first.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security). A SKILL.md that starts with ----, a --- line with more on it, blank lines or spaces before --- counts as declared when that block mentions permissions, with a message to start with a plain --- line.",
+      "cases": [
+        "r3-reader-opener-comment-after-dashes",
+        "r3-reader-opener-four-dashes",
+        "r3-reader-opener-language-tag-json",
+        "r3-reader-opener-leading-blank-line",
+        "r3-reader-opener-leading-spaces",
+        "r3-reader-opener-nbsp-after-dashes"
+      ]
+    },
+    {
+      "id": "r3-reader-pyyaml-cannot-read-accepted",
+      "round": 3,
+      "title": "SECURITY: declaration accepted although PyYAML cannot load the frontmatter (same class as duplicate-anchor / C1 controls)",
+      "description": "Constructs the yaml package reads in both versions but PyYAML refuses: anchors with . / @ or non-ASCII, plain `=` or `<<` as a value, timestamps with an offset of 24 h or more, flow keys over 1024 characters or spanning lines, a flow plain scalar starting with \":\". The reader returns a manifest and the check passes; a PyYAML host cannot read the file (gray-matter reads the declaration, so hosts disagree).",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security). Anchor names outside [A-Za-z0-9_-], a plain = or :x value, << as a value, timestamps with offsets over 23 hours and keys over 1024 characters or spanning lines are refused.",
+      "cases": [
+        "r3-reader-pyyaml-anchor-unicode",
+        "r3-reader-pyyaml-anchor-with-dot",
+        "r3-reader-pyyaml-flow-key-spanning-lines",
+        "r3-reader-pyyaml-flow-plain-starting-colon",
+        "r3-reader-pyyaml-long-flow-key",
+        "r3-reader-pyyaml-plain-equals-scalar",
+        "r3-reader-pyyaml-plain-merge-scalar-value",
+        "r3-reader-pyyaml-timestamp-offset-99"
+      ]
+    },
+    {
+      "id": "r3-reader-pyyaml-timestamp-trailing-dot",
+      "round": 3,
+      "title": "SECURITY: PyYAML reads `2001-01-01T10:00:00.` as a datetime; the reader sees text in both versions",
+      "description": "PyYAML timestamp regex allows an empty fraction; yaml 1.1 and 1.2 do not. FIELDS compares only the two yaml readings, so no ambiguity is reported and tools / binaries / min_runtime_version are accepted as text while a PyYAML host reads a datetime.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security). A timestamp with an empty fraction is refused.",
+      "cases": [
+        "r3-reader-timestamp-trailing-dot-in-tools"
+      ]
+    },
+    {
+      "id": "r3-surface-wildcard-comment-incomplete",
+      "round": 3,
+      "title": "A wildcard in allow has no comment when there are more than three, or when the entry is longer than 60 characters",
+      "description": "shown() names only the first three wildcard entries and cuts each at 60 characters, so the fourth and later *.x entries, and any entry over 60 characters, sit in network.allow with no comment containing them (I5). Fails under eval.ts.",
+      "status": "fixed",
+      "resolution": "Fixed: every wildcard entry is named in full in a comment (I5).",
+      "cases": [
+        "r3-surface-wild-four-star-hosts",
+        "r3-surface-wild-long-star-host"
+      ]
+    },
+    {
+      "id": "r3-surface-template-false-star-markup",
+      "round": 3,
+      "title": "Markup right after a host (</code>, <br/>, >,<, ][1], [1]) is read as a template and adds \"*\"",
+      "description": "The template pattern lets the host part run over > and ] and then matches the next <...> or [...]: <code>https://x.example</code>, https://x.example<br/>, <https://a>,<https://b>, [https://a][1], https://a[1]. The site is fixed; the draft grants any site. eval.ts has no 'allow must not contain *', so probe.ts (expect_extra.allow_excludes) shows it.",
+      "status": "fixed",
+      "resolution": "Fixed: placeholders must be well formed (<name>, {name}, {{ name }}, [name], %s, %(name)s, %NAME%, @NAME@, $NAME); markup, citations and closing tags are not.",
+      "cases": [
+        "r3-surface-tpl-fp-closing-tag",
+        "r3-surface-tpl-fp-br-and-attr",
+        "r3-surface-tpl-fp-autolink-pair",
+        "r3-surface-tpl-fp-ref-link",
+        "r3-surface-tpl-fp-citation-bracket"
+      ]
+    },
+    {
+      "id": "r3-surface-template-false-star-ipv6",
+      "round": 3,
+      "title": "Literal IPv6 hosts (https://[::1]/) are drafted as a template, adding \"*\"",
+      "description": "\\[[^\\]\\s]{0,64}\\] in the template pattern matches the brackets of an IPv6 literal, so every IPv6 host adds \"*\" with the comment 'the files build addresses whose site is a template'.",
+      "status": "fixed",
+      "resolution": "Fixed: [::1] is not a [name] placeholder.",
+      "cases": [
+        "r3-surface-tpl-fp-ipv6-literal"
+      ]
+    },
+    {
+      "id": "r3-surface-template-false-star-fixed-site",
+      "round": 3,
+      "title": "A placeholder in the port or credentials of a fixed site (localhost:<port>, example.com:${PORT}, user:${TOKEN}@host) adds \"*\" and the site is lost",
+      "description": "Only the port or userinfo is a placeholder, so the site is fixed, but the draft adds \"*\". For ${PORT}/$PORT/${TOKEN} the profile scan stops at { or $ and web_hosts is empty, so the draft lists only \"*\" for a site that is written in the files.",
+      "status": "fixed",
+      "resolution": "Fixed: a placeholder only in the port or credentials leaves the site fixed; the site is listed and no \"*\" is added.",
+      "cases": [
+        "r3-surface-tpl-fp-localhost-port",
+        "r3-surface-tpl-fp-port-braces-site-lost",
+        "r3-surface-tpl-fp-userinfo-placeholder"
+      ]
+    },
+    {
+      "id": "r3-surface-template-miss-uppercase-scheme",
+      "round": 3,
+      "title": "HTTPS://api.<env>.example.com: the template regex has no i flag, so the placeholder is missed",
+      "description": "The profile scan is case-insensitive and lists host \"api\" (cut at <); the template scan is not, so no \"*\" is drafted. r2-hosts-template-host-truncated returns for upper- or mixed-case schemes. Fails under eval.ts (allow_includes *).",
+      "status": "fixed",
+      "resolution": "Fixed: the scheme is matched in any case.",
+      "cases": [
+        "r3-surface-tpl-miss-upper-scheme",
+        "r3-surface-tpl-miss-upper-scheme-brace"
+      ]
+    },
+    {
+      "id": "r3-surface-template-miss-percent-or-at-variable",
+      "round": 3,
+      "title": "https://%HOST%/ and https://@HOST@/ are not recognised as templates",
+      "description": "%NAME% (cmd/batch) and @NAME@ (autoconf) make the URL unparseable, so web_hosts is empty and the template pattern (%s, %d, %(x)s, $x, {x}, <x>, [x]) does not match: the draft is empty with no \"*\", unlike ${HOST}. Fails under eval.ts.",
+      "status": "fixed",
+      "resolution": "Fixed: %NAME% and @NAME@ are placeholders.",
+      "cases": [
+        "r3-surface-tpl-miss-cmd-percent",
+        "r3-surface-tpl-miss-at-placeholder"
+      ]
+    },
+    {
+      "id": "r3-surface-perf-quadratic-backslash-host",
+      "round": 3,
+      "title": "profile.ts backslashHost: /[.,;:!?]+$/ is quadratic (30 KB line = 3-5 s, 2 MiB = hours)",
+      "description": "candidate.replace(/[.,;:!?]+$/u,'') in backslashHost backtracks on a run of punctuation that does not end the string (https://a\\.....x). 10k chars 0.5 s, 20k 1.6 s, 40k 6 s, 80k 25 s. Also with ',;:!?' mixes and ':' runs. diff.ts has the loop version for the same job. The whole check (checkSkill, CLI, Action) hangs on one file under 2 MiB. Probe: bs.ts; eval.ts only checks invariants.",
+      "status": "fixed",
+      "resolution": "Fixed in src/profile.ts without changing what it extracts: trailing punctuation is trimmed with a loop.",
+      "cases": [
+        "r3-surface-perf-backslash-trailing-punct"
+      ]
+    },
+    {
+      "id": "r3-surface-perf-invalid-url-exceptions",
+      "round": 3,
+      "title": "Every invalid URL candidate costs a thrown exception: 1 MiB of https://[ab] is 4 s, 2 MiB 6.5 s, and the IPv6 scan has no cap",
+      "description": "profile.ts ipv6UrlPattern loop calls new URL() in try/catch per candidate with no counter (collectOrigins caps at 100,000 candidates, this loop does not), and collectOrigins pays ~50 us per invalid candidate (99,999 x 'https://: ' = 5 s). Cost is per file and unbounded across files. Probes: ph3.ts, ph2.ts.",
+      "status": "fixed",
+      "resolution": "Partly fixed: bracketed hosts without a colon are skipped before the URL parser (same result, no exception). The remaining cost is linear (about 3 s for 2 MiB of crafted invalid addresses); the shared origin scan is part of the fixed profile spec.",
+      "cases": [
+        "r3-surface-perf-invalid-ipv6-urls",
+        "r3-surface-perf-invalid-url-candidates",
+        "r3-surface-perf-userinfo-ipv6-urls"
+      ]
+    },
+    {
+      "id": "r3-surface-perf-per-file-cost",
+      "round": 3,
+      "title": "collectSkillTree costs about 1.5 ms per file (2000 files = 5 s here); PR mode doubles it",
+      "description": "About 12 awaited fs calls per file in series. Profile and draft are not the cost (under 0.2 s for 4000 files). Borderline and disk dependent (WSL2 here): 500 files 0.7 s, 1000 1.3 s, 2000 5.3 s, 5000 up to 23 s. Probes: phases.ts, perf.ts files-5000-urls.",
+      "status": "known-limit",
+      "resolution": "Known limit: reading costs about 1.5 ms per file on a WSL2 disk (2000 files, about 5 s); linear, and dominated by the file system.",
+      "cases": [
+        "r3-surface-perf-many-small-files"
+      ]
+    },
+    {
+      "id": "r3-surface-summary-html-entities-live",
+      "round": 3,
+      "title": "Named HTML entities in names survive markdownCell and decode to the characters it strips or escapes",
+      "description": "markdownCell escapes # (so &#x202E; is dead) but not &lrm; &rlm; &ZeroWidthSpace; &NoBreak; &shy; &colon; &commat; &period; &sol;, which a browser decodes to bidi marks, invisible text, and the ':' '@' '.' '/' the escapes were meant to keep from forming www./https:// links or mentions. Whether GitHub then autolinks depends on its renderer; the invisible and bidi characters are certain. Probe: ent.ts, sum.ts, probe.ts (summary_no_named_entity).",
+      "status": "fixed",
+      "resolution": "Fixed: & is backslash-escaped in summary text, so &lrm;, &colon; and the like are shown, not decoded.",
+      "cases": [
+        "r3-surface-summary-entities-named"
+      ]
+    },
+    {
+      "id": "r3-surface-summary-cell-cut-shows-fake-host",
+      "round": 3,
+      "title": "markdownCell's 500-character cut has no marker, so a host list can end on a prefix that is a well-known site",
+      "description": "Hosts are sorted; two long hosts before github.com.evil.example make the Websites line end '..., github.com'. The same cut shortens the 'uses web addresses on sites it does not declare' problem line. Probe: sum2.ts (a), probe.ts (summary_last_host_is_real).",
+      "status": "fixed",
+      "resolution": "Fixed: lists are cut between items, never inside a name, with \"and N more\".",
+      "cases": [
+        "r3-surface-summary-truncated-host-spoof"
+      ]
+    },
+    {
+      "id": "r3-surface-summary-cell-cut-splits-surrogate",
+      "round": 3,
+      "title": "markdownCell's slice(0, 500) splits a surrogate pair, so the summary holds a lone surrogate (U+FFFD when written)",
+      "description": "UTF-16 cut in the middle of an emoji (or any astral character) in file names. The 900 KiB cap is safe (Buffer cut, last line dropped); cells are not. Probe: sur.ts, many2.ts (FFFD true) vs many3.ts (FFFD false).",
+      "status": "fixed",
+      "resolution": "Fixed: a cut never splits a surrogate pair, and says [cut].",
+      "cases": [
+        "r3-surface-summary-lone-surrogate"
+      ]
+    },
+    {
+      "id": "r3-surface-summary-cap-closes-half-draft",
+      "round": 3,
+      "title": "The 900 KiB cap can cut inside a draft and close the fence, leaving a complete-looking 'add this' block that stops at 'network:'",
+      "description": "Low severity: the cut is announced, but only after the whole summary, not in the block. Pasting the fragment gives a declaration with no allow list. Probe: many.ts 80 120 wide.",
+      "status": "fixed",
+      "resolution": "Fixed: a block cut by the size limit is dropped with the line that offers it, so no partial block can be pasted.",
+      "cases": [
+        "r3-surface-summary-cap-half-draft"
+      ]
+    },
+    {
+      "id": "r3-surface-controls",
+      "round": 3,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r3-surface-ctl-tpl-path-only",
+        "r3-surface-ctl-tpl-dollar-paren",
+        "r3-surface-ctl-wild-three",
+        "r3-surface-ctl-perf-urls-2mib",
+        "r3-surface-ctl-summary-annotations",
+        "r3-surface-ctl-summary-cap-multibyte"
       ]
     }
   ]

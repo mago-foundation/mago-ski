@@ -1,0 +1,22 @@
+{
+  "id": "r3-shell-for-arith-after-prefix",
+  "mode": "r3-shell-for-arith-after-prefix",
+  "description": "for (( ... )) after then/do/{ on the same line is not an arithmetic header (the words before it are not all prefix keywords): the loop variables are listed (i, i++, j, j++).",
+  "files": {
+    "SKILL.md": "---\nname: for-arith-after-prefix\ndescription: Stress test skill for-arith-after-prefix.\n---\n# for-arith-after-prefix\n\n```bash\nif [ -d out ]; then for ((i=0; i<3; i++)); do ls; done; fi\nrun() { for ((j=0; j<3; j++)); do wc -l f; done; }\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "ls",
+      "wc"
+    ],
+    "binaries_excludes": [
+      "i",
+      "i++",
+      "j",
+      "j++"
+    ]
+  },
+  "why": "for (( ... )) after then/do/{ on the same line is not an arithmetic header (the words before it are not all prefix keywords): the loop variables are listed (i, i++, j, j++)."
+}

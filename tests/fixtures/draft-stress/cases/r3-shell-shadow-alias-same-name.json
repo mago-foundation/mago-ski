@@ -1,0 +1,17 @@
+{
+  "id": "r3-shell-shadow-alias-same-name",
+  "mode": "r3-shell-shadowing-name-hides-program",
+  "description": "An alias or function named like a program whose body runs that program (alias ls='ls --color', git() { command git \"$@\"; }) puts the name in `defined`, so the real program is never listed.",
+  "files": {
+    "SKILL.md": "---\nname: shadow-alias-same-name\ndescription: Stress test skill shadow-alias-same-name.\n---\n# shadow-alias-same-name\n\n```bash\nalias ls='ls --color=auto'\nalias grep='grep -n'\ngrep -r TODO .\nls\ngit() { command git \"$@\"; }\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "ls",
+      "grep",
+      "git"
+    ]
+  },
+  "why": "An alias or function named like a program whose body runs that program (alias ls='ls --color', git() { command git \"$@\"; }) puts the name in `defined`, so the real program is never listed."
+}

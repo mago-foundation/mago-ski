@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-alias-key-block",
+  "mode": "r3-reader-alias-as-permissions-key",
+  "description": "An anchor holds the text permissions and an alias is used as the key.",
+  "files": {
+    "SKILL.md": "---\nk: &k permissions\n*k :\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "PyYAML (and every YAML reader) resolves *k to the key permissions. The reader refuses it (\":\" without a key) and no key line matches, so declared is false."
+}

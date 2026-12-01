@@ -1,0 +1,15 @@
+{
+  "id": "r3-surface-wild-long-star-host",
+  "mode": "wildcard-comment-truncated",
+  "description": "One literal-star host of 90 characters: the comment cuts the entry at 60 characters, so no comment contains the entry.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-wild-long-star-host\ndescription: Stress test skill r3-surface-wild-long-star-host.\n---\n# r3-surface-wild-long-star-host\n\nMirror: https://*.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccc.example/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccc.example"
+    ],
+    "deny_all": false
+  },
+  "why": "shown() does value.slice(0, 60); an allow entry longer than 60 characters is in no comment (I5)."
+}

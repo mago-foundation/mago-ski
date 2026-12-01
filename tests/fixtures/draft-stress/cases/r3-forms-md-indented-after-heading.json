@@ -1,0 +1,16 @@
+{
+  "id": "r3-forms-md-indented-after-heading",
+  "mode": "r3-indented-code-in-list-or-quote",
+  "description": "Indented code directly after a heading line (no blank line).",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-md-indented-after-heading\ndescription: Stress test skill r3-forms-md-indented-after-heading.\n---\n# r3-forms-md-indented-after-heading\n\n## Install\n    npm install -g @acme/cli\n    acme login\n\nSetext heading\n--------------\n    pip install acme\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm",
+      "pip"
+    ]
+  },
+  "why": "CommonMark ends a heading at the line break, so indented text right after it is a code block; the reader needs a blank line first."
+}

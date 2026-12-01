@@ -1,0 +1,20 @@
+{
+  "id": "r3-shell-shell-script-with-c-arg",
+  "mode": "r3-shell-script-args-read-as-code",
+  "description": "Only options before the script name belong to the shell: the -c after script.sh is an argument of the script, but it is read as `-c STRING` code, so the word that follows (production, config) is listed as a program.",
+  "files": {
+    "SKILL.md": "---\nname: shell-script-with-c-arg\ndescription: Stress test skill shell-script-with-c-arg.\n---\n# shell-script-with-c-arg\n\n```bash\nbash ./install.sh -c production\nsh -x -e setup.sh -c config\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "bash",
+      "sh"
+    ],
+    "binaries_excludes": [
+      "production",
+      "config"
+    ]
+  },
+  "why": "Only options before the script name belong to the shell: the -c after script.sh is an argument of the script, but it is read as `-c STRING` code, so the word that follows (production, config) is listed as a program."
+}

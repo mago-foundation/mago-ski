@@ -9,8 +9,9 @@
 //   reach sites no file names; a host enforcing a too-short list would break the Skill for its users.
 // - requires.binaries lists the programs shell, PowerShell and cmd code runs (src/usf-draft-shell.ts), and the
 //   interpreters of #! scripts.
-// - shell is true for scripts, shell code, any code block or file that is not plain data, workflow `run:` steps,
-//   package.json scripts, MCP `command`s, transcripts with prompts, or files the check cannot search.
+// - shell: true for scripts, shell code, any code block or file that is not plain data, workflow `run:` steps,
+//   package.json scripts, MCP `command`s, transcripts with prompts, or files the check cannot search. shell: false is
+//   never drafted: a command written in plain words or inline code is still a command.
 // - When pasting cannot give a declaration that passes (unsearched files, a frontmatter the USF reader refuses or
 //   that is not a plain block of keys, an existing `requires` in another shape, the size limits), `blockers` says why.
 import path from 'node:path';
@@ -38,8 +39,14 @@ export interface DraftInput {
 }
 
 type Dialect = 'sh' | 'powershell' | 'cmd';
+/** Code blocks read for programs per file; more only set shell (see the bounded-work decision). */
+const MAX_BLOCKS = 2000;
 const SHELL_EXTENSIONS = new Map<string, Dialect>([['.sh', 'sh'], ['.bash', 'sh'], ['.zsh', 'sh'], ['.ksh', 'sh'], ['.fish', 'sh'], ['.command', 'sh'], ['.ps1', 'powershell'], ['.psm1', 'powershell'], ['.bat', 'cmd'], ['.cmd', 'cmd']]);
 const SHELL_INTERPRETERS = new Set(['sh', 'bash', 'zsh', 'ksh', 'dash', 'ash', 'fish', 'mksh']);
+/** Shell files without an extension (direnv, shell profiles). */
+const SHELL_FILES = new Set(['.envrc', 'envrc', '.bashrc', '.zshrc', '.profile', '.bash_profile', '.zprofile', '.zshenv']);
+/** Build and task files whose recipes run on this machine; a Dockerfile's RUN lines run in the image. */
+const SCRIPT_FILES = new Set(['makefile', 'gnumakefile', 'justfile', '.justfile', 'dockerfile', 'containerfile', 'rakefile', 'taskfile']);
 /** Code an agent could run that the profile's script list (a fixed spec) does not name. */
 const CODE_EXTENSIONS = new Set(['.ipynb', '.tsx', '.jsx', '.dart', '.zig', '.nim', '.hs', '.lhs', '.clj', '.cljs', '.cljc', '.nix', '.gradle', '.command', '.vue', '.svelte',
   '.elm', '.erl', '.hrl', '.ml', '.mli', '.fs', '.fsx', '.cr', '.d', '.pas', '.f90', '.m', '.mm', '.coffee', '.raku', '.p6', '.tf', '.hcl', '.bicep', '.sql']);
@@ -103,73 +110,158 @@ function fences(text: string): Array<{ language: string; body: string }> {
 /** Code outside fences: HTML <pre><code class="language-x">, indented transcripts, AsciiDoc and reStructuredText blocks. */
 function otherBlocks(text: string, ext: string): Array<{ language: string; body: string }> {
   const blocks: Array<{ language: string; body: string }> = [];
-  const html = (s: string) => s.replace(/&lt;/gu, '<').replace(/&gt;/gu, '>').replace(/&quot;/gu, '"').replace(/&#39;/gu, '\'').replace(/&amp;/gu, '&');
-  // One pass: each <pre><code> is closed by the next </code>; once none is left, no later block can close either.
+  const html = (s: string) => s.replace(/<[^>]{0,500}>/gu, '').replace(/&lt;/gu, '<').replace(/&gt;/gu, '>').replace(/&quot;/gu, '"').replace(/&#39;/gu, '\'').replace(/&amp;/gu, '&');
+  // One pass: each <pre> is closed by the next </pre>; once none is left, no later block can close either.
   const lower = text.toLowerCase();
   for (let at = lower.indexOf('<pre'); at >= 0; at = lower.indexOf('<pre', at)) {
-    const open = /^<pre\b[^>]{0,200}>\s*<code\b([^>]{0,200})>/iu.exec(text.slice(at, at + 512));
+    const open = /^<pre\b([^>]{0,200})>/iu.exec(text.slice(at, at + 256));
     if (!open) { at += 4; continue; }
-    const close = lower.indexOf('</code>', at + open[0].length);
+    const close = lower.indexOf('</pre>', at + open[0].length);
     if (close < 0) break;
-    blocks.push({ language: /language-([\w+-]+)/iu.exec(open[1]!)?.[1]?.toLowerCase() ?? '', body: html(text.slice(at + open[0].length, close)) });
-    at = close + 7;
+    const inner = text.slice(at + open[0].length, close);
+    const code = /^\s*<code\b([^>]{0,200})>/iu.exec(inner);
+    const attributes = `${code?.[1] ?? ''} ${open[1]}`;
+    const language = (/(?:language|lang)-([a-z][\w+]*)/iu.exec(attributes) ?? /class=["']?([a-z][\w+-]*)/iu.exec(attributes))?.[1]?.toLowerCase() ?? '';
+    blocks.push({ language, body: html(inner) });
+    at = close + 6;
   }
-  // Indented code blocks (four spaces or a tab, after a blank line, not inside a list item).
   if (MARKDOWN_EXTENSIONS.has(ext)) {
+    // Indented code blocks: four spaces (or a tab) more than the list item they are in, after a blank line or a
+    // heading; blockquote markers are removed first.
     let current: string[] | null = null;
-    let previousBlank = true;
-    let inList = false;
+    let base = 0;
+    let previousOpen = true; // blank line or heading before
+    let listIndent = 0;
     let inFence = false;
     const flush = () => { if (current !== null) blocks.push({ language: hasPrompts(current.join('\n')) ? 'console' : 'sh', body: current.join('\n') }); current = null; };
-    for (const line of text.split(/\r?\n/u)) {
+    for (const raw of text.split(/\r?\n/u)) {
+      const line = raw.replace(/^(?:[ \t]{0,3}>[ ]?)+/u, '').replace(/\t/gu, '    ');
       if (/^[ \t]{0,3}(?:`{3,}|~{3,})/u.test(line)) inFence = !inFence;
       const blank = line.trim() === '';
-      const indented = /^(?: {4}|\t)/u.test(line);
-      if (current !== null && !blank && !indented) flush();
-      if (current !== null) current.push(line.replace(/^(?: {4}|\t)/u, ''));
-      else if (!inFence && !inList && previousBlank && indented && !blank) current = [line.replace(/^(?: {4}|\t)/u, '')];
-      if (!blank && !/^[ \t]/u.test(line)) inList = /^(?:[-*+]|[0-9]{1,9}[.)])[ \t]/u.test(line);
-      previousBlank = blank;
+      const indent = /^ */u.exec(line)![0].length;
+      if (current !== null) {
+        if (blank || indent >= base + 4) { current.push(line.slice(Math.min(indent, base + 4))); continue; }
+        flush();
+      }
+      if (!inFence && previousOpen && !blank && indent >= listIndent + 4) { base = listIndent; current = [line.slice(base + 4)]; continue; }
+      const item = /^( *)(?:[-*+]|[0-9]{1,9}[.)])( +)/u.exec(line);
+      if (item) listIndent = item[0].length;
+      else if (!blank && indent === 0) listIndent = 0;
+      previousOpen = blank || /^ {0,3}#{1,6}(?:[ \t]|$)/u.test(line) || /^ {0,3}(?:=+|-+)[ \t]*$/u.test(line);
     }
     flush();
   }
   if (ext === '.adoc' || ext === '.asciidoc') {
-    // [source,lang] then a ---- (or ....) line, up to the same line again: one pass over the lines.
+    // [source], [source,lang] or [,lang], then a ---- (or ....) line, up to the same line again; .... literal blocks too.
     const lines = text.split(/\r?\n/u);
     for (let k = 0; k < lines.length; k += 1) {
-      const head = /^\[source,\s*([\w+-]+)/u.exec(lines[k]!);
-      const fence = lines[k + 1]?.trim();
-      if (!head || fence === undefined || !/^(?:-{4,}|\.{4,})$/u.test(fence)) continue;
-      let end = k + 2;
-      while (end < lines.length && lines[end]!.trim() !== fence) end += 1;
-      blocks.push({ language: head[1]!.toLowerCase(), body: lines.slice(k + 2, end).join('\n') });
+      const head = /^\[(?:source)?(?:,\s*([\w+-]*))?[^\]]*\]$/u.exec(lines[k]!.trim());
+      const opener = head ? lines[k + 1]?.trim() : lines[k]!.trim();
+      if (opener === undefined || !/^(?:-{4,}|\.{4,})$/u.test(opener)) continue;
+      const from = head ? k + 2 : k + 1;
+      let end = from;
+      while (end < lines.length && lines[end]!.trim() !== opener) end += 1;
+      blocks.push({ language: head?.[1]?.toLowerCase() ?? (head ? 'source' : ''), body: lines.slice(from, end).join('\n') });
       k = end;
     }
   }
   if (ext === '.rst') {
-    // `.. code-block:: lang`, then the indented (or blank) lines that follow: one pass over the lines.
+    // `.. code-block:: lang` (with :option: lines) or a paragraph ending in ::, then the indented or blank lines after it.
     const lines = text.split(/\r?\n/u);
     for (let k = 0; k < lines.length; k += 1) {
       const head = /^\.\. (?:code-block|code|sourcecode)::[ \t]*([\w+-]*)/u.exec(lines[k]!);
-      if (!head) continue;
+      const literal = !head && /::[ \t]*$/u.test(lines[k]!) && !/^\.\. /u.test(lines[k]!);
+      if (!head && !literal) continue;
       let end = k + 1;
       while (end < lines.length && (lines[end]!.trim() === '' || /^[ \t]/u.test(lines[end]!))) end += 1;
-      blocks.push({ language: head[1]!.toLowerCase(), body: lines.slice(k + 1, end).map((line) => line.replace(/^[ \t]{3,4}/u, '')).join('\n') });
+      const body = lines.slice(k + 1, end).filter((line) => !/^[ \t]+:[\w-]+:/u.test(line)).map((line) => line.replace(/^[ \t]{3,4}/u, '')).join('\n');
+      if (body.trim() !== '') blocks.push({ language: head ? head[1]!.toLowerCase() || 'source' : 'source', body });
       k = end - 1;
     }
   }
   return blocks;
 }
 
-/** Commands inside data: workflow `run:` steps, package.json scripts, MCP server `command`s. Returns whether any were found. */
-function commandsInData(text: string, programs: Set<string>): boolean {
+/** A program named by a path or name with spaces (MCP `command`): its file name, or null. */
+function programFromPath(command: string): string | null {
+  const name = command.split(/[\\/]/u).pop()!.replace(/\.exe$/iu, '');
+  return /^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$/u.test(name) ? name : null;
+}
+
+/** Commands in parsed data: package.json scripts, MCP `command` + `args`, workflow `run`, Taskfile `cmds`, CI `script`. */
+function commandsInValue(value: unknown, programs: Set<string>, depth = 0): boolean {
+  if (depth > 32 || typeof value !== 'object' || value === null) return false;
   let found = false;
-  for (const m of text.matchAll(/^[ \t]*-?[ \t]*run:[ \t]*(?:[|>][-+]?[ \t]*\r?\n((?:[ \t]+.*\r?\n?)+)|(.+))/gmu)) { found = true; shellPrograms(m[1] ?? m[2] ?? '', programs); }
-  for (const m of text.matchAll(/"command"[ \t]*:[ \t]*"([^"\n]{1,200})"/gu)) { found = true; shellPrograms(m[1]!, programs); }
-  const scripts = /"scripts"[ \t]*:[ \t]*\{([^{}]{0,100000})\}/u.exec(text);
-  if (scripts) for (const m of scripts[1]!.matchAll(/"[^"\n]*"[ \t]*:[ \t]*"((?:[^"\\\n]|\\.){1,2000})"/gu)) { found = true; shellPrograms(m[1]!.replace(/\\"/gu, '"'), programs); }
+  const shellText = (v: unknown) => { if (typeof v === 'string') { found = true; shellPrograms(v, programs); } };
+  const list = (v: unknown) => { for (const item of Array.isArray(v) ? v : [v]) { if (typeof item === 'string') shellText(item); else if (item && typeof item === 'object' && 'cmd' in item) shellText((item as { cmd: unknown }).cmd); } };
+  for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
+    if (key === 'scripts' && v && typeof v === 'object' && !Array.isArray(v)) for (const script of Object.values(v)) shellText(script);
+    else if (key === 'run' || key === 'cmds' || key === 'script' || key === 'before_script' || key === 'after_script') list(v);
+    else if (key === 'command' && typeof v === 'string') {
+      found = true;
+      // An MCP server: the command is a program (perhaps a path with spaces); cmd /c and sh -c take code in args.
+      const args = Array.isArray((value as { args?: unknown }).args) ? ((value as { args: unknown[] }).args.filter((a) => typeof a === 'string') as string[]) : [];
+      const name = /\s/u.test(v) && !/^[A-Za-z]:[\\/]|^\//u.test(v) ? null : programFromPath(v);
+      if (name === null) shellPrograms(v, programs);
+      else {
+        programs.add(name);
+        const c = args.findIndex((a) => /^\/[ck]$/iu.test(a) || a === '-c');
+        if (c >= 0 && /^cmd$/iu.test(name)) cmdPrograms(args.slice(c + 1).join(' '), programs);
+        else if (c >= 0 && SHELL_INTERPRETERS.has(name)) shellPrograms(args[c + 1] ?? '', programs);
+      }
+    } else if (key === 'command') found = true; // a container's command (docker compose): code, but it runs in the image
+    if (v && typeof v === 'object' && commandsInValue(v, programs, depth + 1)) found = true;
+  }
+  return found;
+}
+
+/** Commands inside data files and blocks (JSON or YAML, read leniently), with line patterns as a fallback. */
+function commandsInData(text: string, programs: Set<string>): boolean {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    // The YAML parser's cost grows faster than linearly; large files fall back to the line patterns below.
+    try {
+      value = text.length <= 256 * 1024 ? parseDocument(text, { uniqueKeys: false, strict: false }).toJS({ maxAliasCount: 50 }) : undefined;
+    } catch {
+      value = undefined;
+    }
+  }
+  if (value !== undefined && commandsInValue(value, programs)) return true;
+  let found = false;
+  for (const m of text.matchAll(/^[ \t]*(?:-[ \t]*)?run:[ \t]*(?:[|>][-+]?[ \t]*\r?\n((?:[ \t]+.*\r?\n?)+)|(.+))/gmu)) { found = true; shellPrograms(m[1] ?? m[2] ?? '', programs); }
   if (/\bPROGRAM\b\s*'/u.test(text)) found = true;
   return found;
+}
+
+/** Commands in a Jupyter notebook: `!cmd` lines, %pip / %conda, and %%bash / %%sh / %%script cells. */
+function notebookPrograms(text: string, programs: Set<string>): void {
+  let cells: unknown[] = [];
+  try {
+    cells = (JSON.parse(text) as { cells?: unknown[] }).cells ?? [];
+  } catch {
+    return;
+  }
+  for (const cell of cells.slice(0, 10_000)) {
+    const source = (cell as { cell_type?: unknown; source?: unknown });
+    if (source.cell_type !== 'code') continue;
+    const code = Array.isArray(source.source) ? source.source.join('') : typeof source.source === 'string' ? source.source : '';
+    if (/^%%(?:bash|sh|script[ \t]+(?:bash|sh))\b/u.test(code)) { shellPrograms(code.replace(/^.*\n?/u, ''), programs); continue; }
+    for (const m of code.matchAll(/^[ \t]*(?:!|%(?=(?:pip|conda|mamba)\b))(.+)$/gmu)) shellPrograms(m[1]!, programs);
+  }
+}
+
+/** Recipe lines of a Makefile (tab-indented) or justfile (indented under a recipe), read as shell. */
+function recipePrograms(text: string, file: string, programs: Set<string>): void {
+  const name = path.posix.basename(file).toLowerCase();
+  if (name === 'makefile' || name === 'gnumakefile' || name.endsWith('.mk')) {
+    const recipes = text.split(/\r?\n/u).filter((line) => line.startsWith('\t')).map((line) => line.slice(1).replace(/^[@+-]+/u, '').replace(/\$\(([A-Za-z_]+)\)/gu, '$$$1'));
+    shellPrograms(recipes.join('\n'), programs);
+  } else if (name === 'justfile' || name === '.justfile') {
+    const recipes = text.split(/\r?\n/u).filter((line) => /^[ \t]+\S/u.test(line)).map((line) => line.trim().replace(/^[@-]+/u, '').replace(/\{\{[^}]*\}\}/gu, '$V'));
+    shellPrograms(recipes.join('\n'), programs);
+  }
 }
 
 function shebangInterpreter(text: string): string | null {
@@ -189,6 +281,7 @@ function shebangInterpreter(text: string): string | null {
 
 function programsIn(code: string, dialect: Dialect, session: boolean, into: Set<string>): void {
   if (dialect === 'powershell') powershellPrograms(code, into, 0, session);
+  else if (dialect === 'sh' && session && /^[ \t]*[A-Za-z]:\\[^>\n]{0,200}>/mu.test(code)) cmdPrograms(code, into, 0, true);
   else if (dialect === 'cmd') cmdPrograms(code, into);
   else shellPrograms(code, into, session);
 }
@@ -267,11 +360,25 @@ export function draftDeclaration(input: DraftInput): Draft {
     }
   }
   // An address whose site is a template names a site that is not fixed: https://api.<env>.example.com, https://example.{tld}/.
+  // Addresses with a placeholder: a placeholder in the site means the site is not fixed ("*"); one only in the port or
+  // credentials (localhost:<port>, user:${TOKEN}@host) leaves a fixed site, which is listed.
   const templated: string[] = [];
+  const placeholder = /<[A-Za-z_][\w-]{0,63}>|\{\{?[ \t]*[A-Za-z_][\w.-]{0,63}[ \t]*\}?\}|\[[A-Za-z_][\w-]{0,63}\]|%\(?[A-Za-z_]?\w{0,31}\)?[sd]|%[A-Za-z_]\w{0,31}%|@[A-Za-z_]\w{0,31}@|\$\{?[A-Za-z_]/u;
+  let addresses = 0;
   for (const text of input.texts.values()) {
-    for (const m of text.matchAll(/https?:\/\/[^\s/?#"'`()]{0,253}?(?:<[^>\s]{0,64}>|\{\{?[^}\s]{0,64}\}?\}|\[[^\]\s]{0,64}\]|%\(?[a-z_]{0,32}\)?[sd]|\$\{?[A-Za-z_])/gu)) {
-      if (templated.length < 3) templated.push(m[0].slice(0, 60));
-      else break;
+    for (const m of text.matchAll(/https?:\/\/([^\s/?#"'`()]{1,512})/giu)) {
+      if (++addresses > 100_000) break;
+      const authority = m[1]!;
+      if (!placeholder.test(authority)) continue;
+      // The site: after the credentials (unless the whole site is an @NAME@ placeholder), before the port.
+      const site = /^@[A-Za-z_]\w*@/u.test(authority) ? authority : authority.slice(authority.lastIndexOf('@') + 1);
+      const host = site.startsWith('[') ? site : site.replace(/:[^:]*$/u, '');
+      if (placeholder.test(host)) { if (templated.length < 1000) templated.push(`${m[0].slice(0, 8)}${host}`); continue; }
+      try {
+        allow.add(normalizeHostEntry(host.replace(/[<>,\])}]+.*$/u, '')));
+      } catch {
+        // not a site name after all
+      }
     }
   }
   if (unwritable.length > 0 || templated.length > 0) allow.add('*');
@@ -285,12 +392,19 @@ export function draftDeclaration(input: DraftInput): Draft {
     const interpreter = shebangInterpreter(text);
     if (interpreter !== null) { programs.add(interpreter); code = true; }
     if (CODE_EXTENSIONS.has(ext)) code = true;
-    const dialect = SHELL_EXTENSIONS.get(ext) ?? (interpreter !== null && SHELL_INTERPRETERS.has(interpreter) ? 'sh' : null);
+    const base = path.posix.basename(file.path).toLowerCase();
+    const dialect = SHELL_EXTENSIONS.get(ext) ?? (SHELL_FILES.has(base) ? 'sh' : null)
+      ?? (interpreter !== null && SHELL_INTERPRETERS.has(interpreter) ? 'sh' : interpreter !== null && /^(?:pwsh|powershell)$/u.test(interpreter) ? 'powershell' : null);
     if (dialect) { code = true; programsIn(text, dialect, false, programs); }
     if (['.json', '.yml', '.yaml'].includes(ext) && commandsInData(text, programs)) code = true;
+    if (ext === '.ipynb') notebookPrograms(text, programs);
+    if (SCRIPT_FILES.has(base) || base.endsWith('.mk')) { code = true; recipePrograms(text, file.path, programs); }
     if (MARKDOWN_EXTENSIONS.has(ext) || ext === '.adoc' || ext === '.asciidoc' || ext === '.rst' || ext === '.html' || ext === '.htm') {
       const blocks: Array<{ language: string; body: string; nested?: boolean }> = [...(MARKDOWN_EXTENSIONS.has(ext) ? fences(text) : []), ...otherBlocks(text, ext)];
+      let read = 0;
       for (const block of blocks) {
+        // Bounded work: past MAX_BLOCKS blocks a file only decides whether it holds code (bounded-work).
+        if (++read > MAX_BLOCKS) { if (dialectOf(block.language) || !DATA_FENCES.has(block.language)) code = true; continue; }
         const dialectOfBlock = dialectOf(block.language);
         if (dialectOfBlock) { code = true; programsIn(block.body, dialectOfBlock, isSession(block.language, block.body), programs); continue; }
         if (!DATA_FENCES.has(block.language)) { code = true; continue; }
@@ -313,18 +427,21 @@ export function draftDeclaration(input: DraftInput): Draft {
   ];
   // Wildcards grant more than one site, so each reason is said; names are reduced to plain characters.
   const shown = (values: string[]) => values.slice(0, 3).map((value) => value.slice(0, 60).replace(/[^\w.:/<>{}[\]%$*-]/gu, '?')).join(', ');
-  if (wildcards.length > 0) lines.push(`    # ${shown(wildcards)}: the files name addresses with a wildcard site. Narrow these if the Skill does not need them.`);
+  // Every wildcard is named in full (allow entries are plain host names, so they are safe in a comment).
+  for (let k = 0; k < wildcards.length; k += 4)
+    lines.push(`    # ${wildcards.slice(k, k + 4).join(', ')}: the files name addresses with a wildcard site. Narrow these if the Skill does not need them.`);
   if (unwritable.length > 0) lines.push(`    # "*": the files name sites that cannot be written as an allow entry (${shown(unwritable)}). List the real sites instead if you know them.`);
   if (templated.length > 0) lines.push(`    # "*": the files build addresses whose site is a template (${shown(templated)}). List the real sites instead if you know them.`);
   lines.push(
     '    # deny: "*" is left out: programs (such as gh or npm), code that builds addresses and instructions in plain words',
     '    # reach sites no file names. Add it once allow lists every site the Skill reaches.',
-    `  shell: ${code}`,
+    // shell: false is never drafted either: a command in plain words or inline code is still a command.
+    ...(code ? ['  shell: true'] : ['  # shell: false is left out: no code was found, but instructions in plain words can still ask for commands. Add it if the Skill never runs any.']),
   );
 
   const requires = existingRequires(input.skillMd);
   if (!requires.present) {
-    if (binaries.length > 0) lines.push('requires:', `  binaries: ${yamlList(binaries)}`);
+    if (binaries.length > 0) lines.push('requires:', `  binaries: ${yamlList(binaries)}`, '  # The programs the check could read in code; add any it missed.');
   } else if (requires.binaries === null) {
     blockers.push('the existing requires: in the SKILL.md frontmatter is not in USF form (binaries must be a list of text values and min_runtime_version a quoted text value); fix it before adding the draft');
   } else {

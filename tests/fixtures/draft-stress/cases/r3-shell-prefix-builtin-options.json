@@ -1,0 +1,18 @@
+{
+  "id": "r3-shell-prefix-builtin-options",
+  "mode": "r3-shell-prefix-builtin-options",
+  "description": "command -p, exec -a NAME/-c/-l and zsh `repeat N` are prefixes whose options/arguments precede the program: the option is read as the program (null) and the real program is lost.",
+  "files": {
+    "SKILL.md": "---\nname: prefix-builtin-options\ndescription: Stress test skill prefix-builtin-options.\n---\n# prefix-builtin-options\n\n```bash\ncommand -p ls /tmp\nexec -a worker node server.js\nexec -c env\nrepeat 3 curl -s https://example.com\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "ls",
+      "node",
+      "env",
+      "curl"
+    ]
+  },
+  "why": "command -p, exec -a NAME/-c/-l and zsh `repeat N` are prefixes whose options/arguments precede the program: the option is read as the program (null) and the real program is lost."
+}

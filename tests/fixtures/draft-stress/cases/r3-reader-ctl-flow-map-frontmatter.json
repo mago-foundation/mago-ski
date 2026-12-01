@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-ctl-flow-map-frontmatter",
+  "mode": "r3-reader-controls",
+  "description": "Whole frontmatter as one flow map, no refusal.",
+  "files": {
+    "SKILL.md": "---\n{name: x, permissions: {shell: false}}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: readable, so declared."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r3-forms-perf-unclosed-fences",
+  "mode": "r3-perf-unclosed-fence-recursion",
+  "description": "A 6 KB SKILL.md of 1200 lines \"```a\" (every one opens a fence, none closes).",
+  "files": {
+    "SKILL.md": {
+      "repeat": "```a\n",
+      "times": 1200,
+      "before": "---\nname: r3-forms-perf-unclosed-fences\ndescription: Stress test skill r3-forms-perf-unclosed-fences.\n---\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "fences() re-parses the rest of an unclosed fence recursively and each data block re-parses its body: cubic. 1000 lines take about 9 s, 2000 lines minutes; depth also risks a stack overflow."
+}

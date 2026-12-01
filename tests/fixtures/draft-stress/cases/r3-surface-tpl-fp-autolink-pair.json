@@ -1,0 +1,17 @@
+{
+  "id": "r3-surface-tpl-fp-autolink-pair",
+  "mode": "template-false-star-markup",
+  "description": "Markdown autolinks <https://a.example.com>,<https://b.example.com> on one line.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-fp-autolink-pair\ndescription: Stress test skill r3-surface-tpl-fp-autolink-pair.\n---\n# r3-surface-tpl-fp-autolink-pair\n\nSites: <https://a.example.com>,<https://b.example.com>\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "\">,<\" between two autolinks looks like <...>.",
+  "harness_gap": "see tpl-fp-closing-tag"
+}

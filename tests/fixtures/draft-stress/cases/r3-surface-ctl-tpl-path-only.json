@@ -1,0 +1,15 @@
+{
+  "id": "r3-surface-ctl-tpl-path-only",
+  "mode": "controls",
+  "description": "Control: the site is fixed, only the path or query is a template.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-ctl-tpl-path-only\ndescription: Stress test skill r3-surface-ctl-tpl-path-only.\n---\n# r3-surface-ctl-tpl-path-only\n\nGET https://example.com/<path> and https://example.com/{id}?q=<x> and https://example.com/%s\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Control: no \"*\" is needed, and none is drafted."
+}

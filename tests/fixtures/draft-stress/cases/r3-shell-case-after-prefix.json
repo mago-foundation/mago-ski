@@ -1,0 +1,20 @@
+{
+  "id": "r3-shell-case-after-prefix",
+  "mode": "r3-shell-case-after-prefix",
+  "description": "`case` is recognised only as the first word of a command, so after {, then, do, else, time or ! its patterns (stop, gamma) are listed as programs.",
+  "files": {
+    "SKILL.md": "---\nname: case-after-prefix\ndescription: Stress test skill case-after-prefix.\n---\n# case-after-prefix\n\n```bash\nusage() { case \"$1\" in start|stop) ls;; esac; }\nif x; then case $y in beta|gamma) git pull;; esac; fi\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "ls",
+      "git"
+    ],
+    "binaries_excludes": [
+      "stop",
+      "gamma"
+    ]
+  },
+  "why": "`case` is recognised only as the first word of a command, so after {, then, do, else, time or ! its patterns (stop, gamma) are listed as programs."
+}

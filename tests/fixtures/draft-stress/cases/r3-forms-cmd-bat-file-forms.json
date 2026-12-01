@@ -1,0 +1,24 @@
+{
+  "id": "r3-forms-cmd-bat-file-forms",
+  "mode": "controls",
+  "description": "A .bat file with labels, call :sub, %~dp0, delayed expansion.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-cmd-bat-file-forms\ndescription: Stress test skill r3-forms-cmd-bat-file-forms.\n---\n# r3-forms-cmd-bat-file-forms\n\nRun `scripts\\build.bat`.\n",
+    "scripts/build.bat": "@echo off\r\nsetlocal enabledelayedexpansion\r\nset N=0\r\n:loop\r\nset /a N+=1\r\nif !N! lss 3 goto :loop\r\ncall :pack \"%~dp0out\"\r\n\"%~dp0tool.exe\" --go\r\nmsbuild app.sln\r\nexit /b 0\r\n:pack\r\n7z a %1.zip *\r\ngoto :eof\r\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "msbuild",
+      "7z"
+    ],
+    "binaries_excludes": [
+      "tool",
+      "N",
+      "!N!",
+      "loop",
+      "pack"
+    ]
+  },
+  "why": "Control."
+}

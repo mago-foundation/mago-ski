@@ -1,0 +1,18 @@
+{
+  "id": "r3-shell-defined-by-text-scan",
+  "mode": "r3-shell-defined-names-from-text",
+  "description": "Function and alias names are collected by a regex over the whole text, not by the reader, so a definition written inside a heredoc, a quoted string or a bash -c string marks the name as defined for the whole file: jq, rg and fd are run for real but never listed.",
+  "files": {
+    "SKILL.md": "---\nname: defined-by-text-scan\ndescription: Stress test skill defined-by-text-scan.\n---\n# defined-by-text-scan\n\n```bash\ncat > run.sh <<'EOF'\njq() { echo stub; }\nEOF\nbash -c 'rg() { :; }'\ncat <<'EOF' >> ~/.bashrc\nalias fd='fd -H'\nEOF\njq . data.json\nrg TODO\nfd x\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cat",
+      "jq",
+      "rg",
+      "fd"
+    ]
+  },
+  "why": "Function and alias names are collected by a regex over the whole text, not by the reader, so a definition written inside a heredoc, a quoted string or a bash -c string marks the name as defined for the whole file: jq, rg and fd are run for real but never listed."
+}

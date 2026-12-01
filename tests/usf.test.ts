@@ -306,7 +306,8 @@ test('the Action runner: summary, exit code, base comparison and suggested block
   assert.match(block, /^# Drafted by Mago SKI Skill Check/u);
   assert.match(block, /^permissions:\n {2}network:\n {4}allow: \["x\.example"\]$/mu);
   assert.doesNotMatch(block, /^ {4}deny:/mu, 'deny "*" is never drafted');
-  assert.match(block, /^ {2}shell: false$/mu);
+  assert.doesNotMatch(block, /^ {2}shell:/mu, 'shell: false is never drafted');
+  assert.match(block, /^ {2}# shell: false is left out/mu);
 
   assert.equal((await runSkillCheck({ workspace, searchPath: 'skills/plain', requireManifest: true })).exitCode, 1);
   assert.equal((await runSkillCheck({ workspace, searchPath: 'skills/good' })).exitCode, 0);

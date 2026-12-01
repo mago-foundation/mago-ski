@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-merge-via-flow-anchor-hides-declaration",
+  "mode": "r3-reader-flow-declaration-hidden-by-refusal",
+  "description": "permissions arrives through << from an anchored flow map; another key uses a tag.",
+  "files": {
+    "SKILL.md": "---\nbase: &b {permissions: {shell: true}}\n<<: *b\nd: !!str x\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "PyYAML merges base into the top level so permissions exists; the reader refuses the tag and mayDeclare() finds no permissions key at a line start ({permissions: ...} is inside a flow map)."
+}

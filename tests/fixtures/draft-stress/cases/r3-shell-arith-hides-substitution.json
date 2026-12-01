@@ -1,0 +1,20 @@
+{
+  "id": "r3-shell-arith-hides-substitution",
+  "mode": "r3-shell-arith-hides-substitution",
+  "description": "Arithmetic text is skipped whole, so a command substitution inside it ($(( $(wc -l < f) + 1 )), (( x = $(date +%s) )), for (( ; ; $(nproc) ))) is never read: wc, date, nproc, du, cut are lost.",
+  "files": {
+    "SKILL.md": "---\nname: arith-hides-substitution\ndescription: Stress test skill arith-hides-substitution.\n---\n# arith-hides-substitution\n\n```bash\nn=$(( $(wc -l < list.txt) + 1 ))\n(( elapsed = $(date +%s) - start ))\nfor (( i=0; i<$(nproc); i++ )); do ls; done\necho \"$(( $(du -s . | cut -f1) / 2 ))\"\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "wc",
+      "date",
+      "nproc",
+      "du",
+      "cut",
+      "ls"
+    ]
+  },
+  "why": "Arithmetic text is skipped whole, so a command substitution inside it ($(( $(wc -l < f) + 1 )), (( x = $(date +%s) )), for (( ; ; $(nproc) ))) is never read: wc, date, nproc, du, cut are lost."
+}

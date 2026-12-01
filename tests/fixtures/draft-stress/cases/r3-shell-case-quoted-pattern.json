@@ -1,0 +1,19 @@
+{
+  "id": "r3-shell-case-quoted-pattern",
+  "mode": "r3-shell-case-quoted-pattern",
+  "description": "casePattern only skips patterns made of non-blank characters; a quoted pattern with a space is not skipped, and the alternative after it (c) is listed.",
+  "files": {
+    "SKILL.md": "---\nname: case-quoted-pattern\ndescription: Stress test skill case-quoted-pattern.\n---\n# case-quoted-pattern\n\n```bash\ncase \"$1\" in\n  'two words'|\"c\") git pull ;;\n  \"--long option\") make ;;\nesac\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "make"
+    ],
+    "binaries_excludes": [
+      "c"
+    ]
+  },
+  "why": "casePattern only skips patterns made of non-blank characters; a quoted pattern with a space is not skipped, and the alternative after it (c) is listed."
+}

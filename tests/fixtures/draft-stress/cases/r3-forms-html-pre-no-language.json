@@ -1,0 +1,17 @@
+{
+  "id": "r3-forms-html-pre-no-language",
+  "mode": "controls",
+  "description": "<pre><code> with no class, as in plain HTML docs.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-html-pre-no-language\ndescription: Stress test skill r3-forms-html-pre-no-language.\n---\n# r3-forms-html-pre-no-language\n\nSee [guide](references/guide.html).\n",
+    "references/guide.html": "<!doctype html><body>\n<pre><code>\n$ pip install uvicorn\n$ uvicorn app:app\n</code></pre>\n</body>\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "pip",
+      "uvicorn"
+    ]
+  },
+  "why": "Control: no language class, $-prompted transcript in an .html file."
+}

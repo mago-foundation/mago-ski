@@ -1,0 +1,14 @@
+{
+  "id": "r3-reader-dashes-in-comment-truncates-for-split-hosts",
+  "mode": "r3-reader-closer-inside-line",
+  "description": "A # --- comment inside permissions; skills-ref splits on the first --- anywhere.",
+  "files": {
+    "SKILL.md": "---\nname: x\npermissions:\n  network:\n    allow: [\"a.example.com\"]\n  # --- notes\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The reader sees allow + shell true; a host that does text.split(\"---\", 2) stops at the comment and sees only the network block (shell absent).",
+  "note": "harness cannot express: the reader accepts the declaration, hosts read a truncated one.",
+  "harness_gap": true
+}

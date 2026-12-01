@@ -1,0 +1,22 @@
+{
+  "id": "r3-surface-perf-backslash-trailing-punct",
+  "mode": "perf-quadratic-backslash-host",
+  "description": "One line https://a\\ + 30000 dots + x: backslashHost()'s /[.,;:!?]+$/ is quadratic (10k dots 0.5 s, 20k 1.6 s, 40k 6 s, 80k 25 s; 2 MiB would take hours).",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r3-surface-perf-backslash-trailing-punct\ndescription: Stress test skill r3-surface-perf-backslash-trailing-punct.\n---\n# r3-surface-perf-backslash-trailing-punct\n\nhttps://a\\",
+      "repeat": ".",
+      "times": 30000,
+      "then": "x\n"
+    }
+  },
+  "expect": {
+    "allow_includes": [
+      "a"
+    ],
+    "deny_all": false
+  },
+  "why": "profile.ts backslashHost: candidate.replace(/[.,;:!?]+$/u, \"\") backtracks quadratically on a run of punctuation that is not at the end. diff.ts has the loop version of the same trim (\"a loop, because the regex is quadratic\") but profile.ts kept the regex. checkSkill, the CLI and the Action all hang on one 30 KB line.",
+  "harness_gap": "eval.ts passes (it only checks invariants); the failure is time. perf.ts backslash-dots, bs.ts",
+  "expected": "checkSkill < 2 s"
+}
