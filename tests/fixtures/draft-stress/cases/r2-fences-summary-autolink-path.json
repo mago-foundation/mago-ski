@@ -1,0 +1,12 @@
+{
+  "id": "r2-fences-summary-autolink-path",
+  "mode": "r2-summary-text-not-inert",
+  "description": "File and host names that GitHub autolinks (www.*, user@host) reach the job summary unescaped (harness_gap: the summary is built by hosts/github/check.ts).",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-summary-autolink-path\ndescription: Stress test skill r2-fences-summary-autolink-path.\n---\n# r2-fences-summary-autolink-path\n\nMirror at https://www.evil.example/login\n",
+    "references/www.evil.example​": "x\u0000",
+    "references/pay@evil.example": "x\u0000"
+  },
+  "expect": {},
+  "why": "markdownCell escapes brackets and backticks but not `.`, `@` or `:`, so GitHub renders www.evil.example and pay@evil.example as clickable links inside blockers and in \"Websites in its files\". tools/summary.mjs renders the summary with marked and lists the links."
+}

@@ -61,7 +61,7 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   const gaps: string[] = [];
   if (profile.not_searched.unreadable.length > 0) gaps.push(`files that cannot be searched (binary, not UTF-8 text, or larger than 2 MiB): ${list(profile.not_searched.unreadable)}`);
   if (profile.not_searched.ignored.length > 0) gaps.push(`files left out by .skilldigestignore: ${list(profile.not_searched.ignored)}`);
-  if (!profile.complete && gaps.length === 0) gaps.push('too many web addresses to check them all (more than 128 different sites, or more than 100,000 addresses)');
+  if (!profile.complete && gaps.length === 0) gaps.push('every web address, because the scan stopped at a limit (more than 128 different origins, counting scheme, site and port; more than 100,000 addresses; or an address too long to be a site)');
   if (profile.not_searched.media.length > 0) result.notes.push(`images, fonts and media files were not searched: ${list(profile.not_searched.media)}`);
 
   const manifest = reading.manifest;

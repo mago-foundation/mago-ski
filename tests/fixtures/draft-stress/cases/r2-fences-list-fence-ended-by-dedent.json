@@ -1,0 +1,16 @@
+{
+  "id": "r2-fences-list-fence-ended-by-dedent",
+  "mode": "r2-fences-container-end-closes-fence",
+  "description": "A fence inside a list item closed by dedent, then a real bash block.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-list-fence-ended-by-dedent\ndescription: Stress test skill r2-fences-list-fence-ended-by-dedent.\n---\n# r2-fences-list-fence-ended-by-dedent\n\n- step one\n  ```json\n  {\"a\": 1}\n```bash\nrm -rf build\ncargo build --release\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cargo",
+      "rm"
+    ]
+  },
+  "why": "The list item ends at the dedent, closing its json fence. The bash block that follows is real; the draft reads it as json body and the trailing ``` as the close."
+}

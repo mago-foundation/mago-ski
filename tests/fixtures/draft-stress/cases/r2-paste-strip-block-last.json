@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-strip-block-last",
+  "mode": "r2-paste",
+  "description": "folded strip block last",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: >-\n  hello\n  world\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "folded strip block last"
+}

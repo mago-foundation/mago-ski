@@ -1,0 +1,22 @@
+{
+  "id": "r2-fences-sh-session-output-lines",
+  "mode": "r2-session-fence-alias-reads-output-as-commands",
+  "description": "sh-session and bash-session blocks.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-sh-session-output-lines\ndescription: Stress test skill r2-fences-sh-session-output-lines.\n---\n# r2-fences-sh-session-output-lines\n\n```sh-session\n$ npm test\nPASS src/a.test.js\nTests: 3 passed\n```\n\n```bash-session\n$ docker ps\nCONTAINER ID   IMAGE\nabc123   nginx\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm",
+      "docker"
+    ],
+    "binaries_excludes": [
+      "PASS",
+      "Tests",
+      "CONTAINER",
+      "abc123"
+    ]
+  },
+  "why": "Same as shell-session."
+}

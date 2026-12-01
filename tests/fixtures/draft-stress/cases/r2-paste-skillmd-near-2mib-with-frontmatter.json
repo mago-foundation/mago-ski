@@ -1,0 +1,15 @@
+{
+  "id": "r2-paste-skillmd-near-2mib-with-frontmatter",
+  "mode": "r2-paste",
+  "description": "SKILL.md just under 2 MiB: frontmatter at start (small), body padded. Same limit hit by the paste.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: d\ndescription: x\n---",
+      "repeat": "\nx",
+      "times": 1048516,
+      "then": "\n"
+    }
+  },
+  "expect": {},
+  "why": "The paste adds about 600 bytes; SKILL.md crosses the 2 MiB search limit."
+}

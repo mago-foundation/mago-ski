@@ -1,0 +1,17 @@
+{
+  "id": "r2-hosts-c-nonhttp-and-embedded",
+  "mode": "pasted-draft-ok",
+  "description": "blob:, javascript:, data:, file:, view-source: and protocol-relative links.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nblob:https://a.com/uuid\njavascript:fetch(`https://x.com/`)\ndata:text/html,<img src=//evil.com/x>\nfile:///etc/hosts\nview-source:https://v.com/\n<script src=\"//cdn.example.com/x.js\"></script>\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.com",
+      "x.com",
+      "v.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Embedded http(s) hosts are listed; schemes without one are not hosts."
+}

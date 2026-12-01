@@ -1,0 +1,22 @@
+{
+  "id": "r2-shell-shebang-env-assignments",
+  "mode": "r2-shebang-env-assignments",
+  "description": "r2-shell-shebang-env-assignments",
+  "files": {
+    "SKILL.md": "---\nname: shell-shebang-env-assignments\ndescription: Stress test skill r2-shell-shebang-env-assignments.\n---\n# r2-shell-shebang-env-assignments\n",
+    "scripts/a": "#!/usr/bin/env FOO=1 python3\nprint(1)\n",
+    "scripts/b": "#!/usr/bin/env -S NODE_OPTIONS=--no-warnings node\nconsole.log(1)\n"
+  },
+  "exec": [
+    "scripts/a",
+    "scripts/b"
+  ],
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "python3",
+      "node"
+    ]
+  },
+  "why": "#!/usr/bin/env FOO=1 python3 and #!/usr/bin/env -S NODE_OPTIONS=x node: the assignment is taken as the interpreter and the program is lost."
+}

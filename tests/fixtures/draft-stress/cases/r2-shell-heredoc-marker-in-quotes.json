@@ -1,0 +1,18 @@
+{
+  "id": "r2-shell-heredoc-marker-in-quotes",
+  "mode": "r2-heredoc-marker-in-quote-or-arith",
+  "description": "r2-shell-heredoc-marker-in-quotes",
+  "files": {
+    "SKILL.md": "---\nname: shell-heredoc-marker-in-quotes\ndescription: Stress test skill r2-shell-heredoc-marker-in-quotes.\n---\n# r2-shell-heredoc-marker-in-quotes\n\n```bash\necho \"<<EOF\"\nrg z\ngit log --format=\"<<%h>>\" | wc -l\ngrep -n '<<EOF' install.sh\nsed -i 's/<<EOF/<<EOT/' install.sh\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rg",
+      "grep",
+      "sed",
+      "wc"
+    ]
+  },
+  "why": "`<<EOF` inside quotes (echo \"<<EOF\", grep '<<EOF') starts a heredoc that swallows the rest of the script."
+}

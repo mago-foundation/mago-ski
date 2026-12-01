@@ -1,0 +1,19 @@
+{
+  "id": "r2-shell-trap-eval-watch-string",
+  "mode": "r2-command-inside-string",
+  "description": "r2-shell-trap-eval-watch-string",
+  "files": {
+    "SKILL.md": "---\nname: shell-trap-eval-watch-string\ndescription: Stress test skill r2-shell-trap-eval-watch-string.\n---\n# r2-shell-trap-eval-watch-string\n\n```bash\ntmp=$(mktemp -d)\ntrap 'rm -rf \"$tmp\"' EXIT\ntrap \"fusermount -u mnt\" INT\neval 'ssh-add key'\nwatch 'kubectl get pods | wc -l'\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rm",
+      "fusermount",
+      "ssh-add",
+      "kubectl",
+      "watch"
+    ]
+  },
+  "why": "trap '...' EXIT, eval '...' and watch '...' take a command string; the programs in it (rm, fusermount, ssh-add, kubectl) run but are dropped with the blanked string."
+}

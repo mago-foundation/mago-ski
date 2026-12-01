@@ -1,0 +1,38 @@
+{
+  "id": "r2-shell-control-syntax-that-works",
+  "mode": "r2-controls",
+  "description": "r2-shell-control-syntax-that-works",
+  "files": {
+    "SKILL.md": "---\nname: shell-control-syntax-that-works\ndescription: Stress test skill r2-shell-control-syntax-that-works.\n---\n# r2-shell-control-syntax-that-works\n\n```bash\ncat <<EOF | jq .\nfake run\nEOF\ncat <<-'EOF'\n\tfoo bar\n\tEOF\ndiff <(sort a) <(sort b)\ntee >(gzip > x.gz) < in.txt\nf() { rg x; }\nfunction g { fd y; }\nh ()\n{\n  tar xf z\n}\nf; g; h\nx=$(dirname $(readlink -f $(which jq)))\nfiles=($(find . -name '*.md'))\necho \"a \\\" | fake \\\" b\" | yq .\ncurl -H \"A: b\" \\\n  -H 'C: d' \\\n  https://x.test | cat\ncase $1 in\n  start|begin) ffmpeg -i a b ;;\n  (stop) kubectl get ;&\n  *) helm ls ;;\nesac\ngit status # kubectl delete\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cat",
+      "diff",
+      "gzip",
+      "tee",
+      "jq",
+      "yq",
+      "rg",
+      "fd",
+      "tar",
+      "ffmpeg",
+      "kubectl",
+      "helm",
+      "git"
+    ],
+    "binaries_excludes": [
+      "fake",
+      "foo",
+      "bar",
+      "EOF",
+      "helper",
+      "helper2",
+      "f",
+      "g",
+      "h"
+    ]
+  },
+  "why": "Control: heredocs (plain, -, quoted, tab-indented), here-strings, process substitution, functions in three forms, line continuations inside and outside quotes, case with ) patterns and ;;/;& endings, nested $(...), arrays with substitution, and escaped quotes in quotes all pass."
+}

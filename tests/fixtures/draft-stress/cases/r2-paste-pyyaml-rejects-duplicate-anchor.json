@@ -1,0 +1,11 @@
+{
+  "id": "r2-paste-pyyaml-rejects-duplicate-anchor",
+  "mode": "r2-paste",
+  "description": "two nodes anchored with the same name (&x twice)",
+  "files": {
+    "SKILL.md": "---\nname: d\na: &x one\nb: &x two\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "YAML 1.2 (and the yaml package) allows an anchor to be redefined; PyYAML raises \"found duplicate anchor\". The reader accepts it (a declared variant reads fine, manifest returned), the pasted draft passes, and a PyYAML host cannot read the frontmatter at all. No blocker or note.",
+  "note": "harness gap: the host-side failure is not modelled"
+}

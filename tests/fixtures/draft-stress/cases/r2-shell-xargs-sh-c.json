@@ -1,0 +1,19 @@
+{
+  "id": "r2-shell-xargs-sh-c",
+  "mode": "r2-command-inside-string",
+  "description": "r2-shell-xargs-sh-c",
+  "files": {
+    "SKILL.md": "---\nname: shell-xargs-sh-c\ndescription: Stress test skill r2-shell-xargs-sh-c.\n---\n# r2-shell-xargs-sh-c\n\n```bash\nfind . -name '*.md' | xargs -I{} sh -c 'pandoc {} -o {}.pdf'\nls | xargs -n1 -P4 -I % bash -c 'convert % out'\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "find",
+      "sh",
+      "bash",
+      "pandoc",
+      "convert"
+    ]
+  },
+  "why": "xargs -I{} sh -c 'pandoc {}' runs pandoc and convert; only the shell is listed."
+}

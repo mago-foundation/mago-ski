@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-crash-tags-glob-flow-list",
+  "mode": "r2-paste",
+  "description": "tags: [*.md, *.txt] in the frontmatter",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: ok\ntags: [*.md, *.txt]\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Same crash: unresolved alias in a flow list."
+}

@@ -25,3 +25,42 @@ test(`the drafted USF block survives all ${files.length} stress cases`, async ()
   }
   assert.deepEqual(failed, []);
 });
+
+test('the draft takes time linear in its input: 2 MiB of pathological text (a quadratic parser took seconds on 30 KiB)', async () => {
+  const { draftDeclaration } = await import('../src/usf-draft.ts');
+  const reading = { manifest: null, declared: false, error: null, ambiguous: [] };
+  const time = (file: string, text: string) => {
+    const started = performance.now();
+    draftDeclaration({ profile: { web_hosts: [], scripts: [] } as never, files: [{ path: file, exec: false }], texts: new Map([[file, text]]), skillMd: file === 'SKILL.md' ? text : '---\nname: x\n---\n', reading, gaps: [] });
+    return performance.now() - started;
+  };
+  for (const unit of ['1', '\n', '$((', '${', 'case ', '\'', '"', '(', '<<', '\\', '`', '{', 'a=(', '$(', '# ', 'f() ', '<pre><code>', '    $ x\n', '```\n', 'https://a.<b>',
+    '[source,bash]\n----\n', '.. code-block:: bash\n', '  x\n', '@"\n', '<#', '^\n', 'PS> ', '"scripts": {', 'run: |\n']) {
+    for (const file of ['SKILL.md', 'run.sh', 'ref.adoc', 'ref.rst', 'page.html', 'run.ps1', 'run.bat', 'package.json']) {
+      const make = (bytes: number) => {
+        const body = unit.repeat(Math.floor(bytes / unit.length));
+        return file === 'SKILL.md' ? `---\nname: x\ndescription: y\n---\n\`\`\`bash\n${body}\n\`\`\`\n` : body;
+      };
+      const small = time(file, make(512 * 1024));
+      const large = time(file, make(2 * 1024 * 1024));
+      // Four times the input: linear work takes about four times as long, quadratic work sixteen (GC adds noise).
+      assert.ok(large < 10 * small + 500 && large < 10_000, `${JSON.stringify(unit)} in ${file}: ${Math.round(small)} ms for 512 KiB, ${Math.round(large)} ms for 2 MiB`);
+    }
+  }
+});
+
+test('job summary text is inert: no links from names, no bidirectional or invisible characters', async () => {
+  const { markdownCell } = await import('../hosts/github/run.ts');
+  const cell = markdownCell('see www.evil.example, pay@evil.example, https://x.example \u202Eabc\u2066\u200B\u0085');
+  assert.doesNotMatch(cell, /www\.|(?<!\\)@|https?:\/\//iu);
+  assert.doesNotMatch(cell, /[\u202A-\u202E\u2066-\u2069\u200B\u0085]/u);
+});
+
+test('the USF reader refuses what PyYAML refuses or reads differently, and never hides a declaration', async () => {
+  const { readUsf } = await import('../src/usf.ts');
+  const fm = (body: string) => `---\nname: x\ndescription: y\n${body}---\n`;
+  for (const body of ['a: &x 1\nb: &x 2\n', 'c: "\u0086"\n', `d: ${'['.repeat(80)}${']'.repeat(80)}\n`, 'base: &b {requires: {binaries: [git]}}\n<<: *b\n']) assert.ok(readUsf(fm(body)).error, body.slice(0, 30));
+  for (const hidden of ['? permissions\n: {shell: true}\n', 'tags: !!str x\n"permis\\x73ions": {shell: true}\n', `big: "${'x'.repeat(70 * 1024)}"\npermissions: {shell: true}\n`])
+    assert.equal(readUsf(fm(hidden)).declared, true, hidden.slice(0, 30));
+  assert.equal(readUsf(fm('tags: !!str x\ndescription2: "file permissions: read and write"\n')).declared, false);
+});

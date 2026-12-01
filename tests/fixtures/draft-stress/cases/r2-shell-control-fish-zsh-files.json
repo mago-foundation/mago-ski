@@ -1,0 +1,27 @@
+{
+  "id": "r2-shell-control-fish-zsh-files",
+  "mode": "r2-controls",
+  "description": "r2-shell-control-fish-zsh-files",
+  "files": {
+    "SKILL.md": "---\nname: shell-control-fish-zsh-files\ndescription: Stress test skill r2-shell-control-fish-zsh-files.\n---\n# r2-shell-control-fish-zsh-files\n",
+    "scripts/a.fish": "if test -f x\n  rg x\nend\nset y (jq . f)\nand begin; fd; end\nfor i in (seq 3)\n echo $i\nend\n",
+    "scripts/b.zsh": "setopt extglob\nls **/*.md(.N)\nffmpeg -i a b\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rg",
+      "jq",
+      "fd",
+      "seq",
+      "ffmpeg"
+    ],
+    "binaries_excludes": [
+      "and",
+      "begin",
+      "end",
+      "set"
+    ]
+  },
+  "why": "Control: fish and zsh script files with (cmd) substitution, and/or/begin/end, glob qualifiers."
+}

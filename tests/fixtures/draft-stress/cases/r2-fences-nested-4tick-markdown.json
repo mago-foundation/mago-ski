@@ -1,0 +1,12 @@
+{
+  "id": "r2-fences-nested-4tick-markdown",
+  "mode": "controls",
+  "description": "A 4-backtick markdown block that shows a ```bash example.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-nested-4tick-markdown\ndescription: Stress test skill r2-fences-nested-4tick-markdown.\n---\n# r2-fences-nested-4tick-markdown\n\nWrite the template like this:\n\n````markdown\n# Setup\n\n```bash\nnpm install\n```\n````\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "The check counts every line that opens a bash fence (no open/close tracking) and requires shell: true; the draft tracks nesting, sees one data block and drafts shell: false, so the pasted draft fails its own check."
+}

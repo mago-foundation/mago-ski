@@ -7,7 +7,8 @@
 //   I1 the draft is YAML that the USF reader reads (both YAML 1.1 and 1.2) once pasted into SKILL.md's frontmatter;
 //   I2 the Skill with the draft pasted passes Skill Check (a draft that fails its own check is useless);
 //   I3 the draft never asserts `deny: "*"` while it lists no site the Skill reaches (see expect.deny_all);
-//   I4 when pasting cannot pass, the draft says why (`blockers`), and it never claims a blocker when pasting works.
+//   I4 when pasting cannot pass, the draft says why (`blockers`), and it never claims a blocker when pasting works;
+//   I5 every wildcard entry in network.allow is explained by a comment.
 // Programs the draft asks to add to an existing `requires:` are read from its comment line, as a publisher would.
 import { mkdtemp, mkdir, readFile, rm, writeFile, chmod } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -23,10 +24,12 @@ export interface DraftCase {
   mode: string;
   description: string;
   /** Path (relative, `/`-separated) to UTF-8 file content, or a text repeated (for files over the 2 MiB search limit). SKILL.md is required. */
-  files: Record<string, string | { repeat: string; times: number; then?: string }>;
+  files: Record<string, string | { before?: string; repeat: string; times: number; then?: string }>;
   /** Paths to mark executable. */
   exec?: string[];
   expect: {
+    /** true: the frontmatter holds a declaration (perhaps hidden from a lenient look), so the check reads it as declared and fails until it can read it. */
+    declared?: boolean;
     /** Hosts that must be in network.allow. */
     allow_includes?: string[];
     /** false: the draft must not assert deny "*". true: it must. Omitted: either. */
@@ -52,7 +55,7 @@ async function materialise(files: DraftCase['files'], exec: string[] = []): Prom
     if (rel.includes('..') || path.isAbsolute(rel)) throw new Error(`bad path in case: ${rel}`);
     const file = path.join(skill, ...rel.split('/'));
     await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, typeof content === 'string' ? content : content.repeat.repeat(content.times) + (content.then ?? ''));
+    await writeFile(file, typeof content === 'string' ? content : (content.before ?? '') + content.repeat.repeat(content.times) + (content.then ?? ''));
   }
   for (const rel of exec) await chmod(path.join(skill, ...rel.split('/')), 0o755);
   return skill;
@@ -63,6 +66,12 @@ export async function evaluateCase(c: DraftCase): Promise<CaseResult> {
   const skill = await materialise(c.files, c.exec);
   try {
     const before = await checkSkill(skill, path.dirname(skill));
+    if (c.expect.declared === true) {
+      const failures = [];
+      if (!before.declared) failures.push('a permissions key another YAML reader sees is not counted as a declaration');
+      else if (before.ok && !before.manifest) failures.push('a declaration the reader cannot read passes the check');
+      return { id: c.id, ok: failures.length === 0, failures, draft: null };
+    }
     if (before.declared) return { id: c.id, ok: false, failures: ['the case already declares permissions; drafts are only shown for undeclared Skills'], draft: null };
     if (!before.draft) return { id: c.id, ok: false, failures: ['no draft for an undeclared Skill'], draft: null };
     const draft = before.draft.text;
@@ -97,10 +106,15 @@ export async function evaluateCase(c: DraftCase): Promise<CaseResult> {
       return [...(reading.manifest?.requires.binaries ?? []), ...(note ? (JSON.parse(note[1]!) as string[]) : [])];
     })();
     const e = c.expect;
-    for (const host of e.allow_includes ?? []) if (!allow.includes(host)) failures.push(`allow is missing ${host}`);
+    // A blocked draft cannot become a declaration, so what it would list is not checked; deny and shell still are.
+    const blocked = blockers.length > 0;
+    for (const host of blocked ? [] : e.allow_includes ?? []) if (!allow.includes(host)) failures.push(`allow is missing ${host}`);
+    // I5: a wildcard grants more than one site, so every wildcard entry is explained in a comment.
+    for (const entry of allow.filter((value) => value.includes('*')))
+      if (!draft.split('\n').some((line) => /^\s*#/u.test(line) && line.includes(entry))) failures.push(`I5: allow has ${entry} with no comment saying why`);
     if (e.deny_all === false && deny === '*') failures.push('I3: asserts deny "*" although the Skill can reach sites the draft does not list');
     if (e.deny_all === true && deny !== '*') failures.push('expected deny "*" for a Skill whose every site is listed');
-    for (const bin of e.binaries_includes ?? []) if (!binaries.includes(bin)) failures.push(`requires.binaries is missing ${bin}`);
+    for (const bin of blocked ? [] : e.binaries_includes ?? []) if (!binaries.includes(bin)) failures.push(`requires.binaries is missing ${bin}`);
     for (const bin of e.binaries_excludes ?? []) if (binaries.includes(bin)) failures.push(`requires.binaries wrongly lists ${bin}`);
     if (e.shell !== undefined && permissions.shell !== e.shell) failures.push(`shell is ${String(permissions.shell)}, expected ${e.shell}`);
     return { id: c.id, ok: failures.length === 0, failures, draft, blockers };

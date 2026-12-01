@@ -1,0 +1,19 @@
+{
+  "id": "r2-shell-hash-inside-quotes",
+  "mode": "r2-comment-stripped-inside-quotes",
+  "description": "r2-shell-hash-inside-quotes",
+  "files": {
+    "SKILL.md": "---\nname: shell-hash-inside-quotes\ndescription: Stress test skill r2-shell-hash-inside-quotes.\n---\n# r2-shell-hash-inside-quotes\n\n```bash\necho \"run #1\" | tee run.log\ngit log --format='%h #%s' | wc -l\ngh pr create --title \"fix #1\" --body y | cat\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "tee",
+      "wc",
+      "cat",
+      "gh",
+      "git"
+    ]
+  },
+  "why": "Comment removal cuts at any whitespace + # even inside quotes, so the rest of the line (\"run #1\" | tee log) is lost."
+}

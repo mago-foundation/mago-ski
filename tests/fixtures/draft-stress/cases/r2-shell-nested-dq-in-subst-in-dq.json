@@ -1,0 +1,17 @@
+{
+  "id": "r2-shell-nested-dq-in-subst-in-dq",
+  "mode": "r2-nested-quotes-in-substitution",
+  "description": "r2-shell-nested-dq-in-subst-in-dq",
+  "files": {
+    "SKILL.md": "---\nname: shell-nested-dq-in-subst-in-dq\ndescription: Stress test skill r2-shell-nested-dq-in-subst-in-dq.\n---\n# r2-shell-nested-dq-in-subst-in-dq\n\n```bash\nx=\"$(printf \"%s\" \"a b\" | wc -c)\"\nrg q\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "wc",
+      "rg"
+    ]
+  },
+  "why": "Inner double quotes inside \"$(...)\" end the outer string in the quote regex, so the command after the inner string (| wc -c) is lost.",
+  "note": "by-design: builtins-not-listed"
+}

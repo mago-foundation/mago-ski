@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-other-key-empty-perms",
+  "mode": "r2-paste",
+  "description": "key named permission (singular) and Permissions",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\npermission:\nPermissions:\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "key named permission (singular) and Permissions"
+}

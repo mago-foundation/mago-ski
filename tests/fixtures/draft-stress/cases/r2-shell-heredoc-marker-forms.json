@@ -1,0 +1,22 @@
+{
+  "id": "r2-shell-heredoc-marker-forms",
+  "mode": "r2-heredoc-delimiter-forms",
+  "description": "r2-shell-heredoc-marker-forms",
+  "files": {
+    "SKILL.md": "---\nname: shell-heredoc-marker-forms\ndescription: Stress test skill r2-shell-heredoc-marker-forms.\n---\n# r2-shell-heredoc-marker-forms\n\n```bash\ncat <<\\EOF | jq .\nfake run\nEOF\ncat <<'END-OF-FILE' > f\ntext\nEND-OF-FILE\nrg x\ncat <<\"---\" | yq .\nfake run\n---\nrg y\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cat",
+      "rg",
+      "yq",
+      "jq"
+    ],
+    "binaries_excludes": [
+      "fake",
+      "EOF"
+    ]
+  },
+  "why": "<<\\EOF is not recognised (body read as commands); <<'END-OF-FILE' is cut to END so the body never closes and the rest of the script is swallowed; <<\"---\" is not recognised."
+}

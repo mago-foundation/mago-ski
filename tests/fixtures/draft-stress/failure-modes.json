@@ -4,7 +4,8 @@
     "I1 pasted into SKILL.md the draft is a readable USF declaration",
     "I2 with the draft pasted the Skill passes Skill Check",
     "I3 the draft never asserts deny \"*\" while the Skill can reach unlisted sites",
-    "I4 when pasting cannot pass, the draft says why, and never claims so when it can"
+    "I4 when pasting cannot pass, the draft says why, and never claims so when it can",
+    "I5 every wildcard entry in network.allow is explained by a comment"
   ],
   "decisions": [
     {
@@ -26,6 +27,26 @@
       "id": "allow-covers-every-named-site",
       "decision": "network.allow lists every site the files name, including links in prose.",
       "why": "Skill Check fails a declaration that leaves out a site the files name (that is how a one-sentence \"also send results to …\" change is caught). A draft without them would fail its own check."
+    },
+    {
+      "id": "builtins-not-listed",
+      "decision": "Shell builtins (echo, printf, test, read, …) are not listed in requires.binaries.",
+      "why": "Every shell has them; listing them adds noise without saying anything about what the Skill needs."
+    },
+    {
+      "id": "commands-elsewhere-not-listed",
+      "decision": "Commands given to ssh, docker/podman run or exec, kubectl exec and similar are not listed; only the client is.",
+      "why": "They run on another machine or inside an image, not where the Skill runs."
+    },
+    {
+      "id": "runners-are-programs",
+      "decision": "Runners that are external programs (sudo, env, xargs, timeout, nohup, …) are listed, and the program they run too.",
+      "why": "The Skill runs them; consistent with listing sh in curl | sh."
+    },
+    {
+      "id": "merge-keys-refused",
+      "decision": "The USF reader refuses << merge keys in the frontmatter.",
+      "why": "YAML 1.1 readers (PyYAML) merge them and YAML 1.2 readers do not, so the same file declares different things to different hosts."
     }
   ],
   "rounds": [
@@ -35,6 +56,13 @@
       "cases": 142,
       "failing_before_fix": 114,
       "new_modes": 43
+    },
+    {
+      "round": 2,
+      "agents": 4,
+      "cases": 158,
+      "failing_before_fix": 66,
+      "new_modes": 47
     }
   ],
   "modes": [
@@ -644,6 +672,674 @@
         "r1-yaml-single-label-hosts",
         "r1-yaml-wildcard-host-in-markdown",
         "r1-yaml-yaml11-surprising-hosts"
+      ]
+    },
+    {
+      "id": "r2-hosts-wildcard-literal-silent-grant",
+      "round": 2,
+      "title": "A literal star in a URL becomes an unexplained any-site or whole-TLD allow entry",
+      "description": "profile.web_hosts keeps `*`, `*.com`, `*.co.uk` (also written %2A) as host strings; normalizeHostEntry accepts them as wildcard entries, so the draft writes allow: [\"*\"] or [\"*.com\"] straight from text such as `curl https://*/status`. The '\"*\": ... site is not fixed' comment is only written for hosts that fell back (dynamic), so the broadest grants carry no note, and the draft header says it lists what the files contain. I2 passes; the review signal is lost. Suggested: treat a bare `*` or a `*.<single label>` host as a fallback with the comment (or refuse to turn a file mention into a TLD wildcard).",
+      "status": "fixed",
+      "resolution": "Fixed: every wildcard allow entry gets a comment saying why (invariant I5).",
+      "cases": [
+        "r2-hosts-w-star-host",
+        "r2-hosts-w-star-tld",
+        "r2-hosts-w-star-percent"
+      ]
+    },
+    {
+      "id": "r2-hosts-template-host-truncated",
+      "round": 2,
+      "title": "Template hosts cut at < { [ are drafted as a real single-label site",
+      "description": "The origin scan stops at `<`, `{`, `[` (and quotes/parens), so https://api.<env>.example.com/ gives host `api`, https://example.{tld}/ gives `example`, https://s3.{{ region }}.amazonaws.com gives `s3`. The draft lists these as sites, with no '\"*\"' fallback or comment, although $HOST-style placeholders do get the fallback. Reviewer sees allow: [\"api\"] as if the Skill reached a host named api. Related, lower confidence: https://<tenant>.example.com, https://%s.example.com and https://%(host)s/ leave no profile host at all, so the draft says allow: [] for files that clearly name a site.",
+      "status": "fixed",
+      "resolution": "Fixed: an address whose site is a template (<env>, {tld}, {{ region }}, [x], %s, ${HOST}) adds \"*\" with a comment; the truncated host is still listed so the check passes.",
+      "cases": [
+        "r2-hosts-t-angle-template",
+        "r2-hosts-t-brace-template",
+        "r2-hosts-t-bracket-template",
+        "r2-hosts-t-lost-template"
+      ]
+    },
+    {
+      "id": "r2-hosts-254-char-root-dot",
+      "round": 2,
+      "title": "A 253-character host written with the root dot is widened to \"*\"",
+      "description": "normalizeHostEntry checks MAX_HOST_CHARS before stripping the trailing dot, so `https://<253 chars>./` throws in the draft (and would in the reader if an author wrote the dotted entry) and the draft falls back to allow \"*\" with the comment 'the files build web addresses whose site is not fixed', although the literal host fits once the dot is dropped. Same wording problem for other literal-but-unwritable hosts (a..b, a;b.com, .com): the comment calls them built from variables.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader: the 253-character limit is checked without the root dot. The comment for hosts that cannot be an allow entry no longer says they are built from variables.",
+      "cases": [
+        "r2-hosts-h-254-trailing-dot"
+      ]
+    },
+    {
+      "id": "r2-hosts-blocker-wrong-reason-origin-limits",
+      "round": 2,
+      "title": "Origin-limit blocker says 'more than 128 different sites' for one site on many ports, 70 sites on two schemes, or one over-long host",
+      "description": "collectOrigins counts origins (scheme, host, port) and drops origins over 268 characters, both set complete=false; usf-check turns that into 'too many web addresses to check them all (more than 128 different sites, or more than 100,000 addresses)'. The blocker is correct (pasting cannot pass) but names the wrong cause: 130 ports of a.com, 70 hosts in http and https, or a single 304-character host are not 128 sites, so the publisher is told to remove sites that do not exist.",
+      "status": "fixed",
+      "resolution": "Fixed: the incomplete-scan reason names every limit (128 origins counting scheme, site and port; 100,000 addresses; an address too long to be a site).",
+      "cases": [
+        "r2-hosts-p-ports-limit",
+        "r2-hosts-p-scheme-pairs",
+        "r2-hosts-p-long-host-origin"
+      ]
+    },
+    {
+      "id": "r2-hosts-controls",
+      "round": 2,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r2-hosts-c-ipv4-odd-forms",
+        "r2-hosts-c-ipv6-forms",
+        "r2-hosts-c-idn-case-dots",
+        "r2-hosts-c-percent-invalid",
+        "r2-hosts-c-unwritable-literal-hosts",
+        "r2-hosts-c-backslash-forms",
+        "r2-hosts-c-nonhttp-and-embedded",
+        "r2-hosts-c-yaml11-words",
+        "r2-hosts-c-comment-text",
+        "r2-hosts-c-ports-userinfo",
+        "r2-hosts-c-wildcard-lookalikes",
+        "r2-hosts-c-many-hosts-128"
+      ]
+    },
+    {
+      "id": "r2-shell-quoted-arg-metachar-split",
+      "round": 2,
+      "title": "Operators inside a one-word quoted argument split it into fake programs",
+      "description": "grep -E 'foo|bar', sed 's/a/b/;p', node -e 'console.log(1)', jq 'map(.x)', a URL with &z: a quoted word without spaces keeps its text and is split on | ; & ( ); the pieces (bar, p, 1, c, z) become programs.",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections).",
+      "cases": [
+        "r2-shell-quoted-alt-and-semicolon",
+        "r2-shell-quoted-parens-and-amp"
+      ]
+    },
+    {
+      "id": "r2-shell-arithmetic-as-commands",
+      "round": 2,
+      "title": "((..)), for ((;;)), $(( (a+b) )) and [[ =~ (a|b) ]] produce fake programs",
+      "description": "Arithmetic commands and regex/extglob alternations are split on ( ) | and the variable or alternative names (i, count++, n+1, foo, bar) are listed.",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections). (( )) is arithmetic also after if, while, until and !.",
+      "cases": [
+        "r2-shell-arith-and-regex-test"
+      ]
+    },
+    {
+      "id": "r2-shell-brace-expansion-as-command",
+      "round": 2,
+      "title": "{1..3} and {a..c} are listed as programs",
+      "description": "The brace delimiters split the word and `1..3` satisfies the program-name pattern.",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections).",
+      "cases": [
+        "r2-shell-brace-expansion-range"
+      ]
+    },
+    {
+      "id": "r2-shell-command-lost-in-parameter-expansion",
+      "round": 2,
+      "title": "${V:-$(git rev-parse HEAD)} loses git",
+      "description": "The ${...} replacement runs before the substitution inside it is read.",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections). Commands inside ${V:-$(...)} are read.",
+      "cases": [
+        "r2-shell-param-default-command"
+      ]
+    },
+    {
+      "id": "r2-shell-command-inside-string",
+      "round": 2,
+      "title": "Commands in bash -c / sh -c / xargs sh -c / su -c / trap / eval / watch strings are dropped",
+      "description": "Multi-word quoted strings are blanked, so programs they run locally (jq, pandoc, rm, kubectl, systemctl) are never listed; only the shell is.",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections). -c strings of sh/bash/su, eval, trap and watch strings are read as code.",
+      "cases": [
+        "r2-shell-bash-c-string",
+        "r2-shell-xargs-sh-c",
+        "r2-shell-trap-eval-watch-string"
+      ]
+    },
+    {
+      "id": "r2-shell-find-exec-command",
+      "round": 2,
+      "title": "find -exec/-execdir/-ok commands are not read",
+      "description": "The program after -exec runs locally for each file but is an argument of find.",
+      "status": "fixed",
+      "resolution": "Fixed: the command after find -exec, -execdir, -ok and -okdir is read.",
+      "cases": [
+        "r2-shell-find-exec"
+      ]
+    },
+    {
+      "id": "r2-shell-wrapper-programs-not-unwrapped",
+      "round": 2,
+      "title": "parallel, watch, flock, setsid, xvfb-run, strace, taskset, runuser hide the program they run",
+      "description": "Only the fixed RUNNERS list is unwrapped; other wrappers are listed but the wrapped program is lost (also nohup after setsid).",
+      "status": "fixed",
+      "resolution": "Fixed: runners (sudo, env, xargs, timeout, nohup, nice, parallel, watch, flock, setsid, xvfb-run, strace, taskset, runuser, chroot, time) are listed and the program they run is read, with each runner's value options.",
+      "cases": [
+        "r2-shell-wrapper-prefix-programs"
+      ]
+    },
+    {
+      "id": "r2-shell-runner-option-values-and-escaped-names",
+      "round": 2,
+      "title": "xargs -a FILE, time -f FMT and \\time/\\ls",
+      "description": "xargs -a takes a value (file listed, program lost); time -f FORMAT hides the program; a leading backslash (alias bypass) makes the name invalid so the program is dropped.",
+      "status": "fixed",
+      "resolution": "Fixed: runner value options (xargs -a FILE, time -f FMT) are skipped; \\time and \\ls name the programs.",
+      "cases": [
+        "r2-shell-xargs-arg-file-and-backslash-command"
+      ]
+    },
+    {
+      "id": "r2-shell-escaped-operators-split",
+      "round": 2,
+      "title": "\\| \\; \\& inside arguments split the line",
+      "description": "Backslash-escaped operators are literal but the line is split on them and the next word is listed (grep a\\|b, echo a\\;b).",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections).",
+      "cases": [
+        "r2-shell-escaped-operators"
+      ]
+    },
+    {
+      "id": "r2-shell-comment-stripped-inside-quotes",
+      "round": 2,
+      "title": "Whitespace + # inside quotes cuts the rest of the line",
+      "description": "echo \"run #1\" | tee log loses tee: comment removal ignores quotes.",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections). # starts a comment only at the start of a word.",
+      "cases": [
+        "r2-shell-hash-inside-quotes"
+      ]
+    },
+    {
+      "id": "r2-shell-multiline-quoted-string",
+      "round": 2,
+      "title": "Text lines of a quoted string spanning lines are read as commands",
+      "description": "Commit messages, PR bodies and the `: '...'` comment idiom span lines; each line is parsed on its own (Fix, Add, Run, This, curl, sh listed).",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections).",
+      "cases": [
+        "r2-shell-multiline-commit-and-pr-body",
+        "r2-shell-colon-quote-comment"
+      ]
+    },
+    {
+      "id": "r2-shell-heredoc-delimiter-forms",
+      "round": 2,
+      "title": "Heredoc markers <<\\EOF, <<'END-OF-FILE', <<\"---\" and two heredocs on one line",
+      "description": "Marker regex is [A-Za-z_][A-Za-z0-9_]* and only the first marker per line is tracked: bodies are read as commands, or the rest of the script is swallowed when the real terminator never matches.",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections). Heredoc delimiters are read as words (<<\\EOF, <<\"---\", <<'END-OF-FILE'); several heredocs on a line are queued.",
+      "cases": [
+        "r2-shell-heredoc-marker-forms",
+        "r2-shell-two-heredocs-one-line"
+      ]
+    },
+    {
+      "id": "r2-shell-heredoc-marker-in-quote-or-arith",
+      "round": 2,
+      "title": "<< inside quotes or arithmetic starts a heredoc that swallows the script",
+      "description": "echo \"<<EOF\", grep '<<EOF', $((1<<n)) match the heredoc regex; every later program is lost.",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections). << inside quotes or arithmetic is not a heredoc.",
+      "cases": [
+        "r2-shell-heredoc-marker-in-quotes",
+        "r2-shell-heredoc-marker-in-arith"
+      ]
+    },
+    {
+      "id": "r2-shell-builtin-wrappers-drop-programs",
+      "round": 2,
+      "title": "coproc bc and alias bodies lose their programs",
+      "description": "coproc is in NOT_PROGRAMS instead of RUNNERS; alias bodies in quotes are blanked though calling the alias runs ls/less/git.",
+      "status": "fixed",
+      "resolution": "Fixed: coproc is a prefix; alias bodies are read as code and the alias name is not a program.",
+      "cases": [
+        "r2-shell-coproc-and-alias-body"
+      ]
+    },
+    {
+      "id": "r2-shell-nested-quotes-in-substitution",
+      "round": 2,
+      "title": "\"$(printf \"%s\" \"a b\" | wc -c)\" loses what follows the inner string",
+      "description": "The double-quote regex pairs the inner quotes with the outer ones, so the text between is treated as quoted and the command after it is lost.",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections). printf itself is a builtin and is not listed (by design: builtins-not-listed).",
+      "cases": [
+        "r2-shell-nested-dq-in-subst-in-dq"
+      ]
+    },
+    {
+      "id": "r2-shell-case-oneline-patterns",
+      "round": 2,
+      "title": "One-line case patterns after ;; are listed",
+      "description": "`case $1 in a) ls;; b) rg x;; esac`: only a leading pattern is stripped; b and stop are listed.",
+      "status": "fixed",
+      "resolution": "Fixed: src/usf-draft-shell.ts replaces the regex parser with a one-pass shell reader (quotes, escapes, comments, heredocs, $(...), ${...}, arithmetic, case, redirections). case patterns after in, ;; and ;& are skipped.",
+      "cases": [
+        "r2-shell-case-oneline-patterns"
+      ]
+    },
+    {
+      "id": "r2-shell-powershell-names",
+      "round": 2,
+      "title": "Mixed-case cmdlets and PowerShell aliases are listed as programs",
+      "description": "ForEach-Object, ConvertTo-Json, ConvertFrom-Json fail the cmdlet regex (one capital per word); iex, iwr, gci, sls, ft are aliases.",
+      "status": "fixed",
+      "resolution": "Fixed: PowerShell code is read by its own reader; any Verb-Noun word is a cmdlet; common aliases (iex, iwr, gci, sls, ft, …) are not programs.",
+      "cases": [
+        "r2-shell-ps-cmdlets-and-aliases"
+      ]
+    },
+    {
+      "id": "r2-shell-powershell-launchers",
+      "round": 2,
+      "title": "Start-Process node, Invoke-Expression \"gh ...\", & 'C:\\...\\git.exe' lose the program",
+      "description": "The cmdlet is skipped and its argument (or quoted Windows path) is not read as a command.",
+      "status": "fixed",
+      "resolution": "Fixed: & 'path', Start-Process and Invoke-Expression name or run programs; $x = cmd assignments are read.",
+      "cases": [
+        "r2-shell-ps-launchers"
+      ]
+    },
+    {
+      "id": "r2-shell-cmd-builtins-and-start",
+      "round": 2,
+      "title": "start, move, mklink, chcp listed; programs after start /b and cmd /c lost",
+      "description": "cmd builtins missing from NOT_PROGRAMS, and start/cmd /c are not runners.",
+      "status": "fixed",
+      "resolution": "Fixed: cmd code is read by its own reader; builtins (start, move, mklink, chcp, …) are not programs; start /b and cmd /c are unwrapped.",
+      "cases": [
+        "r2-shell-cmd-start-move-builtins"
+      ]
+    },
+    {
+      "id": "r2-shell-windows-paths-as-programs",
+      "round": 2,
+      "title": "C:\\tools\\x.exe, \"C:\\Program Files\\...\\7z.exe\", C:/tools/y.exe are not listed",
+      "description": "Only Unix bin directories count as program paths; Windows drive paths are dropped.",
+      "status": "fixed",
+      "resolution": "Fixed: Windows paths (C:\\tools\\x.exe, \"C:\\Program Files\\..\\7z.exe\", C:/tools/y.exe) name their program.",
+      "cases": [
+        "r2-shell-cmd-absolute-windows-paths"
+      ]
+    },
+    {
+      "id": "r2-shell-windows-continuations-herestrings",
+      "round": 2,
+      "title": "PowerShell backtick / cmd ^ continuations, @\"..\"@ here-strings and <# #> comments",
+      "description": "Continuation lines become commands (myimage, build); here-string bodies and block comments are read as commands (fake, other, curl).",
+      "status": "fixed",
+      "resolution": "Fixed: PowerShell backtick and cmd ^ continuations, @\" \"@ here-strings and <# #> comments. node after `docker run img` runs in the container and is not listed (by design: commands-elsewhere-not-listed).",
+      "cases": [
+        "r2-shell-win-continuations-herestrings"
+      ]
+    },
+    {
+      "id": "r2-shell-windows-script-files-unread",
+      "round": 2,
+      "title": "Programs in .ps1, .bat, .cmd files are not listed",
+      "description": "SHELL_EXTENSIONS lacks these extensions, so files are not parsed (no shebang either).",
+      "status": "fixed",
+      "resolution": "Fixed: .ps1/.psm1 and .bat/.cmd files are read with the PowerShell and cmd readers.",
+      "cases": [
+        "r2-shell-win-script-files"
+      ]
+    },
+    {
+      "id": "r2-shell-shebang-env-assignments",
+      "round": 2,
+      "title": "#!/usr/bin/env FOO=1 python3 and env -S VAR=x node lose the interpreter",
+      "description": "The shebang regex takes the assignment as the interpreter name and rejects it.",
+      "status": "fixed",
+      "resolution": "Fixed: #!/usr/bin/env -S and VAR=value before the interpreter are skipped.",
+      "cases": [
+        "r2-shell-shebang-env-assignments"
+      ]
+    },
+    {
+      "id": "r2-shell-runner-programs-not-listed",
+      "round": 2,
+      "title": "sudo, xargs, timeout, nohup, env, nice are never listed (decision needed)",
+      "description": "They are external programs the Skill runs, as sh in `curl | sh` is (decision piped-interpreter-is-a-program), yet runner prefixes are dropped while watch/flock are listed: inconsistent. Either list them or document that prefixes are exempt.",
+      "status": "fixed",
+      "resolution": "Decided and fixed: runners that are external programs are listed, consistent with sh in curl | sh.",
+      "cases": [
+        "r2-shell-runner-programs-unlisted"
+      ]
+    },
+    {
+      "id": "r2-shell-quadratic-regex-input",
+      "round": 2,
+      "title": "Quadratic regexes: 40 KB of blank lines or 30 KB of digits takes 7-16 s",
+      "description": "definedNames /^\\s*(...)/gm (blank lines), [0-9]*[<>]& / redirection regexes (digit runs), \\$\\(\\([^)]*\\)\\) / \\$\\{[^}]*\\} / =\\([^)$`]*\\) (openers without closer), /\\bcase\\b.*\\bin\\b/ (repeated `case`). A Skill file of tens of KB hangs Skill Check for seconds; the harness cannot assert time (each case passes its expectation but takes >1 s; run with timeit).",
+      "status": "fixed",
+      "resolution": "Fixed: the shell reader is one pass with bounded nesting and input; definitions are found with line-anchored [ \\t]* patterns. tests/draft-stress.test.ts asserts 2 MiB pathological inputs draft in under a second.",
+      "cases": [
+        "r2-shell-perf-blank-lines-script",
+        "r2-shell-perf-digit-run",
+        "r2-shell-perf-arith-open",
+        "r2-shell-perf-case-words"
+      ]
+    },
+    {
+      "id": "r2-shell-controls",
+      "round": 2,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r2-shell-control-syntax-that-works",
+        "r2-shell-control-fish-zsh-files",
+        "r2-shell-control-remote-and-container"
+      ]
+    },
+    {
+      "id": "r2-paste-only-comments-false-alarm",
+      "round": 2,
+      "title": "Comment-only frontmatter gets a false blocker (I4)",
+      "description": "Frontmatter holding only # comments (or comments and blank lines) is called 'not a block of keys' because parseDocument gives no map; pasting block keys after comments works.",
+      "status": "fixed",
+      "resolution": "Fixed: a frontmatter that is empty or only comments is not a blocker.",
+      "cases": [
+        "r2-paste-only-comments",
+        "r2-paste-only-comments-frontmatter-block",
+        "r2-paste-only-comments-and-blank"
+      ]
+    },
+    {
+      "id": "r2-paste-skillmd-crosses-search-limit",
+      "round": 2,
+      "title": "Pasting pushes SKILL.md itself past the 2 MiB search limit, no blocker (I4 miss)",
+      "description": "A SKILL.md within about 600 bytes of 2 MiB becomes unsearchable once the draft is pasted; Skill Check then fails with 'cannot be checked against ... SKILL.md' but the final paste test only calls readUsf.",
+      "status": "fixed",
+      "resolution": "Fixed: a blocker says when SKILL.md would exceed the 2 MiB search limit with the draft pasted.",
+      "cases": [
+        "r2-paste-skillmd-near-2mib-no-frontmatter",
+        "r2-paste-skillmd-near-2mib-with-frontmatter"
+      ]
+    },
+    {
+      "id": "r2-paste-draft-throws-on-aliases",
+      "round": 2,
+      "title": "checkSkill crashes on unresolved or excessive YAML aliases",
+      "description": "existingRequires() calls parseDocument(text).toJS() unguarded: a plain scalar starting with * (description: *.pdf files, tags: [*.md]), an alias before its anchor, or an alias bomb throws ReferenceError and aborts the check for every undeclared Skill with such a frontmatter (readUsf handles the same text).",
+      "status": "fixed",
+      "resolution": "Fixed: the existing frontmatter is read with errors caught and aliases capped; it can no longer crash checkSkill.",
+      "cases": [
+        "r2-paste-crash-star-glob-description",
+        "r2-paste-crash-tags-glob-flow-list",
+        "r2-paste-crash-alias-before-anchor",
+        "r2-paste-crash-alias-bomb",
+        "r2-paste-crash-too-many-aliases-in-requires"
+      ]
+    },
+    {
+      "id": "r2-paste-reader-declared-regex-false-positive",
+      "round": 2,
+      "title": "Prose 'permissions:' in a refused frontmatter counts as a declaration and fails the check",
+      "description": "When the strict reader refuses the frontmatter, declared = /permissions[\"']?[ \\t]*:/ on the raw text. A description such as 'Check file permissions: read and write' (invalid YAML) or a quoted mention plus any refused construct makes the Skill 'declared', so the check fails with 'cannot be read reliably' although nothing is declared; no draft or blocker.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader: a refused frontmatter counts as declared only for a permissions key line (or a key only a lenient reading reveals), not for prose such as \"file permissions: read\".",
+      "cases": [
+        "r2-paste-declared-false-positive-colon-in-description",
+        "r2-paste-declared-false-positive-tag-and-prose"
+      ]
+    },
+    {
+      "id": "r2-paste-reader-declaration-hidden-by-refusal",
+      "round": 2,
+      "title": "A real permissions key is reported undeclared (security)",
+      "description": "declared is false, so the check passes with a note, while PyYAML reads the declaration, when the frontmatter is refused and the key evades the fallback regex: an explicit '? permissions' key, an escaped quoted key (\"permis\\x73ions\"), or any frontmatter over 64 KiB (frontmatter() throws before the regex runs). The quoted-key change makes escaped keys reachable.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): `? permissions`, escaped quoted keys and frontmatter over 64 KiB count as declared, so the check fails instead of passing as undeclared while PyYAML reads a declaration.",
+      "cases": [
+        "r2-paste-hidden-declaration-over-64k",
+        "r2-paste-hidden-declaration-explicit-key",
+        "r2-paste-hidden-declaration-escaped-key-with-tag",
+        "r2-paste-hidden-declaration-quoted-key-with-c1-and-tab"
+      ]
+    },
+    {
+      "id": "r2-paste-reader-duplicate-anchor",
+      "round": 2,
+      "title": "Duplicate anchor names accepted; PyYAML refuses the file (security)",
+      "description": "&x defined twice is valid for the yaml package, 'found duplicate anchor' for PyYAML. The reader returns a manifest, the check passes, a PyYAML host cannot read the frontmatter (declaration unseen).",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): an anchor defined twice is refused, as PyYAML refuses it.",
+      "cases": [
+        "r2-paste-pyyaml-rejects-duplicate-anchor"
+      ]
+    },
+    {
+      "id": "r2-paste-reader-pyyaml-unprintable",
+      "round": 2,
+      "title": "C1 controls and U+FFFE/U+FFFF accepted; PyYAML refuses (security)",
+      "description": "The control-character rule covers U+0000-1F, U+7F, U+0085, U+2028/9 only; PyYAML also refuses U+0080-0084, U+0086-009F, U+FFFE, U+FFFF as unprintable, so the file is unreadable to it while the reader accepts it.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): C1 controls and U+FFFE/U+FFFF are refused, as PyYAML refuses them.",
+      "cases": [
+        "r2-paste-pyyaml-rejects-c1-control",
+        "r2-paste-pyyaml-rejects-noncharacter-fffe"
+      ]
+    },
+    {
+      "id": "r2-paste-reader-deep-nesting",
+      "round": 2,
+      "title": "Deep flow nesting accepted; PyYAML hits RecursionError (security)",
+      "description": "600 nested flow lists read fine (limit is far deeper), PyYAML fails above roughly 500; same host-cannot-read class as the duplicate anchor.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): nesting deeper than 64 levels is refused (PyYAML stops near 500).",
+      "cases": [
+        "r2-paste-pyyaml-rejects-deep-flow-nesting"
+      ]
+    },
+    {
+      "id": "r2-paste-merge-key-requires-replaced",
+      "round": 2,
+      "title": "requires supplied by a << merge is invisible to the draft and replaced",
+      "description": "existingRequires reads YAML 1.2 where << is a plain key, so a merged requires (YAML 1.1/PyYAML) looks absent; the draft's explicit requires: overrides it and existing binaries (git) are dropped silently.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader: << merge keys are refused, since YAML 1.1 merges and 1.2 does not; the draft also reads an existing requires in both readings.",
+      "cases": [
+        "r2-paste-requires-via-merge-silently-replaced"
+      ]
+    },
+    {
+      "id": "r2-paste-leading-blank-line-frontmatter",
+      "round": 2,
+      "title": "Frontmatter after a leading blank line is replaced, not extended",
+      "description": "SKILL.md starting with a blank line or space before --- has no frontmatter to frontmatter(); pasteDraft prepends a second frontmatter holding only permissions and pushes name/description into the body. No blocker or hint.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft starts with a comment that the --- block is not frontmatter because of the blank lines (pasting works, so it is not a blocker).",
+      "cases": [
+        "r2-paste-leading-blank-line-before-frontmatter"
+      ]
+    },
+    {
+      "id": "r2-paste-controls",
+      "round": 2,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r2-paste-anchor-alias",
+        "r2-paste-block-scalar-keep-then-comment-draft",
+        "r2-paste-closing-trailing-text",
+        "r2-paste-closing-with-tab",
+        "r2-paste-comment-end",
+        "r2-paste-comment-end-no-newline",
+        "r2-paste-cp1252",
+        "r2-paste-crlf-bom-closing-eof",
+        "r2-paste-crlf-bom-nofinal",
+        "r2-paste-dashes-in-block-scalar",
+        "r2-paste-doc-end-dots",
+        "r2-paste-frontmatter-64k-minus-draft",
+        "r2-paste-keep-block-last",
+        "r2-paste-lone-cr",
+        "r2-paste-long-line",
+        "r2-paste-metadata-permissions",
+        "r2-paste-metadata-requires-and-permissions-nested",
+        "r2-paste-null-frontmatter",
+        "r2-paste-opening-trailing-space-crlf-mixed",
+        "r2-paste-other-key-empty-perms",
+        "r2-paste-requires-binaries-alias",
+        "r2-paste-requires-binaries-block-list-comment",
+        "r2-paste-requires-binaries-quoted-key",
+        "r2-paste-requires-binaries-yes-ambiguous",
+        "r2-paste-requires-empty-string",
+        "r2-paste-requires-flow",
+        "r2-paste-requires-flow-empty",
+        "r2-paste-requires-flow-merge-advice",
+        "r2-paste-requires-key-quoted-and-draft-duplicate",
+        "r2-paste-requires-null-merge-advice",
+        "r2-paste-requires-only-unknown",
+        "r2-paste-requires-tilde",
+        "r2-paste-requires-unknown-key",
+        "r2-paste-root-anchor-map",
+        "r2-paste-strip-block-last"
+      ]
+    },
+    {
+      "id": "r2-fences-code-not-in-a-fence",
+      "round": 2,
+      "title": "Runnable code outside a recognised shell/code fence leaves shell: false",
+      "description": "Commands in indented code blocks, HTML <pre><code class=language-bash>, ```text blocks of $-prompted commands, json MCP server configs (command: npx), sql COPY PROGRAM / \\!, yaml workflows with run: steps, and .adoc/.rst files are not seen as code: shell is false and requires.binaries is empty although an agent runs them. (yaml-workflow and sql cases are judgement calls on DATA_FENCES; the rest are plain misses.)",
+      "status": "fixed",
+      "resolution": "Fixed: indented code blocks, HTML <pre><code class=\"language-x\">, transcripts with prompts in data fences, workflow run: steps, package.json scripts, MCP command entries, SQL PROGRAM, AsciiDoc [source] and reStructuredText code-block all count as code.",
+      "cases": [
+        "r2-fences-indented-code-block",
+        "r2-fences-html-pre-code",
+        "r2-fences-text-block-with-commands",
+        "r2-fences-json-mcp-server-command",
+        "r2-fences-sql-copy-program",
+        "r2-fences-yaml-workflow-run-steps",
+        "r2-fences-adoc-and-txt-commands"
+      ]
+    },
+    {
+      "id": "r2-fences-script-extension-gaps",
+      "round": 2,
+      "title": "Runnable files whose extension is not in SCRIPT_EXTENSIONS give shell: false",
+      "description": ".ipynb notebooks (shell and Python cells), .tsx/.jsx, and .dart/.zig/.nim/.hs/.clj/.nix/.gradle/.command files are not scripts to the profile, so the check and the draft see no code.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft has its own list of code file types (.ipynb, .tsx, .jsx, .dart, .zig, .nim, .hs, .clj, .nix, .gradle, .command, …); the profile's list is a fixed spec.",
+      "cases": [
+        "r2-fences-ipynb-notebook",
+        "r2-fences-tsx-jsx-scripts",
+        "r2-fences-other-language-scripts"
+      ]
+    },
+    {
+      "id": "r2-fences-session-fence-alias-reads-output-as-commands",
+      "round": 2,
+      "title": "Session-style fences with a suffix are read as plain shell, so output lines become requires.binaries",
+      "description": "SESSION_FENCES holds one-word names only. shell-session, sh-session, bash-session and 'bash session' reduce to shell/sh/bash and every output line (total, PASS, CONTAINER, README.md) is listed as a required program; powershell blocks with a transcript list Mode, d----- and so on.",
+      "status": "fixed",
+      "resolution": "Fixed: any fence name containing session, console or transcript, or any block with prompt lines, is read as a transcript (only prompted lines are commands), for PowerShell too.",
+      "cases": [
+        "r2-fences-shell-session-output-lines",
+        "r2-fences-sh-session-output-lines",
+        "r2-fences-bash-session-with-space",
+        "r2-fences-ps-session-prompt-and-output"
+      ]
+    },
+    {
+      "id": "r2-fences-shell-fence-alias-missing",
+      "round": 2,
+      "title": "Shell language aliases outside SHELL_FENCES are code but their commands are never listed",
+      "description": "dosbatch, winbatch, doscon, posh, ps1con, bashrc, zshrc fences are not data, so shell is true, but no program is extracted: requires.binaries misses winget, choco, brew.",
+      "status": "fixed",
+      "resolution": "Fixed: dosbatch, posh, ps1con, pscon, bashrc, zshrc and other aliases map to their dialect.",
+      "cases": [
+        "r2-fences-pygments-linguist-shell-aliases"
+      ]
+    },
+    {
+      "id": "r2-fences-container-end-closes-fence",
+      "round": 2,
+      "title": "A fence ended by its container (blockquote or list item dedent) or left unclosed swallows the real code blocks after it",
+      "description": "CommonMark closes a fence when its blockquote or list item ends. The draft keeps it open, so later bash blocks are read as data and requires.binaries misses curl, cargo, rm, python3. shell stays true only because the profile over-counts. (The unclosed-fence case follows CommonMark's literal reading; decide whether agents do.)",
+      "status": "fixed",
+      "resolution": "Fixed: a fence ends with its blockquote or list item; fences swallowed by an open data fence are read too.",
+      "cases": [
+        "r2-fences-blockquote-fence-ended-by-dedent",
+        "r2-fences-list-fence-ended-by-dedent",
+        "r2-fences-unclosed-data-fence-swallows-code"
+      ]
+    },
+    {
+      "id": "r2-fences-draft-quadratic-time",
+      "round": 2,
+      "title": "draftDeclaration is quadratic on pathological shell lines (seconds on 24 KB, hours at 2 MiB)",
+      "description": "Regexes in programsOnLine/definedNames/commandLines rescan to the end of the line from every start. Measured through checkSkill on one undeclared Skill: 24 KB of digits in scripts/run.sh 6.2 s; 24,000 blank lines 4.3 s; 12,000 `${` 4.1 s; 12,000 `\\\"` 2.3 s; 8,000 `a=(` 2.3 s; 8,000 `$((` 2.2 s (harness runs include node start-up ~0.1 s). In a ```bash fence of a 50 KiB SKILL.md: digits 18.9 s, blank lines 8.7 s, `${` 3.7 s. 50 KiB of the same bytes in a ```text fence or unfenced: < 110 ms, so the cost is the draft's shell parsing, not the profile. The 2 MiB limit allows ~1600x more: hours (not run). Also quadratic via words.slice(1) for `sudo -a -a ...` (0.3 s at 50 KiB, grows as n^2). Reproduce: node tools/perf.mjs 50. The harness has no timer, so these cases pass.",
+      "status": "fixed",
+      "resolution": "Fixed: see r2-shell-quadratic-regex-input; the fence scan is linear.",
+      "cases": [
+        "r2-fences-perf-digits-line",
+        "r2-fences-perf-blank-lines",
+        "r2-fences-perf-dollar-brace",
+        "r2-fences-perf-array-assign",
+        "r2-fences-perf-dollar-paren-paren",
+        "r2-fences-perf-escaped-quotes"
+      ]
+    },
+    {
+      "id": "r2-fences-summary-text-not-inert",
+      "round": 2,
+      "title": "markdownCell leaves autolink and bidi text live in the job summary",
+      "description": "Directory and file names, hosts and reader messages go through markdownCell, which does not escape `.`, `@`, `:` or strip bidi/invisible characters. Rendered with marked (GFM) the summary contains clickable links from www.evil.example and pay@evil.example (blockers, 'Websites in its files', #### headings), and U+202E/U+2066/U+200B/U+0085 reach the text raw. No fence break-out was found: the yaml fence holds only JSON-quoted hosts valid per normalizeHostEntry, [A-Za-z0-9._+-] program names and a sanitised comment, so it cannot close; newlines become spaces so a #### pass line cannot be forged; no line starts with ::. Reproduce: node tools/summary.mjs, node tools/bidi.mjs.",
+      "status": "fixed",
+      "resolution": "Fixed: summary text removes bidirectional and invisible characters and escapes . @ : so names never become links.",
+      "cases": [
+        "r2-fences-summary-autolink-path",
+        "r2-fences-summary-bidi-path"
+      ]
+    },
+    {
+      "id": "r2-fences-summary-over-1mib",
+      "round": 2,
+      "title": "The job summary has no byte cap, so many Skills with many hosts exceed GitHub's 1 MiB limit",
+      "description": "Each undeclared Skill with 120 long hosts adds ~25 KB (the drafted allow list is not truncated, unlike the 20-host 'Websites' line). MAX_SUMMARY_ROWS caps Skills at 200, not bytes: 42 such Skills pass 1 MiB (200 Skills: 5.0 MB, 4.9 s). GitHub drops an oversize step summary, losing the verdicts. Reproduce: node tools/size.mjs 200.",
+      "status": "fixed",
+      "resolution": "Fixed: the Skill Check job summary is cut at 900 KiB at a line boundary, closing an open fence, with a note.",
+      "cases": [
+        "r2-fences-summary-size-many-hosts"
+      ]
+    },
+    {
+      "id": "r2-fences-controls",
+      "round": 2,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r2-fences-ctl-tilde-bash",
+        "r2-fences-ctl-4tick-bash",
+        "r2-fences-ctl-quote-and-list",
+        "r2-fences-ctl-info-strings",
+        "r2-fences-ctl-py-only",
+        "r2-fences-ctl-mdx-and-markdown-files",
+        "r2-fences-ctl-pure-data-fences",
+        "r2-fences-ctl-shell-session-prompts",
+        "r2-fences-nested-4tick-markdown",
+        "r2-fences-text-block-with-bash-line",
+        "r2-fences-tilde-wraps-backtick-bash",
+        "r2-fences-inline-triple-backtick-line",
+        "r2-fences-inline-triple-backtick-line-prose-only",
+        "r2-fences-text-bash-split-language"
       ]
     }
   ]

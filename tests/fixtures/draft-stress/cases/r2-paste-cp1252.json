@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-cp1252",
+  "mode": "r2-paste",
+  "description": "Windows-1252 byte in description (invalid UTF-8)",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: café\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Windows-1252 byte in description (invalid UTF-8)"
+}

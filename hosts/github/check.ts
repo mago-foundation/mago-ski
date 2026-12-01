@@ -8,6 +8,9 @@ import { isMainModule } from '../../src/main-module.ts';
 import { findSkillDirs } from '../../src/policy.ts';
 import { checkSkill, describeAdditions, type SkillCheck } from '../../src/usf-check.ts';
 import { annotationLine, escapeAnnotation, markdownCell, MAX_ANNOTATIONS, MAX_SUMMARY_ROWS, withinReal } from './run.ts';
+
+/** Bytes of job summary written at most (GitHub's limit is 1 MiB). */
+const MAX_SUMMARY_BYTES = 900 * 1024;
 import { brandFooter } from './brand.ts';
 
 export interface SkillCheckRunOptions {
@@ -111,7 +114,14 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     lines.push('');
   }
   if (ordered.length > MAX_SUMMARY_ROWS) lines.push(`_${ordered.length - MAX_SUMMARY_ROWS} more Skills not listed (failures are listed first)._`, '');
-  return { checks, additions, exitCode: failures.length > 0 ? 1 : 0, summary: lines.join('\n') };
+  // GitHub drops a job summary over 1 MiB; stay well under it, cutting at a line.
+  let summary = lines.join('\n');
+  if (Buffer.byteLength(summary) > MAX_SUMMARY_BYTES) {
+    summary = Buffer.from(summary).subarray(0, MAX_SUMMARY_BYTES).toString('utf8').replace(/\n[^\n]*$/u, '').replace(/\uFFFD+$/u, '');
+    if ((summary.match(/^```/gmu) ?? []).length % 2 === 1) summary += '\n```';
+    summary += '\n\n_The summary was cut at its size limit; run `mago-ski check` locally for the rest._';
+  }
+  return { checks, additions, exitCode: failures.length > 0 ? 1 : 0, summary };
 }
 
 async function main(): Promise<void> {

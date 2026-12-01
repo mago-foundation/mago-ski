@@ -41,8 +41,12 @@ export interface GitHubCheckResult {
 /** Names and paths come from the pull request; keep them inert inside a Markdown table cell. */
 export function markdownCell(value: string): string {
   return value
-    .replace(/[\u0000-\u001f\u007f\u2028\u2029]+/gu, ' ')
-    .replace(/[\\`*_[\]<>|#!~(){}]/gu, (char) => `\\${char}`)
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/gu, ' ')
+    // Bidirectional and invisible characters could make text read differently than it is.
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/gu, '')
+    // @ and : are escaped too, and www. written www\., so names such as www.evil.example or pay@evil.example never become links.
+    .replace(/[\\`*_[\]<>|#!~(){}@:]/gu, (char) => `\\${char}`)
+    .replace(/www\./giu, (www) => `${www.slice(0, 3)}\\.`)
     .slice(0, 500);
 }
 

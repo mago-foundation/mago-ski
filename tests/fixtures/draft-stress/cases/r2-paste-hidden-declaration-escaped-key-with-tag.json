@@ -1,0 +1,13 @@
+{
+  "id": "r2-paste-hidden-declaration-escaped-key-with-tag",
+  "mode": "r2-paste",
+  "description": "key \"permis\\x73ions\" (YAML escape) in a frontmatter refused for another reason (a !!str tag)",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: !!str x\n\"permis\\x73ions\":\n  shell: false\n  network: {allow: [a.com]}\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Quoted keys are now accepted but their escapes are not decoded by the fallback regex: any refusal (tag, tab, control char, size) plus an escaped permissions key gives declared=false.",
+  "note": "security: a permissions key another reader sees must count as declared"
+}

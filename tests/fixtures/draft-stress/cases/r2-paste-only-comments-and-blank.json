@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-only-comments-and-blank",
+  "mode": "r2-paste",
+  "description": "Frontmatter holds comments and blank lines only, CRLF",
+  "files": {
+    "SKILL.md": "---\r\n# note\r\n\r\n---\r\n\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Same false alarm with CRLF."
+}

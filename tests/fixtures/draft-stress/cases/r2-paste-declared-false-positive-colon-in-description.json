@@ -1,0 +1,11 @@
+{
+  "id": "r2-paste-declared-false-positive-colon-in-description",
+  "mode": "r2-paste",
+  "description": "description: Check file permissions: read and write (plain scalar with \": \", invalid YAML, no declaration anywhere)",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: Check file permissions: read and write\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "The unreadable-frontmatter fallback regex /permissions[\"']?[ \\t]*:/ matches prose in the description, so the Skill counts as \"declared\": the check FAILS (\"USF declaration cannot be read reliably\") although it declares nothing, and no draft or blocker is shown.",
+  "note": "harness reports: the case already declares permissions"
+}

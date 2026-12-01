@@ -1,0 +1,17 @@
+{
+  "id": "r2-shell-cmd-absolute-windows-paths",
+  "mode": "r2-windows-paths-as-programs",
+  "description": "r2-cmd-absolute-windows-paths",
+  "files": {
+    "SKILL.md": "---\nname: cmd-absolute-windows-paths\ndescription: Stress test skill r2-cmd-absolute-windows-paths.\n---\n# r2-cmd-absolute-windows-paths\n\n```bat\n@echo off\nC:\\tools\\x.exe a\n\"C:\\Program Files\\7-Zip\\7z.exe\" x a.7z\nC:/tools/y.exe b\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "x",
+      "7z",
+      "y"
+    ]
+  },
+  "why": "C:\\tools\\x.exe, \"C:\\Program Files\\7-Zip\\7z.exe\" and C:/tools/y.exe name installed programs by a Windows path; only Unix bin directories are recognised."
+}

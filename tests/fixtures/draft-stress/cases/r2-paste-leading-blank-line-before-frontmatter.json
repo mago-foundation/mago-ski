@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-leading-blank-line-before-frontmatter",
+  "mode": "r2-paste",
+  "description": "SKILL.md starts with a blank line before ---; hosts that trim it still read name and description",
+  "files": {
+    "SKILL.md": "\n---\nname: d\ndescription: x\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "The draft treats it as having no frontmatter and prepends a second one holding only permissions; the old name/description block becomes body text. No blocker or note."
+}

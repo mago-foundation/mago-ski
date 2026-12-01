@@ -1,0 +1,12 @@
+{
+  "id": "r2-hosts-w-star-tld",
+  "mode": "wildcard-literal",
+  "description": "Literal `https://*.com/` and `https://*.co.uk/` become allow \"*.com\" and \"*.co.uk\": every site under the TLD.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nSites like https://*.com/ and https://*.co.uk/path are fine.\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "The profile host \"*.com\" is a literal text; the reader reads the same string as \"all subdomains of com\"."
+}

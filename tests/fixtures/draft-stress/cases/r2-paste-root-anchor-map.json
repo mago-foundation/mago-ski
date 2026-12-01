@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-root-anchor-map",
+  "mode": "r2-paste",
+  "description": "Root map carries an anchor line: &root then keys",
+  "files": {
+    "SKILL.md": "---\n&root\nname: d\ndescription: x\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Control: pasting after an anchored root map works."
+}

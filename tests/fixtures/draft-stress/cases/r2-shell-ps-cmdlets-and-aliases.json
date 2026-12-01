@@ -1,0 +1,26 @@
+{
+  "id": "r2-shell-ps-cmdlets-and-aliases",
+  "mode": "r2-powershell-names",
+  "description": "r2-ps-cmdlets-and-aliases",
+  "files": {
+    "SKILL.md": "---\nname: ps-cmdlets-and-aliases\ndescription: Stress test skill r2-ps-cmdlets-and-aliases.\n---\n# r2-ps-cmdlets-and-aliases\n\n```powershell\nGet-Content f.json | ConvertFrom-Json | ConvertTo-Json | Out-File o.json\nGet-ChildItem | ForEach-Object { $_.Name }\niex \"Write-Host hi\"\niwr https://x.test -OutFile f\ngci | sls foo\nGet-Process | ft\ngit status\npip install x\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "pip"
+    ],
+    "binaries_excludes": [
+      "ConvertFrom-Json",
+      "ConvertTo-Json",
+      "ForEach-Object",
+      "iex",
+      "iwr",
+      "gci",
+      "sls",
+      "ft"
+    ]
+  },
+  "why": "The cmdlet pattern needs one capital per word part, so ForEach-Object and ConvertTo-Json are listed; the aliases iex, iwr, gci, sls, ft are not cmdlets by pattern."
+}

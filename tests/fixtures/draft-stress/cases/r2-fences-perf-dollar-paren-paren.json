@@ -1,0 +1,17 @@
+{
+  "id": "r2-fences-perf-dollar-paren-paren",
+  "mode": "r2-draft-quadratic-time",
+  "description": "Shell script with a pathological line (dollar-paren-paren); Skill Check takes seconds on a 24 KB file (harness has no timer: harness_gap).",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-perf-dollar-paren-paren\ndescription: Stress test skill r2-fences-perf-dollar-paren-paren.\n---\n# r2-fences-perf-dollar-paren-paren\n\nRun scripts/run.sh.\n",
+    "scripts/run.sh": {
+      "repeat": "$((",
+      "times": 8000,
+      "then": "\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "`$((` repeated: /\\$\\(\\([^)]*\\)\\)/ rescans from each start. The case passes the harness invariants; the failure is time (see modes.json and tools/perf.mjs)."
+}

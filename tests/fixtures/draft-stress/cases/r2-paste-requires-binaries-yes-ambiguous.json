@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-requires-binaries-yes-ambiguous",
+  "mode": "r2-paste",
+  "description": "existing requires.binaries lists the program yes unquoted (YAML 1.1 reads a boolean)",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nrequires:\n  binaries: [yes, curl]\n---\n# D\n```bash\nyes | rm -i x\ncurl https://example.com/x\n```\n"
+  },
+  "expect": {},
+  "why": "Pasting fails (fields read differently in 1.1/1.2); a blocker must say so. It does through the final paste check; control."
+}

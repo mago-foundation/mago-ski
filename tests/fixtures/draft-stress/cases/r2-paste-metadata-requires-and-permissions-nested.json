@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-metadata-requires-and-permissions-nested",
+  "mode": "r2-paste",
+  "description": "metadata holds requires and permissions blocks (not top-level)",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nmetadata:\n  requires:\n    binaries: [curl]\n  permissions:\n    shell: false\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Control: nested keys are not USF; the draft adds top-level blocks."
+}

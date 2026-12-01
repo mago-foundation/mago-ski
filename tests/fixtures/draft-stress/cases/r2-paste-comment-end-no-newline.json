@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-comment-end-no-newline",
+  "mode": "r2-paste",
+  "description": "Comment last line, closing --- last no newline",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x # c\n---"
+  },
+  "expect": {},
+  "why": "Comment last line, closing --- last no newline"
+}

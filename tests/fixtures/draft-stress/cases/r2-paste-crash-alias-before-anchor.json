@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-crash-alias-before-anchor",
+  "mode": "r2-paste",
+  "description": "alias used before its anchor is defined",
+  "files": {
+    "SKILL.md": "---\nname: d\na: *x\nb: &x 1\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Same crash (YAML requires the anchor first)."
+}

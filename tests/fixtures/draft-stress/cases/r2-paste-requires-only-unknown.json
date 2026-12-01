@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-requires-only-unknown",
+  "mode": "r2-paste",
+  "description": "requires with unknown key only",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nrequires:\n  env: [HOME]\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "requires with unknown key only"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-opening-trailing-space-crlf-mixed",
+  "mode": "r2-paste",
+  "description": "mixed LF opening and CRLF body",
+  "files": {
+    "SKILL.md": "---\nname: d\r\ndescription: x\r\n---\n\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "mixed LF opening and CRLF body"
+}

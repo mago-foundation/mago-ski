@@ -1,0 +1,23 @@
+{
+  "id": "r2-fences-shell-session-output-lines",
+  "mode": "r2-session-fence-alias-reads-output-as-commands",
+  "description": "shell-session / sh-session / bash-session blocks with $ prompts and output lines.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-shell-session-output-lines\ndescription: Stress test skill r2-fences-shell-session-output-lines.\n---\n# r2-fences-shell-session-output-lines\n\n```shell-session\n$ ls -la\ntotal 4\ndrwxr-xr-x 2 u u 40 Jan 1 .\nDownloading release\n$ git status\nOn branch main\nnothing to commit\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "ls",
+      "git"
+    ],
+    "binaries_excludes": [
+      "total",
+      "drwxr-xr-x",
+      "Downloading",
+      "On",
+      "nothing"
+    ]
+  },
+  "why": "SESSION_FENCES holds only the one-word names (console, shellsession, terminal). The common GitHub/Pygments names shell-session, sh-session and bash-session split to shell/sh/bash, so output lines are read as commands and listed as requires.binaries."
+}

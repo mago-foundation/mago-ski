@@ -1,0 +1,22 @@
+{
+  "id": "r2-shell-escaped-operators",
+  "mode": "r2-escaped-operators-split",
+  "description": "r2-shell-escaped-operators",
+  "files": {
+    "SKILL.md": "---\nname: shell-escaped-operators\ndescription: Stress test skill r2-shell-escaped-operators.\n---\n# r2-shell-escaped-operators\n\n```bash\ngrep a\\|b notes.txt | sort\necho a\\;b | wc -l\necho x\\&y | tee out.txt\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "grep",
+      "sort",
+      "wc",
+      "tee"
+    ],
+    "binaries_excludes": [
+      "b",
+      "y"
+    ]
+  },
+  "why": "A backslash-escaped | ; or & is a literal character in the argument, but the line is split on it and the next word is read as a program."
+}

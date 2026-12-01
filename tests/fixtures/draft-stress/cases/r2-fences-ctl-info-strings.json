@@ -1,0 +1,16 @@
+{
+  "id": "r2-fences-ctl-info-strings",
+  "mode": "controls",
+  "description": "Info strings: bash title=\"x\", {.python}, py, js, BASH, SH, sh-session.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-ctl-info-strings\ndescription: Stress test skill r2-fences-ctl-info-strings.\n---\n# r2-fences-ctl-info-strings\n\n```bash title=\"x\"\nnode a.js\n```\n\n```{.python}\nprint(1)\n```\n\n```BASH\nawk 1\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node",
+      "awk"
+    ]
+  },
+  "why": "Control."
+}

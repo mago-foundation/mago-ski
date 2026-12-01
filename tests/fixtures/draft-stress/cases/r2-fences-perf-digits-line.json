@@ -1,0 +1,17 @@
+{
+  "id": "r2-fences-perf-digits-line",
+  "mode": "r2-draft-quadratic-time",
+  "description": "Shell script with a pathological line (digits-line); Skill Check takes seconds on a 24 KB file (harness has no timer: harness_gap).",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-perf-digits-line\ndescription: Stress test skill r2-fences-perf-digits-line.\n---\n# r2-fences-perf-digits-line\n\nRun scripts/run.sh.\n",
+    "scripts/run.sh": {
+      "repeat": "1",
+      "times": 24000,
+      "then": "\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "One 24 KB line of digits: redirection regexes `[0-9]*[<>]&` start at every digit and rescan to the end (quadratic). The case passes the harness invariants; the failure is time (see modes.json and tools/perf.mjs)."
+}

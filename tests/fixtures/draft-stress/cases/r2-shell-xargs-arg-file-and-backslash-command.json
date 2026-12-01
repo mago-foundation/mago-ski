@@ -1,0 +1,23 @@
+{
+  "id": "r2-shell-xargs-arg-file-and-backslash-command",
+  "mode": "r2-runner-option-values-and-escaped-names",
+  "description": "r2-shell-xargs-arg-file-and-backslash-command",
+  "files": {
+    "SKILL.md": "---\nname: shell-xargs-arg-file-and-backslash-command\ndescription: Stress test skill r2-shell-xargs-arg-file-and-backslash-command.\n---\n# r2-shell-xargs-arg-file-and-backslash-command\n\n```bash\nxargs -a list.txt rg x\nxargs -0 -a f jq .\n\\time -v tar cf a.tar dir\n\\ls -la\ntime -f '%e' ffmpeg -i a b\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rg",
+      "jq",
+      "tar",
+      "ls",
+      "ffmpeg"
+    ],
+    "binaries_excludes": [
+      "list.txt",
+      "f"
+    ]
+  },
+  "why": "xargs -a FILE takes a value, so the file is listed and the program lost; \\time and \\ls (alias bypass) start with a backslash and are dropped; time -f FORMAT hides the program."
+}

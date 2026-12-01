@@ -1,0 +1,30 @@
+{
+  "id": "r2-shell-wrapper-prefix-programs",
+  "mode": "r2-wrapper-programs-not-unwrapped",
+  "description": "r2-shell-wrapper-prefix-programs",
+  "files": {
+    "SKILL.md": "---\nname: shell-wrapper-prefix-programs\ndescription: Stress test skill r2-shell-wrapper-prefix-programs.\n---\n# r2-shell-wrapper-prefix-programs\n\n```bash\nparallel gzip ::: *.txt\nwatch -n 5 kubectl get pods\nflock /tmp/l make build\nsetsid nohup node srv.js &\nxvfb-run -a pytest\nstrace -f -o log curl https://x.test\ntaskset -c 0 ffmpeg -i a b\nrunuser -u svc -- jq .\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "parallel",
+      "watch",
+      "flock",
+      "setsid",
+      "xvfb-run",
+      "strace",
+      "taskset",
+      "gzip",
+      "kubectl",
+      "make",
+      "node",
+      "pytest",
+      "curl",
+      "ffmpeg",
+      "runuser",
+      "jq"
+    ]
+  },
+  "why": "Wrappers other than the RUNNERS list (parallel, watch, flock, setsid, xvfb-run, strace, taskset, runuser) hide the program they run; it is read as an argument."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r2-shell-param-default-command",
+  "mode": "r2-command-lost-in-parameter-expansion",
+  "description": "r2-shell-param-default-command",
+  "files": {
+    "SKILL.md": "---\nname: shell-param-default-command\ndescription: Stress test skill r2-shell-param-default-command.\n---\n# r2-shell-param-default-command\n\n```bash\nV=${V:-$(git rev-parse HEAD)}\necho \"${A:-$(date +%s)}\"\nrg x\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "date",
+      "rg"
+    ]
+  },
+  "why": "${V:-$(git rev-parse HEAD)} is replaced by $V before the substitution inside it is read, so the program in the default value is lost."
+}

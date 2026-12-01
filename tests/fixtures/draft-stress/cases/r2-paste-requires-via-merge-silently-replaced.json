@@ -1,0 +1,15 @@
+{
+  "id": "r2-paste-requires-via-merge-silently-replaced",
+  "mode": "r2-paste",
+  "description": "requires comes from a << merge (YAML 1.1); it lists git, which no file runs",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nbase: &base\n  requires:\n    binaries: [git, curl]\n<<: *base\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "git",
+      "jq"
+    ]
+  },
+  "why": "existingRequires reads YAML 1.2 only, where << is a plain key, so it sees no requires and the draft adds an explicit requires: that replaces the merged one in PyYAML hosts: git is dropped without any comment or blocker."
+}

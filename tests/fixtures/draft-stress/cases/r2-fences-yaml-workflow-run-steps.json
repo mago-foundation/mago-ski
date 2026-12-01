@@ -1,0 +1,15 @@
+{
+  "id": "r2-fences-yaml-workflow-run-steps",
+  "mode": "r2-code-not-in-a-fence",
+  "description": "A yaml block that is a GitHub workflow with run: steps and a host.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-yaml-workflow-run-steps\ndescription: Stress test skill r2-fences-yaml-workflow-run-steps.\n---\n# r2-fences-yaml-workflow-run-steps\n\nCreate .github/workflows/x.yml:\n\n```yaml\njobs:\n  b:\n    steps:\n      - run: |\n          curl -fsS https://hooks.example.com/ping\n          ./deploy.sh\n```\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "hooks.example.com"
+    ],
+    "shell": true
+  },
+  "why": "yaml with run: steps is DATA_FENCES. Judgement case: the agent writes the file, then often runs the same steps to test it (shell true expected)."
+}

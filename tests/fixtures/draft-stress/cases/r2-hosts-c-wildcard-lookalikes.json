@@ -1,0 +1,15 @@
+{
+  "id": "r2-hosts-c-wildcard-lookalikes",
+  "mode": "pasted-draft-ok",
+  "description": "Look-alike wildcards: *.*.com, a.*.com, https://*./, *.example.com.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://*.*.com/ https://a.*.com/ https://*./ https://*.example.com/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Unwritable forms fall back to \"*\" with a comment; the writable one is listed."
+}

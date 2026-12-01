@@ -12,6 +12,8 @@ const MAX_ALIASES = 50;
 /** Real frontmatter has tens of keys; the YAML parser's cost grows faster than linearly with thousands. */
 const MAX_KEYS = 2_000;
 const MAX_HOST_CHARS = 253;
+/** Deeper nesting than this is refused: PyYAML stops near 500 levels, and nothing in a frontmatter needs more. */
+const MAX_DEPTH = 64;
 
 export interface UsfManifest {
   files: { read: string[]; write: string[]; deny_write: string[] };
@@ -74,9 +76,13 @@ function requireSimpleYaml(text: string): void {
   let keys = 0;
   let anchors = 0;
   let previousSolid = 'start';
+  let previousSource = '';
+  let flowDepth = 0;
+  const anchorNames = new Set<string>();
   const history: string[] = [];
   // Controls and the characters YAML 1.1 (PyYAML) reads as line breaks but YAML 1.2 does not. Tabs are checked below.
-  if (/[\u0000-\u0008\u000b-\u001f\u007f\u0085\u2028\u2029]/u.test(text)) throw new UsfError('the frontmatter holds a control character or a Unicode line break (U+0085, U+2028, U+2029)');
+  // C1 controls and the noncharacters U+FFFE and U+FFFF too: PyYAML refuses them as unprintable.
+  if (/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\ufffe\uffff]/u.test(text)) throw new UsfError('the frontmatter holds a control character, a Unicode line break (U+0085, U+2028, U+2029) or U+FFFE/U+FFFF');
   for (const source of new Lexer().lex(text)) {
     const type = CST.tokenType(source) ?? '';
     // A | or > block's text arrives as one token after its header; tabs are fine there and refused everywhere else.
@@ -89,6 +95,8 @@ function requireSimpleYaml(text: string): void {
     if (type === 'directive-line' || type === 'doc-start' || type === 'doc-end') throw new UsfError('the frontmatter holds a YAML directive or a document marker (%, --- or ...); remove it');
     if (type === 'tag') throw new UsfError(`the frontmatter uses the YAML tag ${source.slice(0, 40)}; tags are not accepted, because YAML readers resolve them differently`);
     if (type === 'explicit-key-ind') throw new UsfError('the frontmatter uses a "?" key; write keys as plain text');
+    if (type === 'flow-seq-start' || type === 'flow-map-start') { flowDepth += 1; if (flowDepth > MAX_DEPTH) throw new UsfError(`the frontmatter nests lists or maps more than ${MAX_DEPTH} levels deep`); }
+    if (type === 'flow-seq-end' || type === 'flow-map-end') flowDepth = Math.max(0, flowDepth - 1);
     if (type === 'map-value-ind') {
       // A key is plain or quoted text; "name": x is ordinary YAML that every reader takes the same way.
       if (!['', 'double-quoted-scalar', 'single-quoted-scalar', 'flow-seq-end', 'flow-map-end'].includes(previousSolid)) throw new UsfError('the frontmatter has a ":" without a key');
@@ -96,11 +104,44 @@ function requireSimpleYaml(text: string): void {
       keys += 1;
       if (keys > MAX_KEYS) throw new UsfError(`the frontmatter has more than ${MAX_KEYS} keys`);
     }
+    if (type === 'anchor') {
+      // PyYAML refuses an anchor defined twice; other readers keep one or the other.
+      if (anchorNames.has(source)) throw new UsfError(`the frontmatter defines the anchor ${source.slice(0, 40)} twice`);
+      anchorNames.add(source);
+    }
     if (type === 'anchor' || type === 'alias') {
       anchors += 1;
       if (anchors > MAX_ALIASES) throw new UsfError(`the frontmatter has more than ${MAX_ALIASES} anchors and aliases`);
     }
-    if (type !== 'space') previousSolid = type;
+    if (type !== 'space') { previousSolid = type; previousSource = source; }
+  }
+}
+
+/** Whether a value nests deeper than `limit` (iterative, so a deep value cannot overflow the stack here). */
+function depthOver(value: unknown, limit: number): boolean {
+  const stack: Array<[unknown, number]> = [[value, 0]];
+  while (stack.length > 0) {
+    const [item, depth] = stack.pop()!;
+    if (typeof item !== 'object' || item === null) continue;
+    if (depth >= limit) return true;
+    for (const child of Object.values(item)) stack.push([child, depth + 1]);
+  }
+  return false;
+}
+
+/**
+ * Whether a frontmatter the reader refuses may still hold a `permissions` key for another reader: a key line in any
+ * form (plain, quoted, `? permissions`), or one that only a lenient YAML reading reveals (escapes such as "permis\x73ions").
+ * Prose such as "file permissions: read" in a value is not a key line.
+ */
+function mayDeclare(text: string): boolean {
+  if (/^[ \t]*(?:\?[ \t]*)?(?:[!&][^\s]*[ \t]+)*["']?permissions["']?[ \t]*(?::|$)/mu.test(text)) return true;
+  if (!/^[ \t]*(?:\?[ \t]*)?["'][^\n]*\\/mu.test(text) || text.length > 1024 * 1024) return false;
+  try {
+    const value = parseDocument(text, { uniqueKeys: false, strict: false }).toJS({ maxAliasCount: MAX_ALIASES }) as unknown;
+    return isMap(value) && Object.keys(value).some((key) => key === 'permissions');
+  } catch {
+    return true; // cannot tell: count it as declared, so it cannot pass as "no declaration"
   }
 }
 
@@ -111,7 +152,9 @@ function readYaml(text: string, version: '1.1' | '1.2'): unknown {
   if (error) throw new UsfError(`the frontmatter is not valid YAML ${version}: ${error.message.split('\n')[0]}`);
   try {
     // Alias expansion is capped, so a few lines cannot expand into a huge value.
-    return doc.toJS({ maxAliasCount: MAX_ALIASES });
+    const value: unknown = doc.toJS({ maxAliasCount: MAX_ALIASES });
+    if (depthOver(value, MAX_DEPTH)) throw new UsfError(`the frontmatter nests lists or maps more than ${MAX_DEPTH} levels deep`);
+    return value;
   } catch (error) {
     throw new UsfError(`the frontmatter could not be read as YAML ${version}: ${(error as Error).message}`);
   }
@@ -140,7 +183,7 @@ export function normalizeHostEntry(entry: string): string {
   // ASCII only before case folding: toLowerCase() turns some non-ASCII letters (the Kelvin sign) into ASCII ones.
   const host = /^[\x21-\x7e]+$/u.test(trimmed) ? trimmed.toLowerCase() : '';
   if (host === '*') return host;
-  if (host.length > MAX_HOST_CHARS || !(hostPattern.test(host) || ipv6Pattern.test(host)))
+  if (host.replace(/\.$/u, '').length > MAX_HOST_CHARS || !(hostPattern.test(host) || ipv6Pattern.test(host)))
     throw new UsfError(`permissions.network.allow entry "${entry.slice(0, 80)}" is not a host name (write api.example.com, not a URL)`);
   if (ipv6Pattern.test(host)) {
     // The same normal form the profile's URL parser gives (it rewrites, for example, IPv4-mapped addresses).
@@ -207,13 +250,23 @@ const FIELDS: ReadonlyArray<[string, (m: UsfManifest) => unknown]> = [
  * Reads the USF declaration from SKILL.md. Never throws on Skill content: a Skill without frontmatter, with
  * frontmatter that is not YAML, or without a `permissions` block simply has no declaration, and `error` says why.
  */
+/** The text after an opening --- up to the closing one (or the end), unbounded: only for telling whether a refused frontmatter may declare. */
+function rawFrontmatter(skillMd: string): string {
+  const text = skillMd.startsWith('\ufeff') ? skillMd.slice(1) : skillMd;
+  const open = /^---[ \t]*\r?\n/u.exec(text);
+  if (!open) return '';
+  const rest = text.slice(open[0].length);
+  const close = /^---[ \t]*(?:\r?\n|$)/mu.exec(rest);
+  return close ? rest.slice(0, close.index) : rest;
+}
+
 export function readUsf(skillMd: string): UsfReading {
   const none = (error: string | null, declared = false): UsfReading => ({ manifest: null, declared, error, ambiguous: [] });
   let text: string | null;
   try {
     text = frontmatter(skillMd);
   } catch (error) {
-    if (error instanceof UsfError) return none(error.message);
+    if (error instanceof UsfError) return none(error.message, mayDeclare(rawFrontmatter(skillMd)));
     throw error;
   }
   if (text === null) return none(null);
@@ -227,10 +280,15 @@ export function readUsf(skillMd: string): UsfReading {
   } catch (error) {
     if (!(error instanceof UsfError)) throw error;
     // Unreadable: count it as declared whenever a permissions key may be there, so it cannot pass as "no declaration".
-    return none(error.message, /permissions["']?[ \t]*:/u.test(text));
+    return none(error.message, mayDeclare(text));
   }
   if (modern === null || modern === undefined) return none(null);
   if (!isMap(modern) || !isMap(legacy)) return none('the frontmatter is not a block of keys');
+  // A << merge key where it can change the declaration: YAML 1.1 (PyYAML) merges it, YAML 1.2 keeps a key named <<.
+  const merges = (value: unknown) => isMap(value) && Object.hasOwn(value, '<<');
+  if (merges(modern) || merges(modern.permissions) || merges(modern.requires) || (isMap(modern.permissions) && Object.values(modern.permissions).some(merges)))
+    return none('the frontmatter uses a << merge key at the top level or in permissions or requires; YAML 1.1 and 1.2 readers read it differently, so write the keys out',
+      Object.hasOwn(modern, 'permissions') || Object.hasOwn(legacy, 'permissions'));
   if (!Object.hasOwn(modern, 'permissions') && !Object.hasOwn(legacy, 'permissions')) return none(null);
 
   const a = attempt(() => declaration(modern));

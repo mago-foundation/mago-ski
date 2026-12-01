@@ -1,0 +1,14 @@
+{
+  "id": "r2-paste-skillmd-near-2mib-no-frontmatter",
+  "mode": "r2-paste",
+  "description": "SKILL.md of 2 MiB minus 60 bytes with no frontmatter; the pasted block pushes it over the 2 MiB search limit",
+  "files": {
+    "SKILL.md": {
+      "repeat": "x\n",
+      "times": 1048546,
+      "then": ""
+    }
+  },
+  "expect": {},
+  "why": "Pasting makes SKILL.md itself unsearchable (\"cannot be checked against ... SKILL.md\"), so the pasted declaration fails; the draft shows no blocker."
+}

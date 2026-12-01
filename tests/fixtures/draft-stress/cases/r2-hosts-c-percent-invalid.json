@@ -1,0 +1,12 @@
+{
+  "id": "r2-hosts-c-percent-invalid",
+  "mode": "pasted-draft-ok",
+  "description": "Hosts the URL parser refuses (bad percent escape, port out of range, v-future IP) produce no profile host.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://a%b.com/ https://a.com:99999/ http://[v1.x]/ https://1.2.3.256/ https://a.com%2fb.com/\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "Nothing to list; the draft must still paste and pass."
+}

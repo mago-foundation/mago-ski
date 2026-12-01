@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-requires-flow",
+  "mode": "r2-paste",
+  "description": "requires written as flow map with binaries",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nrequires: {binaries: [curl]}\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "requires written as flow map with binaries"
+}

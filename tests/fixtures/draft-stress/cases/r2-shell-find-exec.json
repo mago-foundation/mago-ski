@@ -1,0 +1,19 @@
+{
+  "id": "r2-shell-find-exec",
+  "mode": "r2-command-inside-string",
+  "description": "r2-shell-find-exec",
+  "files": {
+    "SKILL.md": "---\nname: shell-find-exec\ndescription: Stress test skill r2-shell-find-exec.\n---\n# r2-shell-find-exec\n\n```bash\nfind . -name '*.log' -exec gzip {} \\;\nfind . -type f -exec sha256sum {} +\nfind . -name x -execdir tar xf {} \\;\nfind . -name y -ok rm {} \\;\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "find",
+      "gzip",
+      "sha256sum",
+      "tar",
+      "rm"
+    ]
+  },
+  "why": "find -exec/-execdir/-ok run their command locally for each file; it is an argument of find, so it is never read as a command."
+}

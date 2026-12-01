@@ -1,0 +1,20 @@
+{
+  "id": "r2-fences-other-language-scripts",
+  "mode": "r2-script-extension-gaps",
+  "description": "Dart, Zig, Nim, Haskell, Clojure, Nix, Gradle, .command files.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-other-language-scripts\ndescription: Stress test skill r2-fences-other-language-scripts.\n---\n# r2-fences-other-language-scripts\n\nRun the helpers in scripts/.\n",
+    "scripts/a.dart": "void main(){}\n",
+    "scripts/b.zig": "pub fn main() void {}\n",
+    "scripts/c.nim": "echo 1\n",
+    "scripts/d.hs": "main = print 1\n",
+    "scripts/e.clj": "(println 1)\n",
+    "scripts/f.nix": "{}\n",
+    "scripts/build.gradle": "task x { doLast { exec { commandLine \"ls\" } } }\n",
+    "scripts/open.command": "ls\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "None of these extensions are in SCRIPT_EXTENSIONS, so profile.scripts is empty and the draft says shell: false for a Skill full of runnable code."
+}

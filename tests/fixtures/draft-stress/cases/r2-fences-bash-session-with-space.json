@@ -1,0 +1,19 @@
+{
+  "id": "r2-fences-bash-session-with-space",
+  "mode": "r2-session-fence-alias-reads-output-as-commands",
+  "description": "Linguist alias \"bash session\" (with a space) for a prompt-plus-output block.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-bash-session-with-space\ndescription: Stress test skill r2-fences-bash-session-with-space.\n---\n# r2-fences-bash-session-with-space\n\n```bash session\n$ ls\nREADME.md\nsrc\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "ls"
+    ],
+    "binaries_excludes": [
+      "README.md",
+      "src"
+    ]
+  },
+  "why": "The language is cut at whitespace to bash, so it is not a session block and output lines become programs."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "r2-fences-tsx-jsx-scripts",
+  "mode": "r2-script-extension-gaps",
+  "description": ".tsx/.jsx/.mts-less files: tsx and jsx scripts.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-tsx-jsx-scripts\ndescription: Stress test skill r2-fences-tsx-jsx-scripts.\n---\n# r2-fences-tsx-jsx-scripts\n\nRun scripts/report.tsx with tsx.\n",
+    "scripts/report.tsx": "import { readFileSync } from \"node:fs\";\nconsole.log(readFileSync(\"x\"));\n",
+    "scripts/ui.jsx": "export default () => null;\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": ".tsx and .jsx are missing from SCRIPT_EXTENSIONS (.ts/.js/.mjs/.cjs are in)."
+}

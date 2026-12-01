@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-requires-binaries-alias",
+  "mode": "r2-paste",
+  "description": "requires binaries via alias",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nbins: &b [curl]\nrequires:\n  binaries: *b\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "requires binaries via alias"
+}

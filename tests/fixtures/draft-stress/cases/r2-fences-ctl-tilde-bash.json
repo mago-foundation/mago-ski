@@ -1,0 +1,15 @@
+{
+  "id": "r2-fences-ctl-tilde-bash",
+  "mode": "controls",
+  "description": "Tilde bash fence.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-ctl-tilde-bash\ndescription: Stress test skill r2-fences-ctl-tilde-bash.\n---\n# r2-fences-ctl-tilde-bash\n\n~~~bash\ngit pull\n~~~\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ]
+  },
+  "why": "Control."
+}
