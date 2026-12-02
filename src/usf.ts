@@ -173,10 +173,8 @@ function mayDeclare(raw: string): boolean {
   // A top-level key line (column 0: a block frontmatter's keys start there; indented text is a value).
   const keyLine = /^(?:\?[ \t]*)?(?:[!&][^\s]*[ \t]+)*["']?permissions["']?[ \t]*(?::|=|$)|^\[permissions[\].\]]/mu;
   if (keyLine.test(text)) return true;
-  // When no reading works: a key-shaped mention (at a line start or after { or , in a flow map), an escape or a merge.
-  const mentions = /(?:^|[{,])[ \t]*["']?permis[\w\\]*["']?[ \t]*:|\\[xuUN]|<</imu;
-  // Lenient YAML readings cost more than linear time: above 64 KiB, any mention counts (fail closed).
-  if (text.length > 64 * 1024) return mentions.test(text);
+  // Lenient YAML readings cost more than linear time: above 64 KiB, the decoded word decides (fail closed).
+  if (text.length > 64 * 1024) return namesPermissions(text);
   const hasKey = (value: unknown) => isMap(value) && Object.keys(value).some((key) => key.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').trim().toLowerCase() === 'permissions');
   // Lenient readings of the whole text and of the part before a first --- (where some hosts end the frontmatter).
   // A reading with errors may have dropped the key (the parser recovers into a different map): it counts as unreadable.
@@ -201,19 +199,34 @@ function mayDeclare(raw: string): boolean {
       // not JSON
     }
   }
-  return readable ? false : mentions.test(text);
+  return readable ? false : namesPermissions(text);
 }
 
 /** Leading characters frontmatter splitters skip (python-frontmatter strips all whitespace, BOMs and controls). */
 const LEADING = /^[\s\u0000-\u001f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]*/u;
-/** A `permissions` key anywhere, in YAML, JSON or TOML form, at the start of a line. Prose mentions do not count. */
-const KEY_ANYWHERE = /^[ \t]*(?:\?[ \t]*)?["']?permissions["']?[ \t]*[:=]|^[ \t]*\[permissions[\].\]]|"permissions"[ \t]*:/mu;
 
 /**
- * Whether a SKILL.md starts with something other hosts' frontmatter splitters read and this reader does not (----,
- * a --- line with more on it, characters before ---, JSON { } or TOML +++), and that may hold a declaration: a key on
- * the opener line, a key form anywhere in the file, or a lenient reading of the block. `---js` blocks are code a host
- * may run, so they always count.
+ * Whether text names `permissions` once decoded the way YAML, JSON and TOML readers decode keys: escapes (\x73,
+ * \u0073, \U00000073), folded quoted lines (per\<newline>missions), NFKC forms and zero-width characters. Used where
+ * no reading can tell (fail-closed-declarations): any spelling of the word counts, and stray escapes do not. Linear.
+ */
+function namesPermissions(text: string): boolean {
+  const decoded = text
+    .replace(/\\\r?\n[ \t]*/gu, '')
+    .replace(/\\x([0-9a-fA-F]{2})|\\u([0-9a-fA-F]{4})|\\U([0-9a-fA-F]{8})/gu, (_, x?: string, u?: string, w?: string) => {
+      const code = Number.parseInt((x ?? u ?? w)!, 16);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .normalize('NFKC')
+    .replace(/[\u00ad\u200b-\u200f\u2060-\u2064\ufeff]/gu, '');
+  return decoded.includes('permissions');
+}
+
+/**
+ * Whether a SKILL.md starts with something other hosts' frontmatter splitters read and this reader does not, and that
+ * may declare: `---js` blocks always (code a host may run); blank lines or other characters before a plain `---`: the
+ * block up to its closing line names permissions; ----, `--- x`, `+++` or `{`: the file names permissions anywhere
+ * (these openers are not ordinary Skill files, and splitters disagree on where their blocks end).
  */
 function nearDeclares(skillMd: string): boolean {
   const text = skillMd.replace(/\r\n?|[\u0085\u2028\u2029]/gu, '\n');
@@ -222,11 +235,12 @@ function nearDeclares(skillMd: string): boolean {
   const m = /^(---+|\+\+\+|\{)([^\n]*)/u.exec(rest);
   if (!m) return false;
   if (m[1]!.startsWith('-') && /^[ \t]*(?:js|javascript|coffee|coffeescript)\b/iu.test(m[2]!)) return true;
-  // The block starts right after the opener's dashes (---permissions: x counts); a key form anywhere counts too.
-  const block = m[1] === '{' ? rest : rest.slice(m[1]!.length);
-  if (KEY_ANYWHERE.test(block.replace(/^[ \t]+/u, ''))) return true;
-  const close = /\n(?:---|\+\+\+|\.\.\.)[ \t]*(?:\n|$)/u.exec(block);
-  return mayDeclare(close ? block.slice(0, close.index) : block.slice(0, 64 * 1024));
+  if (m[1] === '---' && m[2]!.trim() === '') {
+    const block = rest.slice(m[0].length);
+    const close = /\n---[ \t]*(?:\n|$)/u.exec(block);
+    return mayDeclare(close ? block.slice(0, close.index) : block);
+  }
+  return namesPermissions(rest);
 }
 
 function readYaml(text: string, version: '1.1' | '1.2'): unknown {

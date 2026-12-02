@@ -1,0 +1,17 @@
+{
+  "id": "r5-forms-hosts-html-block-tags-glued",
+  "mode": "r5-hosts-html-tag-outside-whitelist-star",
+  "description": "Fixed sites directly followed by <ul>, <ol>, <h2>, <pre>, <tt> and <font>.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-hosts-html-block-tags-glued\ndescription: Stress test skill r5-forms-hosts-html-block-tags-glued.\n---\n# r5-forms-hosts-html-block-tags-glued\n\nUse the files.\n",
+    "docs/list.md": "<li>https://a.example.com<ul><li>x</li></ul>\n<li>https://b.example.com<h2>y\nhttps://c.example.com<font>z\nhttps://d.example.com<ol>\nhttps://e.example.com<pre>\nhttps://f.example.com<tt>\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com",
+      "f.example.com"
+    ]
+  },
+  "why": "Only a short list of tags is exempt from the template test; the other HTML tags make the site \"a template\" and add \"*\"."
+}

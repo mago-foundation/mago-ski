@@ -1,0 +1,17 @@
+{
+  "id": "r5-reader-ctl-big-plain-permissions-key",
+  "mode": "r5-reader-controls",
+  "description": "Over 64 KiB with a plain permissions: line.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\n",
+      "repeat": "# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+      "times": 1000,
+      "then": "name: x\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+    }
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Fail closed: counted as declared."
+}

@@ -64,6 +64,15 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   if (!profile.complete && gaps.length === 0) gaps.push('every web address, because the scan stopped at a limit (more than 128 different origins, counting scheme, site and port; more than 100,000 addresses; or an address too long to be a site)');
   if (profile.not_searched.media.length > 0) result.notes.push(`images, fonts and media files were not searched: ${list(profile.not_searched.media)}`);
 
+  // A SKILL.md deeper in the folder is checked here as part of this Skill; a host may load it as its own Skill, so a
+  // declaration in it, which this check does not verify against its own files, fails until it is checked on its own.
+  for (const file of tree.files) {
+    if (file.path === SKILL_FILENAME || !file.path.endsWith(`/${SKILL_FILENAME}`)) continue;
+    const nested = searchableText(tree.contents!.get(file.path)!);
+    if (nested !== null && readUsf(nested).declared) result.problems.push(`${file.path} is another Skill with its own USF declaration; check it on its own (point the path input at its folder)`);
+    else result.notes.push(`${file.path} is another SKILL.md inside this Skill; it is checked as part of this Skill`);
+  }
+
   const manifest = reading.manifest;
   if (manifest) {
     // A declaration is only worth something when it covers everything: gaps fail here.
@@ -93,6 +102,8 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
       if (text !== null) texts.set(file, text);
     }
     result.draft = draftDeclaration({ profile, files: tree.files, texts, skillMd, reading, gaps });
+    // A nested Skill's declaration fails this check whatever is pasted here: pasting cannot pass until it is checked on its own.
+    for (const problem of result.problems.filter((p) => p.includes('is another Skill with its own USF declaration'))) result.draft.blockers.push(problem);
   }
   result.ok = result.problems.length === 0;
   return result;

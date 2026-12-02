@@ -1,0 +1,11 @@
+{
+  "id": "r5-reader-fa-unreadable-windows-path-counts-as-declared",
+  "mode": "r5-reader-fa-unreadable-frontmatter-prose-mentions-count-as-declared",
+  "description": "Ordinary unquoted description with \": \" (YAML error everywhere) and a Windows path.",
+  "files": {
+    "SKILL.md": "---\nname: files\ndescription: Reads local notes: C:\\new\\notes.txt and C:\\Users\\me\\docs\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "No permissions key anywhere. The frontmatter is unreadable (unquoted \": \"), so mayDeclare() falls back to /\\\\[xuUN]|<</i; the `i` flag makes \\\\n and \\\\N match, so any backslash-n, \\\\x or \\\\u in prose (paths, regexes) or a << heredoc marks the Skill declared, and Skill Check fails it as an unreadable declaration.",
+  "kind": "false-alarm"
+}

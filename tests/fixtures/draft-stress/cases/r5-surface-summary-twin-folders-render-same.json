@@ -1,0 +1,11 @@
+{
+  "id": "r5-surface-summary-twin-folders-render-same",
+  "mode": "r5-surface-summary-twin-names",
+  "description": "Two folders, \"skills/deploy\" (passes) and \"skills/dep​loy\" (declares shell:false but has shell code, fails). Stripping the zero-width space makes both headings read \"skills/deploy\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Names are shown with invisible characters removed, so a failing Skill and a passing Skill can have the same heading; the reader cannot tell which folder failed.",
+  "harness_gap": "needs runSkillCheck over a whole workspace; run probe.ts in this folder"
+}

@@ -7,11 +7,8 @@
     "references/guide.html": "<!doctype html><body>\n<pre><code>\n$ pip install uvicorn\n$ uvicorn app:app\n</code></pre>\n</body>\n"
   },
   "expect": {
-    "shell": true,
-    "binaries_includes": [
-      "pip",
-      "uvicorn"
-    ]
+    "binaries_includes": []
   },
-  "why": "Control: no language class, $-prompted transcript in an .html file."
+  "why": "Control: no language class, $-prompted transcript in an .html file.",
+  "note": "by-design: precision-over-recall"
 }

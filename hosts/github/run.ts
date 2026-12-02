@@ -42,12 +42,15 @@ export interface GitHubCheckResult {
 export function markdownCell(value: string): string {
   return value
     .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/gu, ' ')
-    // Bidirectional and invisible characters could make text read differently than it is.
-    .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/gu, '')
+    // Bidirectional and invisible characters could make text read differently than it is, and removing them would make
+    // two names look the same: they are shown as code points.
+    .replace(/[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\u{e0000}-\u{e007f}]/gu, (c) => `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`)
     // @ and : are escaped too, and www. written www\., so names such as www.evil.example or pay@evil.example never become links.
     // & too, so an entity such as &lrm; or &colon; cannot bring back what was removed or escaped.
     // $ starts math on GitHub; a backslash does not stop @ from linking there, so a word joiner follows it.
-    .replace(/[\\`*_[\]<>|#!~(){}:&$]/gu, (char) => `\\${char}`)
+    // GitHub renders $…$ as math even when escaped: $ is shown as the full-width ＄.
+    .replace(/\$/gu, '\uff04')
+    .replace(/[\\`*_[\]<>|#!~(){}:&]/gu, (char) => `\\${char}`)
     .replace(/@/gu, '@\u2060')
     .replace(/www\./giu, (www) => `${www.slice(0, 3)}\\.`)
     .replace(/^([\s\S]{500})[\s\S]+$/u, (_, kept: string) => `${/[\ud800-\udbff]$/u.test(kept) ? kept.slice(0, -1) : kept} \\[cut\\]`);

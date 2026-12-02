@@ -1,0 +1,10 @@
+{
+  "id": "r5-reader-ctl-unreadable-unquoted-colon-no-mention",
+  "mode": "r5-reader-controls",
+  "description": "Unquoted \": \" description with no escapes, << or permissions.",
+  "files": {
+    "SKILL.md": "---\nname: humanizer\ndescription: Humanize text: strip AI-isms and add real voice.\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "Refused as YAML but must not count as declared."
+}

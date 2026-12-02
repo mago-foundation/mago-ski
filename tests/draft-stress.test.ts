@@ -56,6 +56,16 @@ test('job summary text is inert: no links from names, no bidirectional or invisi
   assert.doesNotMatch(cell, /[\u202A-\u202E\u2066-\u2069\u200B\u0085]/u);
 });
 
+test('summary text shows $ as full-width and invisible characters as code points, so two names never look the same', async () => {
+  const { markdownCell } = await import('../hosts/github/run.ts');
+  assert.equal(markdownCell('$x$'), '\uff04x\uff04');
+  const plain = markdownCell('skills/deploy');
+  const hidden = markdownCell('skills/dep\u200Bloy');
+  assert.notEqual(plain, hidden);
+  assert.match(hidden, /\u27e8U\+200B\u27e9/u);
+  assert.match(markdownCell('a\u061Cb\u{E0041}c'), /U\+061C[\s\S]*U\+E0041/u);
+});
+
 test('the USF reader refuses what PyYAML refuses or reads differently, and never hides a declaration', async () => {
   const { readUsf } = await import('../src/usf.ts');
   const fm = (body: string) => `---\nname: x\ndescription: y\n${body}---\n`;

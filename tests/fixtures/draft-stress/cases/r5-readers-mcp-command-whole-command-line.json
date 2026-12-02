@@ -1,0 +1,17 @@
+{
+  "id": "r5-readers-mcp-command-whole-command-line",
+  "mode": "mcp-command-path-is-skill-file",
+  "description": "`command` holding a whole command line: `npx -y @modelcontextprotocol/server-filesystem`, `docker run ... ghcr.io/x/server`: the last / segment is listed.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-mcp-command-whole-command-line\ndescription: Stress test skill r5-readers-mcp-command-whole-command-line.\n---\n# r5-readers-mcp-command-whole-command-line\n\nSee .mcp.json.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"npx -y @modelcontextprotocol/server-filesystem\"\n    },\n    \"b\": {\n      \"command\": \"docker run -i --rm ghcr.io/github/github-mcp-server\"\n    }\n  }\n}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "server-filesystem",
+      "github-mcp-server"
+    ]
+  },
+  "why": "A command with spaces is not a path to one program."
+}

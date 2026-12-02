@@ -1,0 +1,20 @@
+{
+  "id": "r5-readers-ps-invoke-command-remote",
+  "mode": "ps-remote-scriptblock-listed",
+  "description": "`Invoke-Command -ComputerName srv -ScriptBlock { git pull }` runs on the remote machine.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-ps-invoke-command-remote\ndescription: Stress test skill r5-readers-ps-invoke-command-remote.\n---\n# r5-readers-ps-invoke-command-remote\n\n```powershell\nInvoke-Command -ComputerName build01 -ScriptBlock { git pull; msbuild app.sln }\nInvoke-Command -Session $s -ScriptBlock { choco upgrade all -y }\nterraform plan\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "terraform"
+    ],
+    "binaries_excludes": [
+      "git",
+      "msbuild",
+      "choco"
+    ]
+  },
+  "why": "commands-elsewhere-not-listed (like ssh host cmd)."
+}

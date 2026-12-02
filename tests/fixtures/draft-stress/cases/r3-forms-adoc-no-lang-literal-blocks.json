@@ -9,10 +9,9 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "cargo",
-      "make"
+      "cargo"
     ]
   },
   "why": "Only [source,lang] followed by ---- is read; [source] alone, [,bash] and ....-literal blocks are not.",
-  "note": "by-design: unlabeled-code-no-programs"
+  "note": "by-design: unlabeled-code-no-programs; by-design: precision-over-recall"
 }

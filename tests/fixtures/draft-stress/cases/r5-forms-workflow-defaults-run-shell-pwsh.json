@@ -1,0 +1,16 @@
+{
+  "id": "r5-forms-workflow-defaults-run-shell-pwsh",
+  "mode": "r5-data-workflow-default-shell-windows",
+  "description": "A workflow whose defaults.run.shell is pwsh (also set per job).",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-workflow-defaults-run-shell-pwsh\ndescription: Stress test skill r5-forms-workflow-defaults-run-shell-pwsh.\n---\n# r5-forms-workflow-defaults-run-shell-pwsh\n\nUse the files.\n",
+    ".github/workflows/w.yml": "on: push\ndefaults:\n  run:\n    shell: pwsh\njobs:\n  b:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          copy a.txt b.txt\n          ni x.txt\n          help Get-Process\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "copy",
+      "help"
+    ]
+  },
+  "why": "defaults.run.shell (workflow or job level) is ignored: the steps are read as bash."
+}

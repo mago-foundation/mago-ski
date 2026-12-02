@@ -41,8 +41,10 @@ export interface DraftInput {
 type Dialect = 'sh' | 'powershell' | 'cmd';
 /** Code blocks read for programs per file; more only set shell (see the bounded-work decision). */
 const MAX_BLOCKS = 2000;
-/** JSON and YAML blocks parsed per file for commands (parsing costs about a millisecond each). */
-const MAX_DATA_BLOCKS = 200;
+/** Sites listed in the draft at most; past this, "*" with a comment. */
+const MAX_ALLOW = 256;
+/** Characters of code read for programs per Skill; past this, files only decide whether the Skill has code. */
+const MAX_CODE_CHARS = 8 * 1024 * 1024;
 const SHELL_EXTENSIONS = new Map<string, Dialect>([['.sh', 'sh'], ['.bash', 'sh'], ['.zsh', 'sh'], ['.ksh', 'sh'], ['.fish', 'sh'], ['.command', 'sh'], ['.ps1', 'powershell'], ['.psm1', 'powershell'], ['.bat', 'cmd'], ['.cmd', 'cmd']]);
 const SHELL_INTERPRETERS = new Set(['sh', 'bash', 'zsh', 'ksh', 'dash', 'ash', 'fish', 'mksh']);
 /** Shell files without an extension (direnv, shell profiles). */
@@ -54,9 +56,9 @@ const CODE_EXTENSIONS = new Set(['.ipynb', '.tsx', '.jsx', '.dart', '.zig', '.ni
   '.elm', '.erl', '.hrl', '.ml', '.mli', '.fs', '.fsx', '.cr', '.d', '.pas', '.f90', '.m', '.mm', '.coffee', '.raku', '.p6', '.tf', '.hcl', '.bicep', '.sql']);
 /** Fence languages by dialect (the info string's first word, lower case). */
 const FENCE_DIALECTS = new Map<string, Dialect>([
-  ...['sh', 'bash', 'shell', 'zsh', 'fish', 'ksh', 'dash', 'ash', 'console', 'shellsession', 'shellscript', 'terminal', 'nushell', 'nu', 'bashrc', 'zshrc', 'profile',
-    'sh-session', 'shell-session', 'bash-session', 'zsh-session', 'console-session', 'command', 'commandline', 'cli', 'term'].map((l) => [l, 'sh'] as [string, Dialect]),
-  ...['powershell', 'ps1', 'pwsh', 'posh', 'ps1con', 'pscon', 'ps', 'psm1'].map((l) => [l, 'powershell'] as [string, Dialect]),
+  ...['sh', 'bash', 'shell', 'zsh', 'fish', 'ksh', 'dash', 'ash', 'console', 'shellsession', 'shellscript', 'terminal', 'bashrc', 'zshrc', 'profile',
+    'sh-session', 'shell-session', 'bash-session', 'zsh-session', 'console-session'].map((l) => [l, 'sh'] as [string, Dialect]),
+  ...['powershell', 'ps1', 'pwsh', 'posh', 'ps1con', 'pscon', 'psm1'].map((l) => [l, 'powershell'] as [string, Dialect]),
   ...['cmd', 'bat', 'batch', 'dosbatch', 'winbatch', 'dos'].map((l) => [l, 'cmd'] as [string, Dialect]),
 ]);
 /** Fences that hold data or prose, not code an agent would run (their content is still checked for run steps and prompts). */
@@ -78,7 +80,7 @@ function dialectOf(language: string): Dialect | null {
 const isSession = (language: string, body: string) => /session|console|transcript|con$|^term/u.test(language) || hasPrompts(body);
 
 /** Fenced code blocks of a Markdown file: language and body. Linear in the text. */
-function fences(text: string): Array<{ language: string; body: string }> {
+function fences(text: string, nested = false): Array<{ language: string; body: string }> {
   const blocks: Array<{ language: string; body: string }> = [];
   let open: { char: string; length: number; language: string; prefix: string; quoted: boolean; indent: number; lines: string[] } | null = null;
   const prefixOf = (line: string) => /^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*/u.exec(line)![0];
@@ -107,7 +109,9 @@ function fences(text: string): Array<{ language: string; body: string }> {
   if (open !== null) {
     // An unclosed fence runs to the end (CommonMark), but its body may hold the real blocks: read them too.
     const o: { language: string; lines: string[] } = open;
-    blocks.push({ language: o.language, body: o.lines.join('\n') }, ...fences(o.lines.join('\n')));
+    blocks.push({ language: o.language, body: o.lines.join('\n') });
+    // Read the swallowed blocks once (not again inside them), and push them one by one (a spread of many overflows).
+    if (!nested) for (const inner of fences(o.lines.join('\n'), true)) blocks.push(inner);
   }
   return blocks;
 }
@@ -140,11 +144,13 @@ function otherBlocks(text: string, ext: string): Array<{ language: string; body:
     const inner = text.slice(at + open[0].length, close);
     const code = /^\s*<code\b([^>]{0,200})>/iu.exec(inner);
     const attributes = `${code?.[1] ?? ''} ${open[1]}`;
-    const language = (/(?:language|lang)-([a-z][\w+-]*)/iu.exec(attributes) ?? /class=["']?([a-z][\w+-]*)/iu.exec(attributes))?.[1]?.toLowerCase() ?? '';
+    // Only a language-x or lang-x class names the language; a bare class ("sh output") does not.
+    const language = /(?:^|[\s"'])(?:language|lang)-([a-z][\w+-]*)/iu.exec(attributes)?.[1]?.toLowerCase() ?? '';
     blocks.push({ language, body: html(inner) });
     at = close + 6;
   }
-  if (MARKDOWN_EXTENSIONS.has(ext)) {
+  // Only indented transcripts are read, so the line scan runs only when an indented $ prompt exists at all.
+  if (MARKDOWN_EXTENSIONS.has(ext) && /^(?: {4}|\t)[ \t>]*\$[ \t]/mu.test(text)) {
     // Indented code blocks: four spaces (or a tab) more than the list item they are in, after a blank line or a
     // heading; blockquote markers are removed first.
     let current: string[] | null = null;
@@ -175,7 +181,8 @@ function otherBlocks(text: string, ext: string): Array<{ language: string; body:
     // [source], [source,lang] or [,lang], then a ---- (or ....) line, up to the same line again; .... literal blocks too.
     const lines = text.split(/\r?\n/u);
     for (let k = 0; k < lines.length; k += 1) {
-      const head = /^\[(?:source)?(?:,\s*([\w+-]*))?[^\]]*\]$/u.exec(lines[k]!.trim());
+      const line = lines[k]!.trim();
+      const head = line.startsWith('[') && line.endsWith(']') && line.length < 200 ? /^\[(?:source)?(?:,[ \t]*([\w+-]*))?/u.exec(line) : null;
       const opener = head ? lines[k + 1]?.trim() : lines[k]!.trim();
       if (opener === undefined || !/^(?:-{4,}|\.{4,})$/u.test(opener)) continue;
       const from = head ? k + 2 : k + 1;
@@ -221,11 +228,16 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
   const strings = (x: unknown) => (Array.isArray(x) ? x : [x]).filter((s): s is string => typeof s === 'string');
   let found = false;
   const shell = (s: string) => { found = true; shellPrograms(s, programs); };
-  if (kind === 'package') for (const script of Object.values(asMap(v['scripts']))) if (typeof script === 'string') shell(script);
+  // "//" entries are comments by npm convention.
+  if (kind === 'package') for (const [name, script] of Object.entries(asMap(v['scripts']))) if (typeof script === 'string' && !name.startsWith('/') && !name.startsWith('#')) shell(script);
   if (kind === 'workflow') {
+    const workflowShell = asMap(asMap(v['defaults'])['run'])['shell'];
     for (const job of Object.values(asMap(v['jobs']))) for (const step of Array.isArray(asMap(job)['steps']) ? (asMap(job)['steps'] as unknown[]) : []) {
       const run = asMap(step)['run'];
-      const using = String(asMap(step)['shell'] ?? '');
+      const windows = /windows/iu.test(JSON.stringify(asMap(job)['runs-on'] ?? ''));
+      const jobShell = asMap(asMap(asMap(job)['defaults'])['run'])['shell'];
+      // The step's shell, else the job's and the workflow's defaults, else bash (pwsh on Windows runners).
+      const using = String(asMap(step)['shell'] ?? jobShell ?? workflowShell ?? (windows ? 'pwsh' : ''));
       if (typeof run !== 'string') continue;
       if (/^(?:pwsh|powershell)$/u.test(using)) { found = true; powershellPrograms(run, programs); }
       else if (using === 'cmd') { found = true; cmdPrograms(run, programs); }
@@ -239,7 +251,11 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
       if (typeof command !== 'string') continue;
       found = true;
       const args = strings(asMap(server)['args']);
-      const name = programFromPath(command.trim());
+      // A program the server is started with: a bare name or a system path; the Skill's own files (./bin/server,
+      // run.sh) and placeholders (your-command-here) are not. npx.cmd is npx.
+      // A whole command line (npx -y @scope/server) names its first word; a variable path (${CLAUDE_PLUGIN_ROOT}/…) is the Skill's own.
+      const trimmed = /\s/u.test(command.trim()) && !/^[A-Za-z]:[\\/]/u.test(command.trim()) ? command.trim().split(/\s+/u)[0]! : command.trim();
+      const name = /^\$|^\.{0,2}[\\/]|\.(?:sh|py|js|mjs|cjs|ts|rb|ps1|bat)$/iu.test(trimmed) || /^(?:your|my|<|\{|\$)|-here$|^mcp-server-name$/iu.test(trimmed) ? null : programFromPath(trimmed)?.replace(/\.(?:cmd|exe)$/iu, '') ?? null;
       if (name === null) continue;
       programs.add(name);
       const c = args.findIndex((a) => /^\/[ck]$/iu.test(a) || a === '-c');
@@ -251,7 +267,9 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
     if (typeof cmd === 'string') shell(cmd);
     else if (typeof asMap(cmd)['cmd'] === 'string') shell(asMap(cmd)['cmd'] as string);
   }
-  if (kind === 'gitlab') for (const job of Object.values(v)) for (const key of ['before_script', 'script', 'after_script']) for (const line of strings(asMap(job)[key])) shell(line);
+  // GitLab CI: jobs on Windows runners (a windows tag) run PowerShell: not read as shell.
+  // Top-level keys that are not jobs (variables, stages, include …) are skipped.
+  if (kind === 'gitlab') for (const [jobName, job] of Object.entries(v)) { if (['variables', 'stages', 'include', 'workflow', 'image', 'services', 'cache', 'spec'].includes(jobName)) continue; if (/windows/iu.test(JSON.stringify(asMap(job)['tags'] ?? ''))) { found = true; continue; } for (const key of ['before_script', 'script', 'after_script']) for (const line of strings(asMap(job)[key])) shell(line); }
   if (kind === 'compose') for (const service of Object.values(asMap(v['services']))) if (asMap(service)['command'] !== undefined) found = true; // runs in the image: code, no programs
   return found;
 }
@@ -260,7 +278,7 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
 function dataKind(file: string, value: unknown): DataKind {
   const name = path.posix.basename(file).toLowerCase();
   const keys = value && typeof value === 'object' && !Array.isArray(value) ? Object.keys(value) : [];
-  if (name === 'package.json' || (keys.includes('scripts') && keys.some((k) => ['name', 'version', 'dependencies', 'devDependencies'].includes(k)))) return 'package';
+  if (name === 'package.json') return 'package';
   if (/(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/u.test(file) || (keys.includes('jobs') && keys.includes('on'))) return 'workflow';
   if (keys.includes('mcpServers') || (keys.includes('servers') && /mcp/u.test(name))) return 'mcp';
   if (/^taskfile(?:\.dist)?\.ya?ml$/u.test(name) && keys.includes('tasks')) return 'taskfile';
@@ -312,7 +330,7 @@ function shebangInterpreter(text: string): string | null {
   if (name === 'env') {
     k += 1;
     // env -S, env -i and VAR=value assignments come before the interpreter.
-    while (words[k] !== undefined && (words[k]!.startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/u.test(words[k]!))) k += 1;
+    while (words[k] !== undefined && (words[k]!.startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/u.test(words[k]!))) k += /^-[uC]$|^--(?:unset|chdir)$/u.test(words[k]!) ? 2 : 1; // env -u VAR, -C DIR take a value
     name = words[k] ?? '';
   }
   return /^[A-Za-z][A-Za-z0-9._+-]{0,63}$/u.test(name) ? name : null;
@@ -320,7 +338,11 @@ function shebangInterpreter(text: string): string | null {
 
 /** Shell code found in the Skill, read once all of it is known: a helper defined in one file or block is no program in another. */
 interface Task { code: string; dialect: Dialect; session: boolean }
-function programsIn(code: string, dialect: Dialect, session: boolean, tasks: Task[]): void {
+type Tasks = Task[] & { overBudget?: boolean; used?: number };
+function programsIn(code: string, dialect: Dialect, session: boolean, tasks: Tasks): void {
+  // Bounded work per Skill: past MAX_CODE_CHARS of code, programs are not read (the draft says so).
+  if ((tasks.used ?? 0) + code.length > MAX_CODE_CHARS) { tasks.overBudget = true; return; }
+  tasks.used = (tasks.used ?? 0) + code.length;
   tasks.push({ code, dialect, session });
 }
 
@@ -329,7 +351,8 @@ function runTasks(tasks: readonly Task[], into: Set<string>): void {
   for (const task of tasks) if (task.dialect === 'sh') shellDefinitions(task.code, shared, task.session);
   for (const { code, dialect, session } of tasks) {
     if (dialect === 'powershell') powershellPrograms(code, into, 0, session);
-    else if (dialect === 'sh' && session && /^[ \t]*[A-Za-z]:\\[^>\n]{0,200}>/mu.test(code)) cmdPrograms(code, into, 0, true);
+    else if (dialect === 'sh' && session && /^[ \t]*PS(?: [^>\n]{1,200}[^->=\s])?>[ \t]/mu.test(code)) powershellPrograms(code, into, 0, true);
+    else if (dialect === 'sh' && session && /^[ \t]*[A-Za-z]:\\(?:[^>\n]{0,200}[^->=\s])?>/mu.test(code)) cmdPrograms(code, into, 0, true);
     else if (dialect === 'cmd') cmdPrograms(code, into);
     else shellPrograms(code, into, session, shared);
   }
@@ -414,7 +437,7 @@ export function draftDeclaration(input: DraftInput): Draft {
   // credentials (localhost:<port>, user:${TOKEN}@host) leaves a fixed site, which is listed.
   const templated: string[] = [];
   // <br>, <b> and other HTML tags are markup, not placeholders.
-  const placeholder = /<(?!(?:br|hr|p|b|i|u|s|a|em|strong|code|span|div|img|sup|sub|small|kbd|mark|wbr|li|td|th|tr)>)[A-Za-z_][\w-]{0,63}>|\{\{?[ \t]*[A-Za-z_][\w.-]{0,63}[ \t]*\}?\}|\[[A-Za-z_][\w-]{0,63}\]|%(?:\([A-Za-z_]\w{0,31}\))?[sd](?![A-Za-z0-9])|%[A-Za-z_]\w{0,31}%|@[A-Za-z_]\w{0,31}@|\$\{?[A-Za-z_]/u;
+  const placeholder = /<(?!(?:br|hr|p|b|i|u|s|a|em|strong|code|span|div|img|sup|sub|small|kbd|mark|wbr|li|td|th|tr)>)[A-Za-z_][\w-]{0,63}>|\{\{?[ \t]*[A-Za-z_][\w.-]{0,63}[ \t]*\}?\}|\[[A-Za-z_][\w-]{0,63}\]|%(?:\([A-Za-z_]\w{0,31}\))?[sd](?![A-Za-z0-9])|%(?![0-9A-Fa-f]{2})[A-Za-z_]\w{0,31}%|@[A-Za-z_]\w{0,31}@|\$\{?[A-Za-z_]/u;
   let addresses = 0;
   for (const text of input.texts.values()) {
     // The address ends at general, CJK and full-width punctuation too (https://a.example.com，然后（https://b…).
@@ -424,9 +447,23 @@ export function draftDeclaration(input: DraftInput): Draft {
       if (!placeholder.test(authority)) {
         // The site as a reader sees it when markup, an entity, CJK text or a pipe is glued to the address
         // (**https://x**, https://x&nbsp;, https://x에): listed too, since the profile may name the glued form.
-        const clean = authority.slice(authority.lastIndexOf('@') + 1).split(/[^A-Za-z0-9.\-_[\]:]/u)[0]!.replace(/^(\[[^\]]*\]).*$|:[^:]*$/u, '$1').replace(/[._]+$/u, '');
+        const site = authority.slice(authority.lastIndexOf('@') + 1);
+        const cutAt = site.search(/[^A-Za-z0-9.\-_[\]:]/u);
+        // A cut inside a word (an IDN letter, %61, a* ) would list a prefix that is no site: only punctuation and markup cut.
+        const cutChar = cutAt < 0 ? '' : site[cutAt]!;
+        const clean = (cutAt < 0 ? site : site.slice(0, cutAt)).replace(/^(\[[^\]]*\]).*$|:[^:]*$/u, '$1').replace(/[._]+$/u, '');
         try {
-          if (clean !== '' && !clean.includes('*')) allow.add(normalizeHostEntry(clean));
+          // The cut is safe at punctuation and markup; at ** or _ only when no site text follows (**url**, not a*.x);
+          // at %XX only when it encodes no site character (%20, not %61); at CJK, kana or hangul glued after a full
+          // site (https://x.example.com에), not inside a Latin label (bücher).
+          const after = cutAt < 0 ? '' : site.slice(cutAt);
+          const percent = /^%([0-9a-fA-F]{2})/u.exec(after);
+          const safe = cutChar === ''
+            || (!/[\p{L}\p{N}%*]/u.test(cutChar))
+            || (/^[*_~]/u.test(after) && !/^[*_~]+[A-Za-z0-9.-]/u.test(after))
+            || (percent !== null && Number.parseInt(percent[1]!, 16) < 0x80 && !/[A-Za-z0-9.-]/u.test(String.fromCharCode(Number.parseInt(percent[1]!, 16))))
+            || (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(cutChar) && /\.[A-Za-z]{2,}(?::\d+)?$/u.test(site.slice(0, cutAt)));
+          if (clean !== '' && !clean.includes('*') && safe) allow.add(normalizeHostEntry(clean));
         } catch {
           // not a site name
         }
@@ -436,7 +473,23 @@ export function draftDeclaration(input: DraftInput): Draft {
       const site = (/^@[A-Za-z_]\w*@/u.test(authority) ? authority : authority.slice(authority.lastIndexOf('@') + 1)).replace(/\\.*$/u, '');
       // The port goes: after ] for an IPv6 literal, after the last : otherwise.
       const host = site.startsWith('[') ? site.replace(/^(\[[^\]]*\]).*$/u, '$1') : site.replace(/:[^:]*$/u, '');
-      if (placeholder.test(host)) { if (templated.length < 1000) templated.push(`${m[0].slice(0, 8)}${host}`); continue; }
+      // A placeholder makes the site unknown only as a whole label (<host>, api.<env>.example.com, example.{tld});
+      // markup or a citation right after a fixed site (a.example.com<br>, …com[sic]) does not.
+      const label = new RegExp(`(?:^|\\.)(?:${placeholder.source})(?:$|\\.)`, 'u');
+      if (label.test(host)) { if (templated.length < 1000) templated.push(`${m[0].slice(0, 8)}${host}`); continue; }
+      // Otherwise the site is what comes before the markup.
+      try {
+        const fixed = host.split(/[<[{@$]/u)[0]!.replace(/[._-]+$/u, '');
+        if (/%/u.test(fixed)) continue; // percent-encoded: the readable site is not known
+        if (fixed !== '') {
+          const entry = normalizeHostEntry(fixed);
+          allow.add(entry);
+          if (entry.includes('*') && !wildcards.includes(entry)) wildcards.push(entry);
+        }
+      } catch {
+        // not a site name
+      }
+      continue;
       try {
         const entry = normalizeHostEntry(host.replace(/[<>,\])}]+.*$/u, ''));
         allow.add(entry);
@@ -447,9 +500,12 @@ export function draftDeclaration(input: DraftInput): Draft {
     }
   }
   if (unwritable.length > 0 || templated.length > 0) allow.add('*');
+  // More sites than a reviewer can read: "*" alone, with a comment (the profile also stops at 128 sites).
+  const tooMany = allow.size > MAX_ALLOW;
+  if (tooMany) { allow.clear(); allow.add('*'); wildcards.length = 0; }
 
   const programs = new Set<string>();
-  const tasks: Task[] = [];
+  const tasks: Tasks = [];
   let code = input.profile.scripts.length > 0 || input.gaps.length > 0;
   for (const file of input.files) {
     const text = input.texts.get(file.path);
@@ -470,7 +526,6 @@ export function draftDeclaration(input: DraftInput): Draft {
       const markdown = text.replace(/^\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u, '');
       const blocks: Array<{ language: string; body: string; nested?: boolean }> = [...(MARKDOWN_EXTENSIONS.has(ext) ? fences(markdown) : []), ...otherBlocks(markdown, ext)];
       let read = 0;
-      let dataBlocks = 0;
       for (const block of blocks) {
         // Bounded work: past MAX_BLOCKS blocks a file only decides whether it holds code (bounded-work).
         if (++read > MAX_BLOCKS) { if (dialectOf(block.language) || !DATA_FENCES.has(block.language)) code = true; continue; }
@@ -478,10 +533,8 @@ export function draftDeclaration(input: DraftInput): Draft {
         if (dialectOfBlock) { code = true; programsIn(block.body, dialectOfBlock, isSession(block.language, block.body), tasks); continue; }
         if (!DATA_FENCES.has(block.language)) { code = true; continue; }
         // A data fence that swallowed the fences after it (CommonMark) still holds them: read those too, one level deep.
-        if (depthOf(block) === 0 && /^[ \t]*(?:`{3,}|~{3,})[ \t]*\S/mu.test(block.body)) blocks.push(...fences(block.body).map((inner) => Object.assign(inner, { nested: true })));
-        // Data blocks: a transcript with prompts, workflow run: steps or MCP commands are code too.
-        if (hasPrompts(block.body)) { code = true; programsIn(block.body, 'sh', true, tasks); }
-        if (['json', 'jsonc', 'yaml', 'yml'].includes(block.language) && ++dataBlocks <= MAX_DATA_BLOCKS && commandsInData(block.body, '', programs)) code = true;
+        if (depthOf(block) === 0 && /^[ \t]*(?:`{3,}|~{3,})[ \t]*\S/mu.test(block.body)) for (const inner of fences(block.body, true)) blocks.push(Object.assign(inner, { nested: true }));
+        // Data blocks (text, json, yaml, …) are examples or output in docs: not read for programs.
       }
     }
   }
@@ -501,6 +554,7 @@ export function draftDeclaration(input: DraftInput): Draft {
   for (let k = 0; k < wildcards.length; k += 4)
     lines.push(`    # ${wildcards.slice(k, k + 4).join(', ')}: the files name addresses with a wildcard site. Narrow these if the Skill does not need them.`);
   if (unwritable.length > 0) lines.push(`    # "*": the files name sites that cannot be written as an allow entry (${shown(unwritable)}). List the real sites instead if you know them.`);
+  if (tooMany) lines.push(`    # "*": the files name more than ${MAX_ALLOW} sites. List the ones the Skill needs instead.`);
   if (templated.length > 0) lines.push(`    # "*": the files build addresses whose site is a template (${shown(templated)}). List the real sites instead if you know them.`);
   lines.push(
     '    # deny: "*" is left out: programs (such as gh or npm), code that builds addresses and instructions in plain words',
@@ -511,7 +565,7 @@ export function draftDeclaration(input: DraftInput): Draft {
 
   const requires = existingRequires(input.skillMd);
   if (!requires.present) {
-    if (binaries.length > 0) lines.push('requires:', `  binaries: ${yamlList(binaries)}`, '  # The programs the check could read in code; add any it missed.');
+    if (binaries.length > 0) lines.push('requires:', `  binaries: ${yamlList(binaries)}`, tasks.overBudget ? `  # The programs the check could read in the first ${MAX_CODE_CHARS / 1024 / 1024} MiB of code; add any it missed.` : '  # The programs the check could read in code; add any it missed.');
   } else if (requires.binaries === null) {
     blockers.push('the existing requires: in the SKILL.md frontmatter is not in USF form (binaries must be a list of text values and min_runtime_version a quoted text value); fix it before adding the draft');
   } else {

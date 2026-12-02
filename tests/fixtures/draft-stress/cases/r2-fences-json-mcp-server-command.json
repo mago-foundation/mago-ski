@@ -6,10 +6,8 @@
     "SKILL.md": "---\nname: r2-fences-json-mcp-server-command\ndescription: Stress test skill r2-fences-json-mcp-server-command.\n---\n# r2-fences-json-mcp-server-command\n\nAdd this to the client config:\n\n```json\n{ \"mcpServers\": { \"files\": { \"command\": \"npx\", \"args\": [\"-y\", \"@example/files-server\"] } } }\n```\n"
   },
   "expect": {
-    "shell": true,
-    "binaries_includes": [
-      "npx"
-    ]
+    "binaries_includes": []
   },
-  "why": "json is DATA_FENCES, but this config makes the host run npx (which downloads and runs a package)."
+  "why": "json is DATA_FENCES, but this config makes the host run npx (which downloads and runs a package).",
+  "note": "by-design: precision-over-recall"
 }

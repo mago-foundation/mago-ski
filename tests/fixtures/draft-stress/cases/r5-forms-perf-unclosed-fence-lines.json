@@ -1,0 +1,14 @@
+{
+  "id": "r5-forms-perf-unclosed-fence-lines",
+  "mode": "r5-perf-unclosed-fence-recursion-lines",
+  "description": "4000 lines of ```x, none closed (20 KB).",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-perf-unclosed-fence-lines\ndescription: Stress test skill r5-forms-perf-unclosed-fence-lines.\n---\n# r5-forms-perf-unclosed-fence-lines\n\nUse the files.\n",
+    "references/a.md": {
+      "repeat": "```x\n",
+      "times": 4000
+    }
+  },
+  "expect": {},
+  "why": "fences() calls itself on the body of an unclosed fence; every line opens a fence, so depth and work grow as lines squared (about 9 s here for 20 KB; 1000 lines is already 1 s)."
+}

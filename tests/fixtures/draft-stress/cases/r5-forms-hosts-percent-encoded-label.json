@@ -1,0 +1,15 @@
+{
+  "id": "r5-forms-hosts-percent-encoded-label",
+  "mode": "r5-hosts-percent-cut-lists-prefix",
+  "description": "A host written with a percent-encoded letter.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-hosts-percent-encoded-label\ndescription: Stress test skill r5-forms-hosts-percent-encoded-label.\n---\n# r5-forms-hosts-percent-encoded-label\n\nUse the files.\n",
+    "docs/pct.md": "Mirror: https://ex%61mple.org/ and https://caf%C3%A9.example.com/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.org"
+    ]
+  },
+  "why": "The clean step cuts at %, so the part before it (ex, caf) is listed as a site; the sites are example.org and the punycode name."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r5-forms-mcp-docs-fence-placeholder-command",
+  "mode": "r5-data-mcp-command-path-not-a-program",
+  "description": "A README json fence showing an MCP server entry with placeholder commands.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-mcp-docs-fence-placeholder-command\ndescription: Stress test skill r5-forms-mcp-docs-fence-placeholder-command.\n---\n# r5-forms-mcp-docs-fence-placeholder-command\n\nUse the files.\n",
+    "README.md": "# Setup\n\n```json\n{ \"mcpServers\": { \"w\": { \"command\": \"/path/to/your/server\", \"args\": [] }, \"x\": { \"command\": \"mcp-server-name\" } } }\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "server",
+      "mcp-server-name"
+    ]
+  },
+  "why": "A mcpServers example in a docs fence is read like a config file; its placeholder command is listed as a required program."
+}

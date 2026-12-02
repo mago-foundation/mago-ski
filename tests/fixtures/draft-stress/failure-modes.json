@@ -81,8 +81,8 @@
     },
     {
       "id": "fail-closed-declarations",
-      "decision": "When the reader refuses a frontmatter or a near-frontmatter form, it counts it as declared if any lenient reading (YAML 1.1, 1.2, JSON, the part before a first ---) has a permissions key, or when no lenient reading works and the text mentions permissions.",
-      "why": "A Skill must never pass as \"no declaration\" while a host reads one."
+      "decision": "A frontmatter the reader refuses, or a near-frontmatter form, counts as declared when a lenient YAML 1.1/1.2 or JSON reading has a permissions key, or, when no reading works or the block is too large, when its text names permissions once decoded (escapes, folded lines, NFKC, zero-width characters). ---js blocks always count.",
+      "why": "A Skill must never pass as \"no declaration\" while a host reads one. A broken frontmatter that merely mentions permissions fails with a message to quote it: a fixable annoyance, against a hidden declaration."
     }
   ],
   "rounds": [
@@ -113,6 +113,13 @@
       "cases": 134,
       "failing_before_fix": 104,
       "new_modes": 68
+    },
+    {
+      "round": 5,
+      "agents": 4,
+      "cases": 127,
+      "failing_before_fix": 104,
+      "new_modes": 65
     }
   ],
   "modes": [
@@ -3180,6 +3187,823 @@
         "r4-surface-ctl-hosts-128-long-hosts",
         "r4-surface-ctl-summary-stdout-commands",
         "r4-surface-ctl-summary-emoji-shortcode"
+      ]
+    },
+    {
+      "id": "r5-readers-sh-case-comment-before-pattern",
+      "round": 5,
+      "title": "Comments between case branches list the next pattern as a program",
+      "description": "casePattern only skips whitespace before a pattern, not `# comment` lines, so after `;;` or `in` the pattern word is read as a command at `)`.",
+      "status": "fixed",
+      "resolution": "Fixed in the shell reader: comment lines before a case pattern are skipped.",
+      "cases": [
+        "r5-readers-sh-case-comment-between-branches"
+      ]
+    },
+    {
+      "id": "r5-readers-sh-case-pattern-continuation-or-escaped-space",
+      "round": 5,
+      "title": "Case patterns with a `|\\` continuation or an escaped space are read as commands",
+      "description": "The alternation regex in casePattern allows only blanks around |, and not backslash-newline or an escaped space inside a pattern.",
+      "status": "fixed",
+      "resolution": "Fixed in the shell reader: case patterns may hold escapes and continue over lines.",
+      "cases": [
+        "r5-readers-sh-case-pattern-line-continuation",
+        "r5-readers-sh-case-pattern-escaped-space"
+      ]
+    },
+    {
+      "id": "r5-readers-sh-shell-dashdash-c-is-script-argument",
+      "round": 5,
+      "title": "-c after `sh -s --` is read as the shell's -c",
+      "description": "The SHELLS branch scans every leading dash word for a -c cluster and does not stop at `--` or `-s`, so the installer's own `-c VALUE` is parsed as shell code.",
+      "status": "fixed",
+      "resolution": "Fixed in the shell reader: -- ends a shell's options.",
+      "cases": [
+        "r5-readers-sh-shell-dashdash-c-argument"
+      ]
+    },
+    {
+      "id": "r5-readers-sh-heredoc-escaped-substitution-read",
+      "round": 5,
+      "title": "Escaped \\` and \\$( in an unquoted heredoc body are read as commands",
+      "description": "readHeredocs matches /\\$\\(…\\)|`…`/ over the body without looking at a preceding backslash (and pairs backticks across text).",
+      "status": "fixed",
+      "resolution": "Fixed in the shell reader: escaped $( ) and backticks in a heredoc body are text.",
+      "cases": [
+        "r5-readers-sh-heredoc-escaped-backticks",
+        "r5-readers-sh-heredoc-escaped-dollar-paren"
+      ]
+    },
+    {
+      "id": "r5-readers-sh-runner-attached-option-value-cluster",
+      "round": 5,
+      "title": "sudo -uNAME cmd: the attached value is split as a cluster",
+      "description": "The `-[A-Za-z]{2,}` cluster rule takes the last letter as the option, so -ugit (t = role type) and -urepo (o) swallow the next word.",
+      "status": "fixed",
+      "resolution": "Fixed in the shell reader: the first value-taking letter of a cluster takes the rest of the word (-ugit).",
+      "cases": [
+        "r5-readers-sh-sudo-attached-option-value"
+      ]
+    },
+    {
+      "id": "r5-readers-sh-command-lookup-other-flags",
+      "round": 5,
+      "title": "command -p -v / fish command -q NAME list NAME",
+      "description": "Only `command -v/-V` as the first flag counts as a lookup; `command -p -v` and fish `-q`/`-sq` bypass and list the looked-up name.",
+      "status": "fixed",
+      "resolution": "Fixed in the shell reader: command with -v, -V or -q only looks a name up.",
+      "cases": [
+        "r5-readers-sh-command-p-v-lookup",
+        "r5-readers-sh-fish-command-q"
+      ]
+    },
+    {
+      "id": "r5-readers-sh-fish-only-builtins-listed",
+      "round": 5,
+      "title": "fish-only builtins and functions are listed as programs",
+      "description": "fish fences are read as sh with the shared builtin list; random, path, psub, emit, breakpoint, nextd, prevd, dirh, cdh, block are not in it.",
+      "status": "fixed",
+      "resolution": "Fixed in the shell reader: more fish builtins are known.",
+      "cases": [
+        "r5-readers-sh-fish-builtins-and-functions"
+      ]
+    },
+    {
+      "id": "r5-readers-sh-nushell-fence-read-as-shell",
+      "round": 5,
+      "title": "nushell (nu / nushell) fences are read as POSIX shell",
+      "description": "FENCE_DIALECTS maps nushell and nu to sh, but every pipeline stage is an internal nushell command.",
+      "status": "fixed",
+      "resolution": "Fixed: nu and nushell fences are not read as POSIX shell.",
+      "cases": [
+        "r5-readers-sh-nushell-fence"
+      ]
+    },
+    {
+      "id": "r5-readers-sh-parallel-more-option-values",
+      "round": 5,
+      "title": "More GNU parallel options with values (--env, --block, --trim, -P ...) list the value",
+      "description": "The parallel value regex lacks --env, --block, --blocksize, --trim, --group-by, --max-args, -P, -N, --header ...; the value becomes the first word of the command string.",
+      "status": "fixed",
+      "resolution": "Fixed in the shell reader: parallel's value-taking options are skipped with their values.",
+      "cases": [
+        "r5-readers-sh-parallel-env-value"
+      ]
+    },
+    {
+      "id": "r5-readers-sh-chroot-runs-in-other-root",
+      "round": 5,
+      "title": "chroot is unwrapped like a runner although its command runs in another root",
+      "description": "RUNNERS.chroot skips the directory and lists the program, which is inside the target root, the same case as docker run IMG cmd (a decision).",
+      "status": "fixed",
+      "resolution": "Fixed: chroot is listed, its command is not (commands-elsewhere-not-listed).",
+      "cases": [
+        "r5-readers-sh-chroot-command-elsewhere"
+      ]
+    },
+    {
+      "id": "r5-readers-shebang-env-option-value-listed",
+      "round": 5,
+      "title": "env -u NAME / -C DIR in a shebang lists the value",
+      "description": "shebangInterpreter skips words starting with - and NAME=value but not the value of -u, -C, -P.",
+      "status": "fixed",
+      "resolution": "Fixed: env -u VAR and -C DIR in a #! line take a value.",
+      "cases": [
+        "r5-readers-shebang-env-unset-option"
+      ]
+    },
+    {
+      "id": "r5-readers-ps-transcript-read-as-shell",
+      "round": 5,
+      "title": "PowerShell-prompt transcripts in console / text fences go to the sh reader",
+      "description": "runTasks routes only C:\\> prompts to cmd; `PS C:\\>` lines in sh session blocks are read as POSIX shell, so aliases (gci, sls, iwr) are listed.",
+      "status": "fixed",
+      "resolution": "Fixed: a transcript with PS prompts is read as PowerShell, also in a console fence.",
+      "cases": [
+        "r5-readers-console-ps-prompt-read-as-shell"
+      ]
+    },
+    {
+      "id": "r5-readers-data-fence-dollar-math-is-prompt",
+      "round": 5,
+      "title": "Lines starting `$ ` in text/markdown fences (math, prices) are prompts",
+      "description": "hasPrompts treats any `$ word` line in any data fence as a prompted command.",
+      "status": "fixed",
+      "resolution": "Fixed: data fences are not read as transcripts.",
+      "cases": [
+        "r5-readers-text-fence-dollar-math"
+      ]
+    },
+    {
+      "id": "r5-readers-cmd-paren-after-third-token-opens-block",
+      "round": 5,
+      "title": "cmd: ( after the third word flushes the statement and reads the text inside as a command",
+      "description": "In cmdStatements `tokens.length >= 3` makes any ( start a block, so set PATH=...;Program Files (x86), cd, title, mkdir with a parenthesised word list the word before ).",
+      "status": "fixed",
+      "resolution": "Fixed: in cmd, ( opens a block only at a command start, after do or else, or in an if.",
+      "cases": [
+        "r5-readers-cmd-path-with-parens-after-three-tokens"
+      ]
+    },
+    {
+      "id": "r5-readers-start-opens-file-listed-as-program",
+      "round": 5,
+      "title": "cmd start / Start-Process with a document file name lists the file",
+      "description": "Targets with a letter and a dot (report.html, docs.pdf, readme.md) pass programName; only .exe is stripped, nothing recognises a document.",
+      "status": "fixed",
+      "resolution": "Fixed: start and Start-Process with a document list nothing.",
+      "cases": [
+        "r5-readers-cmd-start-document",
+        "r5-readers-ps-start-process-document"
+      ]
+    },
+    {
+      "id": "r5-readers-ps-cmdlet-noun-with-digit",
+      "round": 5,
+      "title": "Cmdlets whose noun starts with a digit are listed",
+      "description": "isCmdlet requires [A-Za-z] after the hyphen and the programOf guard requires [A-Z][A-Za-z]+, so Verb-7Zip passes as a program.",
+      "status": "fixed",
+      "resolution": "Fixed: a cmdlet noun may start with a digit.",
+      "cases": [
+        "r5-readers-ps-cmdlet-digit-noun"
+      ]
+    },
+    {
+      "id": "r5-readers-ps-remote-scriptblock-listed",
+      "round": 5,
+      "title": "Script blocks given to Invoke-Command -ComputerName / -Session list their programs",
+      "description": "The statement reader treats { } contents as local commands; for remoting cmdlets they run on another machine.",
+      "status": "fixed",
+      "resolution": "Fixed: remote Invoke-Command script blocks are not read.",
+      "cases": [
+        "r5-readers-ps-invoke-command-remote"
+      ]
+    },
+    {
+      "id": "r5-readers-cmd-echo-plus-form",
+      "round": 5,
+      "title": "cmd `echo+` is listed as a program",
+      "description": "The echo guard regex covers . ( : ; \\ / but not +, which programName accepts.",
+      "status": "fixed",
+      "resolution": "Fixed: echo+ and other echo forms make the rest text.",
+      "cases": [
+        "r5-readers-cmd-echo-plus-blank-line"
+      ]
+    },
+    {
+      "id": "r5-readers-package-scripts-comment-entries",
+      "round": 5,
+      "title": "package.json \"//\" and \"//name\" comment entries in scripts are read as commands",
+      "description": "commandsInValue reads every string in scripts; keys starting with // (npm comment idiom) hold prose.",
+      "status": "fixed",
+      "resolution": "Fixed: package.json // scripts are skipped.",
+      "cases": [
+        "r5-readers-package-scripts-comment-keys"
+      ]
+    },
+    {
+      "id": "r5-readers-mcp-command-path-is-skill-file",
+      "round": 5,
+      "title": "MCP `command` values that are the Skill's own file or a whole command line list their last / segment",
+      "description": "programFromPath splits on / and \\ and takes the last part of any string, even a relative path, a ${VAR} path or a string with spaces and an @scope/pkg.",
+      "status": "fixed",
+      "resolution": "Fixed: an MCP command line names its first word; ./ paths, script files, ${VAR} paths and placeholders name no program.",
+      "cases": [
+        "r5-readers-mcp-command-own-files",
+        "r5-readers-mcp-command-whole-command-line"
+      ]
+    },
+    {
+      "id": "r5-readers-gitlab-non-job-top-level-key",
+      "round": 5,
+      "title": "GitLab: every top-level map is read as a job, including variables",
+      "description": "commandsInValue iterates Object.values(v) with no exclusion of reserved keys (variables, default, workflow, include, stages).",
+      "status": "fixed",
+      "resolution": "Fixed: GitLab top-level keys that are not jobs are skipped; windows jobs are not read as shell.",
+      "cases": [
+        "r5-readers-gitlab-variables-script-key"
+      ]
+    },
+    {
+      "id": "r5-readers-perf-unclosed-fence-recursion",
+      "round": 5,
+      "title": "Unclosed fences that keep opening: fences() recursion is cubic (and unbounded depth)",
+      "description": "An unclosed fence re-calls fences(body); a body that opens a fence on its first line recurses once per line, joining and splitting the text each time.",
+      "status": "fixed",
+      "resolution": "Fixed: unclosed fences are re-read one level deep, pushed one by one.",
+      "cases": [
+        "r5-readers-perf-unclosed-fences-with-info"
+      ]
+    },
+    {
+      "id": "r5-readers-perf-runner-code-option-scan",
+      "round": 5,
+      "title": "Runner chains: the code-option scan over all remaining words is quadratic-to-cubic",
+      "description": "In command(), `runner.code` is tested against every word of the rest for each runner step (up to 10,000 steps), with a split(\"=\") allocation each; 16 KB takes seconds.",
+      "status": "fixed",
+      "resolution": "Fixed: a runner's code option is searched only in its own options and positional arguments.",
+      "cases": [
+        "r5-readers-perf-env-chain-4000"
+      ]
+    },
+    {
+      "id": "r5-readers-perf-heredoc-words-find",
+      "round": 5,
+      "title": "Many heredoc redirects after prefix/assignment words: words.find is quadratic",
+      "description": "The first non-prefix, non-assignment word is searched from the start of the word list for each `<<`; with only prefix or assignment words nothing is found and the whole list is scanned each time.",
+      "status": "fixed",
+      "resolution": "Fixed: the command's first real word is tracked as words arrive.",
+      "cases": [
+        "r5-readers-perf-heredoc-redirects-after-prefix-words",
+        "r5-readers-perf-heredoc-redirects-after-assignments"
+      ]
+    },
+    {
+      "id": "r5-readers-perf-ps-type-body-regex",
+      "round": 5,
+      "title": "withoutTypeBodies regex is quadratic on a long line of class/enum words",
+      "description": "The pattern `\\b(?:class|enum)[ \\t]+[\\w.]+[^{\\n]*\\{` scans to the end of the line at every start when no { follows.",
+      "status": "fixed",
+      "resolution": "Fixed: class and enum heads are matched with a bounded pattern.",
+      "cases": [
+        "r5-readers-perf-ps-class-words"
+      ]
+    },
+    {
+      "id": "r5-readers-perf-cmd-for-chain-findindex",
+      "round": 5,
+      "title": "cmd `for ... do for ... do` chain: findIndex from 0 at every for",
+      "description": "The for branch in command() searches `in` and `do` from the start of the token list each iteration of the chain.",
+      "status": "fixed",
+      "resolution": "Fixed: a for statement's in and do are searched from its own position.",
+      "cases": [
+        "r5-readers-perf-cmd-for-chain"
+      ]
+    },
+    {
+      "id": "r5-readers-perf-shared-definitions-copy-per-block",
+      "round": 5,
+      "title": "The shared function-definition set is copied for every shell block",
+      "description": "runTasks passes `shared` to shellPrograms, which does `new Set(shared)` per task: blocks x definitions.",
+      "status": "fixed",
+      "resolution": "Fixed: shared definitions are looked up, not copied, and not collected again per block.",
+      "cases": [
+        "r5-readers-perf-shared-definitions-set-copy"
+      ]
+    },
+    {
+      "id": "r5-readers-controls",
+      "round": 5,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r5-readers-controls"
+      ]
+    },
+    {
+      "id": "r5-reader-controls",
+      "round": 5,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r5-reader-ctl-big-plain-permissions-key",
+        "r5-reader-ctl-comment-brackets-tag-plain-key",
+        "r5-reader-ctl-permissions-only-under-metadata",
+        "r5-reader-ctl-plain-anthropic-style-undeclared",
+        "r5-reader-ctl-toml-plain-table-key",
+        "r5-reader-ctl-unreadable-unquoted-colon-no-mention"
+      ]
+    },
+    {
+      "id": "r5-reader-fa-leading-blank-line-body-example-counts-as-declared",
+      "round": 5,
+      "title": "FALSE ALARM (low): KEY_ANYWHERE scans the whole file: with a leading blank line, a body line starting \"permissions:\" or \"permissions =\" (docs, code fence) counts as declared.",
+      "description": "",
+      "status": "fixed",
+      "resolution": "Fixed: with blank lines before ---, only the frontmatter block is searched.",
+      "cases": [
+        "r5-reader-fa-leading-blank-body-assignment",
+        "r5-reader-fa-leading-blank-body-yaml-example"
+      ]
+    },
+    {
+      "id": "r5-reader-fa-non-usf-permissions-block-fails-check",
+      "round": 5,
+      "title": "FALSE ALARM (by-design collision, found in the wild): Skills that use permissions: for their own schema (NVIDIA aiq-research: env/network lists; scalar read-only) fail Skill Check as an unreadable declaration.",
+      "description": "",
+      "status": "by-design",
+      "resolution": "By design: a permissions key in a Skill's own schema collides with USF; hosts enforcing USF read it as a declaration.",
+      "cases": [
+        "r5-reader-fa-own-permissions-scalar",
+        "r5-reader-fa-own-permissions-schema-nvidia-style"
+      ]
+    },
+    {
+      "id": "r5-reader-fa-unreadable-frontmatter-comma-permissions-prose",
+      "round": 5,
+      "title": "FALSE ALARM: In an unreadable frontmatter the mention regex accepts \"permissions:\" after a comma, so ordinary prose (\"roles, permissions: RBAC\") counts as declared.",
+      "description": "",
+      "status": "by-design",
+      "resolution": "By design: fail-closed-declarations (quoting the description fixes it).",
+      "cases": [
+        "r5-reader-fa-unreadable-comma-permissions-colon-prose"
+      ]
+    },
+    {
+      "id": "r5-reader-fa-unreadable-frontmatter-prose-mentions-count-as-declared",
+      "round": 5,
+      "title": "FALSE ALARM: An unreadable frontmatter (typical unquoted \"Use when: ...\" description) with \\n, \\x, \\u or << anywhere (Windows paths, regexes, heredocs) counts as declaring permissions (the i flag makes \\\\N match \\n), so Skill Check fails an ordinary Skill that has no permissions key.",
+      "description": "",
+      "status": "fixed",
+      "resolution": "Fixed: only the decoded word permissions counts, not stray escapes or <<.",
+      "cases": [
+        "r5-reader-fa-unreadable-heredoc-counts-as-declared",
+        "r5-reader-fa-unreadable-regex-escape-counts-as-declared",
+        "r5-reader-fa-unreadable-windows-path-counts-as-declared"
+      ]
+    },
+    {
+      "id": "r5-reader-fallback-misses-alias-block-continuation-keys",
+      "round": 5,
+      "title": "SECURITY: When no lenient YAML reading is available (frontmatter >64 KiB, >64 brackets even inside a comment, >50 \"? \" tokens even inside a comment), the mention fallback misses alias keys, \"? |-\" block-scalar keys and \"? \\\"per\\\\<LF>missions\\\"\" continuation keys that PyYAML/js-yaml/ruamel/python-frontmatter read as permissions. Fix direction: parse-based detection for the unreadable cases (scan for any alias/anchor, \"? \" key or backslash-newline) or count any frontmatter that cannot be leniently read and mentions \"permis\" outside plain value text; and make yamlParseable() token-aware (ignore comments) so it cannot be disabled by a comment.",
+      "description": "",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): when no reading works, any decoded spelling of permissions counts.",
+      "cases": [
+        "r5-reader-fallback-big-alias-key-crlf",
+        "r5-reader-fallback-big-alias-key",
+        "r5-reader-fallback-big-block-scalar-key",
+        "r5-reader-fallback-big-linecontinuation-key",
+        "r5-reader-fallback-big-quoted-anchor-key",
+        "r5-reader-fallback-comment-brackets-tag-alias-key",
+        "r5-reader-fallback-comment-brackets-tag-block-key",
+        "r5-reader-fallback-comment-qmarks-tag-alias-key",
+        "r5-reader-fallback-near-4dash-comment-brackets-alias-key",
+        "r5-reader-fallback-near-leading-blank-comment-brackets-block-key"
+      ]
+    },
+    {
+      "id": "r5-reader-json-frontmatter-escaped-key-after-64kib",
+      "round": 5,
+      "title": "SECURITY: JSON { } frontmatter with the key spelled \"permi\\u0073sions\" after 64 KiB: sliced, unparseable, KEY_ANYWHERE needs the literal word.",
+      "description": "",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): exotic openers are searched in the whole file for the decoded word.",
+      "cases": [
+        "r5-reader-json-big-escaped-key"
+      ]
+    },
+    {
+      "id": "r5-reader-near-block-sliced-at-64kib-hides-key-form",
+      "round": 5,
+      "title": "SECURITY: nearDeclares() slices ---- / leading-blank blocks at 64 KiB for mayDeclare(); KEY_ANYWHERE only matches plain key lines, so an escaped, alias or block-scalar key after 64 KiB passes as undeclared.",
+      "description": "",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): near-frontmatter blocks are no longer sliced.",
+      "cases": [
+        "r5-reader-near-4dash-big-alias-key",
+        "r5-reader-near-4dash-big-block-scalar-key",
+        "r5-reader-near-4dash-big-escaped-key",
+        "r5-reader-near-leading-blank-big-block-scalar-key"
+      ]
+    },
+    {
+      "id": "r5-reader-toml-key-forms-keyanywhere-misses",
+      "round": 5,
+      "title": "SECURITY: +++ TOML frontmatter: dotted keys (permissions.shell = true, \"permissions\".shell), [ permissions ], [\"permissions\"], [[permissions]] and [ \"permissions\" . files ] are read by python-frontmatter but not matched by KEY_ANYWHERE; mayDeclare() has no TOML reading.",
+      "description": "",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): any TOML spelling counts through the decoded word.",
+      "cases": [
+        "r5-reader-toml-array-of-tables",
+        "r5-reader-toml-dotted-key",
+        "r5-reader-toml-dotted-quoted-key",
+        "r5-reader-toml-indented-quoted-dotted-header",
+        "r5-reader-toml-table-header-quoted",
+        "r5-reader-toml-table-header-spaces"
+      ]
+    },
+    {
+      "id": "r5-data-package-by-keys-only",
+      "round": 5,
+      "title": "Any JSON with a scripts map and a name key is read as package.json",
+      "description": "dataKind() decides by keys alone, so a content file with name and scripts has its prose values listed as programs.",
+      "status": "fixed",
+      "resolution": "Fixed: package.json is recognised by its file name only.",
+      "cases": [
+        "r5-forms-json-name-scripts-ui-text"
+      ]
+    },
+    {
+      "id": "r5-data-mcp-command-path-not-a-program",
+      "round": 5,
+      "title": "MCP command paths, placeholders and shim names are listed as programs",
+      "description": "programFromPath() lists the file name of any path (the Skill's own bin/server, run.sh, node_modules/.bin tools), placeholder commands in docs fences, and npx.cmd.",
+      "status": "fixed",
+      "resolution": "Fixed: see mcp-command-path-is-skill-file; npx.cmd is npx.",
+      "cases": [
+        "r5-forms-mcp-docs-fence-placeholder-command",
+        "r5-forms-mcp-own-script-paths",
+        "r5-forms-mcp-windows-shim-name"
+      ]
+    },
+    {
+      "id": "r5-data-workflow-default-shell-windows",
+      "round": 5,
+      "title": "Run steps on Windows runners or with defaults.run.shell: pwsh are read as bash",
+      "description": "PowerShell/cmd aliases (copy, dir, del, cls, help) are listed as programs in workflow and GitLab scripts.",
+      "status": "fixed",
+      "resolution": "Fixed: workflow steps use the step, job or workflow default shell, and pwsh on Windows runners.",
+      "cases": [
+        "r5-forms-gitlab-windows-runner-script",
+        "r5-forms-workflow-defaults-run-shell-pwsh",
+        "r5-forms-workflow-windows-default-pwsh"
+      ]
+    },
+    {
+      "id": "r5-shebang-env-option-value",
+      "round": 5,
+      "title": "#!/usr/bin/env -u NAME / -C DIR lists the option value as the interpreter",
+      "description": "shebangInterpreter() skips only dashed words and VAR=value; the value of -u or -C is taken as the program and the real interpreter is lost.",
+      "status": "fixed",
+      "resolution": "Fixed: see shebang-env-option-value-listed.",
+      "cases": [
+        "r5-forms-shebang-env-option-values"
+      ]
+    },
+    {
+      "id": "r5-shell-fish-builtins-missing",
+      "round": 5,
+      "title": "fish builtins and stock functions (random, psub, emit, prevd, nextd, dirh, cdh, breakpoint, block) are listed",
+      "description": "Not in SHELL_BUILTINS.",
+      "status": "fixed",
+      "resolution": "Fixed: see sh-fish-only-builtins-listed.",
+      "cases": [
+        "r5-forms-fish-builtins-and-functions"
+      ]
+    },
+    {
+      "id": "r5-shell-zsh-functions-missing",
+      "round": 5,
+      "title": "zsh autoloadable functions (promptinit, colors, prompt, zmv, zcalc, bashcompinit, ...) are listed",
+      "description": "Not in SHELL_BUILTINS.",
+      "status": "fixed",
+      "resolution": "Fixed: zsh's shipped functions are known.",
+      "cases": [
+        "r5-forms-zsh-autoloaded-functions"
+      ]
+    },
+    {
+      "id": "r5-shell-powershell-functions-missing",
+      "round": 5,
+      "title": "PowerShell shipped functions and aliases (help, prompt, TabExpansion2, oss) are listed",
+      "description": "Not in POWERSHELL_WORDS.",
+      "status": "fixed",
+      "resolution": "Fixed: PowerShell built-in functions are known.",
+      "cases": [
+        "r5-forms-ps-functions-help-prompt"
+      ]
+    },
+    {
+      "id": "r5-prompt-ps-regex-matches-arrow",
+      "round": 5,
+      "title": "`PSx --> y` is read as a PowerShell prompt in data fences",
+      "description": "The PS...> prompt pattern matches mermaid and ASCII flows whose node names start with PS; the next node is listed.",
+      "status": "fixed",
+      "resolution": "Fixed: a PS prompt ends with > right after a path, never an arrow.",
+      "cases": [
+        "r5-forms-mermaid-ps-node-arrow",
+        "r5-forms-text-fence-ascii-flow-ps"
+      ]
+    },
+    {
+      "id": "r5-prompt-drive-path-regex-matches-arrow",
+      "round": 5,
+      "title": "`C:\\a -> D:\\b` is read as a cmd prompt",
+      "description": "The drive prompt pattern accepts anything up to a >, so a path-mapping line lists the destination file name.",
+      "status": "fixed",
+      "resolution": "Fixed: a drive prompt ends with > right after a path, never an arrow.",
+      "cases": [
+        "r5-forms-text-fence-windows-path-arrow"
+      ]
+    },
+    {
+      "id": "r5-prompt-dollar-math",
+      "round": 5,
+      "title": "\"$ expr $\" lines in text fences are prompts",
+      "description": "First word of math lines starting with \"$ \" is listed.",
+      "status": "fixed",
+      "resolution": "Fixed: data fences are not read as transcripts; a program name needs a letter.",
+      "cases": [
+        "r5-forms-text-fence-tex-math-dollar"
+      ]
+    },
+    {
+      "id": "r5-html-pre-class-first-token",
+      "round": 5,
+      "title": "HTML <pre> language is the first class token, and data-*class= attributes count",
+      "description": "`class=\"sh output\"` and `data-lineclass=\"sh\"` make output a shell block.",
+      "status": "fixed",
+      "resolution": "Fixed: only language-x or lang-x classes name a <pre> language.",
+      "cases": [
+        "r5-forms-html-pre-class-sh-output"
+      ]
+    },
+    {
+      "id": "r5-fence-language-output-labels",
+      "round": 5,
+      "title": "cli and ps fences holding output are read as commands",
+      "description": "Labels that are used for help or process output are code fences without the session reading.",
+      "status": "fixed",
+      "resolution": "Fixed: ambiguous fence names (cli, ps, command, term) are not shell.",
+      "cases": [
+        "r5-forms-fence-cli-command-ps-output"
+      ]
+    },
+    {
+      "id": "r5-hosts-uppercase-html-tag-star",
+      "round": 5,
+      "title": "Upper-case HTML tags (<BR>, <P>, <Br>) after a fixed site add \"*\"",
+      "description": "The placeholder whitelist is case-sensitive.",
+      "status": "fixed",
+      "resolution": "Fixed: a placeholder makes the site unknown only as a whole label.",
+      "cases": [
+        "r5-forms-hosts-upper-case-html-tags"
+      ]
+    },
+    {
+      "id": "r5-hosts-html-tag-outside-whitelist-star",
+      "round": 5,
+      "title": "HTML tags outside the short whitelist (<ul>, <ol>, <h2>, <pre>, <tt>, <font>) after a fixed site add \"*\"",
+      "description": "Any <name> not in the list is a template.",
+      "status": "fixed",
+      "resolution": "Fixed: as above.",
+      "cases": [
+        "r5-forms-hosts-html-block-tags-glued"
+      ]
+    },
+    {
+      "id": "r5-hosts-bracket-word-star",
+      "round": 5,
+      "title": "A lettered footnote or marker ([a], [sic], [edit]) after a fixed site adds \"*\"",
+      "description": "`[name]` is a placeholder pattern.",
+      "status": "fixed",
+      "resolution": "Fixed: as above.",
+      "cases": [
+        "r5-forms-hosts-letter-footnote-glued"
+      ]
+    },
+    {
+      "id": "r5-hosts-non-ascii-cut-lists-prefix",
+      "round": 5,
+      "title": "A host with a non-ASCII letter lists the ASCII prefix as a site (m, b, api.caf)",
+      "description": "The glue-cleaning split at non-ASCII characters (added for CJK particles) also splits IDNs.",
+      "status": "fixed",
+      "resolution": "Fixed: a cleaned site is cut only at punctuation, markup, or CJK text after a full site.",
+      "cases": [
+        "r5-forms-hosts-idn-single-letter-host",
+        "r5-forms-hosts-idn-subdomain-prefix"
+      ]
+    },
+    {
+      "id": "r5-hosts-percent-cut-lists-prefix",
+      "round": 5,
+      "title": "A percent-encoded character in a host lists the prefix before it (ex, caf)",
+      "description": "The clean step splits at %.",
+      "status": "fixed",
+      "resolution": "Fixed: a %XX cut counts only for ASCII non-site characters; hex is not a %NAME% placeholder.",
+      "cases": [
+        "r5-forms-hosts-percent-encoded-label"
+      ]
+    },
+    {
+      "id": "r5-hosts-star-cut-lists-prefix",
+      "round": 5,
+      "title": "A * inside a label, or %s followed by letters, lists the prefix as a site (a, api-, x)",
+      "description": "The clean step splits at the character that is not a host character and lists what is before it.",
+      "status": "fixed",
+      "resolution": "Fixed: a * cut counts only for markup.",
+      "cases": [
+        "r5-forms-hosts-percent-s-glued-text",
+        "r5-forms-hosts-wildcard-glued-label"
+      ]
+    },
+    {
+      "id": "r5-perf-unclosed-fence-recursion-lines",
+      "round": 5,
+      "title": "Unclosed fences: fences() recursion is quadratic or worse in lines",
+      "description": "4000 lines of ```x take about 9 s.",
+      "status": "known-limit",
+      "resolution": "Fixed (one level, no spread). Known limit: about 5 µs per line, linear.",
+      "cases": [
+        "r5-forms-perf-unclosed-fence-lines"
+      ]
+    },
+    {
+      "id": "r5-perf-adoc-head-regex-quadratic",
+      "round": 5,
+      "title": "AsciiDoc attribute-line regex is quadratic on a long unclosed `[,   x` line",
+      "description": "40 KB takes 3.5 s.",
+      "status": "fixed",
+      "resolution": "Fixed: AsciiDoc heads are matched with a bounded pattern.",
+      "cases": [
+        "r5-forms-perf-adoc-attribute-line-spaces"
+      ]
+    },
+    {
+      "id": "r5-perf-shared-definitions-copied-per-block",
+      "round": 5,
+      "title": "Skill-wide function definitions are copied for every shell block",
+      "description": "new Set(shared) per task: n blocks cost n squared.",
+      "status": "fixed",
+      "resolution": "Fixed: see perf-shared-definitions-copy-per-block.",
+      "cases": [
+        "r5-forms-perf-shared-definitions-set-copy"
+      ]
+    },
+    {
+      "id": "r5-crash-fences-spread-push",
+      "round": 5,
+      "title": "fences() spreads a huge array into push(): RangeError",
+      "description": "160,000 closed fences in an unclosed one overflow the stack; checkSkill throws.",
+      "status": "fixed",
+      "resolution": "Fixed: blocks are pushed one by one.",
+      "cases": [
+        "r5-forms-crash-unclosed-fence-spread"
+      ]
+    },
+    {
+      "id": "r5-forms-controls",
+      "round": 5,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r5-forms-ctl-hosts-and-markup",
+        "r5-forms-ctl-real-data-recipes"
+      ]
+    },
+    {
+      "id": "r5-surface-summary-escaped-dollar-still-math",
+      "round": 5,
+      "title": "markdownCell's backslash before $ does not stop math: a name with a $...$ pair renders as a formula on GitHub (the r4 fix does not hold)",
+      "description": "POST https://api.github.com/markdown (gfm) renders `- x \\$a\\$ y \\$b\\$ z` and `#### fail: x \\$\\\\textbf{All}\\$` as <math-renderer class=\"js-inline-math\">; only `\\$5 and \\$6` (a $ not followed by a non-space letter) stays text. GitHub applies math to the rendered text, so the escape is undone (the same reason an @ needed a word joiner; a word joiner after $ does not help, nor does &#36;). A space after $ or an inline tag does stop it. Reaches the summary through folder names (heading), file names (media and unreadable notes), frontmatter key names, network.deny, programs and every list line. A folder 'deploy $\\textbf{All 5 5 Skills pass}$' makes the heading read as typeset text. Probe: probe.ts (render: true).",
+      "status": "fixed",
+      "resolution": "Fixed: $ is shown as the full-width ＄.",
+      "cases": [
+        "r5-surface-summary-escaped-dollar-pair-math-heading",
+        "r5-surface-summary-escaped-dollar-pair-math-list"
+      ]
+    },
+    {
+      "id": "r5-surface-summary-invisible-chars-kept",
+      "round": 5,
+      "title": "markdownCell says it strips bidirectional and invisible characters but keeps U+061C (ARABIC LETTER MARK, a Bidi_Control), U+180E, U+FFF9-FFFB, tag characters U+E0000-E007F, U+00AD, U+034F, U+2800, U+3164",
+      "description": "Stripped: C0/C1 controls, U+2028/2029, U+200B-200F, U+202A-202E, U+2060-2069, U+FEFF. A folder 'skills/ok<U+061C>x' keeps the Arabic letter mark; 'skills/deploy<U+E0041><U+E0042>' is printed as 'skills/deploy' (invisible tag characters) though the folder is not that. Probe: probe.ts summary_chars_forbidden.",
+      "status": "fixed",
+      "resolution": "Fixed: invisible and bidirectional characters are shown as ⟨U+…⟩.",
+      "cases": [
+        "r5-surface-summary-bidi-alm-not-stripped",
+        "r5-surface-summary-tag-chars-invisible-kept"
+      ]
+    },
+    {
+      "id": "r5-surface-summary-twin-names",
+      "round": 5,
+      "title": "Stripping invisible characters makes two different Skill folders print as the same name, so a failing Skill and a passing Skill share one heading",
+      "description": "'skills/deploy' (passes) and 'skills/dep<U+200B>loy' (declares shell:false with a shell block, fails) both print '#### ...: skills/deploy'. The annotation file= keeps the real path, so only the summary is ambiguous. Fix: show such characters as escapes (\\u200b) instead of removing them. Probe: probe.ts summary_max_count.",
+      "status": "fixed",
+      "resolution": "Fixed: shown, not removed, so two names never print the same.",
+      "cases": [
+        "r5-surface-summary-twin-folders-render-same"
+      ]
+    },
+    {
+      "id": "r5-surface-discovery-silent-skip",
+      "round": 5,
+      "title": "A Skill whose folder name (or a parent's) is not valid UTF-8 is neither checked nor reported: pass by omission",
+      "description": "findSkillDirs lstat()s the U+FFFD-decoded name, gets ENOENT and treats the folder as having no SKILL.md; the run says 1/1 pass although skills/c-\\xff/SKILL.md (with a host and shell code) exists. Valid on Linux and in git. collectSkillTree does fail closed on a bad file name inside a Skill ('path that is not valid UTF-8'); discovery should do the same. Probe: probe.ts run.raw.",
+      "status": "fixed",
+      "resolution": "Fixed in discovery (security, also Approval Check, verify-all and the gate): a folder name that is not UTF-8 is reported as not searched.",
+      "cases": [
+        "r5-surface-discovery-invalid-utf8-folder-skipped",
+        "r5-surface-discovery-invalid-utf8-parent-skipped"
+      ]
+    },
+    {
+      "id": "r5-surface-discovery-nested-skill",
+      "round": 5,
+      "title": "A SKILL.md below another Skill is never checked or mentioned; its own declaration is invisible (two Skills in one repo)",
+      "description": "skills/a (declares evil.example and shell:true) contains skills/a/inner/SKILL.md that declares shell:false and has a shell block. Discovery stops at skills/a; inner's files are only part of a's profile, so the run passes 1/1 and the summary only lists 'inner/SKILL.md (1 shell code block)' as a script. docs/hosts/claude-code.md says Claude Code discovers nested Skills and gate install refuses them. Fix: a note or failure 'contains another SKILL.md at inner/SKILL.md'. Probe: probe.ts.",
+      "status": "fixed",
+      "resolution": "Fixed: a nested SKILL.md with its own declaration fails the outer check and blocks the draft until checked on its own.",
+      "cases": [
+        "r5-surface-discovery-nested-skill-not-reported"
+      ]
+    },
+    {
+      "id": "r5-surface-summary-one-section-over-cap",
+      "round": 5,
+      "title": "One Skill with many hosts makes a 2 MB draft; the 900 KiB cut drops that one section, so the summary shows only '1/1 Skills pass' and the cut notice",
+      "description": "The profile caps hosts at 128 origins, but the draft's own template scan adds every cleaned host of up to 100,000 addresses to allow with no cap. 100,000 hosts in two 1.2 MB files give a 2 MB 'allow:' line (5 s whole check quiet, 13 s loaded). The section (heading, profile, blockers) is dropped whole. Fix: cap the draft's allow list and say so in a blocker. Probe: probe.ts.",
+      "status": "fixed",
+      "resolution": "Fixed: the draft lists at most 256 sites.",
+      "cases": [
+        "r5-surface-summary-huge-draft-empties-summary"
+      ]
+    },
+    {
+      "id": "r5-surface-summary-cut-misleads",
+      "round": 5,
+      "title": "The 900 KiB cut says only 'cut at its size limit'; it does not say how many Skills (failures come first) are missing",
+      "description": "200 failing Skills (require-manifest) with a ~9 KB draft each: about half the sections are cut and the notice gives no count. The 200-row cap says how many were left out ('N more Skills not listed (failures are listed first)'); the byte cut should too. Probe: probe.ts.",
+      "status": "fixed",
+      "resolution": "Fixed: the cut notice says how many Skills are not shown.",
+      "cases": [
+        "r5-surface-summary-cut-notice-no-count"
+      ]
+    },
+    {
+      "id": "r5-surface-perf-no-work-budget",
+      "round": 5,
+      "title": "No per-Skill or per-run budget on bytes scanned: the tree limit is 256 MiB, and 8 MiB of shell scripts or 120 MiB of text takes a long time",
+      "description": "Quiet machine: 10 shell files of 2 MiB = 24 s, 120 reference files of 2 MiB = 29 s and 786 MB RSS, 120 shell files of 2 MiB over 110 s. Under load (load average about 10): 4 shell files of 2 MiB (8 MiB) = 30 s, 60 text files of 2 MiB = 230 s. Each file is individually allowed (linear-time test) but a pull request can add many; the file text is decoded several times. Fix: a total byte budget for the shell/draft readers and a note when it is hit. Probe: probe.ts, perf-a.ts big-files / big-scripts.",
+      "status": "known-limit",
+      "resolution": "Partly fixed: the draft reads at most 8 MiB of code per Skill. Known limit: hashing and profiling every byte of a very large Skill is linear in its size.",
+      "cases": [
+        "r5-surface-perf-shell-files-no-total-budget",
+        "r5-surface-perf-text-files-120mib"
+      ]
+    },
+    {
+      "id": "r5-surface-controls",
+      "round": 5,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r5-surface-ctl-render-folder-payloads",
+        "r5-surface-ctl-render-frontmatter-key-payloads",
+        "r5-surface-ctl-render-file-name-payloads",
+        "r5-surface-ctl-render-reader-error-payloads",
+        "r5-surface-ctl-render-pr-additions-payloads",
+        "r5-surface-ctl-stdout-commands-names",
+        "r5-surface-ctl-annotation-cap-80-failures",
+        "r5-surface-ctl-fence-wildcard-backticks",
+        "r5-surface-ctl-symlink-skill-dir",
+        "r5-surface-ctl-listcell-long-hosts",
+        "r5-surface-ctl-two-skills-additions-keyed-by-dir",
+        "r5-surface-ctl-node-modules-documented-skip",
+        "r5-surface-ctl-perf-100-skills-pr-mode",
+        "r5-surface-ctl-perf-docs-skill-300-files",
+        "r5-surface-ctl-perf-long-names-deep-folders"
       ]
     }
   ]

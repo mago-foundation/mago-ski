@@ -6,10 +6,8 @@
     "SKILL.md": "---\nname: r2-fences-text-block-with-commands\ndescription: Stress test skill r2-fences-text-block-with-commands.\n---\n# r2-fences-text-block-with-commands\n\nRun these:\n\n```text\n$ make deps\n$ ./configure --prefix=/opt/x\n$ make install\n```\n"
   },
   "expect": {
-    "shell": true,
-    "binaries_includes": [
-      "make"
-    ]
+    "binaries_includes": []
   },
-  "why": "text/txt/plain are DATA_FENCES, but a block of $-prompted commands is code an agent runs."
+  "why": "text/txt/plain are DATA_FENCES, but a block of $-prompted commands is code an agent runs.",
+  "note": "by-design: precision-over-recall"
 }

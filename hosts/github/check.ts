@@ -88,7 +88,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   for (const directory of tooDeep) {
     checks.push({
       format: 'owasp.usf/v1.0', dir: path.relative(root, directory), ok: false, profile: null, manifest: null, declared: false, manifestError: null, undeclaredHosts: [],
-      problems: ['this folder is too deeply nested; Skills below it were not checked. Point the path input closer to the Skills'], notes: [], draft: null,
+      problems: [directory.includes('\uFFFD') ? 'the name of this folder is not UTF-8 text, so it could not be searched for Skills; rename it' : 'this folder is too deeply nested; Skills below it were not checked. Point the path input closer to the Skills'], notes: [], draft: null,
     });
   }
 
@@ -135,7 +135,8 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     // A Skill's section cut in part could mislead (a block without its warnings, a block cut in half): drop it whole.
     const lastSection = summary.lastIndexOf('\n#### ');
     if (lastSection > 0) summary = summary.slice(0, lastSection);
-    summary += '\n\n_The summary was cut at its size limit; run `mago-ski check` locally for the rest._';
+    const shown = (summary.match(/^#### /gmu) ?? []).length;
+    summary += `\n\n_The summary was cut at its size limit: ${Math.max(0, checks.length - shown)} of ${checks.length} Skills are not shown (failed Skills come first). Run \`mago-ski check\` locally for the rest._`;
   }
   return { checks, additions, exitCode: failures.length > 0 ? 1 : 0, summary };
 }

@@ -1,0 +1,18 @@
+{
+  "id": "r5-forms-workflow-windows-default-pwsh",
+  "mode": "r5-data-workflow-default-shell-windows",
+  "description": "A workflow step on a windows runner without a shell key (default pwsh) using PowerShell aliases.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-workflow-windows-default-pwsh\ndescription: Stress test skill r5-forms-workflow-windows-default-pwsh.\n---\n# r5-forms-workflow-windows-default-pwsh\n\nUse the files.\n",
+    ".github/workflows/w.yml": "on: push\njobs:\n  b:\n    runs-on: windows-latest\n    steps:\n      - run: |\n          copy a.txt b.txt\n          dir\n          del c.txt\n          cls\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "copy",
+      "dir",
+      "del",
+      "cls"
+    ]
+  },
+  "why": "A run: step with no shell key is read as bash; on Windows runners it is PowerShell, whose aliases (copy, dir, del, cls) are listed as programs."
+}

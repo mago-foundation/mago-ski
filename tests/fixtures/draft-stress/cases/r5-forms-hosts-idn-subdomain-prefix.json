@@ -1,0 +1,15 @@
+{
+  "id": "r5-forms-hosts-idn-subdomain-prefix",
+  "mode": "r5-hosts-non-ascii-cut-lists-prefix",
+  "description": "A subdomain with an accented letter.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-hosts-idn-subdomain-prefix\ndescription: Stress test skill r5-forms-hosts-idn-subdomain-prefix.\n---\n# r5-forms-hosts-idn-subdomain-prefix\n\nUse the files.\n",
+    "docs/idn.md": "API: https://api.café.example.com/v1\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.xn--caf-dma.example.com"
+    ]
+  },
+  "why": "Cut at the é, the cleaned site is api.caf, a host the Skill never names."
+}

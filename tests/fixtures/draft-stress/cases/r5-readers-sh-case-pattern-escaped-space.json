@@ -1,0 +1,18 @@
+{
+  "id": "r5-readers-sh-case-pattern-escaped-space",
+  "mode": "sh-case-pattern-continuation-or-escaped-space",
+  "description": "Pattern `a\\ b|c)` with an escaped space: the regex fails, the word after the | is read as a command.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-case-pattern-escaped-space\ndescription: Stress test skill r5-readers-sh-case-pattern-escaped-space.\n---\n# r5-readers-sh-case-pattern-escaped-space\n\n```sh\ncase \"$name\" in\n  my\\ app|webapp) docker compose up ;;\nesac\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "docker"
+    ],
+    "binaries_excludes": [
+      "webapp"
+    ]
+  },
+  "why": "webapp is a case pattern."
+}

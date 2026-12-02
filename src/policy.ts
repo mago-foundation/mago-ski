@@ -882,6 +882,8 @@ export interface SkillDiscovery {
   /*  * Directories at the depth limit that have subdirectories; 
       * Skills below them were not searched. */
   tooDeep:    string[];
+  /** Entries whose names are not UTF-8 (also in tooDeep): not searched. */
+  unreadable?: string[];
 }
 
 export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DEPTH, limits: DiscoveryLimits = {}): Promise<SkillDiscovery> {
@@ -889,6 +891,7 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
   const maxEntries    = limits.maxEntries ?? MAX_DISCOVERY_ENTRIES;
   const found         = new Set<string>();
   const tooDeep       = new Set<string>();
+  const unreadable    = new Set<string>();
   const excluded      = new Set((limits.exclude ?? []).map((dir) => path.resolve(dir)));
   let entries = 0;
   const checkSkills   = () => {
@@ -929,6 +932,14 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
         throw new DiscoveryBudgetError(`more than ${maxEntries} directory entries under skill_dirs; narrow skill_dirs or split the repository`);
 
       const childPath = path.join(directory, child.name);
+      // A name that is not UTF-8 decodes with U+FFFD and cannot be opened by that path: it is not searched, and never
+      // silently (an unapproved Skill could hide there). It is reported like a directory past the depth limit.
+      if (child.name.includes('\uFFFD')) {
+        tooDeep.add(childPath);
+        unreadable.add(childPath);
+        checkSkills();
+        continue;
+      }
       if (child.isSymbolicLink()) {
         try {
           if ((await stat(childPath)).isDirectory()) 
@@ -953,11 +964,12 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
   }
   for (const root of roots) 
     await walk(path.resolve(root), 0);
-  return { skillDirs: [...found].sort(), tooDeep: [...tooDeep].sort() };
+  return { skillDirs: [...found].sort(), tooDeep: [...tooDeep].sort(), unreadable: [...unreadable].sort() };
 }
 
 /** Result for a directory discovery could not search; it fails in enforce mode and is reported in shadow mode. */
 export function tooDeepResult(directory: string, now: Date): VerificationResult {
+  if (directory.includes('\uFFFD')) return unverifiable(directory, path.basename(directory), 'the name of this directory entry is not UTF-8 text, so it could not be searched for Skills; rename it', now);
   return unverifiable(directory, path.basename(directory),
     `directory is deeper than the discovery limit (${MAX_DISCOVERY_DEPTH} levels below skill_dirs); Skills below it were not checked. Point skill_dirs closer to the Skills`, now);
 }

@@ -1,0 +1,18 @@
+{
+  "id": "r5-readers-cmd-path-with-parens-after-three-tokens",
+  "mode": "cmd-paren-after-third-token-opens-block",
+  "description": "`set PATH=%PATH%;C:\\Program Files (x86)\\Git\\bin` and `cd /d C:\\Program Files (x86)\\Tool`: the ( after the third token starts a new statement, so x86 is read as a command.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-cmd-path-with-parens-after-three-tokens\ndescription: Stress test skill r5-readers-cmd-path-with-parens-after-three-tokens.\n---\n# r5-readers-cmd-path-with-parens-after-three-tokens\n\n```bat\nset PATH=%PATH%;C:\\Program Files (x86)\\Git\\bin\ncd /d C:\\Program Files (x86)\\Tool\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "x86"
+    ]
+  },
+  "why": "The most common unquoted path with parentheses in Windows scripts."
+}
