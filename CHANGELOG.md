@@ -4,6 +4,26 @@ All notable changes to mago-ski are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+Planned as 0.5.1: the USF block Skill Check drafts can no longer break a Skill when pasted, and the USF reader can no longer be made to miss a declaration that other hosts read. Found by adversarial stress rounds; every case is a regression test (`tests/draft-stress.test.ts`, catalogue in `tests/fixtures/draft-stress/failure-modes.json`).
+
+### Changed
+
+- The three Actions are named **Mago SKI Skill Check**, **Mago SKI Skill Publish** and **Mago SKI Approval Check** (the organisation Action, formerly "mago-ski verify"), in their job summaries and annotations too. `uses:` paths are unchanged.
+- The drafted USF block never contains `deny: "*"` or `shell: false`: programs, code that builds addresses and instructions in plain words can reach sites and run commands no file names, and a host enforcing a too-narrow draft would break the Skill. A comment says why and asks the publisher to add them after review.
+- The draft adds `requires.binaries` with the programs it can read in shell, PowerShell and cmd code (fenced blocks with an exact language name, shell scripts, `$`-prompted transcripts, `package.json` scripts, GitHub workflow steps, MCP servers, Taskfile tasks, GitLab CI scripts, `%%bash` notebook cells). It favours precision: a name that is not a program is never listed; a program it cannot read may be missing, and the comment says so.
+- The draft lists every site the files name (`"*"` for addresses whose site is a template, such as `https://api.<env>.example.com`), explains every wildcard in a comment, and says when pasting cannot pass yet (files the check cannot search, a frontmatter the reader refuses, an existing `requires` in another shape, size limits).
+- Skill Check's job summary: text from a Skill cannot form links, mentions, math or HTML entities; lists are cut between items; the summary stays under GitHub's 1 MiB limit, dropping a Skill section cut by the limit whole.
+
+### Security
+
+- USF reader: a declaration that PyYAML, python-frontmatter, gray-matter or a split-on-`---` reader would see now counts as declared, so the check fails instead of passing the Skill as undeclared. This covers `? permissions` keys, escaped and alias keys, flow and JSON forms, `<<` merges, frontmatter over 64 KiB, `----` / `--- x` / `---js` openers, characters before `---`, JSON and TOML frontmatter, CR and U+0085 line breaks, and `---` inside the frontmatter.
+- USF reader: YAML that PyYAML refuses or reads differently is refused (duplicate anchors, unusual anchor names, C1 controls, U+FFFE/U+FFFF, nesting over 64 levels, `=` or `:x` values, `<<` as a value, `?x` in flow lists, out-of-range timestamps, keys over 1024 characters). Quoted keys and `_` in host names are now accepted.
+
+### Fixed
+
+- Skill Check: parsing time is linear in the input (pathological inputs took up to minutes): one-pass shell, PowerShell and cmd readers, bounded nesting and work, and bounded YAML parsing.
+- Observed profile: trimming trailing punctuation after a backslash host no longer takes quadratic time (results unchanged).
+
 ## [0.5.0] - 2026-11-30
 
 The first release of Mago SKI's publisher side, now on npm `latest`. It contains everything in 0.5.0-beta.1 (below) and the changes in this section. Skill publishers can use the free Skill check and keyless publishing from the GitHub Marketplace as `mago-foundation/skill-check` and `mago-foundation/skill-publish`, which run this release's `check` and `publish` Actions. Admission rules stay a **preview**: hosts do not enforce them yet, rule files are not signed yet, and the format may change.
