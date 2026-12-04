@@ -1,0 +1,19 @@
+{
+  "id": "r7-surface-discovery-leaf-folder-17-deep-fails-run",
+  "mode": "r7-surface-discovery-too-deep-folder-without-subfolders-fails-run",
+  "description": "One good Skill and a docs folder 17 levels down that holds only a text file (Java packages, vendored trees, generated reports). Every directory deeper than 16 levels is added to tooDeep without opening it, so the run prints \"fail: d0/.../d16: this folder was not searched\" (a failed \"Skill\"), counts it in \"1/2 Skills pass\" and exits 1.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The documentation of SkillDiscovery.tooDeep says \"directories at the depth limit that have subdirectories\"; the code reports every one. A leaf folder cannot hold a Skill below it, and a repo with one such folder never passes.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=no-false-fail)",
+  "extra": {
+    "kind": "no-false-fail",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "d0/d1/d2/d3/d4/d5/d6/d7/d8/d9/d10/d11/d12/d13/d14/d15/d16/notes.txt": "x"
+    },
+    "falseDir": "^d0/"
+  }
+}

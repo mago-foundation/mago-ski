@@ -1,0 +1,25 @@
+{
+  "id": "r7-readers-perf-heredoc-markers-one-line",
+  "mode": "perf-heredoc-markers-one-line-quadratic",
+  "description": "`<<A ` repeated 100,000 times on one line (400 KB), then the delimiter.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r7-readers-perf-heredoc-markers-one-line\ndescription: Stress test skill r7-readers-perf-heredoc-markers-one-line.\n---\n# r7-readers-perf-heredoc-markers-one-line\n\n```bash\ncat ",
+      "repeat": "<<A ",
+      "times": 100000,
+      "then": "\nA\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cat"
+    ],
+    "binaries_excludes": []
+  },
+  "why": "Linear time: a queue of heredocs must not be drained with shift().",
+  "extra": {
+    "max_ms": 400,
+    "note": "runner-only: checkSkill must finish under max_ms"
+  }
+}

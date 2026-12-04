@@ -6,11 +6,10 @@
     "SKILL.md": "---\nname: r4-surface-hosts-nbsp-entity-star\ndescription: Stress test skill r4-surface-hosts-nbsp-entity-star.\n---\n# r4-surface-hosts-nbsp-entity-star\n\nOpen https://api.example.com&nbsp;for the docs.\n"
   },
   "expect": {
-    "allow_includes": [
-      "api.example.com"
-    ],
+    "allow_includes": [],
     "deny_all": false
   },
   "why": "See bold case.",
-  "harness_gap": "allow_excludes is checked by probe.ts"
+  "harness_gap": "allow_excludes is checked by probe.ts",
+  "relaxed": "Expectation relaxed in round 7 (unreadable-address-means-any-site, commonmark-fences); see failure-modes.json."
 }

@@ -1,0 +1,21 @@
+{
+  "id": "r7-forms-ctl-perf-long-plain-addresses",
+  "mode": "controls",
+  "description": "2 MB of ordinary 500-character addresses (long paths, normal hosts): linear.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-ctl-perf-long-plain-addresses\ndescription: Stress test skill r7-forms-ctl-perf-long-plain-addresses.\n---\n# r7-forms-ctl-perf-long-plain-addresses\n\nUse the files.\n",
+    "docs/long.md": {
+      "repeat": "https://a.example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\n",
+      "times": 3800
+    }
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com"
+    ]
+  },
+  "why": "Linear control for the dot-run cases: the same size, ordinary text.",
+  "extra": {
+    "max_ms": 500
+  }
+}

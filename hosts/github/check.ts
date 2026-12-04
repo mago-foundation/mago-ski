@@ -2,7 +2,7 @@
 // Runner for the free Skill check Action (check/action.yml). No keys, no accounts, no network: it reads the
 // repository, compares each Skill's USF manifest with its files, and on pull requests lists what the change adds.
 // The pass/fail result depends only on the pull request's own files; the base revision only feeds the list of additions.
-import { appendFile, lstat, stat } from 'node:fs/promises';
+import { appendFile, lstat, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { isMainModule } from '../../src/main-module.ts';
 import { findSkillDirs } from '../../src/policy.ts';
@@ -57,7 +57,7 @@ async function isFile(file: string): Promise<boolean> {
 
 async function isDirectory(target: string): Promise<boolean> {
   try {
-    return (await lstat(target)).isDirectory();
+    return (await stat(target)).isDirectory(); // a linked folder (path: .claude/skills -> ../.agents/skills) counts
   } catch {
     return false;
   }
@@ -84,9 +84,29 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   if (skillDirs.length === 0 && tooDeep.length === 0) return failed(`no Skill (a folder with SKILL.md) was found under ${searchPath}`);
 
   const checks: SkillCheck[] = [];
-  for (const skillDir of skillDirs) {
-    // A linked folder without SKILL.md (docs/latest -> v2) is no Skill.
-    if (!(await isFile(path.join(skillDir, 'SKILL.md')))) continue;
+  const linked: string[] = [];
+  // A linked folder without SKILL.md (.claude/skills -> ../.agents/skills) is searched when it leads inside the
+  // workspace, once per real folder (no loops); one that leads outside is not followed, which the summary says.
+  const queue = [...skillDirs];
+  const seen = new Set<string>();
+  const realRoot = await realpath(root).catch(() => root);
+  for (let q = 0; q < queue.length && q < 10_000; q += 1) {
+    const skillDir = queue[q]!;
+    // Any SKILL.md entry (a file, or a link the check reports) makes a Skill; none at all makes a linked folder.
+    if (!(await lstat(path.join(skillDir, 'SKILL.md')).then(() => true, () => false))) {
+      const real = await realpath(skillDir).catch(() => null);
+      const inside = real !== null && (real === realRoot || real.startsWith(`${realRoot}${path.sep}`));
+      if (!inside || real === null || seen.has(real)) { if (!inside) linked.push(path.relative(root, skillDir)); continue; }
+      seen.add(real);
+      try {
+        const found = await findSkillDirs([skillDir]);
+        queue.push(...found.skillDirs);
+        tooDeep.push(...found.tooDeep);
+      } catch {
+        linked.push(path.relative(root, skillDir));
+      }
+      continue;
+    }
     const check = await checkSkill(skillDir, root, { requireManifest });
     checks.push(check);
     if (baseRoot !== undefined) {
@@ -99,7 +119,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   for (const directory of tooDeep) {
     checks.push({
       format: 'owasp.usf/v1.0', dir: path.relative(root, directory), ok: false, profile: null, manifest: null, declared: false, manifestError: null, undeclaredHosts: [],
-      problems: [/(?:^|\/)skill\.md\s*$/iu.test(directory) ? `${path.basename(directory)} is SKILL.md on a case-insensitive file system (macOS, Windows); rename it to SKILL.md` : directory.includes('\uFFFD') ? 'the name of this folder is not UTF-8 text, so it could not be searched for Skills; rename it' : 'this folder was not searched (too deeply nested, or it could not be opened); Skills below it were not checked'], notes: [], draft: null,
+      problems: [/(?:^|\/)SKILL\.md$/u.test(directory) ? 'SKILL.md here is a folder' : /(?:^|\/)skill\.md[ .]*$/iu.test(directory) ? `${JSON.stringify(path.basename(directory))} is read as SKILL.md on case-insensitive file systems (macOS, Windows); rename it to SKILL.md` : directory.includes('\uFFFD') ? 'the name of this folder is not UTF-8 text, so it could not be searched for Skills; rename it' : 'this folder was not searched (too deeply nested, or it could not be opened); Skills below it were not checked'], notes: [], draft: null,
     });
   }
 
@@ -141,6 +161,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     }
     lines.push('');
   }
+  if (linked.length > 0) lines.push(`_Linked folders that lead outside the workspace are not followed, so Skills inside them were not checked: ${listCell(linked)}._`, '');
   if (ordered.length > MAX_SUMMARY_ROWS) lines.push(`_${ordered.length - MAX_SUMMARY_ROWS} more Skills not listed (failures are listed first)._`, '');
   // GitHub drops a job summary over 1 MiB; stay well under it, cutting at a line.
   let summary = lines.join('\n');
@@ -156,8 +177,12 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
 }
 
 async function main(): Promise<void> {
-  const [workspace, searchPath, requireManifest, baseRoot] = process.argv.slice(2);
-  if (!workspace || !searchPath || (requireManifest !== 'true' && requireManifest !== 'false')) throw new Error('usage: check.ts WORKSPACE PATH true|false [BASE_ROOT]');
+  const [workspace, rawPath, rawRequire, baseRoot] = process.argv.slice(2);
+  // The Action's inputs: an empty path is the repository root; require-manifest is true or false in any letter case.
+  const searchPath = rawPath === undefined || rawPath.trim() === '' ? '.' : rawPath;
+  const requireManifest = (rawRequire ?? 'false').trim().toLowerCase();
+  if (!workspace) throw new Error('usage: check.ts WORKSPACE PATH true|false [BASE_ROOT]');
+  if (requireManifest !== 'true' && requireManifest !== 'false') throw new Error(`the require-manifest input must be true or false, not ${JSON.stringify(rawRequire).slice(0, 40)}`);
   const result = await runSkillCheck({ workspace, searchPath, requireManifest: requireManifest === 'true', ...(baseRoot ? { baseRoot } : {}) });
   if (result.error) process.stdout.write(`::error title=Mago SKI Skill Check::${escapeAnnotation(result.error)}\n`);
   let annotations = 0;

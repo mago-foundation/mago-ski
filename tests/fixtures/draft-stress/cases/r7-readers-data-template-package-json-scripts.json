@@ -1,0 +1,21 @@
+{
+  "id": "r7-readers-data-template-package-json-scripts",
+  "mode": "data-template-project-scripts",
+  "description": "A package.json the Skill copies into new projects.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-data-template-package-json-scripts\ndescription: Stress test skill r7-readers-data-template-package-json-scripts.\n---\n# r7-readers-data-template-package-json-scripts\n\nCopy `assets/template/package.json` into the new project; do not run it here.\n\n```bash\ngit status\n```\n",
+    "assets/template/package.json": "{\n  \"name\": \"new-app\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"lint\": \"eslint .\"\n  }\n}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "eslint",
+      "vite"
+    ]
+  },
+  "why": "The template scripts run in the generated project, not in this Skill.",
+  "note": "judgment call: see failure mode data-template-project-scripts"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "r7-readers-notebook-pip-in-string-and-writefile",
+  "mode": "notebook-magic-in-string",
+  "description": "Notebook cells with %pip text inside a string and inside %%writefile.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-notebook-pip-in-string-and-writefile\ndescription: Stress test skill r7-readers-notebook-pip-in-string-and-writefile.\n---\n# r7-readers-notebook-pip-in-string-and-writefile\n\nThe notebook `demo.ipynb` holds the examples.\n",
+    "demo.ipynb": "{\"cells\":[{\"cell_type\":\"code\",\"source\":[\"readme = \\\"\\\"\\\"\\n\",\"%pip install requests\\n\",\"\\\"\\\"\\\"\\n\",\"print(readme)\"]},{\"cell_type\":\"code\",\"source\":[\"%%writefile setup.sh\\n\",\"%conda install numpy\\n\"]},{\"cell_type\":\"code\",\"source\":[\"%%bash\\n\",\"git status\\n\"]}],\"metadata\":{},\"nbformat\":4,\"nbformat_minor\":5}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "pip",
+      "conda"
+    ]
+  },
+  "why": "Only a line that starts a cell as a magic is a magic; here %pip and %conda are text."
+}

@@ -68,6 +68,8 @@ const DATA_FENCES = new Set(['', 'text', 'txt', 'plain', 'plaintext', 'md', 'mar
 
 /** The fence's language: the info string's first word, lower case, without {. } decoration. */
 function fenceLanguage(info: string): string {
+  // A fence marked as output ({.bash .cell-output}, bash {.output}, bash output) holds output: data, not code.
+  if (/(?:^|[\s{.])(?:output|cell-output|result|results|stdout|stderr)\b/iu.test(info)) return 'output';
   return /^\{?\.?([^\s{}=,]*)/u.exec(info.trim().toLowerCase())![1]!.replace(/^language-/u, '');
 }
 
@@ -102,22 +104,38 @@ function fences(text: string, nested = false): Array<{ language: string; body: s
     }
     const prefix = prefixOf(line);
     const start = /^(`{3,}|~{3,})[ \t]*(.*)$/u.exec(line.slice(prefix.length));
-    if (start && !(start[1]![0] === '`' && start[2]!.includes('`'))) {
+    // CommonMark: four or more spaces before a fence (not in a list or quote) make it indented text, not a fence.
+    const indentedText = /^(?: {4}|\t)/u.test(line) && !/[->*+]|[0-9][.)]/u.test(prefix);
+    if (start && !indentedText && !(start[1]![0] === '`' && start[2]!.includes('`'))) {
       const body = prefix.replace(/[-*+]|[0-9]{1,9}[.)]/gu, (marker) => ' '.repeat(marker.length));
       open = { char: start[1]![0]!, length: start[1]!.length, language: fenceLanguage(start[2]!), prefix: body, quoted: prefix.includes('>'), indent: /^[ \t]*/u.exec(body)![0].length, lines: [] };
     }
   }
+  // An unclosed fence runs to the end (CommonMark); fences inside other blocks are their text, not blocks of their own.
   if (open !== null) {
-    // An unclosed fence runs to the end (CommonMark), but its body may hold the real blocks: read them too.
     const o: { language: string; lines: string[] } = open;
     blocks.push({ language: o.language, body: o.lines.join('\n') });
-    // Read the swallowed blocks once (not again inside them), and push them one by one (a spread of many overflows).
-    if (!nested) for (const inner of fences(o.lines.join('\n'), true)) blocks.push(inner);
   }
   return blocks;
 }
 
 /** Code outside fences: HTML <pre><code class="language-x">, indented transcripts, AsciiDoc and reStructuredText blocks. */
+/** Markdown without <!-- --> comments (they are not shown; code in them is not read). One pass; an unclosed one runs to the end. */
+function withoutHtmlComments(text: string): string {
+  let out = '';
+  let at = 0;
+  for (;;) {
+    const open = text.indexOf('<!--', at);
+    if (open < 0) return out + text.slice(at);
+    out += text.slice(at, open);
+    const close = text.indexOf('-->', open + 4);
+    if (close < 0) return out;
+    // Keep the line count, so nothing after the comment moves.
+    out += text.slice(open, close + 3).replace(/[^\n]/gu, '');
+    at = close + 3;
+  }
+}
+
 /** Text without HTML tags, in one pass: a < with no > after it ends the stripping. */
 function stripTags(s: string): string {
   let out = '';
@@ -221,7 +239,7 @@ function programFromPath(command: string): string | null {
  * `scripts`, GitHub workflow `steps[].run`, MCP servers (`mcpServers`/`servers` entries with `command`), Taskfile
  * `tasks.*.cmds` and GitLab CI `script` lists. `kind` says which structure the file is.
  */
-type DataKind = 'package' | 'workflow' | 'mcp' | 'taskfile' | 'gitlab' | 'compose' | null;
+type DataKind = 'package' | 'workflow' | 'action' | 'circleci' | 'mcp' | 'taskfile' | 'gitlab' | 'compose' | null;
 function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>): boolean {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
@@ -254,7 +272,7 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
   if (kind === 'mcp') {
     for (const server of [...Object.values(asMap(v['mcpServers'])), ...Object.values(asMap(v['servers']))]) {
       const command = asMap(server)['command'];
-      if (typeof command !== 'string') continue;
+      if (typeof command !== 'string' || asMap(server)['disabled'] === true) continue;
       found = true;
       const args = strings(asMap(server)['args']);
       // A program the server is started with: a bare name or a system path; the Skill's own files (./bin/server,
@@ -268,6 +286,20 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
       if (c >= 0 && /^cmd$/iu.test(name)) cmdPrograms(args.slice(c + 1).join(' '), programs);
       else if (c >= 0 && SHELL_INTERPRETERS.has(name)) shellPrograms(args[c + 1] ?? '', programs);
     }
+  }
+  // A composite Action's steps, and CircleCI job steps (run: cmd or run: {command: cmd}).
+  if (kind === 'action') for (const step of Array.isArray(asMap(v['runs'])['steps']) ? (asMap(v['runs'])['steps'] as unknown[]) : []) {
+    const run = asMap(step)['run'];
+    const using = asMap(step)['shell'];
+    if (typeof run !== 'string') continue;
+    if (typeof using === 'string' && /^(?:pwsh|powershell)$/u.test(using)) { found = true; powershellPrograms(run, programs); }
+    else if (using === undefined || (typeof using === 'string' && /^(?:bash|sh)\b/u.test(using))) shell(run);
+    else found = true;
+  }
+  if (kind === 'circleci') for (const job of Object.values(asMap(v['jobs']))) for (const step of Array.isArray(asMap(job)['steps']) ? (asMap(job)['steps'] as unknown[]) : []) {
+    const run = asMap(step)['run'];
+    if (typeof run === 'string') shell(run);
+    else if (typeof asMap(run)['command'] === 'string') shell(asMap(run)['command'] as string);
   }
   if (kind === 'taskfile') for (const task of Object.values(asMap(v['tasks']))) for (const cmd of Array.isArray(asMap(task)['cmds']) ? (asMap(task)['cmds'] as unknown[]) : []) {
     if (typeof cmd === 'string') shell(cmd);
@@ -288,7 +320,9 @@ function dataKind(file: string, value: unknown): DataKind {
   if (/(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/u.test(file) || (keys.includes('jobs') && keys.includes('on'))) return 'workflow';
   if (keys.includes('mcpServers') || (keys.includes('servers') && /mcp/u.test(name))) return 'mcp';
   if (/^taskfile(?:\.dist)?\.ya?ml$/u.test(name) && keys.includes('tasks')) return 'taskfile';
-  if (name === '.gitlab-ci.yml') return 'gitlab';
+  if (/^\.gitlab-ci\.ya?ml$/u.test(name)) return 'gitlab';
+  if (/^action\.ya?ml$/u.test(name) && keys.includes('runs')) return 'action';
+  if (/(?:^|\/)\.circleci\/config\.ya?ml$/u.test(file)) return 'circleci';
   if (/^(?:docker-)?compose(?:\.[\w-]+)?\.ya?ml$/u.test(name)) return 'compose';
   return null;
 }
@@ -331,7 +365,9 @@ function notebookPrograms(text: string, programs: Set<string>): void {
     // Only strings: joining nested arrays recurses (a deep one overflowed the stack).
     const code = Array.isArray(source.source) ? source.source.filter((s): s is string => typeof s === 'string').join('') : typeof source.source === 'string' ? source.source : '';
     if (/^%%(?:bash|sh|script[ \t]+(?:bash|sh))\b/u.test(code)) { shellPrograms(code.replace(/^.*\n?/u, ''), programs); continue; }
-    for (const m of code.matchAll(/^%(pip|conda|mamba)\b/gmu)) programs.add(m[1]!);
+    // A %pip, %conda or %mamba magic only as the cell's first line (one inside a string or a %%writefile cell is text).
+    const first = /^%(pip|conda|mamba)\b/u.exec(code.replace(/^\s+/u, ''));
+    if (first) programs.add(first[1]!);
   }
 }
 
@@ -443,6 +479,8 @@ export function draftDeclaration(input: DraftInput): Draft {
   const unwritable: string[] = [];
   for (const host of input.profile.web_hosts) {
     try {
+      // A --- inside the frontmatter is refused (some hosts end the frontmatter there): such a site is covered by "*".
+      if (host.includes('---')) throw new Error('--- in a site');
       const entry = normalizeHostEntry(host);
       allow.add(entry);
       if (entry.includes('*')) addWildcard(entry);
@@ -451,74 +489,34 @@ export function draftDeclaration(input: DraftInput): Draft {
     }
   }
   // An address whose site is a template names a site that is not fixed: https://api.<env>.example.com, https://example.{tld}/.
-  // Addresses with a placeholder: a placeholder in the site means the site is not fixed ("*"); one only in the port or
-  // credentials (localhost:<port>, user:${TOKEN}@host) leaves a fixed site, which is listed.
+  // Every address the check cannot read exactly (decision unreadable-address-means-any-site): after the credentials, an
+  // IPv6 literal and the port, the site must be a plain host name followed by the end of the address. A template
+  // ({{ host }}, <env>, %s, ${HOST}, #{host}, <%= %>), glued markup or text, an escaped address (https:\/\/ in JSON)
+  // or an invisible character means the Skill may reach a site the files do not name: "*", with a comment. The scan
+  // never lists a site of its own; the profile's sites are listed above.
   const templated: string[] = [];
-  // <br>, <b> and other HTML tags are markup, not placeholders.
-  const placeholder = /<(?!(?:br|hr|p|b|i|u|s|a|em|strong|code|span|div|img|sup|sub|small|kbd|mark|wbr|li|td|th|tr)>)[A-Za-z_][\w-]{0,63}>|\{\{?[ \t]*[A-Za-z_][\w.-]{0,63}[ \t]*\}?\}|\[[A-Za-z_][\w-]{0,63}\]|%(?:\([A-Za-z_]\w{0,31}\))?[sd](?![A-Za-z0-9])|%(?![0-9A-Fa-f]{2})[A-Za-z_]\w{0,31}%|@[A-Za-z_]\w{0,31}@|\$\{?[A-Za-z_]\w{0,63}\}?/u;
   let addresses = 0;
+  // Shown without the scheme: the comment must not add addresses of its own to the pasted SKILL.md.
+  const note = (address: string) => { if (templated.length < 1000) templated.push(address.replace(/^https?:(?:\\?\/){2}/iu, '').slice(0, 60) || '(empty site)'); };
   for (const text of input.texts.values()) {
-    // The address ends at general, CJK and full-width punctuation too (https://a.example.com，然后（https://b…).
-    for (const m of text.matchAll(/https?:\/\/([^\s/?#"'`()\u2000-\u206f\u3000-\u303f\uff00-\uffef]{1,512})/giu)) {
+    if (/https?:\\\/\\\//iu.test(text)) note('https:\\/\\/…');
+    for (const m of text.matchAll(/https?:\/\/([^\s/?#"'`()]{0,512})/giu)) {
       if (++addresses > 100_000) break;
-      const authority = m[1]!;
-      // An ideographic or full-width dot right after the address is a label separator, not its end: the site is incomplete.
-      const endsAtDot = /^[\u3002\uff0e\uff61\u200b-\u200f\u2060-\u206f]/u.test(text.slice(m.index + m[0].length, m.index + m[0].length + 1));
-      if (!placeholder.test(authority) && endsAtDot) continue;
-      if (!placeholder.test(authority)) {
-        // The site as a reader sees it when markup, an entity, CJK text or a pipe is glued to the address
-        // (**https://x**, https://x&nbsp;, https://x에): listed too, since the profile may name the glued form.
-        const site = authority.slice(authority.lastIndexOf('@') + 1);
-        const cutAt = site.search(/[^A-Za-z0-9.\-_[\]:]/u);
-        // A cut inside a word (an IDN letter, %61, a* ) would list a prefix that is no site: only punctuation and markup cut.
-        const cutChar = cutAt < 0 ? '' : site[cutAt]!;
-        const clean = (cutAt < 0 ? site : site.slice(0, cutAt)).replace(/^(\[[^\]]*\]).*$|:[^:]*$/u, '$1').replace(/[._]+$/u, '');
-        try {
-          // The cut is safe at punctuation and markup; at ** or _ only when no site text follows (**url**, not a*.x);
-          // at %XX only when it encodes no site character (%20, not %61); at CJK, kana or hangul glued after a full
-          // site (https://x.example.com에), not inside a Latin label (bücher).
-          const after = cutAt < 0 ? '' : site.slice(cutAt);
-          const percent = /^%([0-9a-fA-F]{2})/u.exec(after);
-          // Safe cuts: ASCII punctuation and markup, CJK punctuation; not format characters, combining marks or other dots.
-          const safe = cutChar === ''
-            || /[ \t\r\n"'`<>()[\]{}|\\^,;!?~&\u3001\u300c-\u300f\uff08\uff09\uff0c\uff1b\uff1a]/u.test(cutChar)
-            || (/^[*_~]/u.test(after) && !/^[*_~]+[A-Za-z0-9.-]/u.test(after))
-            || (percent !== null && Number.parseInt(percent[1]!, 16) < 0x80 && !/[A-Za-z0-9.-]/u.test(String.fromCharCode(Number.parseInt(percent[1]!, 16))))
-            || (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(cutChar) && /\.[A-Za-z]{2,}(?::\d+)?$/u.test(site.slice(0, cutAt)));
-          if (clean !== '' && !clean.includes('*') && safe) allow.add(normalizeHostEntry(clean));
-        } catch {
-          // not a site name
-        }
-        continue;
-      }
-      // The site: after the credentials (unless the whole site is an @NAME@ placeholder), before the port.
-      const site = (/^@[A-Za-z_]\w*@/u.test(authority) ? authority : authority.slice(authority.lastIndexOf('@') + 1)).replace(/\\.*$/u, '');
-      // The port goes: after ] for an IPv6 literal, after the last : otherwise.
-      const host = site.startsWith('[') ? site.replace(/^(\[[^\]]*\]).*$/u, '$1') : site.replace(/:[^:]*$/u, '');
-      // A placeholder makes the site unknown only as a whole label (<host>, api.<env>.example.com, example.{tld});
-      // markup or a citation right after a fixed site (a.example.com<br>, …com[sic]) does not.
-      // As a label or part of one (api.<env>.x, api-<env>.x, <region>-api.x, %s-cache.x); markup glued after a site is not.
-      const label = new RegExp(`(?:^|[.-])(?:${placeholder.source})(?:$|[.-])`, 'u');
-      if (label.test(host)) { if (templated.length < 1000) templated.push(`${m[0].slice(0, 8)}${host}`); continue; }
-      // Otherwise the site is what comes before the markup.
-      try {
-        const fixed = host.split(/[<[{@$]/u)[0]!.replace(/[._-]+$/u, '');
-        if (/%/u.test(fixed)) continue; // percent-encoded: the readable site is not known
-        if (fixed !== '') {
-          const entry = normalizeHostEntry(fixed);
-          allow.add(entry);
-          if (entry.includes('*')) addWildcard(entry);
-        }
-      } catch {
-        // not a site name
-      }
-      continue;
-      try {
-        const entry = normalizeHostEntry(host.replace(/[<>,\])}]+.*$/u, ''));
-        allow.add(entry);
-        if (entry.includes('*')) addWildcard(entry);
-      } catch {
-        // not a site name after all
+      // A closing or inline HTML tag glued to the address (https://example.io</a>, <br>) ends it, as in the profile.
+      const tag = /<(?:\/|(?:br|p|b|i|a|em|strong|code|span|div|sup|sub|img|li|td|th|tr|hr|u|s|small|kbd|wbr)(?=[\s/>]))/iu.exec(m[1]!);
+      const authority = tag ? m[1]!.slice(0, tag.index) : m[1]!;
+      // Punctuation after the site (**https://api.example.com**, a sentence's full stop) ends it; it cannot name a site.
+      const core = authority.replace(/[*_~.,;:!?\]}>|\u3001\u3002\uff0c\uff0e\u300d\u300f\u00bb\u203a\u2026]+$/u, '');
+      // A port, even a template one (:{{ port }}, :<port>, :$PORT), does not change the site; one with a . might.
+      const port = /^(.*?[^:]):([^.:\[\]]*)$/u.exec(core.slice(core.lastIndexOf('@') + 1));
+      const site = port ? port[1]! : core.slice(core.lastIndexOf('@') + 1);
+      const after = tag || core !== authority ? '' : text[m.index + m[0].length] ?? '';
+      const plain = /^(?:\[[0-9A-Fa-f:.]{2,45}\]|[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)$/u.test(site);
+      const ends = after === '' || /[\s/?#"'`()]/u.test(after);
+      if (!plain || !ends || (tag && /[.-]$/u.test(authority))) { note(m[0]); continue; }
+      // The site is read exactly: listed even when the profile could not take it (punctuation or a template port).
+      if (core !== authority || (port && !/^[0-9]{0,5}$/u.test(port[2]!))) {
+        try { const entry = normalizeHostEntry(site); if (!entry.includes('*') && allow.size <= MAX_ALLOW) allow.add(entry); } catch { note(m[0]); }
       }
     }
   }
@@ -541,12 +539,14 @@ export function draftDeclaration(input: DraftInput): Draft {
     const dialect = SHELL_EXTENSIONS.get(ext) ?? (SHELL_FILES.has(base) ? 'sh' : null)
       ?? (interpreter !== null && SHELL_INTERPRETERS.has(interpreter) ? 'sh' : interpreter !== null && /^(?:pwsh|powershell)$/u.test(interpreter) ? 'powershell' : null);
     if (dialect) { code = true; programsIn(text, dialect, false, tasks); }
-    if (['.json', '.yml', '.yaml'].includes(ext) && commandsInData(text, file.path, programs)) code = true;
+    // Data files in template, example or fixture folders describe other projects, not this Skill: not read for commands.
+    const sample = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|scaffold|skeleton|boilerplate|assets)\//iu.test(file.path);
+    if (!sample && ['.json', '.yml', '.yaml'].includes(ext) && commandsInData(text, file.path, programs)) code = true;
     if (ext === '.ipynb') notebookPrograms(text, programs);
     if (SCRIPT_FILES.has(base) || base.endsWith('.mk')) code = true; // recipes run here, but their lines mix make or just syntax: programs not read
     if (MARKDOWN_EXTENSIONS.has(ext) || ext === '.adoc' || ext === '.asciidoc' || ext === '.rst' || ext === '.html' || ext === '.htm') {
       // The frontmatter is data, not Markdown: its indented description lines are not code.
-      const markdown = text.replace(/^\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u, '');
+      const markdown = withoutHtmlComments(text.replace(/^\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u, ''));
       const blocks: Array<{ language: string; body: string; nested?: boolean }> = [...(MARKDOWN_EXTENSIONS.has(ext) ? fences(markdown) : []), ...otherBlocks(markdown, ext)];
       let read = 0;
       for (const block of blocks) {
@@ -556,7 +556,6 @@ export function draftDeclaration(input: DraftInput): Draft {
         if (dialectOfBlock) { code = true; programsIn(block.body, dialectOfBlock, isSession(block.language, block.body), tasks); continue; }
         if (!DATA_FENCES.has(block.language)) { code = true; continue; }
         // A data fence that swallowed the fences after it (CommonMark) still holds them: read those too, one level deep.
-        if (depthOf(block) === 0 && /^[ \t]*(?:`{3,}|~{3,})[ \t]*\S/mu.test(block.body)) for (const inner of fences(block.body, true)) blocks.push(Object.assign(inner, { nested: true }));
         // Data blocks (text, json, yaml, …) are examples or output in docs: not read for programs.
       }
     }
@@ -573,13 +572,14 @@ export function draftDeclaration(input: DraftInput): Draft {
     `    allow: ${yamlList([...allow].sort())}`,
   ];
   // Wildcards grant more than one site, so each reason is said; names are reduced to plain characters.
-  const shown = (values: string[]) => values.slice(0, 3).map((value) => value.slice(0, 60).replace(/[^\w.:/<>{}[\]%$*-]/gu, '?')).join(', ');
+  // Plain characters only, and never --- (a frontmatter holding it is refused).
+  const shown = (values: string[]) => values.slice(0, 3).map((value) => value.slice(0, 60).replace(/[^\w.:/<>{}[\]%$*-]/gu, '?').replace(/-{3,}/gu, '--')).join(', ');
   // Every wildcard is named in full (allow entries are plain host names, so they are safe in a comment).
   for (let k = 0; k < wildcards.length; k += 4)
     lines.push(`    # ${wildcards.slice(k, k + 4).join(', ')}: the files name addresses with a wildcard site. Narrow these if the Skill does not need them.`);
   if (unwritable.length > 0) lines.push(`    # "*": the files name sites that cannot be written as an allow entry (${shown(unwritable)}). List the real sites instead if you know them.`);
   if (tooMany) lines.push(`    # "*": the files name more than ${MAX_ALLOW} sites. List the ones the Skill needs instead.`);
-  if (templated.length > 0) lines.push(`    # "*": the files build addresses whose site is a template (${shown(templated)}). List the real sites instead if you know them.`);
+  if (templated.length > 0) lines.push(`    # "*": the files name addresses whose site the check cannot read exactly (${shown(templated)}). List the real sites instead if you know them.`);
   lines.push(
     '    # deny: "*" is left out: programs (such as gh or npm), code that builds addresses and instructions in plain words',
     '    # reach sites no file names. Add it once allow lists every site the Skill reaches.',

@@ -1,0 +1,17 @@
+{
+  "id": "r7-forms-perf-address-underscore-run-placeholder",
+  "mode": "r7-perf-address-trailing-run-quadratic",
+  "description": "Addresses with a run of 500 underscores, a letter and a placeholder.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-perf-address-underscore-run-placeholder\ndescription: Stress test skill r7-forms-perf-address-underscore-run-placeholder.\n---\n# r7-forms-perf-address-underscore-run-placeholder\n\nUse the files.\n",
+    "docs/us.md": {
+      "repeat": "https://a.____________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________x${y}\n",
+      "times": 3682
+    }
+  },
+  "expect": {},
+  "why": "The placeholder branch trims with /[._-]+$/ after splitting at $, with the same quadratic backtracking over the run.",
+  "extra": {
+    "max_ms": 500
+  }
+}

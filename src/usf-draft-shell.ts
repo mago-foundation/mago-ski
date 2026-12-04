@@ -39,7 +39,7 @@ interface Runner { value?: RegExp; positional?: number; /** Options whose value 
 const RUNNERS: Record<string, Runner> = {
   sudo: { value: /^-[ugCDhprtU]$|^--(?:user|group|chdir|host|prompt|role|type|other-user)$/u },
   doas: { value: /^-[uC]$/u },
-  env: { value: /^-[uC]$|^--(?:unset|chdir)$/u, code: /^-S$|^--split-string$/u },
+  env: { value: /^-[uCa]$|^--(?:unset|chdir|argv0)$/u, code: /^-S$|^--split-string$/u },
   nohup: {}, setsid: {}, chronic: {}, unbuffer: {}, caffeinate: {}, strace: { value: /^-[eoopsSPIuE]$/u }, ltrace: { value: /^-[eoopsSu]$/u },
   nice: { value: /^-n$|^--adjustment$/u }, ionice: { value: /^-[cnp]$/u },
   timeout: { value: /^-[sk]$|^--(?:signal|kill-after)$/u, positional: 1 },
@@ -90,6 +90,7 @@ class ShellReader {
   /** Inside an array literal, `x=(` is a word, not another array: no nesting, no recursion. */
   private inArray = false;
   private nest = 0;
+  private nextClose = -2;
   private readonly terminators = new WeakMap<Word[], Int32Array>();
   /** The current command's first real word (not a prefix or an assignment), for heredocs fed to a shell. */
   private firstWord: Word | undefined;
@@ -129,6 +130,8 @@ class ShellReader {
       if (atStart() && !w.quoted) {
         if (w.text === 'case') { flush(); this.caseHeader(); continue; }
         if (w.text === 'for' || w.text === 'select') { flush(); this.forHeader(); continue; }
+        // zsh/csh foreach NAME (word list): the list holds words, not commands.
+        if (w.text === 'foreach') { flush(); while (this.i < this.s.length && this.s[this.i] !== '\n' && this.s[this.i] !== '(') this.i += 1; if (this.s[this.i] === '(') { const end = this.s.indexOf(')', this.i); this.i = end < 0 ? this.s.length : end + 1; } continue; }
         if (w.text === '[[') { this.skipUntilWord(']]', true); continue; }
         if (w.text === 'function') { this.skipBlanks(); const name = this.word(); if (name) this.out.defined.add(name.text); continue; }
         if (/^[A-Za-z_][\w.-]*$/u.test(w.text) && /^[ \t]*\([ \t]*\)/u.test(this.s.slice(this.i, this.i + 16))) { this.out.defined.add(w.text); this.i = this.s.indexOf(')', this.i) + 1; continue; }
@@ -161,9 +164,11 @@ class ShellReader {
       const c = this.s[this.i]!;
       if (c === '*' || c === '?' || c === '[') globbed = true;
       if (c === '=') hasEquals = true;
-      if (c === '(' && !this.inArray && /(?:^|[^\\])[+]?=$/u.test(text) && !quoted) { this.array(); text += '()'; continue; } // arr=(a b)
+      // The source characters before ( decide (tests on the growing text flatten it each time: quadratic).
+      const before = this.i > start ? this.s[this.i - 1] : '';
+      if (c === '(' && !this.inArray && before === '=' && this.s[this.i - 2] !== '\\' && !quoted) { this.array(); text += '()'; continue; } // arr=(a b)
       // *(N) glob qualifiers and !(a|b), @(x|y), +(z) extglobs are part of the word
-      if (c === '(' && (globbed || /[!@+]$/u.test(text)) && !hasEquals) { const end = this.s.indexOf(')', this.i); this.i = end < 0 ? this.s.length : end + 1; continue; } // *(N) glob qualifier
+      if (c === '(' && !hasEquals && (globbed || before === '!' || before === '@' || before === '+')) { const end = this.s.indexOf(')', this.i); this.i = end < 0 ? this.s.length : end + 1; continue; } // *(N) glob qualifier
       if (' \t\r\n;&|()<>'.includes(c)) break;
       if (this.i === start) quotedFirst = c === '\\' || c === '\'' || c === '"';
       if (c === '\\') { quoted = true; if (this.s[this.i + 1] !== '\n') text += this.s[this.i + 1] ?? ''; this.i += 2; continue; }
@@ -303,7 +308,9 @@ class ShellReader {
   private skipArithmetic(offset = 0): void {
     this.i += offset + 2;
     const start = this.i;
-    const closeAt = this.s.indexOf('))', start); // found once: a scan per line made unclosed (( quadratic
+    // The next )) is remembered across calls (positions only grow): a scan per (( made unclosed (( quadratic.
+    if (this.nextClose === -2 || (this.nextClose !== -1 && this.nextClose < start)) this.nextClose = this.s.indexOf('))', start);
+    const closeAt = this.nextClose;
     let depth = 0;
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
@@ -341,8 +348,9 @@ class ShellReader {
   }
 
   private readHeredocs(): void {
-    while (this.pendingHeredocs.length > 0) {
-      const { delimiter, stripTabs, quoted, toShell } = this.pendingHeredocs.shift()!;
+    // Taken in order with an index (shift() on a long queue was quadratic); at the end of the text the rest have no body.
+    for (let h = 0; h < this.pendingHeredocs.length && this.i < this.s.length; h += 1) {
+      const { delimiter, stripTabs, quoted, toShell } = this.pendingHeredocs[h]!;
       const start = this.i;
       let bodyEnd = this.s.length;
       while (this.i < this.s.length) {
@@ -357,6 +365,7 @@ class ShellReader {
       // An unquoted heredoc expands $( ) and backticks in its body.
       else if (!quoted) for (const m of body.matchAll(/(?<!\\)\$\(([^()]{0,4096})\)|(?<!\\)`([^`\\]{0,4096})`/gu)) read(m[1] ?? m[2] ?? '', this.out);
     }
+    this.pendingHeredocs.length = 0;
   }
 
   private skipUntilWord(target: string, acrossLines = false): void {
@@ -485,6 +494,8 @@ class ShellReader {
           continue;
         }
         if (runner.noUnwrap) continue;
+        // sudo -l / --list only shows what may be run.
+        if (name === 'sudo' && words.slice(r, to).some((w) => /^-[A-Za-z]*l[A-Za-z]*$|^--list$/u.test(w.text))) continue;
         let j = r;
         let gaveValue = false;
         while (j < to && words[j]!.text.startsWith('-') && words[j]!.text !== '-') {
@@ -753,7 +764,8 @@ function withoutRemoteBlocks(text: string): string {
     const lineEnd = text.indexOf('\n', m.index);
     const brace = text.indexOf('{', m.index);
     if (brace < 0 || (lineEnd >= 0 && brace > lineEnd)) continue;
-    if (!/-(?:ComputerName|cn|Session|HostName|VMName|VMId|ContainerId)\b/iu.test(text.slice(m.index, brace))) { call.lastIndex = brace + 1; continue; }
+    // Every Invoke-Command block is skipped: where it runs depends on parameters in many forms (before or after the
+    // block, abbreviated, positional), and the commands in it may run on another machine.
     const close = matchBrace(text, brace);
     out += `${text.slice(at, m.index)}\n`;
     at = close + 1;

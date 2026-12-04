@@ -1,0 +1,24 @@
+{
+  "id": "r7-surface-discovery-search-path-contains-only-linked-skills",
+  "mode": "r7-surface-discovery-search-path-is-a-symlink",
+  "description": "path: .claude where .claude/skills is a link to ../.agents/skills (Skills live only under .agents). The walk does not follow the link, so the run says \"no Skill (a folder with SKILL.md) was found under .claude\" and exits 2, although hosts load these Skills from .claude/skills.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The error is false for the host's view of the folder, and the Skills are checked only if the user happens to use path \".\".",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=search-path)",
+  "extra": {
+    "kind": "search-path",
+    "workspace": {
+      ".agents/skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      ".claude/skills": {
+        "symlink": "../.agents/skills"
+      }
+    },
+    "searchPath": ".claude",
+    "expectDirs": [
+      ".claude/skills/a"
+    ]
+  }
+}

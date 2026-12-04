@@ -1,0 +1,14 @@
+{
+  "id": "r7-forms-hosts-json-escaped-slashes",
+  "mode": "r7-hosts-json-escaped-slashes-site-invisible",
+  "description": "{\"endpoint\": \"https:\\/\\/api.example.com\\/v1\"} as written by PHP json_encode.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-json-escaped-slashes\ndescription: Stress test skill r7-forms-hosts-json-escaped-slashes.\n---\n# r7-forms-hosts-json-escaped-slashes\n\nUse the files.\n",
+    "config/endpoints.json": "{\"endpoint\": \"https:\\/\\/api.example.com\\/v1\", \"docs\": \"https:\\/\\/docs.example.org\"}\n"
+  },
+  "expect": {
+    "allow_includes": []
+  },
+  "why": "Neither the profile nor the draft reads :\\/\\/ as ://, so a JSON file whose parsed value is a plain address names a site the draft never lists or mentions.",
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

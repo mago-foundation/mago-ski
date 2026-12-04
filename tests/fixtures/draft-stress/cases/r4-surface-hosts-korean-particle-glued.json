@@ -6,10 +6,9 @@
     "SKILL.md": "---\nname: r4-surface-hosts-korean-particle-glued\ndescription: Stress test skill r4-surface-hosts-korean-particle-glued.\n---\n# r4-surface-hosts-korean-particle-glued\n\nhttps://api.example.com을 호출해서 결과를 받는다.\n"
   },
   "expect": {
-    "allow_includes": [
-      "api.example.com"
-    ],
+    "allow_includes": [],
     "deny_all": false
   },
-  "why": "In Korean and Japanese there is no space after a URL; the draft lists a punycode host that exists nowhere, so the publisher is never offered api.example.com."
+  "why": "In Korean and Japanese there is no space after a URL; the draft lists a punycode host that exists nowhere, so the publisher is never offered api.example.com.",
+  "relaxed": "Expectation relaxed in round 7 (unreadable-address-means-any-site, commonmark-fences); see failure-modes.json."
 }

@@ -1,0 +1,19 @@
+{
+  "id": "r7-readers-sh-foreach-zsh-paren-word-list",
+  "mode": "sh-foreach-paren-word-list",
+  "description": "zsh foreach loop over a list of words in parentheses.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-sh-foreach-zsh-paren-word-list\ndescription: Stress test skill r7-readers-sh-foreach-zsh-paren-word-list.\n---\n# r7-readers-sh-foreach-zsh-paren-word-list\n\nCheck the tools:\n\n```zsh\nforeach t (curl wget)\n  echo \"checking $t\"\nend\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "curl",
+      "wget"
+    ]
+  },
+  "why": "The words in foreach x ( ... ) are loop values; only git status is run."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "r7-reader-nested-key-after-5mib-nul-in-body",
+  "mode": "r7-reader-nested-skill-declaration-after-4mib",
+  "description": "Same with a NUL in the body after the closing --- (valid UTF-8, but not 'searchable').",
+  "files": {
+    "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\nUse sub/ for details.\n",
+    "sub/SKILL.md": {
+      "before": "---\nname: n\ndescription: |\n  ",
+      "repeat": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "times": 5120,
+      "then": "\npermissions:\n  shell: true\n---\nbody\u0000more\n"
+    }
+  },
+  "expect": {},
+  "why": "The nested-SKILL.md rule searches a file readUsf() cannot take (not searchable: over 2 MiB, a NUL, invalid UTF-8) with namesPermissions() over only its first 4 MiB (bytes.subarray(0, 4 * 1024 * 1024)). A nested SKILL.md whose frontmatter holds more than 4 MiB of filler before the key passes with only a note ('another SKILL.md inside this Skill'). Gemini CLI (*/SKILL.md), OpenCode (**/SKILL.md) and Pi load it as a Skill and read the whole file. Fix direction: search the whole file, or fail closed past the cap.",
+  "extra": {
+    "expect_problem": "another Skill|other Skills"
+  },
+  "harness_gap": true,
+  "note": "see probes/probe-nested.out"
+}

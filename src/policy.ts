@@ -906,10 +906,19 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
     if (excluded.has(directory))
       return;
     try {
-      await lstat(path.join(directory, 'SKILL.md'));
-      found.add(directory);
+      const marker = path.join(directory, 'SKILL.md');
+      const info = await lstat(marker);
+      // A linked SKILL.md is a Skill whose file the check reports (a link to /dev/zero is unverifiable, not skipped);
+      // only a folder named SKILL.md is no Skill file.
+      if (!info.isDirectory()) {
+        found.add(directory);
+        checkSkills();
+        return;
+      }
+      // A SKILL.md that is a folder or a dangling link is no Skill file: reported, and the folder is still searched.
+      tooDeep.add(marker);
+      unreadable.add(marker);
       checkSkills();
-      return;
     } 
     catch (error) {
       const code = (error as NodeJS.ErrnoException)?.code;
@@ -962,7 +971,7 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
         }
       }
       // skill.md in another case is SKILL.md on a case-insensitive file system (macOS, Windows): report it.
-      if (child.isFile() && child.name !== 'SKILL.md' && child.name.trim().toLowerCase() === 'skill.md') {
+      if ((child.isFile() || child.isSymbolicLink()) && child.name !== 'SKILL.md' && /^\s*skill\.md[\s.]*$/iu.test(child.name)) {
         tooDeep.add(childPath);
         unreadable.add(childPath);
         checkSkills();
@@ -979,9 +988,15 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
         continue;
       }
       
-      if (!child.isDirectory() || child.name === '.git' || child.name === 'node_modules') 
+      if (!child.isDirectory()) 
         continue;
+      // node_modules and .git are not searched, but such a folder that is itself a Skill is (never hide one).
+      if (child.name === 'node_modules' || child.name === '.git') {
+        try { if ((await lstat(path.join(childPath, 'SKILL.md'))).isFile()) { found.add(childPath); checkSkills(); } } catch { /* not a Skill */ }
+        continue;
+      }
       // Hosts such as Pi search without a depth limit, so never skip deeper directories silently.
+      // Every folder past the limit is reported, even an empty one (decision too-deep-fails-closed).
       if (depth + 1 > maxDepth) {
         tooDeep.add(childPath);
         checkSkills();
@@ -997,7 +1012,8 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
 
 /** Result for a directory discovery could not search; it fails in enforce mode and is reported in shadow mode. */
 export function tooDeepResult(directory: string, now: Date): VerificationResult {
-  if (/(?:^|\/)skill\.md$/iu.test(directory) && !directory.endsWith('/SKILL.md')) return unverifiable(directory, path.basename(path.dirname(directory)), `${path.basename(directory)} is SKILL.md on a case-insensitive file system; rename it to SKILL.md so every host and this check agree`, now);
+  if (/(?:^|\/)SKILL\.md$/u.test(directory)) return unverifiable(directory, path.basename(path.dirname(directory)), 'SKILL.md here is a folder; Skills must have a SKILL.md file', now);
+  if (/(?:^|\/)skill\.md[ .]*$/iu.test(directory)) return unverifiable(directory, path.basename(path.dirname(directory)), `${JSON.stringify(path.basename(directory))} is read as SKILL.md on case-insensitive file systems (macOS, Windows); rename it to SKILL.md so every host and this check agree`, now);
   if (directory.includes('\uFFFD')) return unverifiable(directory, path.basename(directory), 'the name of this directory entry is not UTF-8 text, so it could not be searched for Skills; rename it', now);
   return unverifiableUnlessDeep(directory, now);
 }

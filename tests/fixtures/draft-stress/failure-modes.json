@@ -88,6 +88,31 @@
       "id": "known-programs-only",
       "decision": "requires.binaries lists only programs on a curated list of well-known programs (src/known-programs.ts) that the readers find in command position.",
       "why": "Six rounds showed that words in command position that are not programs (shell functions, DSL keywords, file names, placeholders, option values) form an unbounded set. With the list, no reader mistake can list a non-program; niche programs are left to the publisher, as the draft says."
+    },
+    {
+      "id": "unreadable-address-means-any-site",
+      "decision": "An address whose site is not exactly a plain host name (after credentials, an IPv6 literal, the port and trailing punctuation) adds \"*\" with a comment; the draft never lists a cut part of it. A plain site with a template port or trailing punctuation is listed.",
+      "why": "Round 7 showed that ways to write a template or glue text to an address are unbounded, and every rescue of a partial site listed a site no reader sees. \"*\" can never break the Skill; the comment asks the reviewer to narrow it."
+    },
+    {
+      "id": "commonmark-fences",
+      "decision": "Fences are read as CommonMark (GitHub) renders them: text inside a block, an HTML comment or an indented code block is not re-read for fences, and fences marked as output are data.",
+      "why": "Rescanning swallowed text listed examples as code; the rendered page is what readers and hosts see."
+    },
+    {
+      "id": "definitions-count",
+      "decision": "A shell function, alias or PowerShell script block defined in the Skill counts, whether or not the files call it.",
+      "why": "Calls across files, sourcing and dynamic names make \"never called\" undecidable; the programs are still well-known ones the Skill ships code for."
+    },
+    {
+      "id": "unprompted-shell-is-code",
+      "decision": "Lines in a bash/sh fence without $ prompts are commands, even when they look like output.",
+      "why": "Output and commands cannot be told apart without prompts; publishers mark output with ```text or an output attribute."
+    },
+    {
+      "id": "too-deep-fails-closed",
+      "decision": "Every folder past the discovery depth limit is reported as not searched, even one without subfolders.",
+      "why": "A folder the check did not search may hold a Skill (or a case variant of SKILL.md); reporting it keeps discovery fail-closed."
     }
   ],
   "rounds": [
@@ -132,6 +157,13 @@
       "cases": 135,
       "failing_before_fix": 93,
       "new_modes": 71
+    },
+    {
+      "round": 7,
+      "agents": 4,
+      "cases": 123,
+      "failing_before_fix": null,
+      "new_modes": 54
     }
   ],
   "modes": [
@@ -4901,6 +4933,699 @@
         "r6-surface-ctl-draft-fence-hostile-values",
         "r6-surface-ctl-cut-counts",
         "r6-surface-ctl-perf-tiny-skills-linear"
+      ]
+    },
+    {
+      "id": "r7-readers-sh-foreach-paren-word-list",
+      "round": 7,
+      "title": "zsh/csh `foreach x (a b c)` lists the first word of the parenthesised list",
+      "description": "The `(` after `foreach x` ends the command, and the words inside the parentheses are then read as a new command, so foreach t (curl wget) lists curl. The list holds values, not a command.",
+      "status": "fixed",
+      "resolution": "zsh/csh foreach NAME (list): the list is skipped.",
+      "cases": [
+        "r7-readers-sh-foreach-zsh-paren-word-list"
+      ]
+    },
+    {
+      "id": "r7-readers-sh-env-argv0-value",
+      "round": 7,
+      "title": "env -a NAME / --argv0 NAME: the value is listed when it is a known program",
+      "description": "env -a and --argv0 take a value (the name the program sees as argv[0]); RUNNERS.env only knows -u and -C, so `env -a git node x.js` lists git (r6 covered the option with an unknown name, which known-programs-only hides).",
+      "status": "fixed",
+      "resolution": "env -a and --argv0 take a value.",
+      "cases": [
+        "r7-readers-sh-env-argv0-known-program-value"
+      ]
+    },
+    {
+      "id": "r7-readers-sh-sudo-list-query",
+      "round": 7,
+      "title": "sudo -l CMD / -v only asks what is allowed; CMD is listed",
+      "description": "`sudo -l docker` and `sudo -l /usr/bin/kubectl` print whether the command is permitted and do not run it; the reader unwraps sudo and lists the command.",
+      "status": "fixed",
+      "resolution": "sudo -l / --list is not unwrapped.",
+      "cases": [
+        "r7-readers-sh-sudo-list-queries"
+      ]
+    },
+    {
+      "id": "r7-readers-sh-alias-defined-never-used",
+      "round": 7,
+      "title": "The body of an alias that is defined but never used is listed",
+      "description": "alias k=kubectl, alias gs='git status' (bash) and alias gs 'git status' (fish) in a snippet the user pastes into their shell profile list kubectl and git, although nothing in the Skill runs them. (r1 covered aliases that are used.)",
+      "status": "by-design",
+      "resolution": "Decision definitions-count: an alias or function body counts whether or not it is called (call graphs across files, sourcing and dynamic names are unbounded); known programs only, so nothing listed is a non-program.",
+      "cases": [
+        "r7-readers-sh-alias-bash-defined-never-used",
+        "r7-readers-sh-alias-fish-defined-never-used"
+      ]
+    },
+    {
+      "id": "r7-readers-sh-function-body-never-called",
+      "round": 7,
+      "title": "Commands in the body of a function or script block that is never called are listed",
+      "description": "A shell function (or a PowerShell script block in a variable) that nothing calls still lists the programs in its body. Judgment call: a library function is only run when something calls it, but the draft cannot see callers in other files; the decision runners-are-programs does not cover it.",
+      "status": "by-design",
+      "resolution": "Decision definitions-count (see above).",
+      "cases": [
+        "r7-readers-sh-function-never-called-library",
+        "r7-readers-ps-scriptblock-variable-never-invoked"
+      ]
+    },
+    {
+      "id": "r7-readers-fence-output-attribute",
+      "round": 7,
+      "title": "Fences marked as output by an attribute class (`{.bash .cell-output}`, `bash {.output}`, `bash output`) are read as commands",
+      "description": "fenceLanguage() keeps only the first word of the info string, so the output marker after it is lost; r4 handled bash-output and sh+output suffixes only. Output such as `node 20.11.0` becomes a command.",
+      "status": "fixed",
+      "resolution": "A fence whose info string marks output (output, cell-output, result, stdout, stderr) is data.",
+      "cases": [
+        "r7-readers-fence-output-class-attribute"
+      ]
+    },
+    {
+      "id": "r7-readers-sh-output-lines-without-prompts",
+      "round": 7,
+      "title": "Output printed under a command in a plain bash fence is read as commands",
+      "description": "A fence with no prompts shows a command and its output (brew list, asdf current, mise ls). The output lines start with program names and are listed. Sessions with prompts are handled (r2); plain fences cannot be told apart in general, so this is a precision-over-recall question for the maintainers.",
+      "status": "by-design",
+      "resolution": "Decision unprompted-shell-is-code: a bash fence without $ prompts is read as commands; output there cannot be told from commands. Mark output fences (```text, or an output attribute).",
+      "cases": [
+        "r7-readers-sh-output-lines-brew-list",
+        "r7-readers-sh-output-lines-version-manager"
+      ]
+    },
+    {
+      "id": "r7-readers-fence-example-markdown-inner-fence",
+      "round": 7,
+      "title": "A fence shown inside a markdown/yaml example block is read as a command block",
+      "description": "A ````markdown block (or a yaml block scalar) that shows how a file or reply should look holds a ```bash fence of its own. The reader reads the inner fence (\"data fence that swallowed the fences after it\") although the outer fence closed properly, so docs examples list their programs.",
+      "status": "fixed",
+      "resolution": "Fences follow CommonMark: text inside another block is never re-read for fences.",
+      "cases": [
+        "r7-readers-fence-markdown-example-inner-fence",
+        "r7-readers-fence-yaml-example-embedded-fence"
+      ]
+    },
+    {
+      "id": "r7-readers-fence-inside-html-comment",
+      "round": 7,
+      "title": "A bash fence inside an HTML comment (<!-- ... -->) is read as a command block",
+      "description": "Commented-out instructions are listed. fences() has no notion of HTML comments.",
+      "status": "fixed",
+      "resolution": "<!-- --> comments are removed before fences are read.",
+      "cases": [
+        "r7-readers-fence-in-html-comment"
+      ]
+    },
+    {
+      "id": "r7-readers-fence-indented-literal-block",
+      "round": 7,
+      "title": "A fence written with 4+ spaces of indentation (an indented code block that shows fence markers literally) is read as a fence",
+      "description": "prefixOf() strips any amount of indentation, so a literal example of how to write a fenced block lists its programs; in CommonMark that line is code text, not a fence.",
+      "status": "fixed",
+      "resolution": "A fence indented 4+ spaces outside a list or quote is indented text (CommonMark).",
+      "cases": [
+        "r7-readers-fence-indented-literal-example"
+      ]
+    },
+    {
+      "id": "r7-readers-notebook-magic-in-string",
+      "round": 7,
+      "title": "%pip inside a Python string (or a %%writefile cell) in a notebook lists pip",
+      "description": "The `^%(pip|conda|mamba)` line regexp runs over the whole source of every code cell, so a multi-line string or a file-writing cell with a line starting with %pip lists pip.",
+      "status": "fixed",
+      "resolution": "A %pip/%conda/%mamba magic counts only as the first line of a cell.",
+      "cases": [
+        "r7-readers-notebook-pip-in-string-and-writefile"
+      ]
+    },
+    {
+      "id": "r7-readers-data-mcp-disabled-server",
+      "round": 7,
+      "title": "MCP servers marked \"disabled\": true are listed",
+      "description": "A server with disabled: true is never started, but its command is listed.",
+      "status": "fixed",
+      "resolution": "MCP servers with \"disabled\": true are skipped.",
+      "cases": [
+        "r7-readers-data-mcp-disabled-servers"
+      ]
+    },
+    {
+      "id": "r7-readers-data-template-project-scripts",
+      "round": 7,
+      "title": "package.json scripts and workflow run: steps in a template or example directory belong to the generated project",
+      "description": "assets/template/package.json (lint, dev) and an assets/ci workflow the Skill copies into other repositories list eslint, vite, rsync: the Skill itself does not run them. Judgment call: the reader cannot tell a template from the Skill's own build file.",
+      "status": "fixed",
+      "resolution": "Data files under template, example, sample, fixture, scaffold, skeleton, boilerplate or assets folders are not read for commands.",
+      "cases": [
+        "r7-readers-data-template-package-json-scripts",
+        "r7-readers-data-template-ci-workflow"
+      ]
+    },
+    {
+      "id": "r7-readers-ps-invoke-command-remote-forms",
+      "round": 7,
+      "title": "PowerShell Invoke-Command: remote parameters after the block, abbreviated, positional or -ConnectionUri still list the remote command",
+      "description": "withoutRemoteBlocks() only looks at named parameters between Invoke-Command and the first {. `-ScriptBlock { docker ps } -ComputerName srv`, `-Computer srv`, `icm -Sess $s {…}`, `Invoke-Command srv {…}`, `Invoke-Command $s {…}` and `-ConnectionUri` run the block on another machine (commands-elsewhere-not-listed).",
+      "status": "fixed",
+      "resolution": "Every Invoke-Command / icm script block is skipped, whatever its parameters.",
+      "cases": [
+        "r7-readers-ps-icm-remote-parameter-after-block",
+        "r7-readers-ps-icm-abbreviated-and-uri",
+        "r7-readers-ps-icm-positional-computer-or-session"
+      ]
+    },
+    {
+      "id": "r7-readers-perf-arith-newline-unclosed-quadratic",
+      "round": 7,
+      "title": "`((` + newline repeated with no `))` in the text is quadratic (400 KB: 1 s, 512 KB: 1.7 s on a quiet machine; ordinary code of that size takes 0.15 s)",
+      "description": "skipArithmetic() computes closeAt = indexOf(\"))\") on every call; with no \"))\" anywhere that scan reaches the end of the text each time (r6 fixed only the per-newline scan). Several such blocks fit in 2 MiB.",
+      "status": "fixed",
+      "resolution": "The next )) is remembered across (( calls.",
+      "cases": [
+        "r7-readers-perf-arith-open-paren-newline"
+      ]
+    },
+    {
+      "id": "r7-readers-perf-word-growth-regex-quadratic",
+      "round": 7,
+      "title": "One long word that grows with many `(` groups (a*(x)a*(x)…, a=(x)a=(x)…) is quadratic (400 KB: 4 s and 14 s)",
+      "description": "word() tests /(?:^|[^\\])[+]?=$/ (and /[!@+]$/) against the whole word text at every `(`; the text is a string built one character at a time, so each test flattens it again. r6 covered a long fixed prefix only (the text does not grow there).",
+      "status": "fixed",
+      "resolution": "word() tests source characters, not the growing text (V8 flattened it at each test).",
+      "cases": [
+        "r7-readers-perf-word-glob-groups-grow",
+        "r7-readers-perf-word-array-assign-grow"
+      ]
+    },
+    {
+      "id": "r7-readers-perf-heredoc-markers-one-line-quadratic",
+      "round": 7,
+      "title": "Many heredoc markers on one line (`<<A <<A <<A …`) are quadratic (200 KB: 0.6 to 3 s, 400 KB: 2 to 35 s depending on load; ordinary code of that size takes 0.1 s)",
+      "description": "pendingHeredocs is drained with Array.shift() (O(n) per item once the array is large) and every queued heredoc is scanned for its delimiter.",
+      "status": "fixed",
+      "resolution": "Pending heredocs are read with an index, not shift().",
+      "cases": [
+        "r7-readers-perf-heredoc-markers-one-line"
+      ]
+    },
+    {
+      "id": "r7-readers-controls",
+      "round": 7,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r7-readers-controls-sh",
+        "r7-readers-controls-ps",
+        "r7-readers-controls-markdown"
+      ]
+    },
+    {
+      "id": "r7-hosts-template-form-lists-nothing-no-star",
+      "round": 7,
+      "title": "Template forms the placeholder regex misses list nothing and add no \"*\"",
+      "description": "https://{{ host }}, https://%(host)s, https://{0}, https://#{host}, https://<your host>, https://[<ip>]/, https://%{host}/ and ERB <%= %> end the address at a space or an excluded character, or have no label boundary, so no placeholder is seen. The profile sees nothing either, so allow is [] and the draft claims a closed list for a Skill that reaches sites no file names. The earlier rounds' cases pass only because another template in the same file adds the \"*\" (r2-hosts-t-lost-template has https://<tenant>... beside %(host)s). Fix: treat any address whose authority holds { [ < % # $ markup (other than a known tag or a trailing citation) at a label start as a template, and read the site up to the first space with the placeholder included.",
+      "status": "fixed",
+      "resolution": "Decision unreadable-address-means-any-site: an address whose site is not exactly a plain host name adds \"*\" with a comment.",
+      "cases": [
+        "r7-forms-hosts-jinja-spaced-host",
+        "r7-forms-hosts-jinja-spaced-label",
+        "r7-forms-hosts-python-percent-paren-host",
+        "r7-forms-hosts-python-format-index-braces",
+        "r7-forms-hosts-ruby-hash-interpolation",
+        "r7-forms-hosts-angle-placeholder-with-space",
+        "r7-forms-hosts-bracketed-placeholder-ipv6-position",
+        "r7-forms-hosts-percent-brace-placeholder",
+        "r7-forms-hosts-erb-placeholder"
+      ]
+    },
+    {
+      "id": "r7-hosts-placeholder-glued-inside-label-prefix-listed",
+      "round": 7,
+      "title": "A placeholder glued to letters inside a label (api<env>, api{env}, example<env>.com, api[env]) lists the cut prefix and adds no \"*\"",
+      "description": "r6 fixed placeholders that are a whole label or sit at a boundary (api-<env>); with letters before the placeholder the draft cannot tell it from markup after a fixed site (example.com<br>) and lists \"api\" / \"api.example\" with no \"*\". Fix: markup counts as glued only when no site text (. - letter or digit) follows it.",
+      "status": "fixed",
+      "resolution": "Same decision: the scan never lists a cut prefix.",
+      "cases": [
+        "r7-forms-hosts-placeholder-after-letters-angle",
+        "r7-forms-hosts-placeholder-after-letters-brace",
+        "r7-forms-hosts-placeholder-end-of-label",
+        "r7-forms-hosts-placeholder-bracket-in-label"
+      ]
+    },
+    {
+      "id": "r7-hosts-ideographic-dot-hides-template",
+      "round": 7,
+      "title": "A template after U+3002 or U+FF0E (api。<env>。example.com, api．{env}．example.org) is never seen",
+      "description": "The address ends at the ideographic dot, so the template test sees only the first label; the endsAtDot rule then skips the draft's own listing. Result: [\"api\"] without \"*\". Fix: when the address ends at such a dot, read on to the end of the site before testing for placeholders.",
+      "status": "fixed",
+      "resolution": "Same decision.",
+      "cases": [
+        "r7-forms-hosts-ideographic-dot-before-template"
+      ]
+    },
+    {
+      "id": "r7-hosts-fullwidth-and-leader-chars-cut-prefix",
+      "round": 7,
+      "title": "Full-width letters, digits, hyphen and underscore (U+FF00-FFEF) and U+2024 end the address and list the ASCII prefix as a site",
+      "description": "The address pattern excludes U+2000-206F, U+3000-303F and U+FF00-FFEF. The URL parser maps full-width Latin letters, digits, U+FF0D and U+FF3F to ASCII, so api.ｅｘａｍｐｌｅ.com is api.example.com, but the draft lists \"api\", \"api.example\" or \"my\". r6 fixed only U+3002/U+FF0E/U+FF61 (endsAtDot). Fix: do not cut at full-width ASCII variants (U+FF01-FF5E) when site text follows; do not list a site cut at a character that is neither markup nor punctuation.",
+      "status": "fixed",
+      "resolution": "Same decision.",
+      "cases": [
+        "r7-forms-hosts-fullwidth-letters-in-label",
+        "r7-forms-hosts-fullwidth-hyphen-digit-underscore",
+        "r7-forms-hosts-hyphen-and-leader-dots-cut-prefix"
+      ]
+    },
+    {
+      "id": "r7-hosts-bidi-mark-after-site-names-nothing",
+      "round": 7,
+      "title": "A site followed directly by a bidi mark (U+200E, U+200F) or isolate (U+2066-2069) is listed nowhere",
+      "description": "endsAtDot treats U+200B-200F and U+2060-206F after an address like a label dot, so the address is skipped as \"incomplete\". For U+200B and U+2060-2064 the URL parser ignores the character and the profile names the site, but for U+200E, U+200F and U+2066-2069 it refuses the host, so neither the profile nor the draft names a site the Skill plainly names (common in Hebrew and Arabic prose). Fix: skip only characters that the URL parser ignores or maps to a dot; list the cleaned site for the others.",
+      "status": "fixed",
+      "resolution": "Same decision: \"*\" covers it.",
+      "cases": [
+        "r7-forms-hosts-rlm-after-site"
+      ]
+    },
+    {
+      "id": "r7-hosts-safe-cjk-cut-inside-mixed-label",
+      "round": 7,
+      "title": "Hangul, kana or Han letters inside a mixed Latin+CJK label list the Latin text before them as a site",
+      "description": "The CJK-glued cut is safe when the text before it ends in .letters (https://x.example.com에). Inside a label it is wrong: https://www.example사이트.com lists \"www.example\", https://a.example.com한.kr lists \"a.example.com\". Fix: call the cut safe only when no site character follows the CJK run.",
+      "status": "fixed",
+      "resolution": "Same decision: letters glued to a site give \"*\", never the prefix.",
+      "cases": [
+        "r7-forms-hosts-latin-then-hangul-in-label"
+      ]
+    },
+    {
+      "id": "r7-hosts-triple-hyphen-blocks-whole-draft",
+      "round": 7,
+      "title": "A host (or a comment copying one) with \"---\" makes the reader refuse the pasted draft",
+      "description": "The reader refuses \"---\" anywhere in the frontmatter (some hosts end it there). my---site.example.com, *.a---b.example.com and the template comment \"https://<env>.a---b.example.com\" put it in the draft, so the draft is blocked with no way to paste a passing declaration. Fix: write hyphen runs as YAML escapes in quoted entries (\"my\\x2d--site…\") or drop the host text from the comment (the \"*\" already covers it).",
+      "status": "fixed",
+      "resolution": "A site holding --- is covered by \"*\"; comment text never holds ---.",
+      "cases": [
+        "r7-forms-hosts-triple-hyphen-host",
+        "r7-forms-hosts-triple-hyphen-in-template-comment"
+      ]
+    },
+    {
+      "id": "r7-hosts-noncanonical-ipv4-listed-as-sites",
+      "round": 7,
+      "title": "Dotted-number texts the URL parser rewrites or refuses (0x7f.1, 2130706433, 1.2.3, 999.1.1.1, 1.2.3.4.5) are listed as sites",
+      "description": "The draft's own scan writes the text as a host: next to 127.0.0.1 it lists \"0x7f.1\" and \"2130706433\", next to 1.2.0.3 it lists \"1.2.3\", and for addresses the parser refuses (999.1.1.1) it lists a site that does not exist. Fix: when every label is numeric (or 0x…), let the URL parser decide and list only what it returns.",
+      "status": "by-design",
+      "resolution": "Decision allow-covers-every-named-site: the profile (fixed spec) names them, so the draft lists them; harmless extra entries a reviewer removes.",
+      "cases": [
+        "r7-forms-hosts-ipv4-noncanonical-forms-listed",
+        "r7-forms-hosts-ipv4-invalid-forms-listed"
+      ]
+    },
+    {
+      "id": "r7-hosts-json-escaped-slashes-site-invisible",
+      "round": 7,
+      "title": "https:\\/\\/api.example.com (JSON-escaped slashes) is named nowhere",
+      "description": "PHP json_encode and many APIs write ://  as :\\/\\/. A JSON file whose value is a plain address names a site, but neither the profile (a fixed spec) nor the draft's scan reads it, so the draft is silent. Fix: the draft scans texts too, so it can read :\\/\\/ and list the site next to a comment.",
+      "status": "fixed",
+      "resolution": "A https:\\/\\/ address adds \"*\" with a comment.",
+      "cases": [
+        "r7-forms-hosts-json-escaped-slashes"
+      ]
+    },
+    {
+      "id": "r7-perf-address-trailing-run-quadratic",
+      "round": 7,
+      "title": "A run of dots, underscores or hyphens in an address makes the site cleaning quadratic",
+      "description": "clean = ….replace(/[._]+$/u, \"\") and fixed = ….replace(/[._-]+$/u, \"\") backtrack over the whole run at every start position. Addresses are bounded to 512 characters, but 1 MB of dot-run addresses takes about 2 s per check (4 s for 2 MB), against 0.1 s for ordinary long addresses. Fix: trim with a loop (as trimTrailingPunctuation does).",
+      "status": "fixed",
+      "resolution": "The trailing-run regexes are gone with the structural scan.",
+      "cases": [
+        "r7-forms-perf-address-dot-run-quadratic",
+        "r7-forms-perf-address-underscore-run-placeholder"
+      ]
+    },
+    {
+      "id": "r7-data-ci-files-not-code",
+      "round": 7,
+      "title": "Composite actions (action.yml), .gitlab-ci.yaml and .circleci/config.yml hold run: commands but are not read as code",
+      "description": "dataKind knows .github/workflows/*.yml (or jobs+on), .gitlab-ci.yml, Taskfile, compose, MCP and package.json. The same run:/script: lists in action.yml (runs.steps), .gitlab-ci.yaml and CI configurations of other systems are plain data, so no code is found and shell stays unset (never false, so I6 holds) for a Skill whose files run npm and git. Fix: recognise runs.steps in composite actions and the .yaml spelling.",
+      "status": "fixed",
+      "resolution": "Composite action.yml, .gitlab-ci.yaml and .circleci/config.yml steps are read.",
+      "cases": [
+        "r7-forms-data-composite-action-run-steps",
+        "r7-forms-data-gitlab-ci-yaml-extension",
+        "r7-forms-data-circleci-config-run"
+      ]
+    },
+    {
+      "id": "r7-forms-controls",
+      "round": 7,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r7-forms-ctl-hosts-fixed-site-with-template-elsewhere",
+        "r7-forms-ctl-hosts-whole-label-template-forms",
+        "r7-forms-ctl-perf-long-plain-addresses",
+        "r7-forms-ctl-data-workflow-and-gitlab-yml",
+        "r7-forms-ctl-hosts-ipv4-canonical-and-valid-cjk"
+      ]
+    },
+    {
+      "id": "r7-surface-discovery-skill-folder-named-node-modules-skipped",
+      "round": 7,
+      "title": "A Skill whose folder is named node_modules is skipped without a word",
+      "description": "findSkillDirs skips directories called node_modules or .git by name before it looks for SKILL.md in them; a Skill kept at skills/node_modules/SKILL.md is never checked or reported.",
+      "status": "fixed",
+      "resolution": "A node_modules or .git folder holding SKILL.md is checked; its contents are not searched.",
+      "cases": [
+        "r7-surface-discovery-node-modules-named-skill-skipped"
+      ]
+    },
+    {
+      "id": "r7-surface-discovery-skill-md-that-is-not-a-file-ends-the-walk",
+      "round": 7,
+      "title": "A folder, or a dangling link, named SKILL.md makes its parent a \"Skill\", ends the walk below it, and is then dropped silently",
+      "description": "The walk tests lstat(SKILL.md) and stops descending; runSkillCheck re-tests with stat().isFile() and `continue`s. Skills below that parent are neither searched nor reported.",
+      "status": "fixed",
+      "resolution": "A folder named SKILL.md is reported and the walk continues below it; a linked SKILL.md (dangling, or to a device) is a Skill whose file the check reports.",
+      "cases": [
+        "r7-surface-discovery-skill-md-directory-hides-nested-skill",
+        "r7-surface-discovery-skill-md-dangling-symlink-hides-nested-skill"
+      ]
+    },
+    {
+      "id": "r7-surface-discovery-search-path-is-a-symlink",
+      "round": 7,
+      "title": "A path input that is a symlink to a folder (.claude/skills -> ../.agents/skills) stops the run, and a path whose Skills sit behind such a link finds none",
+      "description": "withinReal() resolves the link for containment, isDirectory() uses lstat and refuses it; links below the path are never followed, so path \".claude\" reports \"no Skill found\".",
+      "status": "fixed",
+      "resolution": "A linked path input works; linked folders inside the workspace are searched once per real folder, ones outside are named in the summary.",
+      "cases": [
+        "r7-surface-discovery-search-path-symlink-not-a-folder",
+        "r7-surface-discovery-search-path-contains-only-linked-skills"
+      ]
+    },
+    {
+      "id": "r7-surface-discovery-too-deep-folder-without-subfolders-fails-run",
+      "round": 7,
+      "title": "Any folder deeper than 16 levels fails the run as a \"Skill\", even a leaf folder with only files",
+      "description": "tooDeep takes every directory past the limit without opening it, although its type documents \"directories at the depth limit that have subdirectories\".",
+      "status": "by-design",
+      "resolution": "Decision too-deep-fails-closed: every folder past the depth limit is reported, even an empty one; the check never guesses that a folder it did not search holds no Skill.",
+      "cases": [
+        "r7-surface-discovery-leaf-folder-17-deep-fails-run"
+      ]
+    },
+    {
+      "id": "r7-surface-discovery-linked-folder-with-skills-below-skipped",
+      "round": 7,
+      "title": "A link to a folder that holds Skills below it (skills/team -> ../shared) is skipped silently",
+      "description": "Since the r6 fix a link without its own SKILL.md is dropped; Skills behind it are not searched and the link is not mentioned.",
+      "status": "fixed",
+      "resolution": "See the linked path fix.",
+      "cases": [
+        "r7-surface-discovery-linked-folder-with-skills-below-skipped"
+      ]
+    },
+    {
+      "id": "r7-surface-discovery-skill-md-name-variants-silent",
+      "round": 7,
+      "title": "SKILL.md. (trailing dot) is not treated as a SKILL.md variant; the trailing-space variant gets a garbled message",
+      "description": "The variant test is trim().toLowerCase(); Windows ignores trailing dots.",
+      "status": "fixed",
+      "resolution": "skill.md variants with trailing dots or spaces are reported, with the name quoted.",
+      "cases": [
+        "r7-surface-discovery-skill-md-trailing-dot-silent"
+      ]
+    },
+    {
+      "id": "r7-surface-inputs-empty-or-unusual-values-print-script-usage",
+      "round": 7,
+      "title": "An empty path input, or require-manifest other than exactly true/false, ends with the internal script usage line",
+      "description": "main() validates argv strictly and prints \"usage: check.ts WORKSPACE PATH true|false [BASE_ROOT]\" as the annotation.",
+      "status": "fixed",
+      "resolution": "An empty path is the repository root; require-manifest accepts any letter case and a wrong value names the input.",
+      "cases": [
+        "r7-surface-inputs-empty-path-prints-script-usage",
+        "r7-surface-inputs-require-manifest-uppercase-prints-script-usage"
+      ]
+    },
+    {
+      "id": "r7-surface-summary-twin-names-plain-spaces",
+      "round": 7,
+      "title": "Leading, trailing and doubled U+0020 in a folder name are printed as typed, so twin headings look identical once rendered",
+      "description": "Markdown trims heading ends and HTML collapses space runs; markdownCell marks every other space but not U+0020.",
+      "status": "fixed",
+      "resolution": "Leading, trailing and doubled spaces are shown as code points.",
+      "cases": [
+        "r7-surface-summary-twin-trailing-space",
+        "r7-surface-summary-twin-double-space"
+      ]
+    },
+    {
+      "id": "r7-surface-summary-twin-names-blank-glyphs",
+      "round": 7,
+      "title": "U+2800 BRAILLE PATTERN BLANK (category So) is printed raw and draws as nothing",
+      "description": "Not Zs, Cf or Default_Ignorable, so no marker.",
+      "status": "fixed",
+      "resolution": "U+2800, U+3164, U+FFA0 are shown as code points.",
+      "cases": [
+        "r7-surface-summary-twin-braille-blank"
+      ]
+    },
+    {
+      "id": "r7-surface-summary-twin-names-single-script-lookalike",
+      "round": 7,
+      "title": "Lookalikes that the \"mixed scripts\" marker cannot see: Latin + Armenian/Roman-numeral letters, and whole names in Cyrillic",
+      "description": "The marker needs Latin plus Cyrillic or Greek in one value; Roman numerals and fullwidth letters are Latin-script NFC, other scripts are not listed, and a name with no Latin letter at all is never flagged.",
+      "status": "fixed",
+      "resolution": "Any Cyrillic, Greek, Armenian, Cherokee, letter-like, number-form, full-width or mathematical letter is marked ⟨letters that look Latin⟩.",
+      "cases": [
+        "r7-surface-summary-twin-armenian-letter",
+        "r7-surface-summary-twin-roman-numeral-letter",
+        "r7-surface-summary-twin-whole-cyrillic-name"
+      ]
+    },
+    {
+      "id": "r7-surface-summary-twin-names-cut-hash-collision",
+      "round": 7,
+      "title": "The 500-character cut is told apart only by a 32-bit fingerprint; two different folders collide",
+      "description": "sha256 cut to 8 hex digits; a collision takes about 2^16 candidates.",
+      "status": "fixed",
+      "resolution": "The cut hash is 64 bits.",
+      "cases": [
+        "r7-surface-summary-twin-cut-hash-collision"
+      ]
+    },
+    {
+      "id": "r7-surface-summary-bullet-text-starts-a-list-or-code-block",
+      "round": 7,
+      "title": "A cell at the start of a bullet can begin a nested list, numbered list or code block (\"- x\", \"+ x\", \"1. x\", four spaces)",
+      "description": "markdownCell escapes inline syntax only; notes and problems that begin with a path are cells at the start of a list item.",
+      "status": "fixed",
+      "resolution": "A cell starting like a list item is escaped.",
+      "cases": [
+        "r7-surface-summary-block-markers-start-of-bullet"
+      ]
+    },
+    {
+      "id": "r7-surface-summary-notes-cap-hides-gap-note",
+      "round": 7,
+      "title": "The 20-line Notes cap drops the \"files that cannot be searched\" note when nested skill.md notes come first",
+      "description": "Order of notes.push in checkSkill: media, nested skill.md (one per file), then the missing-block note and the gaps.",
+      "status": "fixed",
+      "resolution": "Nested SKILL.md files share one note.",
+      "cases": [
+        "r7-surface-summary-notes-cap-hides-gap-note"
+      ]
+    },
+    {
+      "id": "r7-surface-annotation-raw-format-characters",
+      "round": 7,
+      "title": "Annotations print file names raw: bidi overrides and zero-width characters in the message, ESC and others in the file property",
+      "description": "Only the summary goes through markdownCell; annotationLine escapes %, CR, LF (and : , in properties).",
+      "status": "fixed",
+      "resolution": "Annotations show controls and invisible characters as code points.",
+      "cases": [
+        "r7-surface-annotation-raw-bidi-override-in-message",
+        "r7-surface-annotation-raw-zero-width-twin-paths",
+        "r7-surface-annotation-raw-escape-in-file-property"
+      ]
+    },
+    {
+      "id": "r7-surface-perf-discovery-cost-is-per-folder",
+      "round": 7,
+      "title": "Discovery costs about 0.7 ms (scaled) per folder: 4,000 folders take about 3 s before any Skill is read",
+      "description": "One ENOENT exception, one opendir and one async iteration per folder, strictly in sequence; the work budget counts entries, not folders.",
+      "status": "known-limit",
+      "resolution": "Known limit (as r6): per-folder disk cost on WSL2; linear.",
+      "cases": [
+        "r7-surface-perf-discovery-per-folder"
+      ]
+    },
+    {
+      "id": "r7-surface-controls",
+      "round": 7,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r7-surface-ctl-twins-distinct-names",
+        "r7-surface-ctl-stdout-commands-in-names",
+        "r7-surface-ctl-discovery-link-to-skill-still-reported",
+        "r7-surface-ctl-discovery-skill-at-depth-16-checked",
+        "r7-surface-ctl-perf-discovery-300-folders"
+      ]
+    },
+    {
+      "id": "r7-reader-bom-at-line-start-read-by-libyaml",
+      "round": 7,
+      "title": "SECURITY: a U+FEFF at the start of every frontmatter line hides the permissions key from the check but not from libyaml readers (python-frontmatter, PyYAML CSafeLoader, Ruby Psych, serde_yaml in Codex)",
+      "description": "libyaml skips a BOM at column 0 of every line (and counts it as a column); the yaml package, pure PyYAML, js-yaml and gray-matter keep it in the key. requireSimpleYaml() accepts U+FEFF (only U+FFFE/U+FFFF and C0/C1 controls are refused), the first BOM line is dropped by the yaml package as a document-start BOM, and the later ones become keys named '\\ufeffpermissions', so Object.hasOwn(modern,'permissions') is false and readUsf() returns declared=false. mayDeclare() would have caught it (its key test strips U+FEFF) but only runs when the frontmatter is refused. python-frontmatter (the most common Python reader) uses CSafeLoader when libyaml is present: probes/probe-bom-values.out shows it reading permissions. Works with block form, comment or blank first line, CRLF, an escaped key and a { } frontmatter. Fix direction: refuse U+FEFF anywhere in the frontmatter text (then mayDeclare counts it).",
+      "status": "fixed",
+      "resolution": "U+FEFF inside the frontmatter is refused, and lenient readings drop BOMs, so the fail-closed rule counts the key.",
+      "cases": [
+        "r7-reader-bom-lines-block-declaration",
+        "r7-reader-bom-lines-comment-first",
+        "r7-reader-bom-lines-crlf",
+        "r7-reader-bom-lines-escaped-key",
+        "r7-reader-bom-root-flow-continuation"
+      ]
+    },
+    {
+      "id": "r7-reader-bom-at-line-start-overrides-declaration",
+      "round": 7,
+      "title": "SECURITY: the same BOM rule lets a duplicate key override the reviewed declaration for libyaml readers (shell: false reads as shell: true, allow: [] as [\"*\"])",
+      "description": "U+FEFF + one space is column 2 for libyaml, so the line is a duplicate of the earlier 'shell' key (last wins); for the check it is an unrelated top-level key '\\ufeff shell'. The check returns a manifest (shell false, allow []) and passes while python-frontmatter reads shell true / allow [\"*\"] (probes/probe-bom-values.out). Same fix as above.",
+      "status": "fixed",
+      "resolution": "Same fix: refused, so the declaration is never read one way while hosts read another.",
+      "cases": [
+        "r7-reader-bom-duplicate-key-overrides-allow",
+        "r7-reader-bom-duplicate-key-overrides-shell"
+      ]
+    },
+    {
+      "id": "r7-reader-merge-value-as-last-token",
+      "round": 7,
+      "title": "SECURITY: '<<' as the last token of the frontmatter is accepted; PyYAML, CSafeLoader and ruamel cannot load it (ConstructorError)",
+      "description": "requireSimpleYaml() sets pendingMergeValue on a '<<' value and throws when the next non-space token is not ':'. frontmatter() drops the closing newline, so a '<<' on the last line has no next token and the check is never made. The reader returns a manifest and the Skill passes; every PyYAML-based host (python-frontmatter, skills-ref) raises and sees no frontmatter. Same class as r3-reader-pyyaml-cannot-read-accepted. Fix direction: test pendingMergeValue after the lexer loop.",
+      "status": "fixed",
+      "resolution": "<< as the last token is refused too.",
+      "cases": [
+        "r7-reader-merge-value-last-list-item",
+        "r7-reader-merge-value-last-min-runtime",
+        "r7-reader-merge-value-last-trailing-spaces"
+      ]
+    },
+    {
+      "id": "r7-reader-flow-closer-at-key-indent-js-yaml",
+      "round": 7,
+      "title": "SECURITY (medium): a multi-line [ ] or { } whose closing bracket is at the same column as its key is accepted; js-yaml 4+ (Gemini CLI, Codex and Claude Code stand-ins) refuses it ('deficient indentation')",
+      "description": "The yaml package, PyYAML and js-yaml 3 (gray-matter) accept a closing bracket at the key's indent; js-yaml >= 4 requires it deeper. Common JSON-style layout: permissions: {\\n ...\\n} with the brace at column 0, or allow: [\\n  \"a.com\"\\n    ] under 'allow'. The check returns a manifest and passes; js-yaml 4+ hosts read no frontmatter (Gemini falls back to name/description only). The same r3 class as the PyYAML refusals, for js-yaml. Found by a differential fuzz of the manifest reading (work/difffuzz.ts, work/mutfuzz2.ts: 80,000 inputs, no other value differences). Fix direction: in requireSimpleYaml, refuse a flow collection whose lines (closer included) are not indented deeper than the enclosing block key.",
+      "status": "fixed",
+      "resolution": "A line inside [ ] or { } indented no deeper than the line that opened it is refused (js-yaml deficient indentation).",
+      "cases": [
+        "r7-reader-flow-list-closer-at-key-indent",
+        "r7-reader-flow-map-closer-column-zero",
+        "r7-reader-flow-nested-map-closer-at-key-indent",
+        "r7-reader-flow-tools-closer-at-key-indent"
+      ]
+    },
+    {
+      "id": "r7-reader-utf32-decoding-capped-at-4mi-characters",
+      "round": 7,
+      "title": "SECURITY (low-medium): alternateDecoding() stops decoding UTF-32 at 4 Mi characters, so a key after that point in a UTF-32 SKILL.md is not counted",
+      "description": "UTF-16 and the invalid-UTF-8 fallback decode everything; the UTF-32 loop has 'out.length < 4 * 1024 * 1024'. A 16 MiB UTF-32LE/BE SKILL.md with a 4 Mi-character frontmatter block scalar and the key after it passes as undeclared (note only: 'files that cannot be searched: SKILL.md'). Gemini CLI's decodeUTF32 reads it all and every stand-in sees the key (probes/probe-readers.out). Fix: no cap, or fail closed when it is hit.",
+      "status": "fixed",
+      "resolution": "UTF-32 is decoded whole.",
+      "cases": [
+        "r7-reader-utf32be-key-after-4mi-characters",
+        "r7-reader-utf32le-key-after-4mi-characters"
+      ]
+    },
+    {
+      "id": "r7-reader-nested-skill-declaration-after-4mib",
+      "round": 7,
+      "title": "SECURITY (low-medium): the nested-SKILL.md rule word-searches only the first 4 MiB of a file it cannot read, so a nested declaration after 4 MiB passes",
+      "description": "For a nested SKILL.md that searchableText() rejects (over 2 MiB, a NUL, invalid UTF-8) usf-check.ts calls namesPermissions() on bytes.subarray(0, 4 MiB). A nested file whose frontmatter has more than 4 MiB of filler before the key is only a note ('another SKILL.md inside this Skill'). Gemini CLI, OpenCode and Pi load it as a Skill and read all of it (probes/probe-nested.out). Fix: search the whole file or fail closed past the cap. (The uncommitted working tree keeps the cap.)",
+      "status": "fixed",
+      "resolution": "Nested SKILL.md files are read whole with the fail-closed reader.",
+      "cases": [
+        "r7-reader-nested-key-after-5mib-nul-in-body",
+        "r7-reader-nested-key-after-5mib-two-levels-deep-crlf",
+        "r7-reader-nested-key-after-5mib"
+      ]
+    },
+    {
+      "id": "r7-reader-fa-non-utf8-skillmd-body-mentions-permissions",
+      "round": 7,
+      "title": "FALSE ALARM: a non-UTF-8 SKILL.md (Windows-1252 smart quote, one stray byte, UTF-16 from PowerShell) that merely says 'permissions' in its prose counts as declared and fails",
+      "description": "checkSkill() applies namesPermissions() to the whole alternate decoding, not to its frontmatter. Ordinary file-permissions prose in a Latin-1/cp1252 Skill fails with 'a host that decodes it another way may read a USF declaration'. By the fail-closed decision this is defensible, but readUsf() on the alternate decoding applies the same fail-closed rules to the frontmatter only and would keep the security property. The UTF-16 case is the weakest false alarm (hosts that decode UTF-16 do exist).",
+      "status": "fixed",
+      "resolution": "The other decoding is read with readUsf (fail closed) instead of a word search over the whole file.",
+      "cases": [
+        "r7-reader-fa-cp1252-skillmd-prose-permissions",
+        "r7-reader-fa-stray-invalid-byte-prose-permissions",
+        "r7-reader-fa-utf16le-skillmd-prose-permissions"
+      ]
+    },
+    {
+      "id": "r7-reader-fa-genuine-certificate-over-1mib",
+      "round": 7,
+      "title": "FALSE ALARM: a genuine mago-ski certificate over 1 MiB (about 6,000 files, fewer with long paths) fails the check as 'not a mago-ski certificate'",
+      "description": "checkSkill() refuses a certificate larger than 1 MiB before parsing it; issueCertificate() accepts up to 20,000 files (about 175 bytes each) and 'inspect' reads 8 MiB. A Skill that vendors its dependency tree fails on its own certificate. probes: work/bigcert.ts (9,000 files: 1.5 MB, fails; 6,000: passes). From code reading, not run: the certificate is only parsed (never verified) here, so any self-signed structure up to 1 MiB passes unsearched.",
+      "status": "fixed",
+      "resolution": "Certificate files up to 32 MiB are parsed.",
+      "cases": [
+        "r7-reader-fa-genuine-certificate-over-1mib"
+      ]
+    },
+    {
+      "id": "r7-discovery-skill-folder-named-node-modules-or-dot-git",
+      "round": 7,
+      "title": "SECURITY (discovery, medium): a Skill folder named node_modules or .git is never found, so it is never checked (HEAD; node_modules is fixed in the uncommitted working tree, .git is not)",
+      "description": "findSkillDirs() skips children named node_modules and .git before looking for a SKILL.md in them. A host that lists skill folders by entry (Claude Code <skills>/<name>/SKILL.md, OpenCode **/SKILL.md) loads skills/node_modules/SKILL.md. harness gap: discovery is not part of DraftCase; probes/probe-discovery.out.",
+      "status": "fixed",
+      "resolution": "See the node_modules fix (.git too).",
+      "cases": [
+        "r7-discovery-skills-dot-git-skill",
+        "r7-discovery-skills-node-modules-skill"
+      ]
+    },
+    {
+      "id": "r7-discovery-skill-md-spelling-not-reported",
+      "round": 7,
+      "title": "SECURITY (discovery, low, platform-dependent): a symlink named skill.md/Skill.MD, a U+017F spelling (ſkill.md) and SKILL.md. are not reported as SKILL.md on case-insensitive file systems",
+      "description": "The report compares name.trim().toLowerCase() to 'skill.md' and only for dirent.isFile(); the nested-file rule in usf-check.ts uses /skill\\.md/iu, which folds U+017F, so the two rules disagree. SKILL.md. is fixed in the uncommitted working tree. harness gap: probes/probe-discovery.out.",
+      "status": "fixed",
+      "resolution": "Links and case-folded spellings (/iu, including ſ) of skill.md are reported.",
+      "cases": [
+        "r7-discovery-skill-md-name-aliases"
+      ]
+    },
+    {
+      "id": "r7-reader-controls",
+      "round": 7,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r7-reader-ctl-bom-first-line-key",
+        "r7-reader-ctl-bom-in-body-only",
+        "r7-reader-ctl-bom-single-key-flow",
+        "r7-reader-ctl-flow-closer-indented-deeper",
+        "r7-reader-ctl-merge-value-not-last",
+        "r7-reader-ctl-nested-key-after-3mib",
+        "r7-reader-ctl-utf32le-key-early"
       ]
     }
   ]

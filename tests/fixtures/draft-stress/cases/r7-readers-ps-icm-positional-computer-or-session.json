@@ -1,0 +1,20 @@
+{
+  "id": "r7-readers-ps-icm-positional-computer-or-session",
+  "mode": "ps-invoke-command-remote-forms",
+  "description": "Invoke-Command with the computer or session as the first positional argument.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-ps-icm-positional-computer-or-session\ndescription: Stress test skill r7-readers-ps-icm-positional-computer-or-session.\n---\n# r7-readers-ps-icm-positional-computer-or-session\n\n```powershell\n$s = New-PSSession srv1\nInvoke-Command srv1 { vault status }\nInvoke-Command $s { consul members }\nicm srv2,srv3 { nomad status }\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "vault",
+      "consul",
+      "nomad"
+    ]
+  },
+  "why": "-ComputerName and -Session are positional: the blocks run remotely."
+}

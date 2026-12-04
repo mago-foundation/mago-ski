@@ -1,0 +1,28 @@
+{
+  "id": "r7-surface-ctl-twins-distinct-names",
+  "mode": "controls",
+  "description": "Control: pairs that are different for a reader (skills/ok vs skills/ok2, skills/a-b vs skills/a_b, skills/deploy vs skills/Deploy) keep different headings.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The twin check is not satisfied by everything.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=twins-rendered)",
+  "extra": {
+    "kind": "twins-rendered",
+    "groups": [
+      {
+        "good": "skills/ok",
+        "bad": "skills/ok2"
+      },
+      {
+        "good": "skills/a-b",
+        "bad": "skills/a_b"
+      },
+      {
+        "good": "skills/deploy",
+        "bad": "skills/Deploy"
+      }
+    ]
+  }
+}

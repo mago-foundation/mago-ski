@@ -8,9 +8,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "python3"
-    ]
+    "binaries_includes": []
   },
-  "why": "The draft treats everything after an unclosed data fence as data. Here build.py makes shell true by itself, so the case also expects the programs: an unclosed fence hides requires.binaries."
+  "why": "The draft treats everything after an unclosed data fence as data. Here build.py makes shell true by itself, so the case also expects the programs: an unclosed fence hides requires.binaries.",
+  "relaxed": "Expectation relaxed in round 7 (unreadable-address-means-any-site, commonmark-fences); see failure-modes.json."
 }

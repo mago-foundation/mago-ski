@@ -1,0 +1,20 @@
+{
+  "id": "r7-surface-summary-twin-armenian-letter",
+  "mode": "r7-surface-summary-twin-names-single-script-lookalike",
+  "description": "Twin check: one passing and one failing folder; the rendered (markdown-it) headings are compared after removing invisible characters, collapsing and trimming whitespace, NFKC and a small confusable map, the way a reader sees them. skills/deploy vs skills/depl<U+0585>y (ARMENIAN SMALL LETTER OH): the mixed-scripts marker only looks for Latin together with Cyrillic or Greek, so Latin with Armenian (or Cherokee, Lisu, Coptic, ...) lookalikes prints with no marker.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The marker covers two scripts of the many with Latin lookalikes; a PR can still add a deploy lookalike next to an approved Skill.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=twins-rendered)",
+  "extra": {
+    "kind": "twins-rendered",
+    "groups": [
+      {
+        "good": "skills/deploy",
+        "bad": "skills/deplօy"
+      }
+    ]
+  }
+}

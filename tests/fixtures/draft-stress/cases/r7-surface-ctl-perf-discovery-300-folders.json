@@ -1,0 +1,16 @@
+{
+  "id": "r7-surface-ctl-perf-discovery-300-folders",
+  "mode": "controls",
+  "description": "Control: 300 source folders and one Skill stay well under 2 s (scaled).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Small repositories are fine.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=perf-discovery-dirs)",
+  "extra": {
+    "kind": "perf-discovery-dirs",
+    "dirs": 300,
+    "limitMs": 2000
+  }
+}

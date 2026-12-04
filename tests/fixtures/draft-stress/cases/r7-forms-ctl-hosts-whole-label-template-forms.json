@@ -1,0 +1,15 @@
+{
+  "id": "r7-forms-ctl-hosts-whole-label-template-forms",
+  "mode": "controls",
+  "description": "Whole-label templates the draft handles: <env>, ${HOST}, {tld}, api-<env>.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-ctl-hosts-whole-label-template-forms\ndescription: Stress test skill r7-forms-ctl-hosts-whole-label-template-forms.\n---\n# r7-forms-ctl-hosts-whole-label-template-forms\n\nUse the files.\n",
+    "docs/c.md": "a https://api.<env>.example.com/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "A whole-label template adds \"*\" with a comment."
+}

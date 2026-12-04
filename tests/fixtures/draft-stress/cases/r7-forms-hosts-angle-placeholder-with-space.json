@@ -1,0 +1,15 @@
+{
+  "id": "r7-forms-hosts-angle-placeholder-with-space",
+  "mode": "r7-hosts-template-form-lists-nothing-no-star",
+  "description": "https://<your host>/api and the angle placeholder with a space.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-angle-placeholder-with-space\ndescription: Stress test skill r7-forms-hosts-angle-placeholder-with-space.\n---\n# r7-forms-hosts-angle-placeholder-with-space\n\nUse the files.\n",
+    "docs/ph.md": "Replace the address: https://<your host>/api\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The space ends the authority at \"<your\", which is not <name>; no template is seen and the draft says nothing."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r7-reader-merge-value-last-list-item",
+  "mode": "r7-reader-merge-value-as-last-token",
+  "description": "permissions.tools ends the frontmatter with the list item '<<'.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  shell: false\n  tools:\n    - Read\n    - <<\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "requireSimpleYaml() remembers a '<<' value in pendingMergeValue and throws when the NEXT non-space token is not a ':'. When '<<' is the last token of the frontmatter (the closing newline is cut off before lexing) nothing follows, so the value is accepted. PyYAML, CSafeLoader and ruamel raise ConstructorError for a '<<' value (tag:yaml.org,2002:merge), so every Python host sees no frontmatter at all. Fix direction: test pendingMergeValue after the loop.",
+  "extra": {
+    "reject_manifest": true
+  },
+  "harness_gap": true,
+  "note": "expect.declared:true is satisfied (manifest returned); PyYAML cannot load it. See probes/probe-readers.out."
+}

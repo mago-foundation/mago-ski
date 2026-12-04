@@ -1,0 +1,20 @@
+{
+  "id": "r7-readers-ps-icm-abbreviated-and-uri",
+  "mode": "ps-invoke-command-remote-forms",
+  "description": "Abbreviated parameter names and -ConnectionUri.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-ps-icm-abbreviated-and-uri\ndescription: Stress test skill r7-readers-ps-icm-abbreviated-and-uri.\n---\n# r7-readers-ps-icm-abbreviated-and-uri\n\n```powershell\nInvoke-Command -Computer srv1 -ScriptBlock { terraform plan }\nicm -Sess $s { helm list }\nInvoke-Command -ConnectionUri https://srv/wsman -ScriptBlock { aws s3 ls }\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "terraform",
+      "helm",
+      "aws"
+    ]
+  },
+  "why": "PowerShell accepts unambiguous parameter prefixes; every block runs remotely."
+}

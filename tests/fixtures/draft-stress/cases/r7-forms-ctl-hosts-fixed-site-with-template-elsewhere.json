@@ -1,0 +1,22 @@
+{
+  "id": "r7-forms-ctl-hosts-fixed-site-with-template-elsewhere",
+  "mode": "controls",
+  "description": "Fixed sites with a template only in port or path; markup glued after a fixed site.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-ctl-hosts-fixed-site-with-template-elsewhere\ndescription: Stress test skill r7-forms-ctl-hosts-fixed-site-with-template-elsewhere.\n---\n# r7-forms-ctl-hosts-fixed-site-with-template-elsewhere\n\nUse the files.\n",
+    "docs/c.md": "a https://example.com:{{ port }}/x\nb https://example.org/{{ path }}\nc https://example.io<br>text\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "example.org",
+      "example.io"
+    ]
+  },
+  "why": "Fixed sites stay listed without \"*\" (the earlier rounds already handle these).",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

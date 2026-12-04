@@ -1,0 +1,18 @@
+{
+  "id": "r7-forms-hosts-ipv4-invalid-forms-listed",
+  "mode": "r7-hosts-noncanonical-ipv4-listed-as-sites",
+  "description": "http://999.1.1.1/, http://1.2.3.4.5/ and http://256.1.1.1/ (not addresses; the URL parser refuses them).",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-ipv4-invalid-forms-listed\ndescription: Stress test skill r7-forms-hosts-ipv4-invalid-forms-listed.\n---\n# r7-forms-hosts-ipv4-invalid-forms-listed\n\nUse the files.\n",
+    "docs/ip.md": "version http://999.1.1.1/ and http://1.2.3.4.5/ and http://256.1.1.1/\n"
+  },
+  "expect": {},
+  "why": "The profile names no site (the parser throws), but the draft passes every dotted-number text through the host pattern and lists all three as sites.",
+  "extra": {
+    "allow_excludes": [
+      "999.1.1.1",
+      "1.2.3.4.5",
+      "256.1.1.1"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r7-reader-fa-cp1252-skillmd-prose-permissions",
+  "mode": "r7-reader-fa-non-utf8-skillmd-body-mentions-permissions",
+  "description": "Windows-1252 SKILL.md (curly apostrophes), frontmatter without a permissions key, prose about file permissions.",
+  "files": {
+    "SKILL.md": "---\nname: x\n---\n"
+  },
+  "expect": {},
+  "why": "checkSkill() sets declared and a problem whenever namesPermissions() finds the word anywhere in the alternate decoding of a non-UTF-8 SKILL.md (UTF-16/32 BOM, or invalid UTF-8 bytes), not only in its frontmatter. A Windows-1252 file (smart quotes pasted from Word, one byte 0x92) or a PowerShell Out-File UTF-16 file that only says 'file permissions' in prose fails with 'a host that decodes it another way may read a USF declaration'. Fix direction: run readUsf()/frontmatter on the alternate decoding instead of a word search over the whole file (the same fail-closed rules already apply there).",
+  "raw_bytes_base64": "LS0tCm5hbWU6IHVuaXgtYWRtaW4KZGVzY3JpcHRpb246IEV4cGxhaW4gVW5peCBmaWxlIHBlcm1pc3Npb25zIGFuZCBvd25lcnNoaXAuCi0tLQojIFVuaXggYWRtaW4KClVzZSBjaG1vZCB0byBjaGFuZ2UgYSBmaWxlknMgcGVybWlzc2lvbnMuIERvbpJ0IGd1ZXNzLgo="
+}

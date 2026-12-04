@@ -1,0 +1,20 @@
+{
+  "id": "r7-readers-sh-sudo-list-queries",
+  "mode": "sh-sudo-list-query",
+  "description": "sudo -l CMD checks permission and does not run CMD.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-sh-sudo-list-queries\ndescription: Stress test skill r7-readers-sh-sudo-list-queries.\n---\n# r7-readers-sh-sudo-list-queries\n\nSee whether the user may run the tools:\n\n```bash\nsudo -l docker\nsudo -n -l /usr/bin/kubectl\nsudo -v\nsudo apt-get update\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo",
+      "apt-get"
+    ],
+    "binaries_excludes": [
+      "docker",
+      "kubectl"
+    ]
+  },
+  "why": "sudo -l prints whether the command is allowed; docker and kubectl are not run."
+}

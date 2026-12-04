@@ -17,9 +17,9 @@ function alternateDecoding(bytes: Buffer): string | null {
   try {
     if (bom([0x00, 0x00, 0xfe, 0xff]) || bom([0xff, 0xfe, 0x00, 0x00])) {
       const be = bytes[0] === 0;
-      let out = '';
-      for (let k = 4; k + 3 < bytes.length && out.length < 4 * 1024 * 1024; k += 4) out += String.fromCodePoint(Math.min(0x10ffff, be ? bytes.readUInt32BE(k) : bytes.readUInt32LE(k)));
-      return out;
+      const out: string[] = [];
+      for (let k = 4; k + 3 < bytes.length; k += 4) out.push(String.fromCodePoint(Math.min(0x10ffff, be ? bytes.readUInt32BE(k) : bytes.readUInt32LE(k))));
+      return out.join('');
     }
     if (bom([0xff, 0xfe])) return new TextDecoder('utf-16le').decode(bytes.subarray(2));
     if (bom([0xfe, 0xff])) return new TextDecoder('utf-16be').decode(bytes.subarray(2));
@@ -78,7 +78,7 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   const certificate = path.join(skillDir, CERTIFICATE_FILENAME);
   try {
     const info = await lstat(certificate);
-    if (!info.isFile() || info.size > 1024 * 1024) throw new Error('not a regular file under 1 MiB');
+    if (!info.isFile() || info.size > 32 * 1024 * 1024) throw new Error('not a regular file under 32 MiB');
     parseCertificate(await readFile(certificate));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
@@ -89,8 +89,9 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   // A SKILL.md that is not UTF-8 (UTF-16/32 with a BOM, or invalid bytes) is decoded differently by some hosts: one that
   // names permissions in any decoding counts as a declaration this check cannot read.
   const otherDecoding = alternateDecoding(rawSkillMd);
-  if (otherDecoding !== null && namesPermissions(otherDecoding)) result.declared = true;
-  if (otherDecoding !== null && namesPermissions(otherDecoding)) result.problems.push(`${SKILL_FILENAME} is not UTF-8 text, and a host that decodes it another way may read a USF declaration; save it as UTF-8`);
+  const otherDeclares = otherDecoding !== null && readUsf(otherDecoding).declared;
+  if (otherDeclares) result.declared = true;
+  if (otherDeclares) result.problems.push(`${SKILL_FILENAME} is not UTF-8 text, and a host that decodes it another way may read a USF declaration; save it as UTF-8`);
   const reading = readUsf(skillMd);
   result.manifest = reading.manifest;
   result.declared = result.declared || reading.declared;
@@ -105,15 +106,18 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   // A SKILL.md deeper in the folder is checked here as part of this Skill; a host may load it as its own Skill, so a
   // declaration in it, which this check does not verify against its own files, fails until it is checked on its own.
   const nestedDeclared: string[] = [];
+  const nestedPlain: string[] = [];
   for (const file of tree.files) {
     // Any case (skill.md is SKILL.md on macOS and Windows); a file the check cannot search counts when any decoding names permissions.
     if (file.path === SKILL_FILENAME || !/(?:^|\/)skill\.md\s*$/iu.test(file.path)) continue;
     const bytes = tree.contents!.get(file.path)!;
     const nested = searchableText(bytes);
-    const declares = nested !== null ? readUsf(nested).declared : namesPermissions(bytes.subarray(0, 4 * 1024 * 1024).toString('utf8')) || namesPermissions(alternateDecoding(bytes.subarray(0, 4 * 1024 * 1024)) ?? '');
+    const declares = nested !== null ? readUsf(nested).declared : readUsf(alternateDecoding(bytes) ?? bytes.toString('utf8')).declared;
     if (declares) nestedDeclared.push(file.path);
-    else result.notes.push(`${file.path} is another SKILL.md inside this Skill; it is checked as part of this Skill`);
+    else nestedPlain.push(file.path);
   }
+  // One note for all of them, so a long list cannot push other notes (files the check cannot search) out of view.
+  if (nestedPlain.length > 0) result.notes.push(`${nestedPlain.length === 1 ? `${nestedPlain[0]} is another SKILL.md` : `${nestedPlain.length} other SKILL.md files (${nestedPlain.slice(0, 3).join(', ')}${nestedPlain.length > 3 ? ', …' : ''}) are`} inside this Skill; checked as part of this Skill`);
   const nestedProblem = nestedDeclared.length === 0 ? null : `${nestedDeclared.length === 1 ? `${nestedDeclared[0]} is another Skill` : `${nestedDeclared.length} other Skills (${nestedDeclared.slice(0, 3).join(', ')}${nestedDeclared.length > 3 ? ', …' : ''}) are inside this one`} with its own USF declaration; check each on its own (point the path input at its folder)`;
 
   const manifest = reading.manifest;

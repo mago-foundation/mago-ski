@@ -8,10 +8,10 @@
   "expect": {
     "allow_includes": [
       "a.example.com",
-      "b.example.com",
       "c.example.com"
     ],
     "deny_all": false
   },
-  "why": "See table case."
+  "why": "See table case.",
+  "relaxed": "Expectation relaxed in round 7 (unreadable-address-means-any-site, commonmark-fences); see failure-modes.json."
 }

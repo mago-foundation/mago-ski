@@ -79,11 +79,14 @@ function requireSimpleYaml(text: string): void {
   let previousSource = '';
   let flowDepth = 0;
   let pendingMergeValue = false;
+  let lineIndent = 0;
+  let lineStart = true;
+  let openerIndent = -1;
   const anchorNames = new Set<string>();
   const history: string[] = [];
   // Controls and the characters YAML 1.1 (PyYAML) reads as line breaks but YAML 1.2 does not. Tabs are checked below.
   // C1 controls and the noncharacters U+FFFE and U+FFFF too: PyYAML refuses them as unprintable.
-  if (/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\ufffe\uffff]/u.test(text)) throw new UsfError('the frontmatter holds a control character, a Unicode line break (U+0085, U+2028, U+2029) or U+FFFE/U+FFFF');
+  if (/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\ufeff\ufffe\uffff]/u.test(text)) throw new UsfError('the frontmatter holds a control character, a Unicode line break (U+0085, U+2028, U+2029), a byte order mark (U+FEFF, which libyaml readers skip at the start of a line) or U+FFFE/U+FFFF');
   for (const source of new Lexer().lex(text)) {
     const type = CST.tokenType(source) ?? '';
     // A | or > block's text arrives as one token after its header; tabs are fine there and refused everywhere else.
@@ -91,12 +94,19 @@ function requireSimpleYaml(text: string): void {
     if (type === 'space' && source.includes('\t') && !blockText) throw new UsfError('the frontmatter has a tab outside quoted or | > text; PyYAML refuses it');
     // A plain value or key (the lexer gives it no type) with a tab: PyYAML refuses it; quoted text may hold tabs.
     if (type === '' && source.includes('\t') && !/^["']/u.test(source)) throw new UsfError('the frontmatter has a tab in an unquoted value or key; PyYAML refuses it');
+    // js-yaml refuses a line inside [ ] or { } indented no deeper than the line that opened it (deficient indentation).
+    if (type === 'newline') { lineStart = true; lineIndent = 0; }
+    else if (lineStart && type === 'space') lineIndent = source.replace(/\n[\s\S]*$/u, '').length;
+    else if (lineStart && type !== 'comment') {
+      lineStart = false;
+      if (flowDepth > 0 && lineIndent <= openerIndent) throw new UsfError('a line inside a [ ] or { } list is not indented deeper than its key; js-yaml refuses it');
+    }
     history.push(type);
     if (history.length > 3) history.shift();
     if (type === 'directive-line' || type === 'doc-start' || type === 'doc-end') throw new UsfError('the frontmatter holds a YAML directive or a document marker (%, --- or ...); remove it');
     if (type === 'tag') throw new UsfError(`the frontmatter uses the YAML tag ${source.slice(0, 40)}; tags are not accepted, because YAML readers resolve them differently`);
     if (type === 'explicit-key-ind') throw new UsfError('the frontmatter uses a "?" key; write keys as plain text');
-    if (type === 'flow-seq-start' || type === 'flow-map-start') { flowDepth += 1; if (flowDepth > MAX_DEPTH) throw new UsfError(`the frontmatter nests lists or maps more than ${MAX_DEPTH} levels deep`); }
+    if (type === 'flow-seq-start' || type === 'flow-map-start') { if (flowDepth === 0) openerIndent = lineIndent; flowDepth += 1; if (flowDepth > MAX_DEPTH) throw new UsfError(`the frontmatter nests lists or maps more than ${MAX_DEPTH} levels deep`); }
     if (type === 'flow-seq-end' || type === 'flow-map-end') flowDepth = Math.max(0, flowDepth - 1);
     // Forms PyYAML cannot load although this parser can: a host using it would see no declaration at all.
     if (type === 'map-value-ind' && (previousSource.length > 1024 || previousSource.includes('\n'))) throw new UsfError('the frontmatter has a key longer than 1024 characters or spanning lines; PyYAML refuses it');
@@ -129,6 +139,7 @@ function requireSimpleYaml(text: string): void {
     }
     if (type !== 'space') { previousSolid = type; previousSource = source; }
   }
+  if (pendingMergeValue) throw new UsfError('the frontmatter has the value <<, which PyYAML refuses; quote it');
 }
 
 /** Whether a value nests deeper than `limit` (iterative, so a deep value cannot overflow the stack here). */
@@ -169,7 +180,8 @@ export function yamlParseable(text: string): boolean {
 
 function mayDeclare(raw: string): boolean {
   // Every line break any reader honours (PyYAML: CR alone and U+0085 too) is a line break here.
-  const text = raw.replace(/\r\n?|[\u0085\u2028\u2029]/gu, '\n');
+  // Byte order marks are dropped: libyaml readers (python-frontmatter, Ruby, serde_yaml) skip one at a line start.
+  const text = raw.replace(/\r\n?|[\u0085\u2028\u2029]/gu, '\n').replace(/\ufeff/gu, '');
   // A top-level key line (column 0: a block frontmatter's keys start there; indented text is a value).
   const keyLine = /^(?:\?[ \t]*)?(?:[!&][^\s]*[ \t]+)*["']?permissions["']?[ \t]*(?::|=|$)|^\[permissions[\].\]]/mu;
   if (keyLine.test(text)) return true;

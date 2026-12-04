@@ -1,0 +1,24 @@
+{
+  "id": "r7-surface-discovery-search-path-symlink-not-a-folder",
+  "mode": "r7-surface-discovery-search-path-is-a-symlink",
+  "description": ".claude/skills -> ../.agents/skills (a common layout: one folder of Skills, linked for each host) with path: .claude/skills. withinReal accepts it (it resolves inside the workspace) but isDirectory() uses lstat on the unresolved path, so the run stops with \"the path input .claude/skills is not a folder\" (exit 2).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The folder is a folder for every host and for the check's own containment test; only the final lstat refuses it. The Action cannot be pointed at the folder the host reads.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=search-path)",
+  "extra": {
+    "kind": "search-path",
+    "workspace": {
+      ".agents/skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      ".claude/skills": {
+        "symlink": "../.agents/skills"
+      }
+    },
+    "searchPath": ".claude/skills",
+    "expectDirs": [
+      ".claude/skills/a"
+    ]
+  }
+}

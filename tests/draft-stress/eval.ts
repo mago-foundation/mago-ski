@@ -95,7 +95,9 @@ export async function evaluateCase(c: DraftCase): Promise<CaseResult> {
     // I4: a stated blocker excuses I1 and I2; a blocker with a working paste is a false alarm.
     const pasteFailed = failures.length > 0;
     if (blockers.length > 0) {
-      if (!pasteFailed) failures.push(`I4: says pasting cannot pass, but it does: ${blockers.join('; ')}`);
+      // Pasting here saves SKILL.md as UTF-8 text, which removes a blocker about SKILL.md's own bytes: not a false alarm.
+      const reencoded = c.raw_bytes_base64 !== undefined && blockers.every((blocker) => blocker.includes('SKILL.md'));
+      if (!pasteFailed && !reencoded) failures.push(`I4: says pasting cannot pass, but it does: ${blockers.join('; ')}`);
       failures.length = pasteFailed ? 0 : failures.length;
     }
 

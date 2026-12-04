@@ -101,3 +101,28 @@ test('summary lists are cut between items, and a block cut by the size limit is 
   const lastBlock = summary.lastIndexOf('```yaml');
   if (lastBlock >= 0) assert.match(summary.slice(lastBlock), /^```yaml\n[\s\S]*\n```/u, 'the last block is whole');
 });
+
+test('summary names that differ only in spaces, blank glyphs, look-alike letters or a list marker print differently', async () => {
+  const { markdownCell, escapeAnnotation } = await import('../hosts/github/run.ts');
+  for (const [a, b] of [['x', ' x'], ['x', 'x '], ['a b', 'a  b'], ['x', 'x⠀'], ['copy', 'сору'], ['x/skill.md', '- x/skill.md']]) assert.notEqual(markdownCell(a!), markdownCell(b!), JSON.stringify(b));
+  assert.match(markdownCell('- x'), /^\\-/u);
+  assert.doesNotMatch(escapeAnnotation('a‮b​c\u001b'), /[‮​\u001b]/u);
+});
+
+test('discovery checks a Skill named node_modules or .git, and searches on below a SKILL.md that is not a file', async (t) => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const { findSkillDirs } = await import('../src/policy.ts');
+  const ws = await mkdtemp(path.join(tmpdir(), 'discovery-'));
+  t.after(() => rm(ws, { recursive: true, force: true }));
+  const skill = async (dir: string) => { await mkdir(path.join(ws, dir), { recursive: true }); await writeFile(path.join(ws, dir, 'SKILL.md'), '---\nname: x\ndescription: y\n---\n'); };
+  await skill('skills/node_modules');
+  await skill('skills/.git');
+  await mkdir(path.join(ws, 'skills/a/SKILL.md'), { recursive: true });
+  await skill('skills/a/deep');
+  const found = await findSkillDirs([ws]);
+  const rel = (list: readonly string[]) => list.map((dir) => path.relative(ws, dir)).sort();
+  assert.deepEqual(rel(found.skillDirs), ['skills/.git', 'skills/a/deep', 'skills/node_modules']);
+  assert.deepEqual(rel(found.tooDeep), ['skills/a/SKILL.md']);
+});

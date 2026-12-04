@@ -1,0 +1,27 @@
+{
+  "id": "r7-readers-controls-sh",
+  "mode": "controls",
+  "description": "Shell cases next to the failures that work today.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-controls-sh\ndescription: Stress test skill r7-readers-controls-sh.\n---\n# r7-readers-controls-sh\n\n```bash\nsudo -u deploy git pull\nenv -u HOME -C /tmp make\nsudo -l -U bob\nalias ll='ls -la'\nll /tmp\nfor t in curl wget; do command -v \"$t\" || echo \"need $t\"; done\ncase \"$1\" in\n  git|svn) echo vcs ;;\n  rsync) echo sync ;;\nesac\nssh host kubectl get pods\nenv -i NAME=1 jq .\n```\n\n```zsh\nfor t in curl wget; do echo $t; done\nfoo=(git svn)\nprint -l $foo\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo",
+      "git",
+      "make",
+      "ls",
+      "ssh",
+      "env",
+      "jq"
+    ],
+    "binaries_excludes": [
+      "kubectl",
+      "svn",
+      "rsync",
+      "wget"
+    ]
+  },
+  "why": "sudo -u still unwraps, a used alias lists its body, case patterns and arrays are values, and ssh runs elsewhere."
+}

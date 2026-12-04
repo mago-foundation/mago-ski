@@ -42,26 +42,32 @@ export interface GitHubCheckResult {
 /** Names and paths come from the pull request; keep them inert inside a Markdown table cell. */
 /** A short, stable fingerprint of text, so two cut names that differ after the cut print differently. */
 function shortHash(value: string): string {
-  return createHash('sha256').update(value).digest('hex').slice(0, 8);
+  return createHash('sha256').update(value).digest('hex').slice(0, 16);
 }
 
 export function markdownCell(value: string): string {
   return value
     // Controls, every space but U+0020, format and invisible characters, and the characters used as markers here
     // (⟨ ＄) are shown as code points, so two different names never print the same.
-    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\uff04]|(?! )\p{Zs}/gu, (c) => `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`)
+    // Plain spaces at the start or end, or doubled, would collapse in Markdown: shown too, as are blank glyphs (U+2800).
+    .replace(/^ +| +$| {2,}/gu, (spaces) => spaces.replace(/ /gu, '\u0000'))
+    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\uff04\u2800\u3164\uffa0]|(?! )\p{Zs}/gu, (c) => `\u27e8U+${(c === '\u0000' ? 0x20 : c.codePointAt(0)!).toString(16).toUpperCase().padStart(4, '0')}\u27e9`) // NUL cannot be in a name: it stands for a shown space
     // @ and : are escaped too, and www. written www\., so names such as www.evil.example or pay@evil.example never become links.
     // & too, so an entity such as &lrm; or &colon; cannot bring back what was removed or escaped.
     // $ starts math on GitHub; a backslash does not stop @ from linking there, so a word joiner follows it.
     // GitHub renders $…$ as math even when escaped: $ is shown as the full-width ＄.
     .replace(/\$/gu, '\uff04')
     .replace(/[\\`*_[\]<>|#!~(){}:&]/gu, (char) => `\\${char}`)
+    // A cell that starts like a list item (- x, + x, 1. x) would nest a list: its first character is escaped.
+    .replace(/^([-+]|[0-9]{1,9}(?=[.)]))/u, (m) => (m.length === 1 ? `\\${m}` : `${m}\\`))
     .replace(/@/gu, '@\u2060')
     .replace(/www\./giu, (www) => `${www.slice(0, 3)}\\.`)
     .replace(/^([\s\S]{500})[\s\S]+$/u, (_, kept: string) => `${/[\ud800-\udbff]$/u.test(kept) ? kept.slice(0, -1) : kept} \\[cut, ${shortHash(value)}\\]`)
     // Names that look the same but are spelled differently are marked: NFD forms, and Latin mixed with Cyrillic or Greek (dеploy).
     .concat(value.normalize('NFC') === value ? '' : ' \u27e8not NFC\u27e9')
-    .concat(/\p{Script=Latin}/u.test(value) && /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(value) ? ' \u27e8mixed scripts\u27e9' : '');
+    // Letters that look like Latin ones (Cyrillic, Greek, Armenian, Cherokee, letter-like and number forms, full-width,
+    // mathematical letters) are marked, also when a whole name uses them (сору next to copy).
+    .concat(/[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Cherokee}\u2100-\u218f\uff00-\uffef\u{1d400}-\u{1d7ff}]/u.test(value) ? ' \u27e8letters that look Latin\u27e9' : '');
 }
 
 export function within(root: string, target: string, label: string): string {
@@ -179,7 +185,9 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
 
 /** Escapes the message part of a workflow command (after the `::`). */
 export function escapeAnnotation(value: string): string {
-  return value.replace(/%/gu, '%25').replace(/\r/gu, '%0D').replace(/\n/gu, '%0A');
+  // Invisible and bidirectional characters are shown as code points in annotations too.
+  return value.replace(/%/gu, '%25').replace(/\r/gu, '%0D').replace(/\n/gu, '%0A')
+    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/gu, (c) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`);
 }
 
 /**

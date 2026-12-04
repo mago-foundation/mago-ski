@@ -1,0 +1,23 @@
+{
+  "id": "r7-readers-controls-ps",
+  "mode": "controls",
+  "description": "PowerShell cases next to the failures that work today.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-controls-ps\ndescription: Stress test skill r7-readers-controls-ps.\n---\n# r7-readers-controls-ps\n\n```powershell\nInvoke-Command -ComputerName srv1 -ScriptBlock { docker ps }\nInvoke-Command -Session $s -ScriptBlock { helm list }\nInvoke-Command -ScriptBlock { git status }\nicm -cn srv2 { kubectl get pods }\n$tools = @(\"terraform\", \"aws\")\nStart-Process node -ArgumentList \"x.js\"\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node"
+    ],
+    "binaries_excludes": [
+      "docker",
+      "helm",
+      "kubectl",
+      "terraform",
+      "aws"
+    ]
+  },
+  "why": "Remote blocks with the named parameter before the block are skipped; local ones are read.",
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

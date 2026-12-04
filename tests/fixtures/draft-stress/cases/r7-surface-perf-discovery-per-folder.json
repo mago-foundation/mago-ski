@@ -1,0 +1,16 @@
+{
+  "id": "r7-surface-perf-discovery-per-folder",
+  "mode": "r7-surface-perf-discovery-cost-is-per-folder",
+  "description": "A repository with 4,000 source folders of 2 files each (12,000 entries, far below the 50,000-entry budget) and one Skill, path \".\". findSkillDirs does, one folder at a time, an lstat that throws ENOENT for SKILL.md, an opendir and an async iteration: about 0.7 ms (scaled to a 140 us lstat) per folder, so the run takes 3 to 4 s on this machine (scaled), 11 s raw under load.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The entry budget bounds the work by entries, but the cost is per folder; the walk is sequential and creates an exception per folder. A mid-sized monorepo with path \".\" takes seconds before the first Skill is read.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=perf-discovery-dirs)",
+  "extra": {
+    "kind": "perf-discovery-dirs",
+    "dirs": 4000,
+    "limitMs": 2000
+  }
+}

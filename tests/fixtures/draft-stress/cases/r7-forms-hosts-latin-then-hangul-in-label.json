@@ -1,0 +1,17 @@
+{
+  "id": "r7-forms-hosts-latin-then-hangul-in-label",
+  "mode": "r7-hosts-safe-cjk-cut-inside-mixed-label",
+  "description": "https://www.example사이트.com/ and https://a.example.com한.kr/ (Latin and Hangul in one label).",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-latin-then-hangul-in-label\ndescription: Stress test skill r7-forms-hosts-latin-then-hangul-in-label.\n---\n# r7-forms-hosts-latin-then-hangul-in-label\n\nUse the files.\n",
+    "docs/idn.md": "a https://www.example사이트.com/x\nb https://a.example.com한.kr/\n"
+  },
+  "expect": {},
+  "why": "The cut at a Hangul letter is called safe when the text before it ends in .letters, which is also true inside a label: \"www.example\" and \"a.example.com\" are listed, sites no reader reaches (the profile names the punycode hosts).",
+  "extra": {
+    "allow_excludes": [
+      "www.example",
+      "a.example.com"
+    ]
+  }
+}
