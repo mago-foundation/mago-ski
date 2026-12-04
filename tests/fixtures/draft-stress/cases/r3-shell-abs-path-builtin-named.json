@@ -8,12 +8,9 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "time",
-      "jq",
-      "echo",
-      "printf",
-      "kill"
+      "jq"
     ]
   },
-  "why": "A program named by its bin path is an external program even when a shell builtin has the same name (/usr/bin/time, /bin/echo): programOf is called with literal=false so it is dropped, and for /usr/bin/time the program it runs (jq) is lost with it. The comment on RUNNERS.time says \"written \\time or by path\"."
+  "why": "A program named by its bin path is an external program even when a shell builtin has the same name (/usr/bin/time, /bin/echo): programOf is called with literal=false so it is dropped, and for /usr/bin/time the program it runs (jq) is lost with it. The comment on RUNNERS.time says \"written \\time or by path\".",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

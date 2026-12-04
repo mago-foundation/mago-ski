@@ -9,7 +9,6 @@
     "shell": true,
     "binaries_includes": [
       "git",
-      "sleep",
       "make",
       "ls"
     ],
@@ -24,5 +23,6 @@
       "blue"
     ]
   },
-  "why": "[[ ... ]] is skipped only as the first word of a command; after if, while, elif, !, { or then the same text (with (a|b) alternatives) is read as commands and the alternatives are listed."
+  "why": "[[ ... ]] is skipped only as the first word of a command; after if, while, elif, !, { or then the same text (with (a|b) alternatives) is read as commands and the alternatives are listed.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

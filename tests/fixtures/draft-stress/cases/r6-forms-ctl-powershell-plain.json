@@ -1,0 +1,22 @@
+{
+  "id": "r6-forms-ctl-powershell-plain",
+  "mode": "controls",
+  "description": "Ordinary PowerShell: functions, cmdlets, programs.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-ctl-powershell-plain\ndescription: Stress test skill r6-forms-ctl-powershell-plain.\n---\n# r6-forms-ctl-powershell-plain\n\nUse the files.\n",
+    "scripts/build.ps1": "function Install-Tool { param([string]$Name) Write-Host \"installing $Name\" }\nInstall-Tool git\ngit --version\nif (Get-Command dotnet -ErrorAction SilentlyContinue) { dotnet build }\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "git",
+      "dotnet"
+    ],
+    "binaries_excludes": [
+      "Install-Tool",
+      "Write-Host",
+      "param",
+      "function"
+    ]
+  },
+  "why": "Control: these already pass."
+}

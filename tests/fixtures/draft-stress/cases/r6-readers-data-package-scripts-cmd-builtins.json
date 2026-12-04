@@ -1,0 +1,22 @@
+{
+  "id": "r6-readers-data-package-scripts-cmd-builtins",
+  "mode": "sh-cmd-builtins-in-package-scripts",
+  "description": "package.json scripts written for Windows (SET, del, copy, cls) are read as sh, where only lower-case sh builtins are known: SET, del, copy and cls are listed.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-data-package-scripts-cmd-builtins\ndescription: Stress test skill r6-readers-data-package-scripts-cmd-builtins.\n---\n# r6-readers-data-package-scripts-cmd-builtins\n\nUse the files.\n",
+    "package.json": "{\n  \"name\": \"x\",\n  \"scripts\": {\n    \"build:win\": \"SET NODE_ENV=production&& webpack\",\n    \"clean\": \"del /q dist && rmdir /s /q out\",\n    \"copy:assets\": \"copy src\\\\a.txt dist\\\\a.txt\",\n    \"clear\": \"cls && echo done\"\n  }\n}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "webpack"
+    ],
+    "binaries_excludes": [
+      "SET",
+      "del",
+      "copy",
+      "cls"
+    ]
+  },
+  "why": "npm runs scripts with cmd.exe on Windows; SET, DEL, COPY and CLS are cmd builtins (builtins-not-listed). SET is not even the sh builtin spelling, so it escapes the list."
+}

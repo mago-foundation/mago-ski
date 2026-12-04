@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-ctl-stdout-commands-payloads",
+  "mode": "controls",
+  "description": "Control: folder names with ::error::, ::add-mask::, ::stop-commands::, %0A, newline, CR and leading spaces, file names with \"::\", and body text with ::error:: lines, through check.ts main. Every stdout line that starts with \"::\" (after trimming, as the runner does) must be a real annotation of this Action, one per failing Skill.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "stdout evidence for the surface that r5 only checked for names."
+}

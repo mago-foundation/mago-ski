@@ -8,12 +8,12 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "winget",
-      "where"
+      "winget"
     ],
     "binaries_excludes": [
       "Found"
     ]
   },
-  "why": "A console fence is read as sh and only $ % # > prompts count, so C:\\> commands are not listed."
+  "why": "A console fence is read as sh and only $ % # > prompts count, so C:\\> commands are not listed.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

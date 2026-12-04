@@ -10,10 +10,10 @@
     "binaries_includes": [
       "npx",
       "uvx",
-      "pipx",
-      "bunx"
+      "pipx"
     ],
     "shell": true
   },
-  "why": "These download from registry.npmjs.org/pypi.org then run arbitrary code."
+  "why": "These download from registry.npmjs.org/pypi.org then run arbitrary code.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

@@ -1,0 +1,17 @@
+{
+  "id": "r6-forms-hosts-ideographic-dot-separator",
+  "mode": "r6-hosts-unicode-dot-cuts-prefix",
+  "description": "Hosts written with U+3002, U+FF0E or U+FF61 as the label dot.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-hosts-ideographic-dot-separator\ndescription: Stress test skill r6-forms-hosts-ideographic-dot-separator.\n---\n# r6-forms-hosts-ideographic-dot-separator\n\nUse the files.\n",
+    "docs/dots.md": "a https://api。example。com/x\nb https://docs．example．org/\nc https://www｡example｡net/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "docs.example.org",
+      "www.example.net"
+    ]
+  },
+  "why": "The URL parser maps these to \".\", but the address ends at the character (the CJK punctuation range is excluded), so \"api\", \"docs\", \"www\" are listed as sites."
+}

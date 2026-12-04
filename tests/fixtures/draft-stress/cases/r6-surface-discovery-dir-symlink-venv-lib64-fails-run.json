@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-dir-symlink-venv-lib64-fails-run",
+  "mode": "r6-surface-discovery-dir-symlink-not-a-skill",
+  "description": "A virtual environment created by an earlier workflow step (python -m venv .venv) holds lib64 -> lib. The default path is \".\", so .venv is walked and .venv/lib64 is reported as a failed Skill. (A real venv with packages hits the 50,000-entry budget first, see r6-surface-discovery-budget-message-names-skill-dirs.)",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause: any directory link anywhere below the path input fails the run."
+}

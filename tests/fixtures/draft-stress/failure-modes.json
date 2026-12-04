@@ -83,6 +83,11 @@
       "id": "fail-closed-declarations",
       "decision": "A frontmatter the reader refuses, or a near-frontmatter form, counts as declared when a lenient YAML 1.1/1.2 or JSON reading has a permissions key, or, when no reading works or the block is too large, when its text names permissions once decoded (escapes, folded lines, NFKC, zero-width characters). ---js blocks always count.",
       "why": "A Skill must never pass as \"no declaration\" while a host reads one. A broken frontmatter that merely mentions permissions fails with a message to quote it: a fixable annoyance, against a hidden declaration."
+    },
+    {
+      "id": "known-programs-only",
+      "decision": "requires.binaries lists only programs on a curated list of well-known programs (src/known-programs.ts) that the readers find in command position.",
+      "why": "Six rounds showed that words in command position that are not programs (shell functions, DSL keywords, file names, placeholders, option values) form an unbounded set. With the list, no reader mistake can list a non-program; niche programs are left to the publisher, as the draft says."
     }
   ],
   "rounds": [
@@ -120,6 +125,13 @@
       "cases": 127,
       "failing_before_fix": 104,
       "new_modes": 65
+    },
+    {
+      "round": 6,
+      "agents": 4,
+      "cases": 135,
+      "failing_before_fix": 93,
+      "new_modes": 71
     }
   ],
   "modes": [
@@ -4004,6 +4016,891 @@
         "r5-surface-ctl-perf-100-skills-pr-mode",
         "r5-surface-ctl-perf-docs-skill-300-files",
         "r5-surface-ctl-perf-long-names-deep-folders"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-heredoc-fed-to-script-file-read-as-code",
+      "round": 6,
+      "title": "A heredoc given to `bash script.sh` / `sh ./configure` is read as shell code",
+      "description": "Any heredoc fed to a shell is read as code. With a script file argument the body is the script's stdin (answers to prompts), so the answers (accept, a user name, a password) are listed as programs.",
+      "status": "fixed",
+      "resolution": "Fixed: a heredoc is a shell's script only when the shell has no script file or -c; otherwise it is that script's input.",
+      "cases": [
+        "r6-readers-sh-heredoc-to-shell-script-argument"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-runuser-positional-user-listed",
+      "round": 6,
+      "title": "runuser USER -c CMD lists the user name",
+      "description": "runuser has no noUnwrap and its code option is searched only before the first positional, so `runuser deploy -c ...` and `runuser appuser -- ls` read the user as the program (su USER was fixed in round 4).",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-sh-runuser-user-then-dash-c"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-runner-option-values-missing",
+      "round": 6,
+      "title": "Option values missing for runners (env -a/--argv0, strace --output/-b, ltrace -l, ionice --class, sudo -T/-a)",
+      "description": "The runner tables list only some short options with values; the value of a missing option (customname, trace.log, execve, libc.so.6, idle, 5m, bsd) is read as the program that runs.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-sh-env-argv0-and-path-option-values",
+        "r6-readers-sh-strace-ltrace-long-option-values",
+        "r6-readers-sh-ionice-long-class-and-sudo-values"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-parallel-sshlogin-runs-elsewhere",
+      "round": 6,
+      "title": "parallel -S HOST / --sshlogin CMD lists CMD",
+      "description": "GNU parallel with -S/--sshlogin runs the command on the remote host; it is unwrapped like a local runner, against commands-elsewhere-not-listed (ssh host cmd, docker run img cmd, chroot).",
+      "status": "fixed",
+      "resolution": "Fixed: parallel with -S, --sshlogin or --slf runs its command elsewhere and is not read.",
+      "cases": [
+        "r6-readers-sh-parallel-sshlogin-command-elsewhere"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-tool-defined-shell-functions-listed",
+      "round": 6,
+      "title": "Shell functions defined by sourced tool scripts (deactivate, nvm, rvm, sdk, workon, module) are listed",
+      "description": "They exist only in a shell that sourced activate / nvm.sh / sdkman-init.sh; like direnv's stdlib they are not files on PATH. `deactivate` after `source .venv/bin/activate` is the commonest.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-sh-functions-from-sourced-tool-scripts"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-cmd-builtins-in-package-scripts",
+      "round": 6,
+      "title": "cmd builtins in package.json scripts (SET, del, copy, cls) are listed",
+      "description": "Scripts written for Windows are read as sh, where only the lower-case sh builtins are known; SET (upper case), del, copy and cls are cmd builtins that npm runs through cmd.exe.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-data-package-scripts-cmd-builtins"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-fish-functions-listed",
+      "round": 6,
+      "title": "fish functions shipped with fish (prompt_pwd, fish_git_prompt, fish_greeting, fish_mode_prompt) are listed",
+      "description": "fish `(...)` is read as a command and its first word is checked against the builtin list, which has only some of fish's shipped functions (round 5 added random, path, psub ...).",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-sh-fish-shipped-functions-in-substitution"
+      ]
+    },
+    {
+      "id": "r6-readers-ps-definitions-not-shared-across-blocks",
+      "round": 6,
+      "title": "PowerShell functions and aliases defined in another block or file are listed when called",
+      "description": "Round 4 shared sh function and alias definitions across a Skill; PowerShell definitions (function, Set-Alias) are per block, so `deploy`, `k`, `release` defined elsewhere are listed.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-ps-function-defined-in-other-block",
+        "r6-readers-ps-function-defined-in-other-file"
+      ]
+    },
+    {
+      "id": "r6-readers-ps-scoped-function-definitions-missed",
+      "round": 6,
+      "title": "function global:name / private:name is not registered as defined",
+      "description": "The definition regex takes [\\w-]+, which stops at the colon of a scope prefix, so a call to helper or util is listed.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-ps-scoped-function-names"
+      ]
+    },
+    {
+      "id": "r6-readers-ps-dsl-keywords-listed",
+      "round": 6,
+      "title": "PowerShell DSL keywords (Pester Describe/Context/It/Mock/Should, psake Task/Properties, DSC Configuration/Node and resources) are listed",
+      "description": "Words that open a block with a string or a name before { , or that follow a pipe, are read as programs because they are neither cmdlets (no approved verb-noun) nor in the alias list.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-ps-pester-dsl-keywords",
+        "r6-readers-ps-psake-dsc-keywords"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-script-file-by-absolute-windows-path-listed",
+      "round": 6,
+      "title": "A script or installer named by a Windows drive path (build.bat, run.cmd, setup.msi, setup.sh) is listed by file name",
+      "description": "programOf takes the last segment of any Windows path; only .exe/.com files are programs by name. A .bat/.cmd/.msi/.sh at a path is a file, like the Skill's own files elsewhere (BIN_PATH rule) and the PowerShell .ps1 rule.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-ps-absolute-path-script-files",
+        "r6-readers-sh-windows-drive-path-script"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-session-continuation-prompt-eats-word",
+      "round": 6,
+      "title": "Console transcript lines continued with the \"> \" prompt make an argument the program",
+      "description": "promptedLines keeps continuation lines raw, including the PS2 \"> \" prefix; the reader sees `>` as a redirect that consumes the next word, so `nohup > python3 serve.py` lists serve.py and `sudo -E > apt-get install` lists install.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-sh-session-secondary-prompt-line-read-as-redirect"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-fish-alias-not-defined",
+      "round": 6,
+      "title": "fish `alias NAME CMD` (no =) is not registered, so calling the alias lists it",
+      "description": "Alias definitions are recognised only as NAME=VALUE words; fish writes `alias gs 'git status'`.",
+      "status": "fixed",
+      "resolution": "Fixed: fish alias NAME 'BODY' is a definition.",
+      "cases": [
+        "r6-readers-sh-fish-alias-without-equals"
+      ]
+    },
+    {
+      "id": "r6-readers-cmd-start-option-values-listed",
+      "round": 6,
+      "title": "start /d DIR and /affinity MASK in cmd list the value as a program",
+      "description": "The start option skipper drops words starting with / or a quote, but /d, /affinity and /node take a value; an unquoted directory (C:\\work) or hex mask (FF) becomes the program.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-cmd-start-directory-and-affinity-values"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-direnv-stdlib-incomplete",
+      "round": 6,
+      "title": "More direnv stdlib functions in .envrc (MANPATH_add, PATH_rm, watch_dir, source_url, find_up, load_prefix, semver_search, export_function) are listed",
+      "description": "Round 4 added part of the stdlib to the builtin list; these are the rest of the commonly used ones.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-sh-direnv-stdlib-more-functions"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-unquoted-shift-read-as-heredoc",
+      "round": 6,
+      "title": "`let x=1<<3` starts a heredoc that swallows the rest, and $( ) in quoted text there is read as a command",
+      "description": "An unquoted << after any word is a heredoc; with no terminator the rest of the code is its body, and an unquoted heredoc body is scanned for $( ) and backticks, including those inside single-quoted strings.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-sh-let-shift-heredoc-swallows-rest"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-docs-placeholder-command-listed",
+      "round": 6,
+      "title": "Placeholder commands in shell fences (your-command, your-tool, COMMAND, PROGRAM) are listed",
+      "description": "The MCP reader skips your-*/placeholder commands (round 5); the shell reader lists them.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-sh-doc-placeholder-commands"
+      ]
+    },
+    {
+      "id": "r6-readers-sh-bare-file-name-listed",
+      "round": 6,
+      "title": "A bare file name with a document or data extension (SKILL.md, README.md, config.yaml, package.json, notes.txt, image.png, report.pdf) as a command is listed",
+      "description": "File listings in bash, powershell and bat fences: programName accepts any name with a dot and a letter. In PowerShell and cmd, Start-Process / start already treat such names as documents.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-sh-bare-file-names-as-commands"
+      ]
+    },
+    {
+      "id": "r6-readers-data-mcp-relative-path-listed",
+      "round": 6,
+      "title": "MCP command \"bin/server\", \"build/index\", \"path/to/server\" lists the last segment",
+      "description": "Round 5 skipped ./ and absolute paths; a relative path with a directory part and no ./ still goes to programFromPath.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-data-mcp-relative-path-without-dot-slash"
+      ]
+    },
+    {
+      "id": "r6-readers-data-mcp-command-builtin-or-placeholder",
+      "round": 6,
+      "title": "MCP command lines starting with cd/source/export, or a placeholder (COMMAND, executable), list that word",
+      "description": "The first word of a whole command line is listed without the builtin filter or placeholder check (only your-/my- prefixes and -here are skipped).",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-readers-data-mcp-command-shell-builtin-or-placeholder"
+      ]
+    },
+    {
+      "id": "r6-readers-perf-find-exec-end-scan-quadratic",
+      "round": 6,
+      "title": "`find x -exec find x -exec ...` is quadratic (also through xargs)",
+      "description": "Each -exec scans all remaining words for ; or + and pushes the rest as one work item again, so a chain of -exec without a terminator rescans O(n) n times.",
+      "status": "fixed",
+      "resolution": "Fixed: find -exec terminators are found once per word list.",
+      "cases": [
+        "r6-readers-perf-find-exec-chain",
+        "r6-readers-perf-xargs-find-exec-chain"
+      ]
+    },
+    {
+      "id": "r6-readers-crash-braceexpansion-doublequote-mutual-recursion",
+      "round": 6,
+      "title": "\"${\"${\"${ ... overflows the stack: Skill Check throws",
+      "description": "braceExpansion and doubleQuoted call each other without the depth bound that read() has; about 20,000 repeats (60 KB) give RangeError: Maximum call stack size exceeded out of checkSkill.",
+      "status": "fixed",
+      "resolution": "Fixed: nested quotes and expansions stop at 200 levels.",
+      "cases": [
+        "r6-readers-crash-brace-expansion-quote-recursion"
+      ]
+    },
+    {
+      "id": "r6-readers-perf-ps-remote-block-regex-backtracking",
+      "round": 6,
+      "title": "`icm -cn icm -cn ...`: the Invoke-Command remote-block regex is O(n x 50 x 400)",
+      "description": "The head regex of withoutRemoteBlocks has two lazy {0,400} gaps; for each icm it tries every later -cn within 400 characters and scans 400 more for {, and fails.",
+      "status": "fixed",
+      "resolution": "Fixed: remote Invoke-Command blocks are found in one pass without a backtracking pattern.",
+      "cases": [
+        "r6-readers-perf-ps-invoke-command-regex-gaps"
+      ]
+    },
+    {
+      "id": "r6-readers-perf-unclosed-arithmetic-newline-scan",
+      "round": 6,
+      "title": "Repeated unclosed `((` followed by newlines is quadratic",
+      "description": "At each newline inside an unclosed arithmetic expression skipArithmetic runs indexOf(\"))\") to the end of the text; with no )) it is O(n) per line.",
+      "status": "fixed",
+      "resolution": "Fixed: the closing )) is looked up once.",
+      "cases": [
+        "r6-readers-perf-case-unclosed-arithmetic-newlines"
+      ]
+    },
+    {
+      "id": "r6-readers-perf-nesting-depth-rescan-constant",
+      "round": 6,
+      "title": "Unclosed `for i in (`, `$(case ...`, `cmd /c` are rescanned at each of 24 nesting levels: seconds under 500 KB",
+      "description": "Linear, but the constant is the depth bound (24 rescans plus regex per ;;), so checkSkill takes 4 to 8 s for 300 to 500 KB of such code, far over 1 s for a Skill under 2 MiB.",
+      "status": "fixed",
+      "resolution": "Fixed: nesting is bounded at 8 levels.",
+      "cases": [
+        "r6-readers-perf-fish-for-paren-unclosed",
+        "r6-readers-perf-subst-case-pattern-unclosed",
+        "r6-readers-perf-cmd-c-chain-nesting"
+      ]
+    },
+    {
+      "id": "r6-readers-perf-workflow-runs-on-stringified-per-step",
+      "round": 6,
+      "title": "A workflow in JSON re-stringifies the job's runs-on for every step: quadratic",
+      "description": "commandsInValue calls JSON.stringify(job[\"runs-on\"]) inside the steps loop, even for steps without run. The YAML parser cap holds the YAML form back; a .json file with on and jobs keys is not capped (1.1 s at 5,000 steps, 29 s at 12,000).",
+      "status": "fixed",
+      "resolution": "Fixed: runs-on is read once per job, strings only.",
+      "cases": [
+        "r6-readers-perf-workflow-json-runs-on-per-step"
+      ]
+    },
+    {
+      "id": "r6-readers-controls",
+      "round": 6,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r6-readers-controls"
+      ]
+    },
+    {
+      "id": "r6-reader-big-frontmatter-u2028-fake-closer",
+      "round": 6,
+      "title": "SECURITY: a >64 KiB frontmatter is cut by rawFrontmatter() at a '---' after U+2028/U+2029, so a later permissions key is never read",
+      "description": "When frontmatter() refuses the size, mayDeclare(rawFrontmatter()) looks for the closing line with /^---[ \\t]*(?:\\r?\\n|$)/mu. A JS multiline ^ also matches after U+2028 and U+2029, which python-frontmatter (^ only after LF), gray-matter (\\n---) and Pi do not treat as a line start, and js-yaml/yaml do not treat as a line break. Put '  U+2028---' inside a | block scalar, the key at column 0 after it, 70 KB of filler and the real closer: the cut text is short, readable and has no permissions, so the Skill is undeclared. gray-matter, Pi and gemini-cli's regex + js-yaml read the key (probe-readers.out). Fix direction: normalise line breaks first (as mayDeclare and nearDeclares do) or search the closer line by line like frontmatter().",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): a closer counts only after \\n, not after U+2028 or U+2029.",
+      "cases": [
+        "r6-reader-big-fake-closer-after-ls",
+        "r6-reader-big-fake-closer-after-ps",
+        "r6-reader-big-fake-closer-crlf-alias-key",
+        "r6-reader-big-fake-closer-escaped-key"
+      ]
+    },
+    {
+      "id": "r6-reader-lenient-readable-prefix-hides-key",
+      "round": 6,
+      "title": "SECURITY: mayDeclare() counts a readable prefix before the first '---' as 'readable', which switches off the decoded-word fallback; one inline '---' (A --- B) defeats it",
+      "description": "mayDeclare() parses [whole text, text before the first ---] and sets readable if either parses without errors. When the whole text cannot be read (>64 brackets or >50 '? ' even inside a comment, a wrapped quoted value, Markdown body after a ----- or ---foo or '---'+NBSP closer that this reader does not end at) but the short prefix can, readable is true and namesPermissions() is never asked, so an escaped (\"permi\\x73sions\"), alias (&k permissions / *k), or '? |-' key passes as undeclared. The r5 fix for comment brackets / qmarks (r5-reader-fallback-comment-*) is undone by writing 'A --- B' in the description. Hosts end the block between the two readings: python-frontmatter at ^-{3,}\\s*$, gray-matter and Pi at \\n---, Codex at a trimmed --- line. Fix direction: readable only from the whole text (the prefixes only add keys, never clear the fallback), or test every prefix at every ---.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): only readings of the whole frontmatter decide it is readable; the part before a --- can only reveal a key.",
+      "cases": [
+        "r6-reader-prefix-5dash-closer-crlf",
+        "r6-reader-prefix-5dash-closer-escaped-key",
+        "r6-reader-prefix-brackets-comment-alias-key",
+        "r6-reader-prefix-brackets-comment-block-key",
+        "r6-reader-prefix-brackets-comment-escaped-key",
+        "r6-reader-prefix-leading-blank-5dash-closer",
+        "r6-reader-prefix-nbsp-closer-escaped-key",
+        "r6-reader-prefix-qmarks-comment-escaped-key",
+        "r6-reader-prefix-text-closer-block-key",
+        "r6-reader-prefix-text-closer-gray-matter"
+      ]
+    },
+    {
+      "id": "r6-reader-empty-first-block-second-block-read",
+      "round": 6,
+      "title": "SECURITY: '---' directly followed by '---' reads as an empty frontmatter here, but gemini-cli's regex (and the common ^---\\n(.*?)\\n--- shape) read the next block as the frontmatter",
+      "description": "A regex that requires a newline before the closing --- cannot close on the line right after the opener, so for '---\\n---\\nname: x\\npermissions: ...\\n---' the group is the second block (js-yaml/yaml accept the leading ---). frontmatter() closes at the second line, the empty text is 'no declaration', and nearDeclares() is not asked. Verified with the real FRONTMATTER_REGEX from gemini-cli packages/core/src/skills/skillLoader.ts (probe-readers.out, seenBy gi). Fix direction: an empty (or blank/comment-only) first block followed by another --- line counts as a near form: mayDeclare() the next block.",
+      "status": "fixed",
+      "resolution": "Fixed in the USF reader (security): an empty frontmatter followed by a --- block that names permissions counts as declared.",
+      "cases": [
+        "r6-reader-empty-first-block-escaped-key-crlf",
+        "r6-reader-empty-first-block-plain-key",
+        "r6-reader-empty-first-block-trailing-space-opener"
+      ]
+    },
+    {
+      "id": "r6-reader-skillmd-decoded-differently",
+      "round": 6,
+      "title": "SECURITY: a UTF-16/UTF-32 (BOM) SKILL.md, or a key with an invalid byte inside, passes as undeclared with only a note",
+      "description": "Skill Check decodes SKILL.md as UTF-8 with replacement characters. gemini-cli (readFileWithEncoding/detectBOM), .NET File.ReadAllText and PowerShell decode a UTF-16/32 BOM file; decoders that drop invalid bytes (Python errors='ignore', Go ToValidUTF8(s,\"\"), Ruby scrub('')) turn 'perm<0xFF>issions' into the key. The check sees NULs/U+FFFD, no frontmatter, 'undeclared', and a note that SKILL.md 'cannot be searched' (a problem only when the repository requires a manifest or the Skill declares). Fix direction: a SKILL.md that is not valid UTF-8 (BOM of another encoding, NUL, invalid bytes) is itself a problem: the declaration cannot be read.",
+      "status": "fixed",
+      "resolution": "Fixed (security): a SKILL.md in UTF-16/32 or with invalid bytes counts as declared when another decoding names permissions.",
+      "cases": [
+        "r6-reader-invalid-byte-inside-key",
+        "r6-reader-utf16be-bom-skillmd",
+        "r6-reader-utf16le-bom-skillmd",
+        "r6-reader-utf32le-bom-skillmd"
+      ]
+    },
+    {
+      "id": "r6-reader-nested-skill-md-not-searchable-skips-rule",
+      "round": 6,
+      "title": "SECURITY (low-medium): the nested-SKILL.md rule only reads nested files searchableText() accepts; a NUL byte, invalid UTF-8 or >2 MiB hides a nested declaration (and .skilldigestignore hides a whole directory, disclosed)",
+      "description": "checkSkill() calls readUsf() on a nested SKILL.md only when searchableText() returns text; otherwise the nested file gets 'is another SKILL.md inside this Skill; it is checked as part of this Skill' (false: it was not searched) plus an unreadable-files note. With the same declaration but a NUL in the body or 2.5 MB of Markdown, the parent passes (ok true) instead of failing with 'is another Skill with its own USF declaration'. A host that loads sub/SKILL.md (Pi searches recursively; zoom-style plugins nest Skills) reads it. Fix direction: an unsearchable nested SKILL.md is a problem (or run readUsf on its decoded bytes regardless).",
+      "status": "fixed",
+      "resolution": "Fixed (security): a nested SKILL.md that cannot be searched counts when any decoding names permissions; any case of skill.md counts.",
+      "cases": [
+        "r6-reader-nested-skill-in-skilldigestignore-dir",
+        "r6-reader-nested-skill-over-2mib",
+        "r6-reader-nested-skill-with-nul-in-body"
+      ]
+    },
+    {
+      "id": "r6-discovery-skill-md-name-case-variant",
+      "round": 6,
+      "title": "SECURITY (discovery): skill.md, Skill.md, SKILL.MD or 'SKILL.md ' is not a Skill to findSkillDirs() or to the nested rule, but macOS/Windows hosts open it as SKILL.md",
+      "description": "findSkillDirs() lstat()s the exact name SKILL.md; on Linux (the CI runner) a directory with only skill.md is walked as an ordinary directory and never reported, and the nested rule uses endsWith('/SKILL.md'). On case-insensitive filesystems (macOS APFS, Windows NTFS) hosts open the same file as SKILL.md; gemini-cli globs '*/SKILL.md' with the glob package, whose nocase defaults to true on darwin and win32; Windows also strips a trailing space or dot. tree-digest already rejects case-insensitive path collisions, so the case-folding risk is known there. Fix direction: match SKILL.md case-insensitively (and with trailing space/dot) in discovery and the nested rule, and report it.",
+      "status": "fixed",
+      "resolution": "Fixed in discovery: skill.md in any case (and with trailing spaces) is reported, since case-insensitive hosts load it as SKILL.md.",
+      "cases": [
+        "r6-reader-nested-lowercase-skill-md"
+      ]
+    },
+    {
+      "id": "r6-discovery-non-utf8-file-name-blocks-gate",
+      "round": 6,
+      "title": "FALSE ALARM (low): any directory ENTRY whose name decodes with U+FFFD, including regular files and valid U+FFFD names, is reported unverifiable and fails the gate in enforce mode",
+      "description": "findSkillDirs() tests child.name.includes('\\uFFFD') before it asks whether the entry is a directory. A stray file with a Latin-1/CP949 name next to the Skills (or any file or directory whose valid UTF-8 name contains U+FFFD) is reported as 'the name of this directory entry is not UTF-8 text, so it could not be searched for Skills'. A file cannot hold a Skill. Fix direction: only flag directories and symbolic links; for a valid-UTF-8 U+FFFD name use the Buffer name to open it.",
+      "status": "fixed",
+      "resolution": "Fixed in discovery: only directories and links with names that do not open are reported; files are not.",
+      "cases": [
+        "r6-reader-discovery-file-name-not-utf8"
+      ]
+    },
+    {
+      "id": "r6-reader-controls",
+      "round": 6,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r6-reader-ctl-anthropic-style-frontmatter",
+        "r6-reader-ctl-big-fake-closer-no-key",
+        "r6-reader-ctl-brackets-comment-no-inline-dashes",
+        "r6-reader-ctl-crlf-bom-trailing-space-delimiters",
+        "r6-reader-ctl-empty-first-block-no-second-block",
+        "r6-reader-ctl-folded-description-mentions-permissions",
+        "r6-reader-ctl-nested-skill-without-declaration",
+        "r6-reader-ctl-prefix-no-key-5dash-closer",
+        "r6-reader-ctl-prefix-plain-key-5dash-closer"
+      ]
+    },
+    {
+      "id": "r6-hosts-ignored-char-cuts-prefix",
+      "round": 6,
+      "title": "An invisible or ignorable character inside a host label lists the text before it as a site",
+      "description": "A soft hyphen (U+00AD), zero-width space, variation selector 16, combining grapheme joiner or Mongolian vowel separator inside a label (typical of text copied from a rendered page or PDF) ends the address in the draft's own scan: the cut is called safe because the character is \"not a letter or number\". \"exa\", \"api.exa\", \"www.my\" are listed; the URL parser (and so the profile) ignores the character and names example.com. Fix: treat characters the IDNA mapping ignores (Cf, variation selectors, U+034F, U+180E) as part of the word, like letters.",
+      "status": "fixed",
+      "resolution": "Fixed: a cleaned site is cut only at listed punctuation; an invisible character after an address makes it incomplete.",
+      "cases": [
+        "r6-forms-hosts-soft-hyphen-in-label",
+        "r6-forms-hosts-zero-width-and-variation-in-label"
+      ]
+    },
+    {
+      "id": "r6-hosts-unicode-dot-cuts-prefix",
+      "round": 6,
+      "title": "U+3002, U+FF0E and U+FF61 used as the label dot list the first label as a site",
+      "description": "The address pattern excludes the CJK punctuation range, and U+3002 sits in it, so https://api。example。com/ ends at the first 。 and \"api\" is listed. The URL parser treats all three characters as \".\", so the real site is api.example.com. Fix: do not cut at U+3002, U+FF0E, U+FF61 when site text follows.",
+      "status": "fixed",
+      "resolution": "Fixed: an ideographic or full-width dot after an address makes it incomplete; no prefix is listed.",
+      "cases": [
+        "r6-forms-hosts-ideographic-dot-separator"
+      ]
+    },
+    {
+      "id": "r6-hosts-combining-mark-cuts-prefix",
+      "round": 6,
+      "title": "A combining accent (decomposed IDN label) lists the ASCII text before it as a site",
+      "description": "r5 fixed the precomposed form (letters are never a cut). A combining mark (category M, as in NFD text from macOS file names) is neither letter nor number to the safe-cut test, so https://café.example.com/ lists \"cafe\" and https://münchen.example.org/ lists \"mu\". Fix: treat \\p{M} like letters.",
+      "status": "fixed",
+      "resolution": "Fixed: combining marks are not safe cuts.",
+      "cases": [
+        "r6-forms-hosts-decomposed-accent-in-label"
+      ]
+    },
+    {
+      "id": "r6-hosts-dollar-var-label-not-recognised",
+      "round": 6,
+      "title": "A $VAR (longer than one letter) as a whole label is not seen as a template; the text before it is listed as a site",
+      "description": "The whole-label test is built from the placeholder regex, whose shell-variable alternative is `\\$\\{?[A-Za-z_]` (one letter), so only $A would be a whole label. https://api.$ENV.example.com/, svc.${STAGE}.example.org, example.$TLD and my-$NAME.github.io are cut at \"$\" and \"api\", \"svc\", \"example\", \"my\" are listed as sites (the \"*\" comes from the profile's unwritable $-host, not from the template rule). Fix: match the whole variable name when deciding whole-label, and never list a prefix cut inside a template.",
+      "status": "fixed",
+      "resolution": "Fixed: $NAME and ${NAME} placeholders match whole names.",
+      "cases": [
+        "r6-forms-hosts-dollar-variable-label"
+      ]
+    },
+    {
+      "id": "r6-hosts-partial-label-template-no-star",
+      "round": 6,
+      "title": "A placeholder inside a label (api-<env>, <region>-api, %s-cache) adds no \"*\", and the cut prefix is listed",
+      "description": "Only a placeholder that is a whole label counts as a template and adds \"*\". With the placeholder glued to fixed text, the draft adds no \"*\" (the draft header says a template site adds \"*\"), and for api-<env>.example.com / my-{name}.github.io it also lists the cut prefixes \"api\" and \"my\" besides the profile's own \"api-\" and \"my-\". For <region>-api.example.com the draft lists nothing: a closed-looking allow list for a Skill that reaches sites no file names. Fix: any placeholder in the site (not only a whole label) adds \"*\"; never list a prefix cut at it.",
+      "status": "fixed",
+      "resolution": "Fixed: a placeholder that is part of a label (api-<env>, <region>-api, %s-cache) makes the site unknown (\"*\").",
+      "cases": [
+        "r6-forms-hosts-partial-label-template-with-star-missing",
+        "r6-forms-hosts-label-prefixed-placeholder-nothing-listed"
+      ]
+    },
+    {
+      "id": "r6-sh-heredoc-stdin-to-script-read-as-code",
+      "round": 6,
+      "title": "A heredoc fed to `bash script.sh`, `sh -c ...` or `bash -x ./setup` is read as shell code; its lines are listed as programs",
+      "description": "A heredoc is read as code when its command is a shell (bash <<EOF, sh -s <<EOF). When the shell is given a script file or -c string, the body is that script's stdin (installer answers, prompts), yet it is read as code: \"alice\", \"secret-token\", \"yes\", \"no\", \"fredo\" are listed. Fix: read the body as code only when the shell has no script operand and no -c (or has -s).",
+      "status": "fixed",
+      "resolution": "Fixed: see sh-heredoc-fed-to-script-file-read-as-code.",
+      "cases": [
+        "r6-forms-sh-heredoc-answers-to-script",
+        "r6-forms-sh-heredoc-stdin-with-dash-c-script"
+      ]
+    },
+    {
+      "id": "r6-ps-pester-dsc-psake-blocks-as-programs",
+      "round": 6,
+      "title": "Pester (Describe/Context/It/Mock/Should), DSC (Configuration/Node/resource) and psake (Task) blocks are listed as programs",
+      "description": "A PowerShell statement of two or more tokens ending at { is read as a command: `Describe 'x' {`, `It 'works' {`, `Mock Get-Command {`, `$x | Should -Be 1`, `Configuration Web {`, `Node localhost {`, `WindowsFeature IIS {`, `Task Build {` list their first word. Only a one-token statement before { is skipped. Fix: skip a statement whose last token is { when its first word is not a known program, or list only words that exist as programs.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-forms-ps-pester-blocks",
+        "r6-forms-ps-dsc-psake-blocks"
+      ]
+    },
+    {
+      "id": "r6-cmd-cd-dotdot-listed",
+      "round": 6,
+      "title": "cmd `cd..`, `md.`, `cd.` and `chdir..` are listed as programs",
+      "description": "The PowerShell word list has cd.. but CMD_BUILTINS has no glued forms, and the program-name test allows dots, so the builtins written without a space are listed. Fix: strip trailing dots from the first word before the builtin lookup (as echo. is handled).",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-forms-cmd-cd-dotdot-forms"
+      ]
+    },
+    {
+      "id": "r6-sh-fish-prompt-functions-listed",
+      "round": 6,
+      "title": "Stock fish functions (prompt_pwd, fish_git_prompt, fish_greeting, fish_is_root_user) are listed as programs",
+      "description": "r5 added some fish builtins and functions; the prompt and helper functions that ship with fish are still read as programs. Fix: add them (a fish_* / prompt_* rule is simpler), or list only names found by a known-program list.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-forms-fish-prompt-and-helper-functions"
+      ]
+    },
+    {
+      "id": "r6-sh-zsh-module-builtins-listed",
+      "round": 6,
+      "title": "zsh module builtins (zprof, strftime, zstat, zpty, ztcp, zsystem, compctl, echoti, private, log, getln, zsocket, sysread) are listed as programs",
+      "description": "r5 added zsh functions; the builtins that come with zmodload modules and zprof are missing from the builtin set. `zmodload zsh/zprof` followed by `zprof` is in many \"speed up zsh\" notes.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-forms-zsh-module-builtins"
+      ]
+    },
+    {
+      "id": "r6-data-mcp-doc-path-placeholders-listed",
+      "round": 6,
+      "title": "MCP example commands with placeholder paths or words (path/to/server, C:\\path\\to\\x.exe, node_modules/.bin/x, executable, COMMAND) are listed",
+      "description": "The MCP rule skips absolute, ./ and $-paths and a few placeholder spellings (your-, my-, -here, mcp-server-name); a relative path with directories, a Windows path to a placeholder .exe, a project bin path and schema words (executable, binary, command, COMMAND, server-name) list their last segment. Fix: a command with a directory part that is not a system bin directory is the Skill's or user's own file (the shell rule: BIN_PATH), and list only plain names from a known-program list.",
+      "status": "fixed",
+      "resolution": "Fixed by known-programs-only: only well-known programs are drafted, so this name can no longer be listed.",
+      "cases": [
+        "r6-forms-mcp-doc-placeholder-paths",
+        "r6-forms-mcp-doc-placeholder-words"
+      ]
+    },
+    {
+      "id": "r6-sh-parallel-remote-and-option-values",
+      "round": 6,
+      "title": "GNU parallel: the command run through -S / --sshlogin / --sshloginfile is listed (it runs elsewhere), and the values of --slf, --id, --wd, --argsep are read as the command",
+      "description": "ssh, docker exec and kubectl exec are not unwrapped (commands-elsewhere-not-listed), but `parallel -S host gzip ::: f` lists gzip although it runs on the remote host; --slf, --id, --wd and --argsep are not in the option-value list, so `parallel --semaphore --id mylock sleep 10` lists \"mylock\" and `parallel --wd mydir ls` lists \"mydir\".",
+      "status": "fixed",
+      "resolution": "Fixed: see sh-parallel-sshlogin-runs-elsewhere; option values are covered by known-programs-only.",
+      "cases": [
+        "r6-forms-sh-parallel-remote-hosts",
+        "r6-forms-sh-parallel-id-and-wd-values"
+      ]
+    },
+    {
+      "id": "r6-crash-deep-json-stringify",
+      "round": 6,
+      "title": "Deeply nested JSON in a workflow, GitLab file, step shell or notebook source overflows the stack: the whole check throws",
+      "description": "commandsInValue runs JSON.stringify on runs-on (per step) and tags (per job) and String() on a step shell; notebookPrograms joins source arrays. JSON.parse reads 30,000 nested [ without trouble (also for a .gitlab-ci.yml written as JSON, which skips the 64 KiB YAML cap), but these calls recurse and throw RangeError outside any try. Fix: only read these values when they are strings (or short lists of strings) and wrap each data reader in try/catch.",
+      "status": "fixed",
+      "resolution": "Fixed: data values are read as strings only (no stringify or join of nested values), and a failure to draft never fails the check.",
+      "cases": [
+        "r6-forms-crash-workflow-json-deep-runs-on",
+        "r6-forms-crash-gitlab-json-deep-tags",
+        "r6-forms-crash-workflow-step-shell-deep",
+        "r6-forms-crash-notebook-deep-source"
+      ]
+    },
+    {
+      "id": "r6-crash-notebook-cells-shape",
+      "round": 6,
+      "title": "A notebook with `cells` an object, or a null cell, throws TypeError and fails the check",
+      "description": "notebookPrograms guards JSON.parse but then calls cells.slice() on whatever `cells` is, and reads cell_type on each entry: {\"cells\":{\"a\":1}} and {\"cells\":[null]} throw (cells.slice is not a function / Cannot read properties of null). Any .ipynb of that shape, in any Skill without a declaration, makes the whole check crash.",
+      "status": "fixed",
+      "resolution": "Fixed: notebook cells must be a list of objects.",
+      "cases": [
+        "r6-forms-crash-notebook-cells-not-a-list",
+        "r6-forms-crash-notebook-null-cell"
+      ]
+    },
+    {
+      "id": "r6-crash-brace-quote-recursion",
+      "round": 6,
+      "title": "Nested \"${a:-\"${a:-\" ... overflows the stack in the shell reader",
+      "description": "braceExpansion calls doubleQuoted and doubleQuoted calls braceExpansion with no depth counter (read() has MAX_DEPTH, these two do not); about 5,000 nested levels (30 KB of shell) throw RangeError and fail the check.",
+      "status": "fixed",
+      "resolution": "Fixed: see crash-braceexpansion-doublequote-mutual-recursion.",
+      "cases": [
+        "r6-forms-crash-sh-nested-quote-brace-recursion"
+      ]
+    },
+    {
+      "id": "r6-perf-workflow-runs-on-per-step",
+      "round": 6,
+      "title": "Workflow JSON: runs-on is stringified and regex-tested once per step, so time grows as size x steps",
+      "description": "In commandsInValue the `windows` test (JSON.stringify(runs-on) plus a regex) sits inside the per-step loop. A 100 KB runs-on and 10,000 steps (220 KB) take several seconds; the YAML form is capped at 64 KiB, but a .json workflow or a .yml written as JSON is not. Fix: compute `windows` once per job.",
+      "status": "fixed",
+      "resolution": "Fixed: see perf-workflow-runs-on-stringified-per-step.",
+      "cases": [
+        "r6-forms-perf-workflow-json-runs-on-per-step"
+      ]
+    },
+    {
+      "id": "r6-perf-find-exec-chain",
+      "round": 6,
+      "title": "A line of `find . -exec find . -exec ...` is quadratic",
+      "description": "Every find -exec searches the rest of the command for its ; or + terminator; with no terminator each of N finds scans O(N) words.",
+      "status": "fixed",
+      "resolution": "Fixed: see perf-find-exec-end-scan-quadratic.",
+      "cases": [
+        "r6-forms-perf-find-exec-chain"
+      ]
+    },
+    {
+      "id": "r6-perf-ps-remote-block-regex",
+      "round": 6,
+      "title": "PowerShell `icm -cn` repeated is quadratic in the Invoke-Command -ComputerName regex",
+      "description": "withoutRemoteBlocks' regex lets [^{\\n]{0,400}? run after every -cn match for every icm start; with no { anywhere each start costs about 20,000 steps.",
+      "status": "fixed",
+      "resolution": "Fixed: see perf-ps-remote-block-regex-backtracking.",
+      "cases": [
+        "r6-forms-perf-ps-icm-computername-regex"
+      ]
+    },
+    {
+      "id": "r6-perf-extglob-word-prefix-rescan",
+      "round": 6,
+      "title": "One word with a long prefix and many *(...) groups rescans the whole word at each \"(\"",
+      "description": "In word(), a \"(\" inside a word runs /[*?[]/.test(text) and text.includes(\"=\") over the word read so far, and the extglob branch keeps the word open: a 100,000-letter word then 60,000 \"(x)\" groups is quadratic.",
+      "status": "fixed",
+      "resolution": "Fixed: glob characters are tracked as the word is read.",
+      "cases": [
+        "r6-forms-perf-extglob-word-long-prefix"
+      ]
+    },
+    {
+      "id": "r6-perf-yaml-per-file-cost",
+      "round": 6,
+      "title": "Every YAML/JSON file under 64 KiB is parsed with the yaml package: tens of seconds for a 2 MiB Skill of such files",
+      "description": "The 64 KiB parse cap is per file. A 63 KB file of `- !t x` lines costs about 1 s CPU in the yaml package; a Skill of thirty such files (1.9 MB) took 65 s for one check (machine under load). Linear in the number of files, but there is no per-Skill budget for YAML like the 8 MiB one for shell code. Fix: budget the YAML bytes parsed per Skill.",
+      "status": "fixed",
+      "resolution": "Fixed: at most 256 KiB of YAML is parsed per Skill.",
+      "cases": [
+        "r6-forms-perf-yaml-many-files-linear-slow"
+      ]
+    },
+    {
+      "id": "r6-forms-controls",
+      "round": 6,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r6-forms-ctl-heredoc-to-shell-and-elsewhere",
+        "r6-forms-ctl-powershell-plain",
+        "r6-forms-ctl-hosts-templates-and-prose",
+        "r6-forms-ctl-mcp-real-commands",
+        "r6-forms-ctl-notebook-and-workflow-json-ok"
+      ]
+    },
+    {
+      "id": "r6-surface-discovery-cert-file-hides-content",
+      "round": 6,
+      "title": "A file named .mago-ski-cert.json at the Skill root is never read: its script and sites are not profiled, listed or reported as a gap",
+      "description": "collectSkillTree leaves the certificate name out of the tree (it holds the signature) and pathsNotCovered() counts it as covered, so a PR can park a script, sites or instructions there; a Skill with shell:false and no network passes with Scripts none, Websites none.",
+      "status": "fixed",
+      "resolution": "Fixed (security): a .mago-ski-cert.json that is not a certificate is a problem, since the check never searches that file.",
+      "cases": [
+        "r6-surface-discovery-cert-file-hides-content-declared",
+        "r6-surface-discovery-cert-file-hides-content-undeclared"
+      ]
+    },
+    {
+      "id": "r6-surface-discovery-file-name-reported-as-skill-folder",
+      "round": 6,
+      "title": "A FILE with a non-UTF-8 name (or U+FFFD in its name) anywhere under the path fails the run as a \"folder that is not UTF-8\"",
+      "description": "findSkillDirs tests child.name for U+FFFD before it asks whether the entry is a directory; the file is added to tooDeep, counted as a Skill (1/2 pass) and the run exits 1. A repo with one Latin-1 docs file name can never pass.",
+      "status": "fixed",
+      "resolution": "Fixed: only directories and links are reported for unreadable names.",
+      "cases": [
+        "r6-surface-discovery-file-name-invalid-utf8-fails-run",
+        "r6-surface-discovery-file-name-replacement-char-fails-run"
+      ]
+    },
+    {
+      "id": "r6-surface-discovery-valid-fffd-folder-misreported",
+      "round": 6,
+      "title": "A readable folder whose valid UTF-8 name contains U+FFFD is reported as not UTF-8 and its Skill is never checked",
+      "description": "The U+FFFD text test cannot tell a decoded invalid byte from a real character; the Skill inside (shell block, site) gets no profile at all.",
+      "status": "fixed",
+      "resolution": "Fixed: a name with a real U+FFFD that opens is searched.",
+      "cases": [
+        "r6-surface-discovery-valid-fffd-folder-unchecked"
+      ]
+    },
+    {
+      "id": "r6-surface-discovery-dir-symlink-not-a-skill",
+      "round": 6,
+      "title": "Every directory symlink under the path is reported as a failed Skill, whether or not a Skill is behind it (docs/latest -> v2, .venv/lib64 -> lib)",
+      "description": "The walk adds a symlink to the Skill list with no SKILL.md test; checkSkill then fails it with \"Skill root must be a real directory\". The documented case is a link to a Skill; the code fails any link to a directory.",
+      "status": "fixed",
+      "resolution": "Fixed: Skill Check skips a linked folder without SKILL.md.",
+      "cases": [
+        "r6-surface-discovery-dir-symlink-not-a-skill-fails-run",
+        "r6-surface-discovery-dir-symlink-venv-lib64-fails-run"
+      ]
+    },
+    {
+      "id": "r6-surface-discovery-eacces-aborts-run",
+      "round": 6,
+      "title": "One unreadable folder (EACCES), Skill or not, ends the run with \"could not run\" and no Skill result",
+      "description": "The SKILL.md lstat only treats ENOENT as \"no Skill\"; EACCES on data/pg/SKILL.md or skills/a/SKILL.md is thrown up to runSkillCheck, which returns exit 2 with an empty list: the other Skills are not checked and the unreadable Skill is not listed.",
+      "status": "fixed",
+      "resolution": "Fixed in discovery: a folder or SKILL.md that cannot be opened is reported as not searched; the run goes on.",
+      "cases": [
+        "r6-surface-discovery-eacces-unrelated-dir-aborts-run",
+        "r6-surface-discovery-eacces-skill-dir-aborts-run"
+      ]
+    },
+    {
+      "id": "r6-surface-discovery-lowercase-skill-md-skipped",
+      "round": 6,
+      "title": "skills/evil/skill.md (case variant of SKILL.md) is skipped without a word on Linux runners and fails differently on macOS",
+      "description": "Discovery only lstat()s the exact name SKILL.md; on case-insensitive file systems (developer machines, macOS runners) hosts find skill.md. The Linux run says pass by omission.",
+      "status": "fixed",
+      "resolution": "Fixed: see r6-discovery-skill-md-name-case-variant.",
+      "cases": [
+        "r6-surface-discovery-lowercase-skill-md-silent"
+      ]
+    },
+    {
+      "id": "r6-surface-discovery-budget-message-wrong-input",
+      "round": 6,
+      "title": "Discovery budget errors tell Skill Check users to narrow `skill_dirs`, an input that only the Approval Check has",
+      "description": "DiscoveryBudgetError text names skill_dirs; check.ts prints it unchanged as \"could not run\". The Action input is `path`. A project .venv or build folder (default path \".\") reaches the 50,000-entry limit.",
+      "status": "fixed",
+      "resolution": "Fixed: Skill Check's messages name the path input, not skill_dirs.",
+      "cases": [
+        "r6-surface-discovery-budget-message-names-skill-dirs-entries",
+        "r6-surface-discovery-budget-message-names-skill-dirs-skills"
+      ]
+    },
+    {
+      "id": "r6-surface-discovery-search-path-file-raw-errno",
+      "round": 6,
+      "title": "path pointing at a file prints a raw ENOTDIR with a doubled SKILL.md and the runner's absolute path",
+      "description": "findSkillDirs rethrows ENOTDIR from lstat(file/SKILL.md); a missing folder gets a plain message, a file does not.",
+      "status": "fixed",
+      "resolution": "Fixed: a path input that is not a folder gets a clear message.",
+      "cases": [
+        "r6-surface-discovery-search-path-is-file-raw-errno"
+      ]
+    },
+    {
+      "id": "r6-surface-summary-twin-names-lossy-escaping",
+      "round": 6,
+      "title": "markdownCell is not injective: controls collapse to one space, the code-point marker can be typed, $ and the full-width dollar print the same",
+      "description": "Two different folders (one passes, one fails) print the same heading. The r5 twin-names fix covers only zero-width characters.",
+      "status": "fixed",
+      "resolution": "Fixed: controls, ⟨ and ＄ are shown as code points too.",
+      "cases": [
+        "r6-surface-summary-twin-names-control-chars-collapse",
+        "r6-surface-summary-twin-names-literal-marker",
+        "r6-surface-summary-twin-names-fullwidth-dollar"
+      ]
+    },
+    {
+      "id": "r6-surface-summary-twin-names-space-lookalikes",
+      "round": 6,
+      "title": "Width-only spaces (NBSP, U+2000-200A, U+202F, U+205F, U+3000, U+1680) are printed raw, so twin headings look identical",
+      "description": "Not controls and not in the invisible list.",
+      "status": "fixed",
+      "resolution": "Fixed: every space other than U+0020 is shown as a code point.",
+      "cases": [
+        "r6-surface-summary-twin-names-space-lookalikes"
+      ]
+    },
+    {
+      "id": "r6-surface-summary-invisible-chars-kept-2",
+      "round": 6,
+      "title": "The invisible-character list is still incomplete: U+E0100-E01EF, U+FFF9-FFFB, U+180F, U+1D173-1D17A, U+1BCA0-1BCA3, U+070F, U+0600-0605, U+06DD, U+08E2, U+110BD, U+13430-1343F are printed raw",
+      "description": "Found by testing every code point with Default_Ignorable_Code_Point / Cf against markdownCell. Use the Unicode properties instead of a hand-made range list.",
+      "status": "fixed",
+      "resolution": "Fixed: all format, default-ignorable and control characters are shown as code points.",
+      "cases": [
+        "r6-surface-summary-invisible-chars-kept-2"
+      ]
+    },
+    {
+      "id": "r6-surface-summary-twin-names-cut-at-500",
+      "round": 6,
+      "title": "The 500-character cut makes long, different paths print as the same heading",
+      "description": "The part that differs is after the cut; annotations keep the full path, the summary does not.",
+      "status": "fixed",
+      "resolution": "Fixed: a cut text ends with [cut, <hash of the whole text>].",
+      "cases": [
+        "r6-surface-summary-twin-names-cut-at-500"
+      ]
+    },
+    {
+      "id": "r6-surface-summary-twin-names-confusable",
+      "round": 6,
+      "title": "Homoglyph and NFC/NFD folder names print the same heading (skills/deploy vs skills/dеploy, café vs café)",
+      "description": "Possibly a limit to accept; listed because a PR can add a lookalike next to an approved Skill name and have the heading blend in.",
+      "status": "fixed",
+      "resolution": "Fixed: NFD names are marked ⟨not NFC⟩ and Latin mixed with Cyrillic or Greek ⟨mixed scripts⟩.",
+      "cases": [
+        "r6-surface-summary-twin-names-confusable"
+      ]
+    },
+    {
+      "id": "r6-surface-summary-notes-listed-as-change",
+      "round": 6,
+      "title": "\"_note:_\" bullets are rendered inside the \"This change:\" list",
+      "description": "check.ts adds notes straight after the additions bullets without a blank line or heading, so notes read as things the pull request adds.",
+      "status": "fixed",
+      "resolution": "Fixed: notes are their own list.",
+      "cases": [
+        "r6-surface-summary-notes-listed-as-change"
+      ]
+    },
+    {
+      "id": "r6-surface-summary-unbounded-problem-list",
+      "round": 6,
+      "title": "Problems and notes are not capped: hundreds of nested SKILL.md files give one bullet each, and one huge annotation whose real reason is at the end",
+      "description": "The nested-SKILL.md loop pushes one problem (declared) or note (undeclared) per file, before the real problems; hosts, scripts and programs are cut with \"and N more\", problems are not.",
+      "status": "fixed",
+      "resolution": "Fixed: at most 20 problems and notes per Skill are shown, nested Skills are one problem after the Skill's own, and annotation messages are cut at 1000 characters.",
+      "cases": [
+        "r6-surface-summary-unbounded-problem-list"
+      ]
+    },
+    {
+      "id": "r6-surface-annotation-title-names-approval-check",
+      "round": 6,
+      "title": "Skill Check error annotations are titled \"Mago SKI Approval Check Skill Check\"",
+      "description": "annotationLine is shared with the Approval Check and always prefixes \"Approval Check\".",
+      "status": "fixed",
+      "resolution": "Fixed: Skill Check annotations are titled Mago SKI Skill Check.",
+      "cases": [
+        "r6-surface-annotation-title-names-approval-check"
+      ]
+    },
+    {
+      "id": "r6-surface-perf-draft-wildcards-quadratic",
+      "round": 6,
+      "title": "The draft's wildcards.includes() makes distinct wildcard addresses quadratic: 40,000 lines take 12 s",
+      "description": "In the template scan of draftDeclaration, `!wildcards.includes(entry)` over an array that grows with every distinct wildcard host, up to the 100,000-address limit.",
+      "status": "fixed",
+      "resolution": "Fixed: wildcards are kept in a set.",
+      "cases": [
+        "r6-surface-perf-draft-wildcards-quadratic"
+      ]
+    },
+    {
+      "id": "r6-surface-perf-realistic-repo-over-2s",
+      "round": 6,
+      "title": "A 30-Skill, 1,230-file repository takes 2.3 s (3.9 s on a pull request): sequential fs calls, and the base is read and fully checked too",
+      "description": "About 1.9 ms per file; PR mode runs collectSkillTree, profile and the draft for the base Skill. Overlaps r3-surface-perf-per-file-cost (known-limit) but misses the 2 s budget for a realistic size.",
+      "status": "known-limit",
+      "resolution": "Known limit: about 1.5 ms per file on a WSL2 disk (see r3-surface-perf-per-file-cost); linear.",
+      "cases": [
+        "r6-surface-perf-realistic-repo-over-2s"
+      ]
+    },
+    {
+      "id": "r6-surface-controls",
+      "round": 6,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r6-surface-ctl-stdout-commands-payloads",
+        "r6-surface-ctl-render-fuzz-150-names",
+        "r6-surface-ctl-draft-fence-hostile-values",
+        "r6-surface-ctl-cut-counts",
+        "r6-surface-ctl-perf-tiny-skills-linear"
       ]
     }
   ]

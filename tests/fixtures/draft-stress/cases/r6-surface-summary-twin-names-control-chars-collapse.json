@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-summary-twin-names-control-chars-collapse",
+  "mode": "r6-surface-summary-twin-names-lossy-escaping",
+  "description": "Twin names: one folder passes, the other fails, and the two headings read the same. markdownCell turns every run of C0/C1 controls (tab, newline, NEL, ...) into one space, so skills/a b (passes), skills/a<TAB>b, skills/a<LF>b and skills/a<NEL>b (fail) print as \"skills/a b\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "r5 fixed invisible characters by showing code points but the control-character replacement is not injective either."
+}

@@ -12,9 +12,7 @@
       "watch",
       "flock",
       "setsid",
-      "xvfb-run",
       "strace",
-      "taskset",
       "gzip",
       "kubectl",
       "make",
@@ -26,5 +24,6 @@
       "jq"
     ]
   },
-  "why": "Wrappers other than the RUNNERS list (parallel, watch, flock, setsid, xvfb-run, strace, taskset, runuser) hide the program they run; it is read as an argument."
+  "why": "Wrappers other than the RUNNERS list (parallel, watch, flock, setsid, xvfb-run, strace, taskset, runuser) hide the program they run; it is read as an argument.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

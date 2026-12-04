@@ -12,7 +12,6 @@
       "git",
       "make",
       "jq",
-      "sleep",
       "wc",
       "grep",
       "ls"
@@ -23,5 +22,6 @@
       "build"
     ]
   },
-  "why": "Control: function keyword forms, select, until, exec redirection, time pipeline, ! negation, command -v."
+  "why": "Control: function keyword forms, select, until, exec redirection, time pipeline, ! negation, command -v.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

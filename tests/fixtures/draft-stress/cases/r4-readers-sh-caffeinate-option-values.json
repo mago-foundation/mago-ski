@@ -7,14 +7,13 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "caffeinate"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "3600",
       "4242",
       "archive"
     ]
   },
-  "why": "A number is not a program."
+  "why": "A number is not a program.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

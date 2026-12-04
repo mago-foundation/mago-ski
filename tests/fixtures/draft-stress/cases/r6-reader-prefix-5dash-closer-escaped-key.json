@@ -1,0 +1,12 @@
+{
+  "id": "r6-reader-prefix-5dash-closer-escaped-key",
+  "mode": "r6-reader-lenient-readable-prefix-hides-key",
+  "description": "python-frontmatter ends the block at a ----- line; this reader does not, so it sees no closing line and reads the whole rest (Markdown body included). A wrapped quoted value at column 0 makes the lenient reading fail on the whole text.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use for A --- B\nnotes: \"wrapped\nline\"\n\"permi\\x73sions\": {shell: true}\n-----\n# Demo\n\nA Skill that explains things.\n\nBody: text: more\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "mayDeclare() reads the whole text and the part before the first --- and ORs their readability: if the whole text cannot be read (error, >64 brackets or >50 '? ' even inside a comment, or a host closer such as ----- or ---foo that this reader does not end the block at) but the short prefix can, 'readable' is true and the namesPermissions() fallback is skipped. One inline --- (\"A --- B\") in an earlier value is enough. Hosts end the block between the two readings (python-frontmatter at ^-{3,}\\s*$, gray-matter and Pi at \\n---, Claude Code at the first ---) and read the key."
+}

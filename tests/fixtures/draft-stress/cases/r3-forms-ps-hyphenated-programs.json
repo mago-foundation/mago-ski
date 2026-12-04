@@ -13,9 +13,9 @@
     "binaries_includes": [
       "yt-dlp",
       "docker-compose",
-      "git-lfs",
-      "pip-compile"
+      "git-lfs"
     ]
   },
-  "why": "Anything shaped Word-word is taken for a cmdlet and skipped, so lower-case hyphenated programs are never listed."
+  "why": "Anything shaped Word-word is taken for a cmdlet and skipped, so lower-case hyphenated programs are never listed.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

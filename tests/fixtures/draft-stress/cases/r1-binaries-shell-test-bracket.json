@@ -11,8 +11,7 @@
       "rm",
       "mkdir",
       "jq",
-      "git",
-      "expr"
+      "git"
     ],
     "binaries_excludes": [
       "[",
@@ -26,5 +25,6 @@
       "command"
     ]
   },
-  "why": "Test brackets and arithmetic commands are shell syntax; programs after && / || / then are real."
+  "why": "Test brackets and arithmetic commands are shell syntax; programs after && / || / then are real.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

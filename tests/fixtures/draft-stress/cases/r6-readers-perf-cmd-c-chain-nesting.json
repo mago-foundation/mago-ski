@@ -1,0 +1,17 @@
+{
+  "id": "r6-readers-perf-cmd-c-chain-nesting",
+  "mode": "perf-nesting-depth-rescan-constant",
+  "description": "`cmd /c cmd /c ...` (450 KB): every cmd /c joins and re-reads the rest of the line, to depth 24: checkSkill takes 6.3 s.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r6-readers-perf-cmd-c-chain-nesting\ndescription: Stress test skill r6-readers-perf-cmd-c-chain-nesting.\n---\n# r6-readers-perf-cmd-c-chain-nesting\n\n```bat\n",
+      "repeat": "cmd /c ",
+      "times": 64000,
+      "then": "\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Under 2 MiB, no Skill may take over a second."
+}

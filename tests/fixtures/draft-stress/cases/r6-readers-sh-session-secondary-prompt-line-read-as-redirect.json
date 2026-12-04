@@ -1,0 +1,21 @@
+{
+  "id": "r6-readers-sh-session-secondary-prompt-line-read-as-redirect",
+  "mode": "sh-session-continuation-prompt-eats-word",
+  "description": "In a console transcript a continued command shows \"> \" (PS2) on its next line; the line is kept raw, so \">\" reads as a redirect that eats the next word and a later argument is read as the program.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-session-secondary-prompt-line-read-as-redirect\ndescription: Stress test skill r6-readers-sh-session-secondary-prompt-line-read-as-redirect.\n---\n# r6-readers-sh-session-secondary-prompt-line-read-as-redirect\n\n```console\n$ nohup \\\n>   python3 serve.py --port 8080\n$ sudo -E \\\n> apt-get install -y curl\n$ git status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "nohup",
+      "sudo",
+      "git"
+    ],
+    "binaries_excludes": [
+      "serve.py",
+      "install"
+    ]
+  },
+  "why": "The secondary prompt is part of the transcript, not of the command; promptedLines must remove it."
+}

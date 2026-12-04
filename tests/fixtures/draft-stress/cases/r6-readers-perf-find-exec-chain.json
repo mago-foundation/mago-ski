@@ -1,0 +1,20 @@
+{
+  "id": "r6-readers-perf-find-exec-chain",
+  "mode": "perf-find-exec-end-scan-quadratic",
+  "description": "`find x -exec find x -exec ...` (140 KB): each -exec scans every remaining word for its terminator, then the rest is pushed as one work item again: quadratic: checkSkill takes 8.9 s.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r6-readers-perf-find-exec-chain\ndescription: Stress test skill r6-readers-perf-find-exec-chain.\n---\n# r6-readers-perf-find-exec-chain\n\n```bash\n",
+      "repeat": "find x -exec ",
+      "times": 11000,
+      "then": "\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "find"
+    ]
+  },
+  "why": "Linear time; the terminator search should stop at the first ; or + once and the work item end there."
+}

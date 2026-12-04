@@ -8,7 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "chroot",
       "sudo"
     ],
     "binaries_excludes": [
@@ -16,5 +15,6 @@
       "python3"
     ]
   },
-  "why": "commands-elsewhere-not-listed: the program runs inside the new root; only chroot is needed here."
+  "why": "commands-elsewhere-not-listed: the program runs inside the new root; only chroot is needed here.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

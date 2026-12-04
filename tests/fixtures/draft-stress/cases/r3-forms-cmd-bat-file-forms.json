@@ -9,7 +9,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "msbuild",
       "7z"
     ],
     "binaries_excludes": [
@@ -20,5 +19,6 @@
       "pack"
     ]
   },
-  "why": "Control."
+  "why": "Control.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

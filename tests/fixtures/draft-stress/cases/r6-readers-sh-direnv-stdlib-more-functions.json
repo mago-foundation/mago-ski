@@ -1,0 +1,26 @@
+{
+  "id": "r6-readers-sh-direnv-stdlib-more-functions",
+  "mode": "sh-direnv-stdlib-incomplete",
+  "description": ".envrc lines using MANPATH_add, PATH_rm, watch_dir, source_url, find_up, load_prefix, semver_search and export_function (direnv stdlib) are listed.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-direnv-stdlib-more-functions\ndescription: Stress test skill r6-readers-sh-direnv-stdlib-more-functions.\n---\n# r6-readers-sh-direnv-stdlib-more-functions\n\nUse the files.\n",
+    ".envrc": "use node 18\nlayout python3\nMANPATH_add man\nPATH_rm '*/old'\nwatch_dir config\nsource_url \"https://direnv.example.com/x\" \"sha256-abc\"\nsource_env \"$(find_up .envrc)\"\nload_prefix ~/.local\nsemver_search \"$HOME/.nvm\" node 18\nexport_function build\nnode --version\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node"
+    ],
+    "binaries_excludes": [
+      "MANPATH_add",
+      "PATH_rm",
+      "watch_dir",
+      "source_url",
+      "find_up",
+      "load_prefix",
+      "semver_search",
+      "export_function"
+    ]
+  },
+  "why": "direnv stdlib is partly in the builtin list (round 4); these were left out."
+}

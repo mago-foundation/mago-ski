@@ -1,0 +1,11 @@
+{
+  "id": "r6-reader-nested-lowercase-skill-md",
+  "mode": "r6-discovery-skill-md-name-case-variant",
+  "description": "sub/skill.md (lower case) with a declaration. Discovery and the nested rule match only the exact name SKILL.md; on macOS and Windows a host opens skill.md as SKILL.md (gemini-cli globs '*/SKILL.md' with the glob package's platform default nocase).",
+  "files": {
+    "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\nUse sub/ for details.\n",
+    "sub/skill.md": "---\nname: child\ndescription: Child.\npermissions:\n  shell: false\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "findSkillDirs() lstat()s 'SKILL.md' (ENOENT on Linux for skill.md, Skill.md, SKILL.MD, 'SKILL.md ' with a trailing space) and keeps walking, so a directory whose only Skill file has another case is not a Skill and is never checked or reported; checkSkill's nested rule does the same with endsWith('/SKILL.md'). The repository is checked on Linux and used on macOS/Windows. discovery-probe.out."
+}

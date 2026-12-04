@@ -1,0 +1,11 @@
+{
+  "id": "r6-forms-crash-notebook-null-cell",
+  "mode": "r6-crash-notebook-cells-shape",
+  "description": "A notebook with a null entry in cells.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-crash-notebook-null-cell\ndescription: Stress test skill r6-forms-crash-notebook-null-cell.\n---\n# r6-forms-crash-notebook-null-cell\n\nUse the files.\n",
+    "notebooks/null.ipynb": "{\"cells\":[null]}"
+  },
+  "expect": {},
+  "why": "source.cell_type is read on null: TypeError, uncaught."
+}

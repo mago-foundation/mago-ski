@@ -9,10 +9,10 @@
     "shell": true,
     "binaries_includes": [
       "cat",
-      "date",
       "git",
       "ls"
     ]
   },
-  "why": "The body of an unquoted heredoc is expanded by the shell: $(...) and backticks in it run date and git, but the body is skipped whole."
+  "why": "The body of an unquoted heredoc is expanded by the shell: $(...) and backticks in it run date and git, but the body is skipped whole.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

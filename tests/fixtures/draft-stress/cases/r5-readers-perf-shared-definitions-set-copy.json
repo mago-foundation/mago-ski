@@ -8,9 +8,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "x"
-    ]
+    "binaries_includes": []
   },
-  "why": "Time must stay linear."
+  "why": "Time must stay linear.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

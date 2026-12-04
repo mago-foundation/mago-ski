@@ -1,0 +1,20 @@
+{
+  "id": "r6-readers-sh-parallel-sshlogin-command-elsewhere",
+  "mode": "sh-parallel-sshlogin-runs-elsewhere",
+  "description": "parallel -S HOST / --sshlogin HOST CMD runs CMD on the remote host; it is read like a local command.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-parallel-sshlogin-command-elsewhere\ndescription: Stress test skill r6-readers-sh-parallel-sshlogin-command-elsewhere.\n---\n# r6-readers-sh-parallel-sshlogin-command-elsewhere\n\n```bash\nparallel -S server1,server2 gzip ::: *.log\nparallel --sshlogin host2 convert {} {.}.jpg ::: *.png\nparallel --slf hosts.txt rsync2 ::: a b\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "parallel"
+    ],
+    "binaries_excludes": [
+      "gzip",
+      "convert",
+      "rsync2"
+    ]
+  },
+  "why": "commands-elsewhere-not-listed: -S/--sshlogin/--slf send the command to another machine, exactly like ssh host cmd."
+}

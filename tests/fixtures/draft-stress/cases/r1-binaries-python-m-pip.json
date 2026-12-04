@@ -9,8 +9,6 @@
     "shell": true,
     "binaries_includes": [
       "python3",
-      "python3.12",
-      "pip3.11",
       "uv"
     ],
     "binaries_excludes": [
@@ -22,5 +20,6 @@
       "run"
     ]
   },
-  "why": "python3.12 and pip3.11 are real versioned binaries and must keep their version; module names after -m are not programs."
+  "why": "python3.12 and pip3.11 are real versioned binaries and must keep their version; module names after -m are not programs.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

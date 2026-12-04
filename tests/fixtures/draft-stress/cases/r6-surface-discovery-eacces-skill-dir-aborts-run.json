@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-eacces-skill-dir-aborts-run",
+  "mode": "r6-surface-discovery-eacces-aborts-run",
+  "description": "skills/a itself is unreadable (mode 000). Same abort: exit 2, \"could not run\", no result for skills/b. The Skill that cannot be read is not listed as a failed Skill.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "A Skill that cannot be read should be a failed row, not an end of the run."
+}

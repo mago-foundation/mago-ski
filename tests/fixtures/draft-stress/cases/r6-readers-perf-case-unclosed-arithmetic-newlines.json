@@ -1,0 +1,17 @@
+{
+  "id": "r6-readers-perf-case-unclosed-arithmetic-newlines",
+  "mode": "perf-unclosed-arithmetic-newline-scan",
+  "description": "`case a in b) (( ` + newline, repeated (160 KB): every newline inside an unclosed (( runs indexOf(\"))\") to the end of the text, which finds nothing: quadratic (12x for 4x the input): checkSkill takes 4.8 s.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r6-readers-perf-case-unclosed-arithmetic-newlines\ndescription: Stress test skill r6-readers-perf-case-unclosed-arithmetic-newlines.\n---\n# r6-readers-perf-case-unclosed-arithmetic-newlines\n\n```bash\n",
+      "repeat": "case a in b) (( \n",
+      "times": 10000,
+      "then": "\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Linear time: remember once that no )) follows."
+}

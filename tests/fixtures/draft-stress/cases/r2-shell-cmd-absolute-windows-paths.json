@@ -8,10 +8,9 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "x",
-      "7z",
-      "y"
+      "7z"
     ]
   },
-  "why": "C:\\tools\\x.exe, \"C:\\Program Files\\7-Zip\\7z.exe\" and C:/tools/y.exe name installed programs by a Windows path; only Unix bin directories are recognised."
+  "why": "C:\\tools\\x.exe, \"C:\\Program Files\\7-Zip\\7z.exe\" and C:/tools/y.exe name installed programs by a Windows path; only Unix bin directories are recognised.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

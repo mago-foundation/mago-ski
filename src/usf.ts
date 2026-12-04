@@ -180,21 +180,23 @@ function mayDeclare(raw: string): boolean {
   // A reading with errors may have dropped the key (the parser recovers into a different map): it counts as unreadable.
   const cut = text.indexOf('---');
   let readable = false;
+  // Only readings of the whole text decide that it is readable; the part before a --- can only reveal a key.
   for (const part of cut >= 0 ? [text, text.slice(0, cut)] : [text]) {
+    const whole = part === text;
     if (!yamlParseable(part)) continue;
     for (const version of ['1.1', '1.2'] as const) {
       try {
         const doc = parseDocument(part, { version, merge: version === '1.1', uniqueKeys: false, strict: false });
         const value = doc.toJS({ maxAliasCount: MAX_ALIASES }) as unknown;
         if (hasKey(value)) return true;
-        if (doc.errors.length === 0) readable = true;
+        if (doc.errors.length === 0 && whole) readable = true;
       } catch {
         // try the next reading
       }
     }
     try {
       if (hasKey(JSON.parse(part))) return true;
-      readable = true;
+      if (whole) readable = true;
     } catch {
       // not JSON
     }
@@ -210,7 +212,7 @@ const LEADING = /^[\s\u0000-\u001f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u2
  * \u0073, \U00000073), folded quoted lines (per\<newline>missions), NFKC forms and zero-width characters. Used where
  * no reading can tell (fail-closed-declarations): any spelling of the word counts, and stray escapes do not. Linear.
  */
-function namesPermissions(text: string): boolean {
+export function namesPermissions(text: string): boolean {
   const decoded = text
     .replace(/\\\r?\n[ \t]*/gu, '')
     .replace(/\\x([0-9a-fA-F]{2})|\\u([0-9a-fA-F]{4})|\\U([0-9a-fA-F]{8})/gu, (_, x?: string, u?: string, w?: string) => {
@@ -354,7 +356,8 @@ function rawFrontmatter(skillMd: string): string {
   const open = /^---[ \t]*\r?\n/u.exec(text);
   if (!open) return '';
   const rest = text.slice(open[0].length);
-  const close = /^---[ \t]*(?:\r?\n|$)/mu.exec(rest);
+  // A closer only after \n: with the m flag, ^ also matches after U+2028 and U+2029, which other hosts do not split on.
+  const close = /(?:^|\n)---[ \t]*(?:\r?\n|$)/u.exec(rest);
   return close ? rest.slice(0, close.index) : rest;
 }
 
@@ -370,6 +373,12 @@ export function readUsf(skillMd: string): UsfReading {
   if (text === null) {
     if (nearDeclares(skillMd)) return none('SKILL.md starts with a frontmatter form some hosts read and this check does not (----, a --- line with more on it, characters before ---, ---js, JSON or TOML); start the file with a plain --- line', true);
     return none(null);
+  }
+  // An empty frontmatter followed by another --- block: some hosts (gemini-cli) read that second block as the frontmatter.
+  if (text.trim() === '') {
+    const after = skillMd.replace(/^\ufeff?---[ \t]*\r?\n(?:[ \t]*\r?\n)*---[ \t]*\r?\n/u, '');
+    const second = /^([\s\S]*?)(?:^|\n)---[ \t]*(?:\r?\n|$)/u.exec(after);
+    if (second && after !== skillMd && namesPermissions(second[1]!)) return none('SKILL.md has an empty frontmatter followed by another --- block, which some hosts read as the frontmatter; remove the empty one', true);
   }
   // Some hosts end the frontmatter at the first --- anywhere, even inside a line.
   if (text.includes('---')) return none('the frontmatter holds --- inside a line; some hosts end the frontmatter there, so remove it', mayDeclare(text));

@@ -1,0 +1,15 @@
+{
+  "id": "r6-forms-perf-ps-icm-computername-regex",
+  "mode": "r6-perf-ps-remote-block-regex",
+  "description": "A PowerShell line \"icm -cn \" repeated 15,000 times (120 KB).",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-perf-ps-icm-computername-regex\ndescription: Stress test skill r6-forms-perf-ps-icm-computername-regex.\n---\n# r6-forms-perf-ps-icm-computername-regex\n\nUse the files.\n",
+    "scripts/x.ps1": {
+      "repeat": "icm -cn ",
+      "times": 15000,
+      "then": "\n"
+    }
+  },
+  "expect": {},
+  "why": "withoutRemoteBlocks' regex tries up to 400 characters after every -cn for each icm start, and no { ever comes: quadratic (50 KB 1.7 s, 200 KB 9.3 s here)."
+}

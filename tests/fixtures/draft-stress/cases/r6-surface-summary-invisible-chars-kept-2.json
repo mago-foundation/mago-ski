@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-summary-invisible-chars-kept-2",
+  "mode": "r6-surface-summary-invisible-chars-kept-2",
+  "description": "Twin names: one folder passes, the other fails, and the two headings read the same. Still printed raw (checked over all of Unicode: Default_Ignorable_Code_Point, Cf, Zs): U+180F, U+FFF9-FFFB, U+1D173-1D17A (musical format controls), U+1BCA0-1BCA3, U+E0100-E01EF (variation selectors supplement: the list ends at U+E007F), U+0600-0605, U+06DD, U+070F, U+08E2, U+110BD, U+13430-1343F. skills/deploy vs skills/dep<U+E0100>loy, <U+FFF9>, <U+180F>, <U+1D173>, <U+070F>.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "r5-surface-summary-invisible-chars-kept was fixed with a hand-written range list that is not complete."
+}

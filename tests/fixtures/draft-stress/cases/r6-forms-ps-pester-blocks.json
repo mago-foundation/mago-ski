@@ -1,0 +1,22 @@
+{
+  "id": "r6-forms-ps-pester-blocks",
+  "mode": "r6-ps-pester-dsc-psake-blocks-as-programs",
+  "description": "Pester test blocks in a PowerShell test file.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-ps-pester-blocks\ndescription: Stress test skill r6-forms-ps-pester-blocks.\n---\n# r6-forms-ps-pester-blocks\n\nUse the files.\n",
+    "tests/Install.Tests.ps1": "Describe 'Install' {\n  Context 'when git is missing' {\n    BeforeAll { $x = 1 }\n    It 'throws' {\n      { Install-Tool } | Should -Throw\n      Mock Get-Command { $null }\n    }\n  }\n}\ngit --version\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "Describe",
+      "Context",
+      "It",
+      "Mock",
+      "Should"
+    ]
+  },
+  "why": "Describe, Context, It, Mock and Should are Pester functions; a statement of two tokens ending in { is read as a command and its first word listed."
+}

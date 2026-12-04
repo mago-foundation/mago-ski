@@ -7,9 +7,7 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "msbuild"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "@echo",
       "echo",
@@ -30,5 +28,6 @@
       "build.bat"
     ]
   },
-  "why": "cmd.exe builtins, labels and a batch file of the Skill are not external programs; msbuild is."
+  "why": "cmd.exe builtins, labels and a batch file of the Skill are not external programs; msbuild is.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

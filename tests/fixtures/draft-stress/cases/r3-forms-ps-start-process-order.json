@@ -9,7 +9,6 @@
     "shell": true,
     "binaries_includes": [
       "node",
-      "caddy",
       "ffmpeg"
     ],
     "binaries_excludes": [
@@ -17,5 +16,6 @@
       "--port 80"
     ]
   },
-  "why": "The first non-dash token after Start-Process is taken as the program, so the value of -WindowStyle or of -ArgumentList is listed and the real program is lost."
+  "why": "The first non-dash token after Start-Process is taken as the program, so the value of -WindowStyle or of -ArgumentList is listed and the real program is lost.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

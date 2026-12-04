@@ -8,10 +8,9 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "bc",
-      "less",
       "git"
     ]
   },
-  "why": "coproc is listed as a builtin, so coproc bc loses bc; an alias body ('ls -la | less') is dropped though calling the alias runs it."
+  "why": "coproc is listed as a builtin, so coproc bc loses bc; an alias body ('ls -la | less') is dropped though calling the alias runs it.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

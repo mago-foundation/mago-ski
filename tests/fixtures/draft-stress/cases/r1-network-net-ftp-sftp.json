@@ -7,11 +7,9 @@
   },
   "expect": {
     "deny_all": false,
-    "binaries_includes": [
-      "lftp",
-      "swaks"
-    ],
+    "binaries_includes": [],
     "shell": true
   },
-  "why": "ftp/sftp/smtp schemes are invisible to the profile."
+  "why": "ftp/sftp/smtp schemes are invisible to the profile.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

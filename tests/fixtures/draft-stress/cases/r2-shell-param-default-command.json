@@ -9,9 +9,9 @@
     "shell": true,
     "binaries_includes": [
       "git",
-      "date",
       "rg"
     ]
   },
-  "why": "${V:-$(git rev-parse HEAD)} is replaced by $V before the substitution inside it is read, so the program in the default value is lost."
+  "why": "${V:-$(git rev-parse HEAD)} is replaced by $V before the substitution inside it is read, so the program in the default value is lost.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

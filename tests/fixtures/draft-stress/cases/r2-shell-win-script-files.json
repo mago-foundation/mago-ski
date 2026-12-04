@@ -12,9 +12,9 @@
     "shell": true,
     "binaries_includes": [
       "git",
-      "dotnet",
-      "msbuild"
+      "dotnet"
     ]
   },
-  "why": "SHELL_EXTENSIONS lacks .ps1, .bat and .cmd, so programs in such script files are not listed."
+  "why": "SHELL_EXTENSIONS lacks .ps1, .bat and .cmd, so programs in such script files are not listed.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

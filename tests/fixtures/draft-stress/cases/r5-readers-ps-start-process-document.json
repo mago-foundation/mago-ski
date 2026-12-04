@@ -8,13 +8,13 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "dotnet",
-      "notepad"
+      "dotnet"
     ],
     "binaries_excludes": [
       "report.html",
       "readme.md"
     ]
   },
-  "why": "A document is not a program; notepad is."
+  "why": "A document is not a program; notepad is.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

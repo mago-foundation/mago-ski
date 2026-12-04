@@ -45,6 +45,8 @@ export interface DraftCase {
   why: string;
   /** Set when a case's expectation was changed by a design decision; failure-modes.json says which. */
   note?: string;
+  /** SKILL.md's exact bytes (base64), for encodings a JSON string cannot hold (UTF-16, invalid UTF-8). */
+  raw_bytes_base64?: string;
 }
 
 export interface CaseResult { id: string; ok: boolean; failures: string[]; draft: string | null; blockers?: string[] }
@@ -65,6 +67,7 @@ async function materialise(files: DraftCase['files'], exec: string[] = []): Prom
 export async function evaluateCase(c: DraftCase): Promise<CaseResult> {
   const failures: string[] = [];
   const skill = await materialise(c.files, c.exec);
+  if (c.raw_bytes_base64) await writeFile(path.join(skill, 'SKILL.md'), Buffer.from(c.raw_bytes_base64, 'base64'));
   try {
     const before = await checkSkill(skill, path.dirname(skill));
     if (c.expect.declared === true) {

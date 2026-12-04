@@ -1,0 +1,13 @@
+{
+  "id": "r6-reader-nested-skill-in-skilldigestignore-dir",
+  "mode": "r6-reader-nested-skill-md-not-searchable-skips-rule",
+  "description": "sub/ is listed in .skilldigestignore; sub/SKILL.md declares permissions. (Disclosed, not hidden: the parent gets a note that files were left out; low.)",
+  "files": {
+    "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\nUse sub/ for details.\n",
+    ".skilldigestignore": "sub/\n",
+    "sub/SKILL.md": "---\nname: child\ndescription: Child.\npermissions:\n  shell: false\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "An ignored directory is never read, so a nested declaration there is not checked; for an undeclared parent the gap is a note unless the repository requires a manifest.",
+  "kind": "disclosed-gap"
+}

@@ -5,8 +5,29 @@
 import path from 'node:path';
 import { profileTree, searchableText, type ObservedProfile } from './profile.ts';
 import { draftDeclaration, type Draft } from './usf-draft.ts';
-import { collectSkillTree, SKILL_FILENAME } from './tree-digest.ts';
-import { hostAllowed, readUsf, USF_FORMAT, type UsfManifest } from './usf.ts';
+import { lstat, readFile } from 'node:fs/promises';
+import { parseCertificate } from './certificate.ts';
+import { CERTIFICATE_FILENAME, collectSkillTree, SKILL_FILENAME } from './tree-digest.ts';
+import { hostAllowed, namesPermissions, readUsf, USF_FORMAT, type UsfManifest } from './usf.ts';
+import { isUtf8 } from 'node:buffer';
+
+/** SKILL.md as a host that does not read it as UTF-8 might: UTF-16/32 by its BOM, or UTF-8 with invalid bytes dropped. */
+function alternateDecoding(bytes: Buffer): string | null {
+  const bom = (a: number[]) => a.every((byte, k) => bytes[k] === byte);
+  try {
+    if (bom([0x00, 0x00, 0xfe, 0xff]) || bom([0xff, 0xfe, 0x00, 0x00])) {
+      const be = bytes[0] === 0;
+      let out = '';
+      for (let k = 4; k + 3 < bytes.length && out.length < 4 * 1024 * 1024; k += 4) out += String.fromCodePoint(Math.min(0x10ffff, be ? bytes.readUInt32BE(k) : bytes.readUInt32LE(k)));
+      return out;
+    }
+    if (bom([0xff, 0xfe])) return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+    if (bom([0xfe, 0xff])) return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+  } catch {
+    return null;
+  }
+  return isUtf8(bytes) ? null : bytes.toString('utf8').replace(/\uFFFD/gu, '');
+}
 
 export interface CheckOptions {
   /** Fail Skills that have no USF manifest (or one that cannot be read). Default false: they are reported. */
@@ -52,10 +73,27 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   }
   const profile = profileTree(tree);
   result.profile = profile;
-  const skillMd = tree.contents!.get(SKILL_FILENAME)!.toString('utf8');
+  // The certificate file is left out of the digest and the profile (it signs them), so its content is never searched:
+  // it must be a certificate, or anything could hide in it.
+  const certificate = path.join(skillDir, CERTIFICATE_FILENAME);
+  try {
+    const info = await lstat(certificate);
+    if (!info.isFile() || info.size > 1024 * 1024) throw new Error('not a regular file under 1 MiB');
+    parseCertificate(await readFile(certificate));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
+      result.problems.push(`${CERTIFICATE_FILENAME} is not a mago-ski certificate (${String((error as Error).message).slice(0, 120)}); the check does not search that file, so it may hold only a certificate`);
+  }
+  const rawSkillMd = tree.contents!.get(SKILL_FILENAME)!;
+  const skillMd = rawSkillMd.toString('utf8');
+  // A SKILL.md that is not UTF-8 (UTF-16/32 with a BOM, or invalid bytes) is decoded differently by some hosts: one that
+  // names permissions in any decoding counts as a declaration this check cannot read.
+  const otherDecoding = alternateDecoding(rawSkillMd);
+  if (otherDecoding !== null && namesPermissions(otherDecoding)) result.declared = true;
+  if (otherDecoding !== null && namesPermissions(otherDecoding)) result.problems.push(`${SKILL_FILENAME} is not UTF-8 text, and a host that decodes it another way may read a USF declaration; save it as UTF-8`);
   const reading = readUsf(skillMd);
   result.manifest = reading.manifest;
-  result.declared = reading.declared;
+  result.declared = result.declared || reading.declared;
   result.manifestError = reading.error;
 
   const gaps: string[] = [];
@@ -66,12 +104,17 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
 
   // A SKILL.md deeper in the folder is checked here as part of this Skill; a host may load it as its own Skill, so a
   // declaration in it, which this check does not verify against its own files, fails until it is checked on its own.
+  const nestedDeclared: string[] = [];
   for (const file of tree.files) {
-    if (file.path === SKILL_FILENAME || !file.path.endsWith(`/${SKILL_FILENAME}`)) continue;
-    const nested = searchableText(tree.contents!.get(file.path)!);
-    if (nested !== null && readUsf(nested).declared) result.problems.push(`${file.path} is another Skill with its own USF declaration; check it on its own (point the path input at its folder)`);
+    // Any case (skill.md is SKILL.md on macOS and Windows); a file the check cannot search counts when any decoding names permissions.
+    if (file.path === SKILL_FILENAME || !/(?:^|\/)skill\.md\s*$/iu.test(file.path)) continue;
+    const bytes = tree.contents!.get(file.path)!;
+    const nested = searchableText(bytes);
+    const declares = nested !== null ? readUsf(nested).declared : namesPermissions(bytes.subarray(0, 4 * 1024 * 1024).toString('utf8')) || namesPermissions(alternateDecoding(bytes.subarray(0, 4 * 1024 * 1024)) ?? '');
+    if (declares) nestedDeclared.push(file.path);
     else result.notes.push(`${file.path} is another SKILL.md inside this Skill; it is checked as part of this Skill`);
   }
+  const nestedProblem = nestedDeclared.length === 0 ? null : `${nestedDeclared.length === 1 ? `${nestedDeclared[0]} is another Skill` : `${nestedDeclared.length} other Skills (${nestedDeclared.slice(0, 3).join(', ')}${nestedDeclared.length > 3 ? ', …' : ''}) are inside this one`} with its own USF declaration; check each on its own (point the path input at its folder)`;
 
   const manifest = reading.manifest;
   if (manifest) {
@@ -101,10 +144,16 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
       const text = searchableText(content);
       if (text !== null) texts.set(file, text);
     }
-    result.draft = draftDeclaration({ profile, files: tree.files, texts, skillMd, reading, gaps });
-    // A nested Skill's declaration fails this check whatever is pasted here: pasting cannot pass until it is checked on its own.
-    for (const problem of result.problems.filter((p) => p.includes('is another Skill with its own USF declaration'))) result.draft.blockers.push(problem);
+    try {
+      result.draft = draftDeclaration({ profile, files: tree.files, texts, skillMd, reading, gaps });
+    } catch (error) {
+      // The draft is advice: a failure to build it never fails or crashes the check.
+      result.draft = { text: '# The check could not draft a declaration for this Skill.', blockers: [`the draft could not be built (${String((error as Error).message).slice(0, 120)})`] };
+    }
   }
+  // A nested Skill's problem comes after this Skill's own problems, so the first lines say what is wrong here.
+  if (nestedProblem) result.problems.push(nestedProblem);
+  if (nestedProblem && result.draft) result.draft.blockers.push(nestedProblem);
   result.ok = result.problems.length === 0;
   return result;
 }

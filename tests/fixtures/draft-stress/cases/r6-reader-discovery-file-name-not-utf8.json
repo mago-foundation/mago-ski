@@ -1,0 +1,12 @@
+{
+  "id": "r6-reader-discovery-file-name-not-utf8",
+  "mode": "r6-discovery-non-utf8-file-name-blocks-gate",
+  "description": "A regular file next to the Skills whose name is not valid UTF-8 (Latin-1 or CP949 file name from an old archive), or a file or directory whose valid UTF-8 name contains U+FFFD.",
+  "files": {
+    "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\nUse sub/ for details.\n",
+    "notes-�.txt": "x\n"
+  },
+  "expect": {},
+  "why": "findSkillDirs() tests child.name.includes('\\uFFFD') before it checks whether the entry is a directory, so any file or directory with such a name is reported as 'the name of this directory entry is not UTF-8 text, so it could not be searched for Skills' (unverifiable; fails in enforce mode). A file cannot hold a Skill, and a valid UTF-8 name with U+FFFD opens fine. discovery-probe.out.",
+  "kind": "false-alarm"
+}

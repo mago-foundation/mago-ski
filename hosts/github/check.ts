@@ -2,7 +2,7 @@
 // Runner for the free Skill check Action (check/action.yml). No keys, no accounts, no network: it reads the
 // repository, compares each Skill's USF manifest with its files, and on pull requests lists what the change adds.
 // The pass/fail result depends only on the pull request's own files; the base revision only feeds the list of additions.
-import { appendFile, lstat } from 'node:fs/promises';
+import { appendFile, lstat, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { isMainModule } from '../../src/main-module.ts';
 import { findSkillDirs } from '../../src/policy.ts';
@@ -47,6 +47,14 @@ export interface SkillCheckRun {
   summary: string;
 }
 
+async function isFile(file: string): Promise<boolean> {
+  try {
+    return (await stat(file)).isFile();
+  } catch {
+    return false;
+  }
+}
+
 async function isDirectory(target: string): Promise<boolean> {
   try {
     return (await lstat(target)).isDirectory();
@@ -66,16 +74,19 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   let tooDeep: string[];
   try {
     const searchRoot = await withinReal(root, path.resolve(root, searchPath), 'path');
+    if (!(await isDirectory(searchRoot))) return failed(`the path input ${searchPath} is not a folder; point it at the folder that holds the Skills`);
     ({ skillDirs, tooDeep } = await findSkillDirs([searchRoot]));
   } catch (error) {
-    // DiscoveryBudgetError, a path outside the workspace, or an unreadable folder.
-    if (error instanceof Error) return failed(error.message);
+    // DiscoveryBudgetError, a path outside the workspace, or an unreadable folder. skill_dirs is the Approval Check's word.
+    if (error instanceof Error) return failed(error.message.replace(/narrow skill_dirs/gu, 'point the path input at a narrower folder').replace(/skill_dirs/gu, 'the path input'));
     throw error;
   }
   if (skillDirs.length === 0 && tooDeep.length === 0) return failed(`no Skill (a folder with SKILL.md) was found under ${searchPath}`);
 
   const checks: SkillCheck[] = [];
   for (const skillDir of skillDirs) {
+    // A linked folder without SKILL.md (docs/latest -> v2) is no Skill.
+    if (!(await isFile(path.join(skillDir, 'SKILL.md')))) continue;
     const check = await checkSkill(skillDir, root, { requireManifest });
     checks.push(check);
     if (baseRoot !== undefined) {
@@ -88,7 +99,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   for (const directory of tooDeep) {
     checks.push({
       format: 'owasp.usf/v1.0', dir: path.relative(root, directory), ok: false, profile: null, manifest: null, declared: false, manifestError: null, undeclaredHosts: [],
-      problems: [directory.includes('\uFFFD') ? 'the name of this folder is not UTF-8 text, so it could not be searched for Skills; rename it' : 'this folder is too deeply nested; Skills below it were not checked. Point the path input closer to the Skills'], notes: [], draft: null,
+      problems: [/(?:^|\/)skill\.md\s*$/iu.test(directory) ? `${path.basename(directory)} is SKILL.md on a case-insensitive file system (macOS, Windows); rename it to SKILL.md` : directory.includes('\uFFFD') ? 'the name of this folder is not UTF-8 text, so it could not be searched for Skills; rename it' : 'this folder was not searched (too deeply nested, or it could not be opened); Skills below it were not checked'], notes: [], draft: null,
     });
   }
 
@@ -103,7 +114,9 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   ];
   for (const check of shown) {
     lines.push(`#### ${check.ok ? 'pass' : 'fail'}: ${markdownCell(check.dir)}`, '');
-    for (const problem of check.problems) lines.push(`- ${markdownCell(problem)}`);
+    // At most 20 problems per Skill: the first are what matters, and the rest are counted.
+    for (const problem of check.problems.slice(0, 20)) lines.push(`- ${markdownCell(problem)}`);
+    if (check.problems.length > 20) lines.push(`- and ${check.problems.length - 20} more problems`);
     if (check.profile) {
       const p = check.profile;
       const none = (values: readonly string[]) => (values.length === 0 ? 'none' : values.slice(0, 20).join(', ') + (values.length > 20 ? ` and ${values.length - 20} more` : ''));
@@ -117,7 +130,8 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
       lines.push('', 'This change:');
       for (const line of added) lines.push(`- ${markdownCell(line)}`);
     }
-    for (const note of check.notes) lines.push(`- _note:_ ${markdownCell(note)}`);
+    // Notes are their own list, not part of "This change".
+    if (check.notes.length > 0) lines.push('', 'Notes:', ...check.notes.slice(0, 20).map((note) => `- ${markdownCell(note)}`), ...(check.notes.length > 20 ? [`- and ${check.notes.length - 20} more notes`] : []));
     if ((check.profile !== null && !check.declared) || (!check.ok && check.manifest !== null)) {
       // The draft holds only plain host names, program names and fixed comments, which cannot close this fence.
       if (check.draft) {
@@ -154,7 +168,7 @@ async function main(): Promise<void> {
       break;
     }
     annotations += 1;
-    process.stdout.write(annotationLine('error', path.join(check.dir, 'SKILL.md'), 'Skill Check', check.problems.join('; ')));
+    process.stdout.write(annotationLine('error', path.join(check.dir, 'SKILL.md'), '', check.problems.join('; '), 'Mago SKI Skill Check'));
   }
   process.stdout.write(`${result.summary}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${result.summary}\n${brandFooter()}`);

@@ -1,0 +1,11 @@
+{
+  "id": "r6-reader-ctl-empty-first-block-no-second-block",
+  "mode": "r6-reader-empty-first-block-second-block-read",
+  "description": "Control: an empty frontmatter followed by a Markdown body that mentions permissions in prose and has no second --- line.",
+  "files": {
+    "SKILL.md": "---\n---\n# Demo\n\nThis Skill explains Unix file permissions: chmod and chown.\n"
+  },
+  "expect": {},
+  "why": "Must stay undeclared.",
+  "kind": "control"
+}

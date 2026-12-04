@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-lowercase-skill-md-silent",
+  "mode": "r6-surface-discovery-lowercase-skill-md-skipped",
+  "description": "skills/evil/skill.md (lower case) holds a shell block and an undeclared site next to a good skills/ok/SKILL.md. On a Linux runner lstat(\"SKILL.md\") finds nothing, the folder is walked as a plain folder, and the run says 1/1 pass with no mention of evil. A macOS runner or a developer machine (case-insensitive) does find it (then fails \"Skill tree must contain SKILL.md\").",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Pass by omission that depends on the runner OS; a Skill author on macOS or Windows loads skill.md locally. tree-digest already treats case-insensitive collisions as errors, so the case-insensitive file systems are known. A near-name (skill.md, Skill.md, SKILL.MD) should at least be a note."
+}

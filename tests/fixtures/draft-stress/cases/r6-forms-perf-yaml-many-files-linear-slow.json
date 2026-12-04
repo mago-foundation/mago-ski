@@ -1,0 +1,34 @@
+{
+  "id": "r6-forms-perf-yaml-many-files-linear-slow",
+  "mode": "r6-perf-yaml-per-file-cost",
+  "description": "Six 63 KB YAML files (each just under the 64 KiB parse cap), 380 KB in all.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-perf-yaml-many-files-linear-slow\ndescription: Stress test skill r6-forms-perf-yaml-many-files-linear-slow.\n---\n# r6-forms-perf-yaml-many-files-linear-slow\n\nUse the files.\n",
+    "config/part0.yml": {
+      "repeat": "- !t x\n",
+      "times": 9000
+    },
+    "config/part1.yml": {
+      "repeat": "- !t x\n",
+      "times": 9000
+    },
+    "config/part2.yml": {
+      "repeat": "- !t x\n",
+      "times": 9000
+    },
+    "config/part3.yml": {
+      "repeat": "- !t x\n",
+      "times": 9000
+    },
+    "config/part4.yml": {
+      "repeat": "- !t x\n",
+      "times": 9000
+    },
+    "config/part5.yml": {
+      "repeat": "- !t x\n",
+      "times": 9000
+    }
+  },
+  "expect": {},
+  "why": "Each file is handed to the yaml package (about 1 s CPU per 63 KB file here, 1.9 s for one file under load), so a 2 MiB Skill of such files takes tens of seconds. Linear, but the cap is per file, not per Skill."
+}

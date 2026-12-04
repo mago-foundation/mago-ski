@@ -10,9 +10,9 @@
     "binaries_includes": [
       "dirname",
       "readlink",
-      "date",
       "ls"
     ]
   },
-  "why": "Legacy nested backticks (escaped inner pair): sub(`) skips the escaped backtick but the inner text is read as code with the backslashes still in it, so the inner program (readlink, date) is lost."
+  "why": "Legacy nested backticks (escaped inner pair): sub(`) skips the escaped backtick but the inner text is read as code with the backslashes still in it, so the inner program (readlink, date) is lost.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

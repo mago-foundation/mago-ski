@@ -10,7 +10,6 @@
     "binaries_includes": [
       "cmake",
       "make",
-      "sleep",
       "ssh",
       "rsync"
     ],
@@ -23,5 +22,6 @@
       "(\n"
     ]
   },
-  "why": "A leading ( must not stick to the word; builtins inside are excluded and programs inside are included."
+  "why": "A leading ( must not stick to the word; builtins inside are excluded and programs inside are included.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

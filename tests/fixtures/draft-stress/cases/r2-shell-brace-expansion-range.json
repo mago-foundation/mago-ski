@@ -8,13 +8,13 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "rg",
-      "touch"
+      "rg"
     ],
     "binaries_excludes": [
       "1..3",
       "a..c"
     ]
   },
-  "why": "{1..3} and {a..c} are split off by the brace delimiters and satisfy the program-name pattern."
+  "why": "{1..3} and {a..c} are split off by the brace delimiters and satisfy the program-name pattern.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

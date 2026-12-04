@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-budget-message-names-skill-dirs-entries",
+  "mode": "r6-surface-discovery-budget-message-wrong-input",
+  "description": "50,001 files in one folder (a project .venv or build output; node_modules and .git are the only names skipped). The run stops \"could not run: more than 50000 directory entries under skill_dirs; narrow skill_dirs or split the repository\". The Skill Check Action has no skill_dirs: its input is `path`.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The message is the Approval Check's (policy key) text shown to a Skill Check user. Fail-closed and loud, but the advice names an input that does not exist."
+}

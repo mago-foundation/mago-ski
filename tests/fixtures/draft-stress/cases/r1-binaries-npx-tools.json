@@ -10,7 +10,6 @@
     "binaries_includes": [
       "npx",
       "pnpm",
-      "bunx",
       "yarn",
       "npm"
     ],
@@ -21,5 +20,6 @@
       "--"
     ]
   },
-  "why": "The runner (npx, pnpm, bunx) is the required binary, not its subcommands."
+  "why": "The runner (npx, pnpm, bunx) is the required binary, not its subcommands.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

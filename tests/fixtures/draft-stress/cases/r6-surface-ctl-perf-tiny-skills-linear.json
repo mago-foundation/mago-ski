@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-ctl-perf-tiny-skills-linear",
+  "mode": "controls",
+  "description": "Control: 100 and 300 one-file Skills with a link; three times the Skills must not take more than five times as long (quiet machine: 0.32 s and 0.62 s head, 1,000 Skills 2.1 s; with a base 4.4 s). A ratio, because wall time moves with the machine's load.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Many small Skills grow linearly."
+}

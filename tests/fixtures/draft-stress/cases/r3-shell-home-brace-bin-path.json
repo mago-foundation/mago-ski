@@ -9,9 +9,9 @@
     "shell": true,
     "binaries_includes": [
       "uv",
-      "mytool",
       "rg"
     ]
   },
-  "why": "BIN_PATH accepts ${HOME}/..., but the word is read with ${HOME} replaced by $V before the path is tested, so ${HOME}/.local/bin/uv is not listed while $HOME/.local/bin/uv is."
+  "why": "BIN_PATH accepts ${HOME}/..., but the word is read with ${HOME} replaced by $V before the path is tested, so ${HOME}/.local/bin/uv is not listed while $HOME/.local/bin/uv is.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

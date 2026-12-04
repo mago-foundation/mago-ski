@@ -1,0 +1,18 @@
+{
+  "id": "r6-forms-ctl-notebook-and-workflow-json-ok",
+  "mode": "controls",
+  "description": "A normal notebook and a normal workflow JSON.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-ctl-notebook-and-workflow-json-ok\ndescription: Stress test skill r6-forms-ctl-notebook-and-workflow-json-ok.\n---\n# r6-forms-ctl-notebook-and-workflow-json-ok\n\nUse the files.\n",
+    "nb/a.ipynb": "{\"cells\":[{\"cell_type\":\"code\",\"source\":[\"%%bash\\n\",\"git status\\n\"]},{\"cell_type\":\"code\",\"source\":\"%pip install x\"}]}",
+    "ci/w.json": "{\"on\":\"push\",\"jobs\":{\"a\":{\"runs-on\":\"ubuntu-latest\",\"steps\":[{\"run\":\"npm ci\"}]}}}"
+  },
+  "expect": {
+    "binaries_includes": [
+      "git",
+      "pip",
+      "npm"
+    ]
+  },
+  "why": "Control: these already pass."
+}

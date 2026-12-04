@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-summary-twin-names-cut-at-500",
+  "mode": "r6-surface-summary-twin-names-cut-at-500",
+  "description": "Twin names: one folder passes, the other fails, and the two headings read the same. Two Skills whose paths (three 200-character folders, 600+ characters) differ only after the 500th character: markdownCell keeps 500 and appends \" [cut]\", so both headings are identical. The annotation keeps the full path; the summary does not.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "A long path is a legal name (4096 bytes); the cut loses the part that tells the Skills apart."
+}

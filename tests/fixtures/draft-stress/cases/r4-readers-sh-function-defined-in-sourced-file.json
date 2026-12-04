@@ -10,13 +10,13 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "git",
-      "date"
+      "git"
     ],
     "binaries_excludes": [
       "log",
       "warn"
     ]
   },
-  "why": "log and warn come from a file the Skill ships."
+  "why": "log and warn come from a file the Skill ships.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

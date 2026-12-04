@@ -13,7 +13,6 @@
       "rg",
       "jq",
       "fd",
-      "seq",
       "ffmpeg"
     ],
     "binaries_excludes": [
@@ -23,5 +22,6 @@
       "set"
     ]
   },
-  "why": "Control: fish and zsh script files with (cmd) substitution, and/or/begin/end, glob qualifiers."
+  "why": "Control: fish and zsh script files with (cmd) substitution, and/or/begin/end, glob qualifiers.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-summary-twin-names-fullwidth-dollar",
+  "mode": "r6-surface-summary-twin-names-lossy-escaping",
+  "description": "Twin names: one folder passes, the other fails, and the two headings read the same. markdownCell replaces $ with the full-width dollar U+FF04, so skills/＄x (passes) and skills/$x (fails) both print as skills/＄x.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same non-injective mapping, from the r5 math fix."
+}

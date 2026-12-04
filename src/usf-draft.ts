@@ -16,6 +16,7 @@
 //   that is not a plain block of keys, an existing `requires` in another shape, the size limits), `blockers` says why.
 import path from 'node:path';
 import { parseDocument, isMap } from 'yaml';
+import { KNOWN_PROGRAMS } from './known-programs.ts';
 import { MARKDOWN_EXTENSIONS, MAX_SEARCHED_BYTES, type ObservedProfile } from './profile.ts';
 import { cmdPrograms, hasPrompts, powershellPrograms, shellDefinitions, shellPrograms } from './usf-draft-shell.ts';
 import { frontmatter, normalizeHostEntry, readUsf, UsfError, yamlParseable, type UsfReading } from './usf.ts';
@@ -232,17 +233,22 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
   if (kind === 'package') for (const [name, script] of Object.entries(asMap(v['scripts']))) if (typeof script === 'string' && !name.startsWith('/') && !name.startsWith('#')) shell(script);
   if (kind === 'workflow') {
     const workflowShell = asMap(asMap(v['defaults'])['run'])['shell'];
-    for (const job of Object.values(asMap(v['jobs']))) for (const step of Array.isArray(asMap(job)['steps']) ? (asMap(job)['steps'] as unknown[]) : []) {
-      const run = asMap(step)['run'];
-      const windows = /windows/iu.test(JSON.stringify(asMap(job)['runs-on'] ?? ''));
+    for (const job of Object.values(asMap(v['jobs']))) {
+      // Per job, not per step (a JSON workflow could repeat a huge runs-on for each step).
+      const runsOn = asMap(job)['runs-on'];
+      const windows = /windows/iu.test(typeof runsOn === 'string' ? runsOn : Array.isArray(runsOn) ? runsOn.filter((x) => typeof x === 'string').join(' ').slice(0, 4096) : '');
       const jobShell = asMap(asMap(asMap(job)['defaults'])['run'])['shell'];
+      for (const step of Array.isArray(asMap(job)['steps']) ? (asMap(job)['steps'] as unknown[]) : []) {
+      const run = asMap(step)['run'];
       // The step's shell, else the job's and the workflow's defaults, else bash (pwsh on Windows runners).
-      const using = String(asMap(step)['shell'] ?? jobShell ?? workflowShell ?? (windows ? 'pwsh' : ''));
+      const pick = (x: unknown) => (typeof x === 'string' ? x : undefined);
+      const using = pick(asMap(step)['shell']) ?? pick(jobShell) ?? pick(workflowShell) ?? (windows ? 'pwsh' : '');
       if (typeof run !== 'string') continue;
       if (/^(?:pwsh|powershell)$/u.test(using)) { found = true; powershellPrograms(run, programs); }
       else if (using === 'cmd') { found = true; cmdPrograms(run, programs); }
       else if (using === '' || /^(?:bash|sh)\b/u.test(using)) shell(run);
       else found = true; // python or another interpreter: code, programs not read
+      }
     }
   }
   if (kind === 'mcp') {
@@ -269,7 +275,7 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
   }
   // GitLab CI: jobs on Windows runners (a windows tag) run PowerShell: not read as shell.
   // Top-level keys that are not jobs (variables, stages, include …) are skipped.
-  if (kind === 'gitlab') for (const [jobName, job] of Object.entries(v)) { if (['variables', 'stages', 'include', 'workflow', 'image', 'services', 'cache', 'spec'].includes(jobName)) continue; if (/windows/iu.test(JSON.stringify(asMap(job)['tags'] ?? ''))) { found = true; continue; } for (const key of ['before_script', 'script', 'after_script']) for (const line of strings(asMap(job)[key])) shell(line); }
+  if (kind === 'gitlab') for (const [jobName, job] of Object.entries(v)) { if (['variables', 'stages', 'include', 'workflow', 'image', 'services', 'cache', 'spec'].includes(jobName)) continue; if (strings(asMap(job)['tags']).some((tag) => /windows/iu.test(tag))) { found = true; continue; } for (const key of ['before_script', 'script', 'after_script']) for (const line of strings(asMap(job)[key])) shell(line); }
   if (kind === 'compose') for (const service of Object.values(asMap(v['services']))) if (asMap(service)['command'] !== undefined) found = true; // runs in the image: code, no programs
   return found;
 }
@@ -287,6 +293,10 @@ function dataKind(file: string, value: unknown): DataKind {
   return null;
 }
 
+/** YAML characters parsed per Skill; past this, data files are not read for commands (bounded-work). */
+const MAX_YAML_CHARS = 256 * 1024;
+let yamlBudget = MAX_YAML_CHARS;
+
 /** Commands in a data file or block: JSON, or YAML that yamlParseable allows (the YAML parser's cost grows faster than linearly). */
 function commandsInData(text: string, file: string, programs: Set<string>): boolean {
   let value: unknown;
@@ -294,7 +304,9 @@ function commandsInData(text: string, file: string, programs: Set<string>): bool
     value = JSON.parse(text);
   } catch {
     try {
-      value = yamlParseable(text) ? parseDocument(text, { uniqueKeys: false, strict: false }).toJS({ maxAliasCount: 50 }) : undefined;
+      const affordable = text.length <= yamlBudget;
+      if (affordable) yamlBudget -= text.length;
+      value = affordable && yamlParseable(text) ? parseDocument(text, { uniqueKeys: false, strict: false }).toJS({ maxAliasCount: 50 }) : undefined;
     } catch {
       value = undefined;
     }
@@ -307,14 +319,17 @@ function commandsInData(text: string, file: string, programs: Set<string>): bool
 function notebookPrograms(text: string, programs: Set<string>): void {
   let cells: unknown[] = [];
   try {
-    cells = (JSON.parse(text) as { cells?: unknown[] }).cells ?? [];
+    const parsed = (JSON.parse(text) as { cells?: unknown }).cells;
+    cells = Array.isArray(parsed) ? parsed : [];
   } catch {
     return;
   }
   for (const cell of cells.slice(0, MAX_BLOCKS)) {
+    if (typeof cell !== 'object' || cell === null) continue;
     const source = (cell as { cell_type?: unknown; source?: unknown });
     if (source.cell_type !== 'code') continue;
-    const code = Array.isArray(source.source) ? source.source.join('') : typeof source.source === 'string' ? source.source : '';
+    // Only strings: joining nested arrays recurses (a deep one overflowed the stack).
+    const code = Array.isArray(source.source) ? source.source.filter((s): s is string => typeof s === 'string').join('') : typeof source.source === 'string' ? source.source : '';
     if (/^%%(?:bash|sh|script[ \t]+(?:bash|sh))\b/u.test(code)) { shellPrograms(code.replace(/^.*\n?/u, ''), programs); continue; }
     for (const m of code.matchAll(/^%(pip|conda|mamba)\b/gmu)) programs.add(m[1]!);
   }
@@ -418,16 +433,19 @@ function existingRequires(skillMd: string): { present: false } | { present: true
 }
 
 export function draftDeclaration(input: DraftInput): Draft {
+  yamlBudget = MAX_YAML_CHARS;
   const blockers = [...input.gaps.map((gap) => `the check cannot search ${gap}; a declaration fails until it can`)];
 
   const allow = new Set<string>();
   const wildcards: string[] = [];
+  const wildcardSet = new Set<string>();
+  const addWildcard = (entry: string) => { if (!wildcardSet.has(entry)) { wildcardSet.add(entry); wildcards.push(entry); } };
   const unwritable: string[] = [];
   for (const host of input.profile.web_hosts) {
     try {
       const entry = normalizeHostEntry(host);
       allow.add(entry);
-      if (entry.includes('*')) wildcards.push(entry);
+      if (entry.includes('*')) addWildcard(entry);
     } catch {
       unwritable.push(host);
     }
@@ -437,13 +455,16 @@ export function draftDeclaration(input: DraftInput): Draft {
   // credentials (localhost:<port>, user:${TOKEN}@host) leaves a fixed site, which is listed.
   const templated: string[] = [];
   // <br>, <b> and other HTML tags are markup, not placeholders.
-  const placeholder = /<(?!(?:br|hr|p|b|i|u|s|a|em|strong|code|span|div|img|sup|sub|small|kbd|mark|wbr|li|td|th|tr)>)[A-Za-z_][\w-]{0,63}>|\{\{?[ \t]*[A-Za-z_][\w.-]{0,63}[ \t]*\}?\}|\[[A-Za-z_][\w-]{0,63}\]|%(?:\([A-Za-z_]\w{0,31}\))?[sd](?![A-Za-z0-9])|%(?![0-9A-Fa-f]{2})[A-Za-z_]\w{0,31}%|@[A-Za-z_]\w{0,31}@|\$\{?[A-Za-z_]/u;
+  const placeholder = /<(?!(?:br|hr|p|b|i|u|s|a|em|strong|code|span|div|img|sup|sub|small|kbd|mark|wbr|li|td|th|tr)>)[A-Za-z_][\w-]{0,63}>|\{\{?[ \t]*[A-Za-z_][\w.-]{0,63}[ \t]*\}?\}|\[[A-Za-z_][\w-]{0,63}\]|%(?:\([A-Za-z_]\w{0,31}\))?[sd](?![A-Za-z0-9])|%(?![0-9A-Fa-f]{2})[A-Za-z_]\w{0,31}%|@[A-Za-z_]\w{0,31}@|\$\{?[A-Za-z_]\w{0,63}\}?/u;
   let addresses = 0;
   for (const text of input.texts.values()) {
     // The address ends at general, CJK and full-width punctuation too (https://a.example.com，然后（https://b…).
     for (const m of text.matchAll(/https?:\/\/([^\s/?#"'`()\u2000-\u206f\u3000-\u303f\uff00-\uffef]{1,512})/giu)) {
       if (++addresses > 100_000) break;
       const authority = m[1]!;
+      // An ideographic or full-width dot right after the address is a label separator, not its end: the site is incomplete.
+      const endsAtDot = /^[\u3002\uff0e\uff61\u200b-\u200f\u2060-\u206f]/u.test(text.slice(m.index + m[0].length, m.index + m[0].length + 1));
+      if (!placeholder.test(authority) && endsAtDot) continue;
       if (!placeholder.test(authority)) {
         // The site as a reader sees it when markup, an entity, CJK text or a pipe is glued to the address
         // (**https://x**, https://x&nbsp;, https://x에): listed too, since the profile may name the glued form.
@@ -458,8 +479,9 @@ export function draftDeclaration(input: DraftInput): Draft {
           // site (https://x.example.com에), not inside a Latin label (bücher).
           const after = cutAt < 0 ? '' : site.slice(cutAt);
           const percent = /^%([0-9a-fA-F]{2})/u.exec(after);
+          // Safe cuts: ASCII punctuation and markup, CJK punctuation; not format characters, combining marks or other dots.
           const safe = cutChar === ''
-            || (!/[\p{L}\p{N}%*]/u.test(cutChar))
+            || /[ \t\r\n"'`<>()[\]{}|\\^,;!?~&\u3001\u300c-\u300f\uff08\uff09\uff0c\uff1b\uff1a]/u.test(cutChar)
             || (/^[*_~]/u.test(after) && !/^[*_~]+[A-Za-z0-9.-]/u.test(after))
             || (percent !== null && Number.parseInt(percent[1]!, 16) < 0x80 && !/[A-Za-z0-9.-]/u.test(String.fromCharCode(Number.parseInt(percent[1]!, 16))))
             || (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(cutChar) && /\.[A-Za-z]{2,}(?::\d+)?$/u.test(site.slice(0, cutAt)));
@@ -475,7 +497,8 @@ export function draftDeclaration(input: DraftInput): Draft {
       const host = site.startsWith('[') ? site.replace(/^(\[[^\]]*\]).*$/u, '$1') : site.replace(/:[^:]*$/u, '');
       // A placeholder makes the site unknown only as a whole label (<host>, api.<env>.example.com, example.{tld});
       // markup or a citation right after a fixed site (a.example.com<br>, …com[sic]) does not.
-      const label = new RegExp(`(?:^|\\.)(?:${placeholder.source})(?:$|\\.)`, 'u');
+      // As a label or part of one (api.<env>.x, api-<env>.x, <region>-api.x, %s-cache.x); markup glued after a site is not.
+      const label = new RegExp(`(?:^|[.-])(?:${placeholder.source})(?:$|[.-])`, 'u');
       if (label.test(host)) { if (templated.length < 1000) templated.push(`${m[0].slice(0, 8)}${host}`); continue; }
       // Otherwise the site is what comes before the markup.
       try {
@@ -484,7 +507,7 @@ export function draftDeclaration(input: DraftInput): Draft {
         if (fixed !== '') {
           const entry = normalizeHostEntry(fixed);
           allow.add(entry);
-          if (entry.includes('*') && !wildcards.includes(entry)) wildcards.push(entry);
+          if (entry.includes('*')) addWildcard(entry);
         }
       } catch {
         // not a site name
@@ -493,7 +516,7 @@ export function draftDeclaration(input: DraftInput): Draft {
       try {
         const entry = normalizeHostEntry(host.replace(/[<>,\])}]+.*$/u, ''));
         allow.add(entry);
-        if (entry.includes('*') && !wildcards.includes(entry)) wildcards.push(entry);
+        if (entry.includes('*')) addWildcard(entry);
       } catch {
         // not a site name after all
       }
@@ -502,7 +525,7 @@ export function draftDeclaration(input: DraftInput): Draft {
   if (unwritable.length > 0 || templated.length > 0) allow.add('*');
   // More sites than a reviewer can read: "*" alone, with a comment (the profile also stops at 128 sites).
   const tooMany = allow.size > MAX_ALLOW;
-  if (tooMany) { allow.clear(); allow.add('*'); wildcards.length = 0; }
+  if (tooMany) { allow.clear(); allow.add('*'); wildcards.length = 0; wildcardSet.clear(); }
 
   const programs = new Set<string>();
   const tasks: Tasks = [];
@@ -539,7 +562,8 @@ export function draftDeclaration(input: DraftInput): Draft {
     }
   }
   runTasks(tasks, programs);
-  const binaries = [...programs].sort();
+  // Only well-known programs are drafted (known-programs-only): a word the readers misread can never be listed.
+  const binaries = [...programs].filter((program) => KNOWN_PROGRAMS.has(program)).sort();
 
   const lines = [
     '# Drafted by Mago SKI Skill Check from what this Skill\'s files show. Review it before you paste it:',
@@ -565,7 +589,7 @@ export function draftDeclaration(input: DraftInput): Draft {
 
   const requires = existingRequires(input.skillMd);
   if (!requires.present) {
-    if (binaries.length > 0) lines.push('requires:', `  binaries: ${yamlList(binaries)}`, tasks.overBudget ? `  # The programs the check could read in the first ${MAX_CODE_CHARS / 1024 / 1024} MiB of code; add any it missed.` : '  # The programs the check could read in code; add any it missed.');
+    if (binaries.length > 0) lines.push('requires:', `  binaries: ${yamlList(binaries)}`, tasks.overBudget ? `  # Well-known programs the check found in the first ${MAX_CODE_CHARS / 1024 / 1024} MiB of code; add any others the Skill runs.` : '  # Well-known programs the check found in the code; add any others the Skill runs.');
   } else if (requires.binaries === null) {
     blockers.push('the existing requires: in the SKILL.md frontmatter is not in USF form (binaries must be a list of text values and min_runtime_version a quoted text value); fix it before adding the draft');
   } else {

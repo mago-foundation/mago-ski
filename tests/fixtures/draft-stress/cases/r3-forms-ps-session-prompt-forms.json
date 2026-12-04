@@ -10,7 +10,6 @@
     "binaries_includes": [
       "dotnet",
       "winget",
-      "robocopy",
       "terraform"
     ],
     "binaries_excludes": [
@@ -18,5 +17,6 @@
       "Name"
     ]
   },
-  "why": "Prompt forms: PS with a UNC provider path, or a command typed right after > with no space."
+  "why": "Prompt forms: PS with a UNC provider path, or a command typed right after > with no space.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

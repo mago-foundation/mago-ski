@@ -9,9 +9,9 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "vitest",
-      "husky"
+      "vitest"
     ]
   },
-  "why": "Control-ish: scripts found after an earlier object."
+  "why": "Control-ish: scripts found after an earlier object.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

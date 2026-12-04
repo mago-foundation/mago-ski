@@ -7,7 +7,9 @@
 // `docker run img cmd`) are not.
 import path from 'node:path';
 
-const MAX_DEPTH = 24;
+const MAX_DEPTH = 8;
+/** Nested quotes and expansions inside one piece of code ("${"${…): beyond this the rest is not read, so the stack cannot overflow. */
+const MAX_NEST = 200;
 /** Longer input is cut: nothing in a real Skill needs more, and the cost stays bounded. */
 const MAX_CHARS = 512 * 1024;
 const programName = /^(?=[^A-Za-z]*[A-Za-z])[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$/u; // a letter somewhere: 7z yes, 5.00 no
@@ -87,6 +89,8 @@ class ShellReader {
   private i = 0;
   /** Inside an array literal, `x=(` is a word, not another array: no nesting, no recursion. */
   private inArray = false;
+  private nest = 0;
+  private readonly terminators = new WeakMap<Word[], Int32Array>();
   /** The current command's first real word (not a prefix or an assignment), for heredocs fed to a shell. */
   private firstWord: Word | undefined;
   private readonly pendingHeredocs: Array<{ delimiter: string; stripTabs: boolean; quoted: boolean; toShell: boolean }> = [];
@@ -150,12 +154,16 @@ class ShellReader {
     let text = '';
     let quoted = false;
     let quotedFirst = false;
+    let globbed = false; // * ? [ seen in this word (flags: rescanning the word at each ( was quadratic)
+    let hasEquals = false;
     const start = this.i;
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
+      if (c === '*' || c === '?' || c === '[') globbed = true;
+      if (c === '=') hasEquals = true;
       if (c === '(' && !this.inArray && /(?:^|[^\\])[+]?=$/u.test(text) && !quoted) { this.array(); text += '()'; continue; } // arr=(a b)
       // *(N) glob qualifiers and !(a|b), @(x|y), +(z) extglobs are part of the word
-      if (c === '(' && (/[*?[]/u.test(text) || /[!@+]$/u.test(text)) && !text.includes('=')) { const end = this.s.indexOf(')', this.i); this.i = end < 0 ? this.s.length : end + 1; continue; } // *(N) glob qualifier
+      if (c === '(' && (globbed || /[!@+]$/u.test(text)) && !hasEquals) { const end = this.s.indexOf(')', this.i); this.i = end < 0 ? this.s.length : end + 1; continue; } // *(N) glob qualifier
       if (' \t\r\n;&|()<>'.includes(c)) break;
       if (this.i === start) quotedFirst = c === '\\' || c === '\'' || c === '"';
       if (c === '\\') { quoted = true; if (this.s[this.i + 1] !== '\n') text += this.s[this.i + 1] ?? ''; this.i += 2; continue; }
@@ -198,6 +206,11 @@ class ShellReader {
   }
 
   private doubleQuoted(): string {
+    if (++this.nest > MAX_NEST) { this.i = this.s.length; this.nest -= 1; return ''; }
+    try { return this.doubleQuotedBody(); } finally { this.nest -= 1; }
+  }
+
+  private doubleQuotedBody(): string {
     let text = '';
     while (this.i < this.s.length && this.s[this.i] !== '"') {
       const c = this.s[this.i]!;
@@ -263,6 +276,11 @@ class ShellReader {
 
   /** ${...}: its substitutions are read (${V:-$(git rev-parse HEAD)}); ${HOME} stays a readable $HOME. */
   private braceExpansion(): string {
+    if (++this.nest > MAX_NEST) { this.i = this.s.length; this.nest -= 1; return '$V'; }
+    try { return this.braceExpansionBody(); } finally { this.nest -= 1; }
+  }
+
+  private braceExpansionBody(): string {
     const start = this.i;
     let depth = 0;
     while (this.i < this.s.length) {
@@ -285,6 +303,7 @@ class ShellReader {
   private skipArithmetic(offset = 0): void {
     this.i += offset + 2;
     const start = this.i;
+    const closeAt = this.s.indexOf('))', start); // found once: a scan per line made unclosed (( quadratic
     let depth = 0;
     while (this.i < this.s.length) {
       const c = this.s[this.i]!;
@@ -294,7 +313,7 @@ class ShellReader {
       else if (c === ')') {
         if (depth === 0 && this.s[this.i + 1] === ')') { this.i += 2; return; }
         depth = Math.max(0, depth - 1);
-      } else if (c === '\n' && (this.i - start > 4096 || this.s.indexOf('))', this.i) < 0 || this.s.indexOf('))', this.i) - start > 4096)) return; // an unclosed (( cannot swallow the rest
+      } else if (c === '\n' && (this.i - start > 4096 || closeAt < 0 || closeAt - start > 4096)) return; // an unclosed (( cannot swallow the rest
       this.i += 1;
     }
   }
@@ -309,7 +328,11 @@ class ShellReader {
       const target = this.word();
       // bash <<EOF and sh -s <<EOF run the body here: it is code.
       const first = this.firstWord;
-      const toShell = first !== undefined && SHELLS.has(path.posix.basename(first.text));
+      // The body is the shell's script only when the shell has no script file or -c (bash <<EOF, sh -s <<EOF); for
+      // bash install.sh <<EOF it is that script's input.
+      const at = first === undefined ? -1 : words.indexOf(first);
+      const args = at < 0 ? [] : words.slice(at + 1);
+      const toShell = first !== undefined && SHELLS.has(path.posix.basename(first.text)) && args.every((w) => w.text.startsWith('-') && !/^-[a-z]*c/u.test(w.text));
       if (target) this.pendingHeredocs.push({ delimiter: target.text, stripTabs: op === '<<-', quoted: target.quoted, toShell });
       return;
     }
@@ -407,6 +430,13 @@ class ShellReader {
       if (k >= to) continue;
       const first = words[k]!;
       if (!first.quotedFirst && first.text === 'alias') {
+        // fish: alias NAME 'BODY' (no =)
+        if (to - k === 3 && !words[k + 1]!.text.includes('=')) {
+          const name = words[k + 1]!.text;
+          this.out.defined.add(name);
+          if (!this.out.definitionsOnly) read(words[k + 2]!.text, { ...this.out, unshadow: name });
+          continue;
+        }
         for (let j = k + 1; j < to; j += 1) {
           const w = words[j]!;
           const eq = w.text.indexOf('=');
@@ -472,6 +502,8 @@ class ShellReader {
           if (takes && !attached) { j += 1; if (POSITIONAL_UNLESS.get(name)?.test(option)) gaveValue = true; }
         }
         if (runner.positional && !gaveValue) j += runner.positional;
+        // parallel -S / --sshlogin / --slf run the command on other machines (commands-elsewhere-not-listed).
+        if (name === 'parallel' && words.slice(r, to).some((w) => /^-S$|^--(?:sshlogin|slf|sshloginfile)$/u.test(w.text))) continue;
         if (runner.codeArg && j < to) { read(words.slice(j, to).map((w) => w.text).join(' ').split(' ::: ')[0]!, this.out, true); continue; }
         if (j < to) work.push({ words, from: j, to, bypass: false });
         continue;
@@ -484,13 +516,22 @@ class ShellReader {
         continue;
       }
       if (name === 'find') {
-        // Each -exec ... ; or + is a command; the next terminator is found once, so long chains stay linear.
+        // Each -exec ... ; or + is a command. The next terminator of every word is found in one backward pass, so a
+        // chain of find -exec find -exec … without terminators stays linear.
+        // The table is built once per word list, not per nested find (find . -exec find . -exec … would rebuild it each time).
+        let table = this.terminators.get(words);
+        if (!table) {
+          table = new Int32Array(words.length);
+          for (let j = words.length - 1, end = words.length; j >= 0; j -= 1) { if (words[j]!.text === ';' || words[j]!.text === '+') end = j; table[j] = end; }
+          this.terminators.set(words, table);
+        }
+        const next = { at: (j: number) => Math.min(table![j]!, to) };
         let j = r;
         while (j < to) {
           if (!/^-(?:exec|execdir|ok|okdir)$/u.test(words[j]!.text)) { j += 1; continue; }
-          let end = j + 1;
-          while (end < to && words[end]!.text !== ';' && words[end]!.text !== '+') end += 1;
+          const end = j + 1 < to ? next.at(j + 1) : to;
           work.push({ words, from: j + 1, to: end, bypass: false });
+          if (end >= to) break; // the rest belongs to that command (one item, read once)
           j = end + 1;
         }
         continue;
@@ -704,14 +745,19 @@ const unquote = (token: string) => token.replace(/^(['"])([\s\S]*)\1$/u, '$2');
 /** Programs PowerShell code runs: `& 'C:\...\git.exe'`, `git push`, `Start-Process node`, `Invoke-Expression "gh ..."`, `cmd /c npm test`. */
 /** PowerShell without script blocks that run elsewhere: Invoke-Command / icm with -ComputerName, -Session, -HostName, -VMName or -ContainerId. */
 function withoutRemoteBlocks(text: string): string {
+  // One pass: at each Invoke-Command or icm, the rest of its line up to the first { is checked for a remote parameter.
   let out = '';
   let at = 0;
-  const head = /\b(?:Invoke-Command|icm)\b[^{\n]{0,400}?-(?:ComputerName|cn|Session|HostName|VMName|VMId|ContainerId)\b[^{\n]{0,400}?\{/giu;
-  for (let m = head.exec(text); m !== null; m = head.exec(text)) {
-    const close = matchBrace(text, m.index + m[0].length - 1);
+  const call = /\b(?:Invoke-Command|icm)\b/giu;
+  for (let m = call.exec(text); m !== null; m = call.exec(text)) {
+    const lineEnd = text.indexOf('\n', m.index);
+    const brace = text.indexOf('{', m.index);
+    if (brace < 0 || (lineEnd >= 0 && brace > lineEnd)) continue;
+    if (!/-(?:ComputerName|cn|Session|HostName|VMName|VMId|ContainerId)\b/iu.test(text.slice(m.index, brace))) { call.lastIndex = brace + 1; continue; }
+    const close = matchBrace(text, brace);
     out += `${text.slice(at, m.index)}\n`;
     at = close + 1;
-    head.lastIndex = at;
+    call.lastIndex = at;
   }
   return out + text.slice(at);
 }

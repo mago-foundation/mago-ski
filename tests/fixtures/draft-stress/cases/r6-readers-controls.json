@@ -1,0 +1,41 @@
+{
+  "id": "r6-readers-controls",
+  "mode": "controls",
+  "description": "Controls: things next to the failures that already work.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-controls\ndescription: Stress test skill r6-readers-controls.\n---\n# r6-readers-controls\n\n```bash\nsudo -u deploy git pull\nenv -u HOME -C /tmp make\nnice -n 5 ionice -c 3 make\ntimeout -s KILL 5 curl x\nxargs -I {} -P 4 cp {} /tmp\nbash -s <<EOF\nrg foo\nEOF\nrunuser -u deploy -- ls\nrunuser -l deploy -c 'jq .'\nstrace -o t.log -e trace=file ./a.out\ncommand -v fd\nssh host uptime\n```\n```console\n$ docker run \\\n>   --rm alpine \\\n>   ls\n$ ./run.sh\n```\n```powershell\nfunction x { git log }\nx\nDescribe-Thing\nGet-Content a.json | ConvertFrom-Json\nStart-Process notepad\n& \"C:\\tools\\hugo.exe\" build\n```\n```bat\nstart /d \"C:\\work dir\" tool\nstart notepad\ncopy a b\nset X=1\n```\n```fish\nset n (random 1 10)\nalias gs='git status'\nsudo apt update\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo",
+      "git",
+      "make",
+      "curl",
+      "cp",
+      "bash",
+      "rg",
+      "runuser",
+      "jq",
+      "strace",
+      "ssh",
+      "docker",
+      "hugo",
+      "apt"
+    ],
+    "binaries_excludes": [
+      "deploy",
+      "pull",
+      "x",
+      "copy",
+      "set",
+      "random",
+      "gs",
+      "uptime",
+      "alpine",
+      "fd"
+    ]
+  },
+  "why": "Cases next to the failures: a user after -u/-l, a heredoc with bash -s, a function defined in the same block, aliases with =, start /d with a quoted directory.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

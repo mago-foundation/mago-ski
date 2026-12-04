@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-dir-symlink-not-a-skill-fails-run",
+  "mode": "r6-surface-discovery-dir-symlink-not-a-skill",
+  "description": "docs/latest -> v2 (a directory link in a documentation folder, no SKILL.md anywhere in it) next to a good Skill. The walk adds every directory symlink to the Skill list without looking for SKILL.md, so the run prints \"fail: docs/latest: Skill root must be a real directory, not a symbolic link\" and exits 1.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "r5-surface-ctl-symlink-skill-dir documents a link to a Skill; a link to a folder that holds no Skill is not a Skill, and the message says it is. docs/latest, current -> releases/x and similar links are common."
+}

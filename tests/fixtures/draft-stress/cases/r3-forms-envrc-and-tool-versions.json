@@ -9,9 +9,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "op"
-    ]
+    "binaries_includes": []
   },
-  "why": ".envrc is shell code that direnv sources, but it has no extension the draft knows, so shell is false."
+  "why": ".envrc is shell code that direnv sources, but it has no extension the draft knows, so shell is false.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
 }

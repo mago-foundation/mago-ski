@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto';
 // GitHub Action runner. Trust comes from the protected base revision (policy, trust root,
 // revocation list); Skills and certificates come from the pull request. A pull request can
 // therefore add certificates but cannot change who is trusted to issue them.
@@ -39,12 +40,16 @@ export interface GitHubCheckResult {
 }
 
 /** Names and paths come from the pull request; keep them inert inside a Markdown table cell. */
+/** A short, stable fingerprint of text, so two cut names that differ after the cut print differently. */
+function shortHash(value: string): string {
+  return createHash('sha256').update(value).digest('hex').slice(0, 8);
+}
+
 export function markdownCell(value: string): string {
   return value
-    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/gu, ' ')
-    // Bidirectional and invisible characters could make text read differently than it is, and removing them would make
-    // two names look the same: they are shown as code points.
-    .replace(/[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\u{e0000}-\u{e007f}]/gu, (c) => `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`)
+    // Controls, every space but U+0020, format and invisible characters, and the characters used as markers here
+    // (⟨ ＄) are shown as code points, so two different names never print the same.
+    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\uff04]|(?! )\p{Zs}/gu, (c) => `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`)
     // @ and : are escaped too, and www. written www\., so names such as www.evil.example or pay@evil.example never become links.
     // & too, so an entity such as &lrm; or &colon; cannot bring back what was removed or escaped.
     // $ starts math on GitHub; a backslash does not stop @ from linking there, so a word joiner follows it.
@@ -53,7 +58,10 @@ export function markdownCell(value: string): string {
     .replace(/[\\`*_[\]<>|#!~(){}:&]/gu, (char) => `\\${char}`)
     .replace(/@/gu, '@\u2060')
     .replace(/www\./giu, (www) => `${www.slice(0, 3)}\\.`)
-    .replace(/^([\s\S]{500})[\s\S]+$/u, (_, kept: string) => `${/[\ud800-\udbff]$/u.test(kept) ? kept.slice(0, -1) : kept} \\[cut\\]`);
+    .replace(/^([\s\S]{500})[\s\S]+$/u, (_, kept: string) => `${/[\ud800-\udbff]$/u.test(kept) ? kept.slice(0, -1) : kept} \\[cut, ${shortHash(value)}\\]`)
+    // Names that look the same but are spelled differently are marked: NFD forms, and Latin mixed with Cyrillic or Greek (dеploy).
+    .concat(value.normalize('NFC') === value ? '' : ' \u27e8not NFC\u27e9')
+    .concat(/\p{Script=Latin}/u.test(value) && /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(value) ? ' \u27e8mixed scripts\u27e9' : '');
 }
 
 export function within(root: string, target: string, label: string): string {
@@ -183,9 +191,11 @@ export function escapeAnnotationProperty(value: string): string {
 }
 
 /** One annotation line for a failing Skill. */
-export function annotationLine(level: 'error' | 'warning', file: string | null, verdict: string, message: string): string {
+export function annotationLine(level: 'error' | 'warning', file: string | null, verdict: string, message: string, product = 'Mago SKI Approval Check'): string {
   const location = file === null ? '' : `file=${escapeAnnotationProperty(file)},`;
-  return `::${level} ${location}title=Mago SKI Approval Check ${escapeAnnotationProperty(verdict)}::${escapeAnnotation(message)}\n`;
+  // The runner keeps about 4 KiB of a message: the start is what counts, so long messages are cut with a marker.
+  const text = message.length > 1000 ? `${message.slice(0, 1000)} …` : message;
+  return `::${level} ${location}title=${product}${verdict ? ` ${escapeAnnotationProperty(verdict)}` : ''}::${escapeAnnotation(text)}\n`;
 }
 
 async function main(): Promise<void> {

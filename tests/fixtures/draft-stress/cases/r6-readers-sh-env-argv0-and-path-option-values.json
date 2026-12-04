@@ -1,0 +1,19 @@
+{
+  "id": "r6-readers-sh-env-argv0-and-path-option-values",
+  "mode": "sh-runner-option-values-missing",
+  "description": "env -a NAME PROG (GNU argv0) and env -P PATH: the option value is read as the program.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-env-argv0-and-path-option-values\ndescription: Stress test skill r6-readers-sh-env-argv0-and-path-option-values.\n---\n# r6-readers-sh-env-argv0-and-path-option-values\n\n```bash\nenv -a customname mytool run\nenv --argv0 othername mytool2 run\nenv -P /usr/bin:/bin ls\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "env"
+    ],
+    "binaries_excludes": [
+      "customname",
+      "othername"
+    ]
+  },
+  "why": "env -a/--argv0 take a value; the value is not the command."
+}
