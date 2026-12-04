@@ -1,0 +1,15 @@
+{
+  "id": "r9-forms-hosts-slash-backslash-mix",
+  "mode": "r9-hosts-single-slash-then-escaped-slash",
+  "description": "https:/\\evil.example/x : one slash, then a backslash (a URL parser reads https://evil.example/x).",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-slash-backslash-mix\ndescription: Stress test skill r9-forms-hosts-slash-backslash-mix.\n---\n# r9-forms-hosts-slash-backslash-mix\n\nUse the files.\n",
+    "docs/a.md": "Download from https:/\\evil.example/x now.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Round 8 added \"*\" for https:\\host and https:/host, but https:/\\host (slash, backslash) is matched by none of the three escape patterns (the one-slash pattern refuses a following \\) and by no address pattern. WHATWG reads host evil.example. No site, no \"*\"."
+}

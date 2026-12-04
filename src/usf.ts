@@ -121,6 +121,17 @@ function requireSimpleYaml(text: string): void {
       const offset = /[-+](\d\d?)(?::?\d\d)?$/u.exec(source);
       if (/\.(?:[ \t]|Z|[-+]|$)/u.test(source) || (offset && Number(offset[1]) > 23)) throw new UsfError(`the timestamp ${source.slice(0, 40)} reads differently in PyYAML; quote it`);
     }
+    // Values PyYAML resolves and then cannot build (ValueError, not a YAMLError: hosts read no declaration at all):
+    // impossible dates and times, integers with no digits (0x_) and integers past Python's 4,300-digit limit.
+    if (type === '') {
+      const date = /^(\d{4})-(\d\d?)-(\d\d?)(?:(?:[Tt]|[ \t]+)(\d\d?):\d\d:\d\d)?/u.exec(source);
+      if (date) {
+        const [y, mo, d, h] = [Number(date[1]), Number(date[2]), Number(date[3]), date[4] === undefined ? 0 : Number(date[4])];
+        const day = new Date(Date.UTC(y, mo - 1, d));
+        if (mo < 1 || mo > 12 || d < 1 || day.getUTCDate() !== d || day.getUTCMonth() !== mo - 1 || h > 23) throw new UsfError(`the date ${source.slice(0, 40)} does not exist, and PyYAML refuses it; quote it`);
+      }
+      if (/^[-+]?0[xXoObB]?_+$/u.test(source) || (/^[-+]?[0-9][0-9_]*$/u.test(source) && source.replace(/[^0-9]/gu, '').length > 4300)) throw new UsfError(`the number ${source.slice(0, 40)} cannot be read by PyYAML; quote it`);
+    }
     if (type === 'map-value-ind') {
       // A key is plain or quoted text; "name": x is ordinary YAML that every reader takes the same way.
       if (!['', 'double-quoted-scalar', 'single-quoted-scalar', 'flow-seq-end', 'flow-map-end'].includes(previousSolid)) throw new UsfError('the frontmatter has a ":" without a key');
@@ -178,13 +189,18 @@ export function yamlParseable(text: string): boolean {
   return true;
 }
 
-function mayDeclare(raw: string): boolean {
+/** `pyyamlFails`: PyYAML refuses the text, so a host may fall back to splitting lines (Hermes). */
+function mayDeclare(raw: string, pyyamlFails = true): boolean {
   // Every line break any reader honours (PyYAML: CR alone and U+0085 too) is a line break here.
   // Byte order marks are dropped: libyaml readers (python-frontmatter, Ruby, serde_yaml) skip one at a line start.
-  const text = raw.replace(/\r\n?|[\u0085\u2028\u2029]/gu, '\n').replace(/\ufeff/gu, '');
+  // Vertical tab, form feed and U+001C-U+001E too: Python's str.splitlines() breaks lines there.
+  const text = raw.replace(/\r\n?|[\u000b\u000c\u001c-\u001e\u0085\u2028\u2029]/gu, '\n').replace(/\ufeff/gu, '');
   // A top-level key line (column 0: a block frontmatter's keys start there; indented text is a value).
   const keyLine = /^(?:\?[ \t]*)?(?:[!&][^\s]*[ \t]+)*["']?permissions["']?[ \t]*(?::|=|$)|^\[permissions[\].\]]/mu;
   if (keyLine.test(text)) return true;
+  // An indented permissions key line: a host that falls back to splitting lines at their first colon (Hermes, when
+  // PyYAML refuses the text) reads it as a key.
+  if (pyyamlFails && /^[ \t]+["']?permissions["']?[ \t]*:/mu.test(text)) return true;
   // Lenient YAML readings cost more than linear time: above 64 KiB, the decoded word decides (fail closed).
   if (text.length > 64 * 1024) return namesPermissions(text);
   const hasKey = (value: unknown) => isMap(value) && Object.keys(value).some((key) => key.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').trim().toLowerCase() === 'permissions');
@@ -213,17 +229,44 @@ function mayDeclare(raw: string): boolean {
       // not JSON
     }
   }
-  // Unreadable as YAML: no YAML host loads it, and a line-based reader takes a top-level key's plain value (the rest of
-  // the line: description: Use when: auditing permissions) as text. Those values are left out of the word search;
-  // keys, indented lines and quoted, flow, anchored or block values are kept.
-  return readable ? false : namesPermissions(text.replace(/^([A-Za-z_][A-Za-z0-9_-]*:[ \t]+)(?![\s\[{&*!|>"'%@`?-])[^\n]*$/gmu, '$1'));
+  if (readable) return false;
+  // Unreadable as YAML: no YAML host loads it, and line-based readers take each top-level key's value as text. The word
+  // search leaves out those values (plain, quoted or block, with their indented continuation lines) and comments.
+  // A frontmatter written as one flow map or list, or using <<, is searched whole: its keys may sit on any line.
+  if (/^(?:\s|#[^\n]*\n)*[{[]/u.test(text) || text.includes('<<')) return namesPermissions(text);
+  let scalar = false;
+  const kept = text.split('\n').map((line) => {
+    if (/^[^\s#]/u.test(line)) {
+      const pair = /^([A-Za-z_][A-Za-z0-9_-]*:)(?:[ \t]+(.*))?$/u.exec(line);
+      scalar = pair !== null && pair[2] !== undefined && pair[2] !== '' && !/^[[{&*!%@`?-]/u.test(pair[2]);
+      return scalar ? pair![1] : line;
+    }
+    if (scalar && line.trim() !== '') return '';
+    return line.replace(/(^|[ \t])#.*$/u, '$1');
+  });
+  return namesPermissions(kept.join('\n'));
 }
 
 const PY_SPACE_ALL = /[\s\u0085\u001c-\u001f]/gu;
 /** Whether a Hermes-style reader (^---\s*\n(.*?)\n---\s*\n with Python's \s, DOTALL) finds a block naming permissions. */
 function hermesDeclares(skillMd: string): boolean {
-  const block = /^\ufeff?---[\s\u0085\u001c-\u001f]*\n([\s\S]*?)\n---[\s\u0085\u001c-\u001f]*\n/u.exec(skillMd.slice(0, 256 * 1024));
-  return block !== null && namesPermissions(block[1]!);
+  // The regex ^---\s*\n(.*?)\n---\s*\n run by hand, linear: the opener's \s* ends at the last \n of its whitespace
+  // run (a block cannot start inside whitespace with no -), then the first \n--- whose following whitespace holds a \n.
+  const space = /[\s\u0085\u001c-\u001f]/u;
+  let i = skillMd.startsWith('\ufeff') ? 1 : 0;
+  if (!skillMd.startsWith('---', i)) return false;
+  i += 3;
+  let lastBreak = -1;
+  while (i < skillMd.length && space.test(skillMd[i]!)) { if (skillMd[i] === '\n') lastBreak = i; i += 1; }
+  if (lastBreak < 0) return false;
+  // The closing \n--- comes after the opener's \n (an earlier opener end only finds whitespace as the block).
+  for (let at = skillMd.indexOf('\n---', lastBreak + 1); at >= 0; at = skillMd.indexOf('\n---', at + 1)) {
+    let j = at + 4;
+    let broke = false;
+    while (j < skillMd.length && space.test(skillMd[j]!)) { if (skillMd[j] === '\n') { broke = true; break; } j += 1; }
+    if (broke) return namesPermissions(skillMd.slice(lastBreak + 1, at));
+  }
+  return false;
 }
 
 /** Leading characters frontmatter splitters skip (python-frontmatter strips all whitespace, BOMs and controls). */
@@ -389,7 +432,7 @@ export function readUsf(skillMd: string): UsfReading {
   try {
     text = frontmatter(skillMd);
   } catch (error) {
-    if (error instanceof UsfError) return none(error.message, mayDeclare(rawFrontmatter(skillMd)));
+    if (error instanceof UsfError) return none(error.message, mayDeclare(rawFrontmatter(skillMd)) || hermesDeclares(skillMd));
     throw error;
   }
   if (text === null) {
@@ -401,7 +444,7 @@ export function readUsf(skillMd: string): UsfReading {
   // Python's \s (Hermes: ^---\s*\n(.*?)\n---\s*\n) also covers U+00A0, U+3000, form feed, U+0085 and U+001C-U+001F.
   if (text.replace(PY_SPACE_ALL, '') === '' && hermesDeclares(skillMd)) return none('SKILL.md has an empty frontmatter followed by another --- block, which some hosts read as the frontmatter; remove the empty one', true);
   // Some hosts end the frontmatter at the first --- anywhere, even inside a line.
-  if (text.includes('---')) return none('the frontmatter holds --- inside a line; some hosts end the frontmatter there, so remove it', mayDeclare(text));
+  if (text.includes('---')) return none('the frontmatter holds --- inside a line; some hosts end the frontmatter there, so remove it', mayDeclare(text, false));
 
   let modern: unknown;
   let legacy: unknown;

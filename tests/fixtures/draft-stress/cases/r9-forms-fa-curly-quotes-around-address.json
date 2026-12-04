@@ -1,0 +1,22 @@
+{
+  "id": "r9-forms-fa-curly-quotes-around-address",
+  "mode": "r9-hosts-fa-non-ascii-closing-punctuation",
+  "description": "“https://example.com” and ‘https://example.org’ in prose.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-fa-curly-quotes-around-address\ndescription: Stress test skill r9-forms-fa-curly-quotes-around-address.\n---\n# r9-forms-fa-curly-quotes-around-address\n\nUse the files.\n",
+    "docs/a.md": "Open “https://example.com” in the browser.\n\nOr ‘https://example.org’ if that fails.\n\nSee https://example.net’s docs.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "example.org",
+      "example.net"
+    ]
+  },
+  "why": "FALSE ALARM: typographic quotes are the commonest closing characters in prose edited by word processors. They are not in the punctuation set, so the site is not plain and \"*\" is added. The profile lists a made-up host (example.xn--com-9o0a) next to it.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

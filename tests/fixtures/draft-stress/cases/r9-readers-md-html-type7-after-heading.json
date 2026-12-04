@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-md-html-type7-after-heading",
+  "mode": "r9-readers-md-html-type7-after-non-blank",
+  "description": "`## Deploy`, then `<br>` and a fence on the next lines.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-md-html-type7-after-heading\ndescription: Stress test skill r9-readers-md-html-type7-after-heading.\n---\n# r9-readers-md-html-type7-after-heading\n\n## Deploy\n<br>\n```bash\nterraform apply\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "An HTML block of type 7 (a lone tag) can start after a heading, a closed fence or a thematic break, not only after a blank line; the reader keeps `previousBlank` only, so the fence that follows is read as code."
+}

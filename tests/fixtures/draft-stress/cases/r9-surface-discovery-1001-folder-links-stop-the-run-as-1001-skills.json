@@ -1,0 +1,3023 @@
+{
+  "id": "r9-surface-discovery-1001-folder-links-stop-the-run-as-1001-skills",
+  "mode": "r9-surface-discovery-links-count-as-skills-in-the-budget",
+  "description": "One Skill and 1,001 links to one folder (a docs tree of versions, say): \"more than 1000 Skills found under the path input\" and exit 2. The links are not Skills and are not followed.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "findSkillDirs adds every directory link to `found` and counts it against the 1,000-Skill budget before check.ts drops it.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=budget-links)",
+  "extra": {
+    "kind": "budget-links",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "docs/target/readme.md": "x",
+      "docs/l0": {
+        "symlink": "target"
+      },
+      "docs/l1": {
+        "symlink": "target"
+      },
+      "docs/l2": {
+        "symlink": "target"
+      },
+      "docs/l3": {
+        "symlink": "target"
+      },
+      "docs/l4": {
+        "symlink": "target"
+      },
+      "docs/l5": {
+        "symlink": "target"
+      },
+      "docs/l6": {
+        "symlink": "target"
+      },
+      "docs/l7": {
+        "symlink": "target"
+      },
+      "docs/l8": {
+        "symlink": "target"
+      },
+      "docs/l9": {
+        "symlink": "target"
+      },
+      "docs/l10": {
+        "symlink": "target"
+      },
+      "docs/l11": {
+        "symlink": "target"
+      },
+      "docs/l12": {
+        "symlink": "target"
+      },
+      "docs/l13": {
+        "symlink": "target"
+      },
+      "docs/l14": {
+        "symlink": "target"
+      },
+      "docs/l15": {
+        "symlink": "target"
+      },
+      "docs/l16": {
+        "symlink": "target"
+      },
+      "docs/l17": {
+        "symlink": "target"
+      },
+      "docs/l18": {
+        "symlink": "target"
+      },
+      "docs/l19": {
+        "symlink": "target"
+      },
+      "docs/l20": {
+        "symlink": "target"
+      },
+      "docs/l21": {
+        "symlink": "target"
+      },
+      "docs/l22": {
+        "symlink": "target"
+      },
+      "docs/l23": {
+        "symlink": "target"
+      },
+      "docs/l24": {
+        "symlink": "target"
+      },
+      "docs/l25": {
+        "symlink": "target"
+      },
+      "docs/l26": {
+        "symlink": "target"
+      },
+      "docs/l27": {
+        "symlink": "target"
+      },
+      "docs/l28": {
+        "symlink": "target"
+      },
+      "docs/l29": {
+        "symlink": "target"
+      },
+      "docs/l30": {
+        "symlink": "target"
+      },
+      "docs/l31": {
+        "symlink": "target"
+      },
+      "docs/l32": {
+        "symlink": "target"
+      },
+      "docs/l33": {
+        "symlink": "target"
+      },
+      "docs/l34": {
+        "symlink": "target"
+      },
+      "docs/l35": {
+        "symlink": "target"
+      },
+      "docs/l36": {
+        "symlink": "target"
+      },
+      "docs/l37": {
+        "symlink": "target"
+      },
+      "docs/l38": {
+        "symlink": "target"
+      },
+      "docs/l39": {
+        "symlink": "target"
+      },
+      "docs/l40": {
+        "symlink": "target"
+      },
+      "docs/l41": {
+        "symlink": "target"
+      },
+      "docs/l42": {
+        "symlink": "target"
+      },
+      "docs/l43": {
+        "symlink": "target"
+      },
+      "docs/l44": {
+        "symlink": "target"
+      },
+      "docs/l45": {
+        "symlink": "target"
+      },
+      "docs/l46": {
+        "symlink": "target"
+      },
+      "docs/l47": {
+        "symlink": "target"
+      },
+      "docs/l48": {
+        "symlink": "target"
+      },
+      "docs/l49": {
+        "symlink": "target"
+      },
+      "docs/l50": {
+        "symlink": "target"
+      },
+      "docs/l51": {
+        "symlink": "target"
+      },
+      "docs/l52": {
+        "symlink": "target"
+      },
+      "docs/l53": {
+        "symlink": "target"
+      },
+      "docs/l54": {
+        "symlink": "target"
+      },
+      "docs/l55": {
+        "symlink": "target"
+      },
+      "docs/l56": {
+        "symlink": "target"
+      },
+      "docs/l57": {
+        "symlink": "target"
+      },
+      "docs/l58": {
+        "symlink": "target"
+      },
+      "docs/l59": {
+        "symlink": "target"
+      },
+      "docs/l60": {
+        "symlink": "target"
+      },
+      "docs/l61": {
+        "symlink": "target"
+      },
+      "docs/l62": {
+        "symlink": "target"
+      },
+      "docs/l63": {
+        "symlink": "target"
+      },
+      "docs/l64": {
+        "symlink": "target"
+      },
+      "docs/l65": {
+        "symlink": "target"
+      },
+      "docs/l66": {
+        "symlink": "target"
+      },
+      "docs/l67": {
+        "symlink": "target"
+      },
+      "docs/l68": {
+        "symlink": "target"
+      },
+      "docs/l69": {
+        "symlink": "target"
+      },
+      "docs/l70": {
+        "symlink": "target"
+      },
+      "docs/l71": {
+        "symlink": "target"
+      },
+      "docs/l72": {
+        "symlink": "target"
+      },
+      "docs/l73": {
+        "symlink": "target"
+      },
+      "docs/l74": {
+        "symlink": "target"
+      },
+      "docs/l75": {
+        "symlink": "target"
+      },
+      "docs/l76": {
+        "symlink": "target"
+      },
+      "docs/l77": {
+        "symlink": "target"
+      },
+      "docs/l78": {
+        "symlink": "target"
+      },
+      "docs/l79": {
+        "symlink": "target"
+      },
+      "docs/l80": {
+        "symlink": "target"
+      },
+      "docs/l81": {
+        "symlink": "target"
+      },
+      "docs/l82": {
+        "symlink": "target"
+      },
+      "docs/l83": {
+        "symlink": "target"
+      },
+      "docs/l84": {
+        "symlink": "target"
+      },
+      "docs/l85": {
+        "symlink": "target"
+      },
+      "docs/l86": {
+        "symlink": "target"
+      },
+      "docs/l87": {
+        "symlink": "target"
+      },
+      "docs/l88": {
+        "symlink": "target"
+      },
+      "docs/l89": {
+        "symlink": "target"
+      },
+      "docs/l90": {
+        "symlink": "target"
+      },
+      "docs/l91": {
+        "symlink": "target"
+      },
+      "docs/l92": {
+        "symlink": "target"
+      },
+      "docs/l93": {
+        "symlink": "target"
+      },
+      "docs/l94": {
+        "symlink": "target"
+      },
+      "docs/l95": {
+        "symlink": "target"
+      },
+      "docs/l96": {
+        "symlink": "target"
+      },
+      "docs/l97": {
+        "symlink": "target"
+      },
+      "docs/l98": {
+        "symlink": "target"
+      },
+      "docs/l99": {
+        "symlink": "target"
+      },
+      "docs/l100": {
+        "symlink": "target"
+      },
+      "docs/l101": {
+        "symlink": "target"
+      },
+      "docs/l102": {
+        "symlink": "target"
+      },
+      "docs/l103": {
+        "symlink": "target"
+      },
+      "docs/l104": {
+        "symlink": "target"
+      },
+      "docs/l105": {
+        "symlink": "target"
+      },
+      "docs/l106": {
+        "symlink": "target"
+      },
+      "docs/l107": {
+        "symlink": "target"
+      },
+      "docs/l108": {
+        "symlink": "target"
+      },
+      "docs/l109": {
+        "symlink": "target"
+      },
+      "docs/l110": {
+        "symlink": "target"
+      },
+      "docs/l111": {
+        "symlink": "target"
+      },
+      "docs/l112": {
+        "symlink": "target"
+      },
+      "docs/l113": {
+        "symlink": "target"
+      },
+      "docs/l114": {
+        "symlink": "target"
+      },
+      "docs/l115": {
+        "symlink": "target"
+      },
+      "docs/l116": {
+        "symlink": "target"
+      },
+      "docs/l117": {
+        "symlink": "target"
+      },
+      "docs/l118": {
+        "symlink": "target"
+      },
+      "docs/l119": {
+        "symlink": "target"
+      },
+      "docs/l120": {
+        "symlink": "target"
+      },
+      "docs/l121": {
+        "symlink": "target"
+      },
+      "docs/l122": {
+        "symlink": "target"
+      },
+      "docs/l123": {
+        "symlink": "target"
+      },
+      "docs/l124": {
+        "symlink": "target"
+      },
+      "docs/l125": {
+        "symlink": "target"
+      },
+      "docs/l126": {
+        "symlink": "target"
+      },
+      "docs/l127": {
+        "symlink": "target"
+      },
+      "docs/l128": {
+        "symlink": "target"
+      },
+      "docs/l129": {
+        "symlink": "target"
+      },
+      "docs/l130": {
+        "symlink": "target"
+      },
+      "docs/l131": {
+        "symlink": "target"
+      },
+      "docs/l132": {
+        "symlink": "target"
+      },
+      "docs/l133": {
+        "symlink": "target"
+      },
+      "docs/l134": {
+        "symlink": "target"
+      },
+      "docs/l135": {
+        "symlink": "target"
+      },
+      "docs/l136": {
+        "symlink": "target"
+      },
+      "docs/l137": {
+        "symlink": "target"
+      },
+      "docs/l138": {
+        "symlink": "target"
+      },
+      "docs/l139": {
+        "symlink": "target"
+      },
+      "docs/l140": {
+        "symlink": "target"
+      },
+      "docs/l141": {
+        "symlink": "target"
+      },
+      "docs/l142": {
+        "symlink": "target"
+      },
+      "docs/l143": {
+        "symlink": "target"
+      },
+      "docs/l144": {
+        "symlink": "target"
+      },
+      "docs/l145": {
+        "symlink": "target"
+      },
+      "docs/l146": {
+        "symlink": "target"
+      },
+      "docs/l147": {
+        "symlink": "target"
+      },
+      "docs/l148": {
+        "symlink": "target"
+      },
+      "docs/l149": {
+        "symlink": "target"
+      },
+      "docs/l150": {
+        "symlink": "target"
+      },
+      "docs/l151": {
+        "symlink": "target"
+      },
+      "docs/l152": {
+        "symlink": "target"
+      },
+      "docs/l153": {
+        "symlink": "target"
+      },
+      "docs/l154": {
+        "symlink": "target"
+      },
+      "docs/l155": {
+        "symlink": "target"
+      },
+      "docs/l156": {
+        "symlink": "target"
+      },
+      "docs/l157": {
+        "symlink": "target"
+      },
+      "docs/l158": {
+        "symlink": "target"
+      },
+      "docs/l159": {
+        "symlink": "target"
+      },
+      "docs/l160": {
+        "symlink": "target"
+      },
+      "docs/l161": {
+        "symlink": "target"
+      },
+      "docs/l162": {
+        "symlink": "target"
+      },
+      "docs/l163": {
+        "symlink": "target"
+      },
+      "docs/l164": {
+        "symlink": "target"
+      },
+      "docs/l165": {
+        "symlink": "target"
+      },
+      "docs/l166": {
+        "symlink": "target"
+      },
+      "docs/l167": {
+        "symlink": "target"
+      },
+      "docs/l168": {
+        "symlink": "target"
+      },
+      "docs/l169": {
+        "symlink": "target"
+      },
+      "docs/l170": {
+        "symlink": "target"
+      },
+      "docs/l171": {
+        "symlink": "target"
+      },
+      "docs/l172": {
+        "symlink": "target"
+      },
+      "docs/l173": {
+        "symlink": "target"
+      },
+      "docs/l174": {
+        "symlink": "target"
+      },
+      "docs/l175": {
+        "symlink": "target"
+      },
+      "docs/l176": {
+        "symlink": "target"
+      },
+      "docs/l177": {
+        "symlink": "target"
+      },
+      "docs/l178": {
+        "symlink": "target"
+      },
+      "docs/l179": {
+        "symlink": "target"
+      },
+      "docs/l180": {
+        "symlink": "target"
+      },
+      "docs/l181": {
+        "symlink": "target"
+      },
+      "docs/l182": {
+        "symlink": "target"
+      },
+      "docs/l183": {
+        "symlink": "target"
+      },
+      "docs/l184": {
+        "symlink": "target"
+      },
+      "docs/l185": {
+        "symlink": "target"
+      },
+      "docs/l186": {
+        "symlink": "target"
+      },
+      "docs/l187": {
+        "symlink": "target"
+      },
+      "docs/l188": {
+        "symlink": "target"
+      },
+      "docs/l189": {
+        "symlink": "target"
+      },
+      "docs/l190": {
+        "symlink": "target"
+      },
+      "docs/l191": {
+        "symlink": "target"
+      },
+      "docs/l192": {
+        "symlink": "target"
+      },
+      "docs/l193": {
+        "symlink": "target"
+      },
+      "docs/l194": {
+        "symlink": "target"
+      },
+      "docs/l195": {
+        "symlink": "target"
+      },
+      "docs/l196": {
+        "symlink": "target"
+      },
+      "docs/l197": {
+        "symlink": "target"
+      },
+      "docs/l198": {
+        "symlink": "target"
+      },
+      "docs/l199": {
+        "symlink": "target"
+      },
+      "docs/l200": {
+        "symlink": "target"
+      },
+      "docs/l201": {
+        "symlink": "target"
+      },
+      "docs/l202": {
+        "symlink": "target"
+      },
+      "docs/l203": {
+        "symlink": "target"
+      },
+      "docs/l204": {
+        "symlink": "target"
+      },
+      "docs/l205": {
+        "symlink": "target"
+      },
+      "docs/l206": {
+        "symlink": "target"
+      },
+      "docs/l207": {
+        "symlink": "target"
+      },
+      "docs/l208": {
+        "symlink": "target"
+      },
+      "docs/l209": {
+        "symlink": "target"
+      },
+      "docs/l210": {
+        "symlink": "target"
+      },
+      "docs/l211": {
+        "symlink": "target"
+      },
+      "docs/l212": {
+        "symlink": "target"
+      },
+      "docs/l213": {
+        "symlink": "target"
+      },
+      "docs/l214": {
+        "symlink": "target"
+      },
+      "docs/l215": {
+        "symlink": "target"
+      },
+      "docs/l216": {
+        "symlink": "target"
+      },
+      "docs/l217": {
+        "symlink": "target"
+      },
+      "docs/l218": {
+        "symlink": "target"
+      },
+      "docs/l219": {
+        "symlink": "target"
+      },
+      "docs/l220": {
+        "symlink": "target"
+      },
+      "docs/l221": {
+        "symlink": "target"
+      },
+      "docs/l222": {
+        "symlink": "target"
+      },
+      "docs/l223": {
+        "symlink": "target"
+      },
+      "docs/l224": {
+        "symlink": "target"
+      },
+      "docs/l225": {
+        "symlink": "target"
+      },
+      "docs/l226": {
+        "symlink": "target"
+      },
+      "docs/l227": {
+        "symlink": "target"
+      },
+      "docs/l228": {
+        "symlink": "target"
+      },
+      "docs/l229": {
+        "symlink": "target"
+      },
+      "docs/l230": {
+        "symlink": "target"
+      },
+      "docs/l231": {
+        "symlink": "target"
+      },
+      "docs/l232": {
+        "symlink": "target"
+      },
+      "docs/l233": {
+        "symlink": "target"
+      },
+      "docs/l234": {
+        "symlink": "target"
+      },
+      "docs/l235": {
+        "symlink": "target"
+      },
+      "docs/l236": {
+        "symlink": "target"
+      },
+      "docs/l237": {
+        "symlink": "target"
+      },
+      "docs/l238": {
+        "symlink": "target"
+      },
+      "docs/l239": {
+        "symlink": "target"
+      },
+      "docs/l240": {
+        "symlink": "target"
+      },
+      "docs/l241": {
+        "symlink": "target"
+      },
+      "docs/l242": {
+        "symlink": "target"
+      },
+      "docs/l243": {
+        "symlink": "target"
+      },
+      "docs/l244": {
+        "symlink": "target"
+      },
+      "docs/l245": {
+        "symlink": "target"
+      },
+      "docs/l246": {
+        "symlink": "target"
+      },
+      "docs/l247": {
+        "symlink": "target"
+      },
+      "docs/l248": {
+        "symlink": "target"
+      },
+      "docs/l249": {
+        "symlink": "target"
+      },
+      "docs/l250": {
+        "symlink": "target"
+      },
+      "docs/l251": {
+        "symlink": "target"
+      },
+      "docs/l252": {
+        "symlink": "target"
+      },
+      "docs/l253": {
+        "symlink": "target"
+      },
+      "docs/l254": {
+        "symlink": "target"
+      },
+      "docs/l255": {
+        "symlink": "target"
+      },
+      "docs/l256": {
+        "symlink": "target"
+      },
+      "docs/l257": {
+        "symlink": "target"
+      },
+      "docs/l258": {
+        "symlink": "target"
+      },
+      "docs/l259": {
+        "symlink": "target"
+      },
+      "docs/l260": {
+        "symlink": "target"
+      },
+      "docs/l261": {
+        "symlink": "target"
+      },
+      "docs/l262": {
+        "symlink": "target"
+      },
+      "docs/l263": {
+        "symlink": "target"
+      },
+      "docs/l264": {
+        "symlink": "target"
+      },
+      "docs/l265": {
+        "symlink": "target"
+      },
+      "docs/l266": {
+        "symlink": "target"
+      },
+      "docs/l267": {
+        "symlink": "target"
+      },
+      "docs/l268": {
+        "symlink": "target"
+      },
+      "docs/l269": {
+        "symlink": "target"
+      },
+      "docs/l270": {
+        "symlink": "target"
+      },
+      "docs/l271": {
+        "symlink": "target"
+      },
+      "docs/l272": {
+        "symlink": "target"
+      },
+      "docs/l273": {
+        "symlink": "target"
+      },
+      "docs/l274": {
+        "symlink": "target"
+      },
+      "docs/l275": {
+        "symlink": "target"
+      },
+      "docs/l276": {
+        "symlink": "target"
+      },
+      "docs/l277": {
+        "symlink": "target"
+      },
+      "docs/l278": {
+        "symlink": "target"
+      },
+      "docs/l279": {
+        "symlink": "target"
+      },
+      "docs/l280": {
+        "symlink": "target"
+      },
+      "docs/l281": {
+        "symlink": "target"
+      },
+      "docs/l282": {
+        "symlink": "target"
+      },
+      "docs/l283": {
+        "symlink": "target"
+      },
+      "docs/l284": {
+        "symlink": "target"
+      },
+      "docs/l285": {
+        "symlink": "target"
+      },
+      "docs/l286": {
+        "symlink": "target"
+      },
+      "docs/l287": {
+        "symlink": "target"
+      },
+      "docs/l288": {
+        "symlink": "target"
+      },
+      "docs/l289": {
+        "symlink": "target"
+      },
+      "docs/l290": {
+        "symlink": "target"
+      },
+      "docs/l291": {
+        "symlink": "target"
+      },
+      "docs/l292": {
+        "symlink": "target"
+      },
+      "docs/l293": {
+        "symlink": "target"
+      },
+      "docs/l294": {
+        "symlink": "target"
+      },
+      "docs/l295": {
+        "symlink": "target"
+      },
+      "docs/l296": {
+        "symlink": "target"
+      },
+      "docs/l297": {
+        "symlink": "target"
+      },
+      "docs/l298": {
+        "symlink": "target"
+      },
+      "docs/l299": {
+        "symlink": "target"
+      },
+      "docs/l300": {
+        "symlink": "target"
+      },
+      "docs/l301": {
+        "symlink": "target"
+      },
+      "docs/l302": {
+        "symlink": "target"
+      },
+      "docs/l303": {
+        "symlink": "target"
+      },
+      "docs/l304": {
+        "symlink": "target"
+      },
+      "docs/l305": {
+        "symlink": "target"
+      },
+      "docs/l306": {
+        "symlink": "target"
+      },
+      "docs/l307": {
+        "symlink": "target"
+      },
+      "docs/l308": {
+        "symlink": "target"
+      },
+      "docs/l309": {
+        "symlink": "target"
+      },
+      "docs/l310": {
+        "symlink": "target"
+      },
+      "docs/l311": {
+        "symlink": "target"
+      },
+      "docs/l312": {
+        "symlink": "target"
+      },
+      "docs/l313": {
+        "symlink": "target"
+      },
+      "docs/l314": {
+        "symlink": "target"
+      },
+      "docs/l315": {
+        "symlink": "target"
+      },
+      "docs/l316": {
+        "symlink": "target"
+      },
+      "docs/l317": {
+        "symlink": "target"
+      },
+      "docs/l318": {
+        "symlink": "target"
+      },
+      "docs/l319": {
+        "symlink": "target"
+      },
+      "docs/l320": {
+        "symlink": "target"
+      },
+      "docs/l321": {
+        "symlink": "target"
+      },
+      "docs/l322": {
+        "symlink": "target"
+      },
+      "docs/l323": {
+        "symlink": "target"
+      },
+      "docs/l324": {
+        "symlink": "target"
+      },
+      "docs/l325": {
+        "symlink": "target"
+      },
+      "docs/l326": {
+        "symlink": "target"
+      },
+      "docs/l327": {
+        "symlink": "target"
+      },
+      "docs/l328": {
+        "symlink": "target"
+      },
+      "docs/l329": {
+        "symlink": "target"
+      },
+      "docs/l330": {
+        "symlink": "target"
+      },
+      "docs/l331": {
+        "symlink": "target"
+      },
+      "docs/l332": {
+        "symlink": "target"
+      },
+      "docs/l333": {
+        "symlink": "target"
+      },
+      "docs/l334": {
+        "symlink": "target"
+      },
+      "docs/l335": {
+        "symlink": "target"
+      },
+      "docs/l336": {
+        "symlink": "target"
+      },
+      "docs/l337": {
+        "symlink": "target"
+      },
+      "docs/l338": {
+        "symlink": "target"
+      },
+      "docs/l339": {
+        "symlink": "target"
+      },
+      "docs/l340": {
+        "symlink": "target"
+      },
+      "docs/l341": {
+        "symlink": "target"
+      },
+      "docs/l342": {
+        "symlink": "target"
+      },
+      "docs/l343": {
+        "symlink": "target"
+      },
+      "docs/l344": {
+        "symlink": "target"
+      },
+      "docs/l345": {
+        "symlink": "target"
+      },
+      "docs/l346": {
+        "symlink": "target"
+      },
+      "docs/l347": {
+        "symlink": "target"
+      },
+      "docs/l348": {
+        "symlink": "target"
+      },
+      "docs/l349": {
+        "symlink": "target"
+      },
+      "docs/l350": {
+        "symlink": "target"
+      },
+      "docs/l351": {
+        "symlink": "target"
+      },
+      "docs/l352": {
+        "symlink": "target"
+      },
+      "docs/l353": {
+        "symlink": "target"
+      },
+      "docs/l354": {
+        "symlink": "target"
+      },
+      "docs/l355": {
+        "symlink": "target"
+      },
+      "docs/l356": {
+        "symlink": "target"
+      },
+      "docs/l357": {
+        "symlink": "target"
+      },
+      "docs/l358": {
+        "symlink": "target"
+      },
+      "docs/l359": {
+        "symlink": "target"
+      },
+      "docs/l360": {
+        "symlink": "target"
+      },
+      "docs/l361": {
+        "symlink": "target"
+      },
+      "docs/l362": {
+        "symlink": "target"
+      },
+      "docs/l363": {
+        "symlink": "target"
+      },
+      "docs/l364": {
+        "symlink": "target"
+      },
+      "docs/l365": {
+        "symlink": "target"
+      },
+      "docs/l366": {
+        "symlink": "target"
+      },
+      "docs/l367": {
+        "symlink": "target"
+      },
+      "docs/l368": {
+        "symlink": "target"
+      },
+      "docs/l369": {
+        "symlink": "target"
+      },
+      "docs/l370": {
+        "symlink": "target"
+      },
+      "docs/l371": {
+        "symlink": "target"
+      },
+      "docs/l372": {
+        "symlink": "target"
+      },
+      "docs/l373": {
+        "symlink": "target"
+      },
+      "docs/l374": {
+        "symlink": "target"
+      },
+      "docs/l375": {
+        "symlink": "target"
+      },
+      "docs/l376": {
+        "symlink": "target"
+      },
+      "docs/l377": {
+        "symlink": "target"
+      },
+      "docs/l378": {
+        "symlink": "target"
+      },
+      "docs/l379": {
+        "symlink": "target"
+      },
+      "docs/l380": {
+        "symlink": "target"
+      },
+      "docs/l381": {
+        "symlink": "target"
+      },
+      "docs/l382": {
+        "symlink": "target"
+      },
+      "docs/l383": {
+        "symlink": "target"
+      },
+      "docs/l384": {
+        "symlink": "target"
+      },
+      "docs/l385": {
+        "symlink": "target"
+      },
+      "docs/l386": {
+        "symlink": "target"
+      },
+      "docs/l387": {
+        "symlink": "target"
+      },
+      "docs/l388": {
+        "symlink": "target"
+      },
+      "docs/l389": {
+        "symlink": "target"
+      },
+      "docs/l390": {
+        "symlink": "target"
+      },
+      "docs/l391": {
+        "symlink": "target"
+      },
+      "docs/l392": {
+        "symlink": "target"
+      },
+      "docs/l393": {
+        "symlink": "target"
+      },
+      "docs/l394": {
+        "symlink": "target"
+      },
+      "docs/l395": {
+        "symlink": "target"
+      },
+      "docs/l396": {
+        "symlink": "target"
+      },
+      "docs/l397": {
+        "symlink": "target"
+      },
+      "docs/l398": {
+        "symlink": "target"
+      },
+      "docs/l399": {
+        "symlink": "target"
+      },
+      "docs/l400": {
+        "symlink": "target"
+      },
+      "docs/l401": {
+        "symlink": "target"
+      },
+      "docs/l402": {
+        "symlink": "target"
+      },
+      "docs/l403": {
+        "symlink": "target"
+      },
+      "docs/l404": {
+        "symlink": "target"
+      },
+      "docs/l405": {
+        "symlink": "target"
+      },
+      "docs/l406": {
+        "symlink": "target"
+      },
+      "docs/l407": {
+        "symlink": "target"
+      },
+      "docs/l408": {
+        "symlink": "target"
+      },
+      "docs/l409": {
+        "symlink": "target"
+      },
+      "docs/l410": {
+        "symlink": "target"
+      },
+      "docs/l411": {
+        "symlink": "target"
+      },
+      "docs/l412": {
+        "symlink": "target"
+      },
+      "docs/l413": {
+        "symlink": "target"
+      },
+      "docs/l414": {
+        "symlink": "target"
+      },
+      "docs/l415": {
+        "symlink": "target"
+      },
+      "docs/l416": {
+        "symlink": "target"
+      },
+      "docs/l417": {
+        "symlink": "target"
+      },
+      "docs/l418": {
+        "symlink": "target"
+      },
+      "docs/l419": {
+        "symlink": "target"
+      },
+      "docs/l420": {
+        "symlink": "target"
+      },
+      "docs/l421": {
+        "symlink": "target"
+      },
+      "docs/l422": {
+        "symlink": "target"
+      },
+      "docs/l423": {
+        "symlink": "target"
+      },
+      "docs/l424": {
+        "symlink": "target"
+      },
+      "docs/l425": {
+        "symlink": "target"
+      },
+      "docs/l426": {
+        "symlink": "target"
+      },
+      "docs/l427": {
+        "symlink": "target"
+      },
+      "docs/l428": {
+        "symlink": "target"
+      },
+      "docs/l429": {
+        "symlink": "target"
+      },
+      "docs/l430": {
+        "symlink": "target"
+      },
+      "docs/l431": {
+        "symlink": "target"
+      },
+      "docs/l432": {
+        "symlink": "target"
+      },
+      "docs/l433": {
+        "symlink": "target"
+      },
+      "docs/l434": {
+        "symlink": "target"
+      },
+      "docs/l435": {
+        "symlink": "target"
+      },
+      "docs/l436": {
+        "symlink": "target"
+      },
+      "docs/l437": {
+        "symlink": "target"
+      },
+      "docs/l438": {
+        "symlink": "target"
+      },
+      "docs/l439": {
+        "symlink": "target"
+      },
+      "docs/l440": {
+        "symlink": "target"
+      },
+      "docs/l441": {
+        "symlink": "target"
+      },
+      "docs/l442": {
+        "symlink": "target"
+      },
+      "docs/l443": {
+        "symlink": "target"
+      },
+      "docs/l444": {
+        "symlink": "target"
+      },
+      "docs/l445": {
+        "symlink": "target"
+      },
+      "docs/l446": {
+        "symlink": "target"
+      },
+      "docs/l447": {
+        "symlink": "target"
+      },
+      "docs/l448": {
+        "symlink": "target"
+      },
+      "docs/l449": {
+        "symlink": "target"
+      },
+      "docs/l450": {
+        "symlink": "target"
+      },
+      "docs/l451": {
+        "symlink": "target"
+      },
+      "docs/l452": {
+        "symlink": "target"
+      },
+      "docs/l453": {
+        "symlink": "target"
+      },
+      "docs/l454": {
+        "symlink": "target"
+      },
+      "docs/l455": {
+        "symlink": "target"
+      },
+      "docs/l456": {
+        "symlink": "target"
+      },
+      "docs/l457": {
+        "symlink": "target"
+      },
+      "docs/l458": {
+        "symlink": "target"
+      },
+      "docs/l459": {
+        "symlink": "target"
+      },
+      "docs/l460": {
+        "symlink": "target"
+      },
+      "docs/l461": {
+        "symlink": "target"
+      },
+      "docs/l462": {
+        "symlink": "target"
+      },
+      "docs/l463": {
+        "symlink": "target"
+      },
+      "docs/l464": {
+        "symlink": "target"
+      },
+      "docs/l465": {
+        "symlink": "target"
+      },
+      "docs/l466": {
+        "symlink": "target"
+      },
+      "docs/l467": {
+        "symlink": "target"
+      },
+      "docs/l468": {
+        "symlink": "target"
+      },
+      "docs/l469": {
+        "symlink": "target"
+      },
+      "docs/l470": {
+        "symlink": "target"
+      },
+      "docs/l471": {
+        "symlink": "target"
+      },
+      "docs/l472": {
+        "symlink": "target"
+      },
+      "docs/l473": {
+        "symlink": "target"
+      },
+      "docs/l474": {
+        "symlink": "target"
+      },
+      "docs/l475": {
+        "symlink": "target"
+      },
+      "docs/l476": {
+        "symlink": "target"
+      },
+      "docs/l477": {
+        "symlink": "target"
+      },
+      "docs/l478": {
+        "symlink": "target"
+      },
+      "docs/l479": {
+        "symlink": "target"
+      },
+      "docs/l480": {
+        "symlink": "target"
+      },
+      "docs/l481": {
+        "symlink": "target"
+      },
+      "docs/l482": {
+        "symlink": "target"
+      },
+      "docs/l483": {
+        "symlink": "target"
+      },
+      "docs/l484": {
+        "symlink": "target"
+      },
+      "docs/l485": {
+        "symlink": "target"
+      },
+      "docs/l486": {
+        "symlink": "target"
+      },
+      "docs/l487": {
+        "symlink": "target"
+      },
+      "docs/l488": {
+        "symlink": "target"
+      },
+      "docs/l489": {
+        "symlink": "target"
+      },
+      "docs/l490": {
+        "symlink": "target"
+      },
+      "docs/l491": {
+        "symlink": "target"
+      },
+      "docs/l492": {
+        "symlink": "target"
+      },
+      "docs/l493": {
+        "symlink": "target"
+      },
+      "docs/l494": {
+        "symlink": "target"
+      },
+      "docs/l495": {
+        "symlink": "target"
+      },
+      "docs/l496": {
+        "symlink": "target"
+      },
+      "docs/l497": {
+        "symlink": "target"
+      },
+      "docs/l498": {
+        "symlink": "target"
+      },
+      "docs/l499": {
+        "symlink": "target"
+      },
+      "docs/l500": {
+        "symlink": "target"
+      },
+      "docs/l501": {
+        "symlink": "target"
+      },
+      "docs/l502": {
+        "symlink": "target"
+      },
+      "docs/l503": {
+        "symlink": "target"
+      },
+      "docs/l504": {
+        "symlink": "target"
+      },
+      "docs/l505": {
+        "symlink": "target"
+      },
+      "docs/l506": {
+        "symlink": "target"
+      },
+      "docs/l507": {
+        "symlink": "target"
+      },
+      "docs/l508": {
+        "symlink": "target"
+      },
+      "docs/l509": {
+        "symlink": "target"
+      },
+      "docs/l510": {
+        "symlink": "target"
+      },
+      "docs/l511": {
+        "symlink": "target"
+      },
+      "docs/l512": {
+        "symlink": "target"
+      },
+      "docs/l513": {
+        "symlink": "target"
+      },
+      "docs/l514": {
+        "symlink": "target"
+      },
+      "docs/l515": {
+        "symlink": "target"
+      },
+      "docs/l516": {
+        "symlink": "target"
+      },
+      "docs/l517": {
+        "symlink": "target"
+      },
+      "docs/l518": {
+        "symlink": "target"
+      },
+      "docs/l519": {
+        "symlink": "target"
+      },
+      "docs/l520": {
+        "symlink": "target"
+      },
+      "docs/l521": {
+        "symlink": "target"
+      },
+      "docs/l522": {
+        "symlink": "target"
+      },
+      "docs/l523": {
+        "symlink": "target"
+      },
+      "docs/l524": {
+        "symlink": "target"
+      },
+      "docs/l525": {
+        "symlink": "target"
+      },
+      "docs/l526": {
+        "symlink": "target"
+      },
+      "docs/l527": {
+        "symlink": "target"
+      },
+      "docs/l528": {
+        "symlink": "target"
+      },
+      "docs/l529": {
+        "symlink": "target"
+      },
+      "docs/l530": {
+        "symlink": "target"
+      },
+      "docs/l531": {
+        "symlink": "target"
+      },
+      "docs/l532": {
+        "symlink": "target"
+      },
+      "docs/l533": {
+        "symlink": "target"
+      },
+      "docs/l534": {
+        "symlink": "target"
+      },
+      "docs/l535": {
+        "symlink": "target"
+      },
+      "docs/l536": {
+        "symlink": "target"
+      },
+      "docs/l537": {
+        "symlink": "target"
+      },
+      "docs/l538": {
+        "symlink": "target"
+      },
+      "docs/l539": {
+        "symlink": "target"
+      },
+      "docs/l540": {
+        "symlink": "target"
+      },
+      "docs/l541": {
+        "symlink": "target"
+      },
+      "docs/l542": {
+        "symlink": "target"
+      },
+      "docs/l543": {
+        "symlink": "target"
+      },
+      "docs/l544": {
+        "symlink": "target"
+      },
+      "docs/l545": {
+        "symlink": "target"
+      },
+      "docs/l546": {
+        "symlink": "target"
+      },
+      "docs/l547": {
+        "symlink": "target"
+      },
+      "docs/l548": {
+        "symlink": "target"
+      },
+      "docs/l549": {
+        "symlink": "target"
+      },
+      "docs/l550": {
+        "symlink": "target"
+      },
+      "docs/l551": {
+        "symlink": "target"
+      },
+      "docs/l552": {
+        "symlink": "target"
+      },
+      "docs/l553": {
+        "symlink": "target"
+      },
+      "docs/l554": {
+        "symlink": "target"
+      },
+      "docs/l555": {
+        "symlink": "target"
+      },
+      "docs/l556": {
+        "symlink": "target"
+      },
+      "docs/l557": {
+        "symlink": "target"
+      },
+      "docs/l558": {
+        "symlink": "target"
+      },
+      "docs/l559": {
+        "symlink": "target"
+      },
+      "docs/l560": {
+        "symlink": "target"
+      },
+      "docs/l561": {
+        "symlink": "target"
+      },
+      "docs/l562": {
+        "symlink": "target"
+      },
+      "docs/l563": {
+        "symlink": "target"
+      },
+      "docs/l564": {
+        "symlink": "target"
+      },
+      "docs/l565": {
+        "symlink": "target"
+      },
+      "docs/l566": {
+        "symlink": "target"
+      },
+      "docs/l567": {
+        "symlink": "target"
+      },
+      "docs/l568": {
+        "symlink": "target"
+      },
+      "docs/l569": {
+        "symlink": "target"
+      },
+      "docs/l570": {
+        "symlink": "target"
+      },
+      "docs/l571": {
+        "symlink": "target"
+      },
+      "docs/l572": {
+        "symlink": "target"
+      },
+      "docs/l573": {
+        "symlink": "target"
+      },
+      "docs/l574": {
+        "symlink": "target"
+      },
+      "docs/l575": {
+        "symlink": "target"
+      },
+      "docs/l576": {
+        "symlink": "target"
+      },
+      "docs/l577": {
+        "symlink": "target"
+      },
+      "docs/l578": {
+        "symlink": "target"
+      },
+      "docs/l579": {
+        "symlink": "target"
+      },
+      "docs/l580": {
+        "symlink": "target"
+      },
+      "docs/l581": {
+        "symlink": "target"
+      },
+      "docs/l582": {
+        "symlink": "target"
+      },
+      "docs/l583": {
+        "symlink": "target"
+      },
+      "docs/l584": {
+        "symlink": "target"
+      },
+      "docs/l585": {
+        "symlink": "target"
+      },
+      "docs/l586": {
+        "symlink": "target"
+      },
+      "docs/l587": {
+        "symlink": "target"
+      },
+      "docs/l588": {
+        "symlink": "target"
+      },
+      "docs/l589": {
+        "symlink": "target"
+      },
+      "docs/l590": {
+        "symlink": "target"
+      },
+      "docs/l591": {
+        "symlink": "target"
+      },
+      "docs/l592": {
+        "symlink": "target"
+      },
+      "docs/l593": {
+        "symlink": "target"
+      },
+      "docs/l594": {
+        "symlink": "target"
+      },
+      "docs/l595": {
+        "symlink": "target"
+      },
+      "docs/l596": {
+        "symlink": "target"
+      },
+      "docs/l597": {
+        "symlink": "target"
+      },
+      "docs/l598": {
+        "symlink": "target"
+      },
+      "docs/l599": {
+        "symlink": "target"
+      },
+      "docs/l600": {
+        "symlink": "target"
+      },
+      "docs/l601": {
+        "symlink": "target"
+      },
+      "docs/l602": {
+        "symlink": "target"
+      },
+      "docs/l603": {
+        "symlink": "target"
+      },
+      "docs/l604": {
+        "symlink": "target"
+      },
+      "docs/l605": {
+        "symlink": "target"
+      },
+      "docs/l606": {
+        "symlink": "target"
+      },
+      "docs/l607": {
+        "symlink": "target"
+      },
+      "docs/l608": {
+        "symlink": "target"
+      },
+      "docs/l609": {
+        "symlink": "target"
+      },
+      "docs/l610": {
+        "symlink": "target"
+      },
+      "docs/l611": {
+        "symlink": "target"
+      },
+      "docs/l612": {
+        "symlink": "target"
+      },
+      "docs/l613": {
+        "symlink": "target"
+      },
+      "docs/l614": {
+        "symlink": "target"
+      },
+      "docs/l615": {
+        "symlink": "target"
+      },
+      "docs/l616": {
+        "symlink": "target"
+      },
+      "docs/l617": {
+        "symlink": "target"
+      },
+      "docs/l618": {
+        "symlink": "target"
+      },
+      "docs/l619": {
+        "symlink": "target"
+      },
+      "docs/l620": {
+        "symlink": "target"
+      },
+      "docs/l621": {
+        "symlink": "target"
+      },
+      "docs/l622": {
+        "symlink": "target"
+      },
+      "docs/l623": {
+        "symlink": "target"
+      },
+      "docs/l624": {
+        "symlink": "target"
+      },
+      "docs/l625": {
+        "symlink": "target"
+      },
+      "docs/l626": {
+        "symlink": "target"
+      },
+      "docs/l627": {
+        "symlink": "target"
+      },
+      "docs/l628": {
+        "symlink": "target"
+      },
+      "docs/l629": {
+        "symlink": "target"
+      },
+      "docs/l630": {
+        "symlink": "target"
+      },
+      "docs/l631": {
+        "symlink": "target"
+      },
+      "docs/l632": {
+        "symlink": "target"
+      },
+      "docs/l633": {
+        "symlink": "target"
+      },
+      "docs/l634": {
+        "symlink": "target"
+      },
+      "docs/l635": {
+        "symlink": "target"
+      },
+      "docs/l636": {
+        "symlink": "target"
+      },
+      "docs/l637": {
+        "symlink": "target"
+      },
+      "docs/l638": {
+        "symlink": "target"
+      },
+      "docs/l639": {
+        "symlink": "target"
+      },
+      "docs/l640": {
+        "symlink": "target"
+      },
+      "docs/l641": {
+        "symlink": "target"
+      },
+      "docs/l642": {
+        "symlink": "target"
+      },
+      "docs/l643": {
+        "symlink": "target"
+      },
+      "docs/l644": {
+        "symlink": "target"
+      },
+      "docs/l645": {
+        "symlink": "target"
+      },
+      "docs/l646": {
+        "symlink": "target"
+      },
+      "docs/l647": {
+        "symlink": "target"
+      },
+      "docs/l648": {
+        "symlink": "target"
+      },
+      "docs/l649": {
+        "symlink": "target"
+      },
+      "docs/l650": {
+        "symlink": "target"
+      },
+      "docs/l651": {
+        "symlink": "target"
+      },
+      "docs/l652": {
+        "symlink": "target"
+      },
+      "docs/l653": {
+        "symlink": "target"
+      },
+      "docs/l654": {
+        "symlink": "target"
+      },
+      "docs/l655": {
+        "symlink": "target"
+      },
+      "docs/l656": {
+        "symlink": "target"
+      },
+      "docs/l657": {
+        "symlink": "target"
+      },
+      "docs/l658": {
+        "symlink": "target"
+      },
+      "docs/l659": {
+        "symlink": "target"
+      },
+      "docs/l660": {
+        "symlink": "target"
+      },
+      "docs/l661": {
+        "symlink": "target"
+      },
+      "docs/l662": {
+        "symlink": "target"
+      },
+      "docs/l663": {
+        "symlink": "target"
+      },
+      "docs/l664": {
+        "symlink": "target"
+      },
+      "docs/l665": {
+        "symlink": "target"
+      },
+      "docs/l666": {
+        "symlink": "target"
+      },
+      "docs/l667": {
+        "symlink": "target"
+      },
+      "docs/l668": {
+        "symlink": "target"
+      },
+      "docs/l669": {
+        "symlink": "target"
+      },
+      "docs/l670": {
+        "symlink": "target"
+      },
+      "docs/l671": {
+        "symlink": "target"
+      },
+      "docs/l672": {
+        "symlink": "target"
+      },
+      "docs/l673": {
+        "symlink": "target"
+      },
+      "docs/l674": {
+        "symlink": "target"
+      },
+      "docs/l675": {
+        "symlink": "target"
+      },
+      "docs/l676": {
+        "symlink": "target"
+      },
+      "docs/l677": {
+        "symlink": "target"
+      },
+      "docs/l678": {
+        "symlink": "target"
+      },
+      "docs/l679": {
+        "symlink": "target"
+      },
+      "docs/l680": {
+        "symlink": "target"
+      },
+      "docs/l681": {
+        "symlink": "target"
+      },
+      "docs/l682": {
+        "symlink": "target"
+      },
+      "docs/l683": {
+        "symlink": "target"
+      },
+      "docs/l684": {
+        "symlink": "target"
+      },
+      "docs/l685": {
+        "symlink": "target"
+      },
+      "docs/l686": {
+        "symlink": "target"
+      },
+      "docs/l687": {
+        "symlink": "target"
+      },
+      "docs/l688": {
+        "symlink": "target"
+      },
+      "docs/l689": {
+        "symlink": "target"
+      },
+      "docs/l690": {
+        "symlink": "target"
+      },
+      "docs/l691": {
+        "symlink": "target"
+      },
+      "docs/l692": {
+        "symlink": "target"
+      },
+      "docs/l693": {
+        "symlink": "target"
+      },
+      "docs/l694": {
+        "symlink": "target"
+      },
+      "docs/l695": {
+        "symlink": "target"
+      },
+      "docs/l696": {
+        "symlink": "target"
+      },
+      "docs/l697": {
+        "symlink": "target"
+      },
+      "docs/l698": {
+        "symlink": "target"
+      },
+      "docs/l699": {
+        "symlink": "target"
+      },
+      "docs/l700": {
+        "symlink": "target"
+      },
+      "docs/l701": {
+        "symlink": "target"
+      },
+      "docs/l702": {
+        "symlink": "target"
+      },
+      "docs/l703": {
+        "symlink": "target"
+      },
+      "docs/l704": {
+        "symlink": "target"
+      },
+      "docs/l705": {
+        "symlink": "target"
+      },
+      "docs/l706": {
+        "symlink": "target"
+      },
+      "docs/l707": {
+        "symlink": "target"
+      },
+      "docs/l708": {
+        "symlink": "target"
+      },
+      "docs/l709": {
+        "symlink": "target"
+      },
+      "docs/l710": {
+        "symlink": "target"
+      },
+      "docs/l711": {
+        "symlink": "target"
+      },
+      "docs/l712": {
+        "symlink": "target"
+      },
+      "docs/l713": {
+        "symlink": "target"
+      },
+      "docs/l714": {
+        "symlink": "target"
+      },
+      "docs/l715": {
+        "symlink": "target"
+      },
+      "docs/l716": {
+        "symlink": "target"
+      },
+      "docs/l717": {
+        "symlink": "target"
+      },
+      "docs/l718": {
+        "symlink": "target"
+      },
+      "docs/l719": {
+        "symlink": "target"
+      },
+      "docs/l720": {
+        "symlink": "target"
+      },
+      "docs/l721": {
+        "symlink": "target"
+      },
+      "docs/l722": {
+        "symlink": "target"
+      },
+      "docs/l723": {
+        "symlink": "target"
+      },
+      "docs/l724": {
+        "symlink": "target"
+      },
+      "docs/l725": {
+        "symlink": "target"
+      },
+      "docs/l726": {
+        "symlink": "target"
+      },
+      "docs/l727": {
+        "symlink": "target"
+      },
+      "docs/l728": {
+        "symlink": "target"
+      },
+      "docs/l729": {
+        "symlink": "target"
+      },
+      "docs/l730": {
+        "symlink": "target"
+      },
+      "docs/l731": {
+        "symlink": "target"
+      },
+      "docs/l732": {
+        "symlink": "target"
+      },
+      "docs/l733": {
+        "symlink": "target"
+      },
+      "docs/l734": {
+        "symlink": "target"
+      },
+      "docs/l735": {
+        "symlink": "target"
+      },
+      "docs/l736": {
+        "symlink": "target"
+      },
+      "docs/l737": {
+        "symlink": "target"
+      },
+      "docs/l738": {
+        "symlink": "target"
+      },
+      "docs/l739": {
+        "symlink": "target"
+      },
+      "docs/l740": {
+        "symlink": "target"
+      },
+      "docs/l741": {
+        "symlink": "target"
+      },
+      "docs/l742": {
+        "symlink": "target"
+      },
+      "docs/l743": {
+        "symlink": "target"
+      },
+      "docs/l744": {
+        "symlink": "target"
+      },
+      "docs/l745": {
+        "symlink": "target"
+      },
+      "docs/l746": {
+        "symlink": "target"
+      },
+      "docs/l747": {
+        "symlink": "target"
+      },
+      "docs/l748": {
+        "symlink": "target"
+      },
+      "docs/l749": {
+        "symlink": "target"
+      },
+      "docs/l750": {
+        "symlink": "target"
+      },
+      "docs/l751": {
+        "symlink": "target"
+      },
+      "docs/l752": {
+        "symlink": "target"
+      },
+      "docs/l753": {
+        "symlink": "target"
+      },
+      "docs/l754": {
+        "symlink": "target"
+      },
+      "docs/l755": {
+        "symlink": "target"
+      },
+      "docs/l756": {
+        "symlink": "target"
+      },
+      "docs/l757": {
+        "symlink": "target"
+      },
+      "docs/l758": {
+        "symlink": "target"
+      },
+      "docs/l759": {
+        "symlink": "target"
+      },
+      "docs/l760": {
+        "symlink": "target"
+      },
+      "docs/l761": {
+        "symlink": "target"
+      },
+      "docs/l762": {
+        "symlink": "target"
+      },
+      "docs/l763": {
+        "symlink": "target"
+      },
+      "docs/l764": {
+        "symlink": "target"
+      },
+      "docs/l765": {
+        "symlink": "target"
+      },
+      "docs/l766": {
+        "symlink": "target"
+      },
+      "docs/l767": {
+        "symlink": "target"
+      },
+      "docs/l768": {
+        "symlink": "target"
+      },
+      "docs/l769": {
+        "symlink": "target"
+      },
+      "docs/l770": {
+        "symlink": "target"
+      },
+      "docs/l771": {
+        "symlink": "target"
+      },
+      "docs/l772": {
+        "symlink": "target"
+      },
+      "docs/l773": {
+        "symlink": "target"
+      },
+      "docs/l774": {
+        "symlink": "target"
+      },
+      "docs/l775": {
+        "symlink": "target"
+      },
+      "docs/l776": {
+        "symlink": "target"
+      },
+      "docs/l777": {
+        "symlink": "target"
+      },
+      "docs/l778": {
+        "symlink": "target"
+      },
+      "docs/l779": {
+        "symlink": "target"
+      },
+      "docs/l780": {
+        "symlink": "target"
+      },
+      "docs/l781": {
+        "symlink": "target"
+      },
+      "docs/l782": {
+        "symlink": "target"
+      },
+      "docs/l783": {
+        "symlink": "target"
+      },
+      "docs/l784": {
+        "symlink": "target"
+      },
+      "docs/l785": {
+        "symlink": "target"
+      },
+      "docs/l786": {
+        "symlink": "target"
+      },
+      "docs/l787": {
+        "symlink": "target"
+      },
+      "docs/l788": {
+        "symlink": "target"
+      },
+      "docs/l789": {
+        "symlink": "target"
+      },
+      "docs/l790": {
+        "symlink": "target"
+      },
+      "docs/l791": {
+        "symlink": "target"
+      },
+      "docs/l792": {
+        "symlink": "target"
+      },
+      "docs/l793": {
+        "symlink": "target"
+      },
+      "docs/l794": {
+        "symlink": "target"
+      },
+      "docs/l795": {
+        "symlink": "target"
+      },
+      "docs/l796": {
+        "symlink": "target"
+      },
+      "docs/l797": {
+        "symlink": "target"
+      },
+      "docs/l798": {
+        "symlink": "target"
+      },
+      "docs/l799": {
+        "symlink": "target"
+      },
+      "docs/l800": {
+        "symlink": "target"
+      },
+      "docs/l801": {
+        "symlink": "target"
+      },
+      "docs/l802": {
+        "symlink": "target"
+      },
+      "docs/l803": {
+        "symlink": "target"
+      },
+      "docs/l804": {
+        "symlink": "target"
+      },
+      "docs/l805": {
+        "symlink": "target"
+      },
+      "docs/l806": {
+        "symlink": "target"
+      },
+      "docs/l807": {
+        "symlink": "target"
+      },
+      "docs/l808": {
+        "symlink": "target"
+      },
+      "docs/l809": {
+        "symlink": "target"
+      },
+      "docs/l810": {
+        "symlink": "target"
+      },
+      "docs/l811": {
+        "symlink": "target"
+      },
+      "docs/l812": {
+        "symlink": "target"
+      },
+      "docs/l813": {
+        "symlink": "target"
+      },
+      "docs/l814": {
+        "symlink": "target"
+      },
+      "docs/l815": {
+        "symlink": "target"
+      },
+      "docs/l816": {
+        "symlink": "target"
+      },
+      "docs/l817": {
+        "symlink": "target"
+      },
+      "docs/l818": {
+        "symlink": "target"
+      },
+      "docs/l819": {
+        "symlink": "target"
+      },
+      "docs/l820": {
+        "symlink": "target"
+      },
+      "docs/l821": {
+        "symlink": "target"
+      },
+      "docs/l822": {
+        "symlink": "target"
+      },
+      "docs/l823": {
+        "symlink": "target"
+      },
+      "docs/l824": {
+        "symlink": "target"
+      },
+      "docs/l825": {
+        "symlink": "target"
+      },
+      "docs/l826": {
+        "symlink": "target"
+      },
+      "docs/l827": {
+        "symlink": "target"
+      },
+      "docs/l828": {
+        "symlink": "target"
+      },
+      "docs/l829": {
+        "symlink": "target"
+      },
+      "docs/l830": {
+        "symlink": "target"
+      },
+      "docs/l831": {
+        "symlink": "target"
+      },
+      "docs/l832": {
+        "symlink": "target"
+      },
+      "docs/l833": {
+        "symlink": "target"
+      },
+      "docs/l834": {
+        "symlink": "target"
+      },
+      "docs/l835": {
+        "symlink": "target"
+      },
+      "docs/l836": {
+        "symlink": "target"
+      },
+      "docs/l837": {
+        "symlink": "target"
+      },
+      "docs/l838": {
+        "symlink": "target"
+      },
+      "docs/l839": {
+        "symlink": "target"
+      },
+      "docs/l840": {
+        "symlink": "target"
+      },
+      "docs/l841": {
+        "symlink": "target"
+      },
+      "docs/l842": {
+        "symlink": "target"
+      },
+      "docs/l843": {
+        "symlink": "target"
+      },
+      "docs/l844": {
+        "symlink": "target"
+      },
+      "docs/l845": {
+        "symlink": "target"
+      },
+      "docs/l846": {
+        "symlink": "target"
+      },
+      "docs/l847": {
+        "symlink": "target"
+      },
+      "docs/l848": {
+        "symlink": "target"
+      },
+      "docs/l849": {
+        "symlink": "target"
+      },
+      "docs/l850": {
+        "symlink": "target"
+      },
+      "docs/l851": {
+        "symlink": "target"
+      },
+      "docs/l852": {
+        "symlink": "target"
+      },
+      "docs/l853": {
+        "symlink": "target"
+      },
+      "docs/l854": {
+        "symlink": "target"
+      },
+      "docs/l855": {
+        "symlink": "target"
+      },
+      "docs/l856": {
+        "symlink": "target"
+      },
+      "docs/l857": {
+        "symlink": "target"
+      },
+      "docs/l858": {
+        "symlink": "target"
+      },
+      "docs/l859": {
+        "symlink": "target"
+      },
+      "docs/l860": {
+        "symlink": "target"
+      },
+      "docs/l861": {
+        "symlink": "target"
+      },
+      "docs/l862": {
+        "symlink": "target"
+      },
+      "docs/l863": {
+        "symlink": "target"
+      },
+      "docs/l864": {
+        "symlink": "target"
+      },
+      "docs/l865": {
+        "symlink": "target"
+      },
+      "docs/l866": {
+        "symlink": "target"
+      },
+      "docs/l867": {
+        "symlink": "target"
+      },
+      "docs/l868": {
+        "symlink": "target"
+      },
+      "docs/l869": {
+        "symlink": "target"
+      },
+      "docs/l870": {
+        "symlink": "target"
+      },
+      "docs/l871": {
+        "symlink": "target"
+      },
+      "docs/l872": {
+        "symlink": "target"
+      },
+      "docs/l873": {
+        "symlink": "target"
+      },
+      "docs/l874": {
+        "symlink": "target"
+      },
+      "docs/l875": {
+        "symlink": "target"
+      },
+      "docs/l876": {
+        "symlink": "target"
+      },
+      "docs/l877": {
+        "symlink": "target"
+      },
+      "docs/l878": {
+        "symlink": "target"
+      },
+      "docs/l879": {
+        "symlink": "target"
+      },
+      "docs/l880": {
+        "symlink": "target"
+      },
+      "docs/l881": {
+        "symlink": "target"
+      },
+      "docs/l882": {
+        "symlink": "target"
+      },
+      "docs/l883": {
+        "symlink": "target"
+      },
+      "docs/l884": {
+        "symlink": "target"
+      },
+      "docs/l885": {
+        "symlink": "target"
+      },
+      "docs/l886": {
+        "symlink": "target"
+      },
+      "docs/l887": {
+        "symlink": "target"
+      },
+      "docs/l888": {
+        "symlink": "target"
+      },
+      "docs/l889": {
+        "symlink": "target"
+      },
+      "docs/l890": {
+        "symlink": "target"
+      },
+      "docs/l891": {
+        "symlink": "target"
+      },
+      "docs/l892": {
+        "symlink": "target"
+      },
+      "docs/l893": {
+        "symlink": "target"
+      },
+      "docs/l894": {
+        "symlink": "target"
+      },
+      "docs/l895": {
+        "symlink": "target"
+      },
+      "docs/l896": {
+        "symlink": "target"
+      },
+      "docs/l897": {
+        "symlink": "target"
+      },
+      "docs/l898": {
+        "symlink": "target"
+      },
+      "docs/l899": {
+        "symlink": "target"
+      },
+      "docs/l900": {
+        "symlink": "target"
+      },
+      "docs/l901": {
+        "symlink": "target"
+      },
+      "docs/l902": {
+        "symlink": "target"
+      },
+      "docs/l903": {
+        "symlink": "target"
+      },
+      "docs/l904": {
+        "symlink": "target"
+      },
+      "docs/l905": {
+        "symlink": "target"
+      },
+      "docs/l906": {
+        "symlink": "target"
+      },
+      "docs/l907": {
+        "symlink": "target"
+      },
+      "docs/l908": {
+        "symlink": "target"
+      },
+      "docs/l909": {
+        "symlink": "target"
+      },
+      "docs/l910": {
+        "symlink": "target"
+      },
+      "docs/l911": {
+        "symlink": "target"
+      },
+      "docs/l912": {
+        "symlink": "target"
+      },
+      "docs/l913": {
+        "symlink": "target"
+      },
+      "docs/l914": {
+        "symlink": "target"
+      },
+      "docs/l915": {
+        "symlink": "target"
+      },
+      "docs/l916": {
+        "symlink": "target"
+      },
+      "docs/l917": {
+        "symlink": "target"
+      },
+      "docs/l918": {
+        "symlink": "target"
+      },
+      "docs/l919": {
+        "symlink": "target"
+      },
+      "docs/l920": {
+        "symlink": "target"
+      },
+      "docs/l921": {
+        "symlink": "target"
+      },
+      "docs/l922": {
+        "symlink": "target"
+      },
+      "docs/l923": {
+        "symlink": "target"
+      },
+      "docs/l924": {
+        "symlink": "target"
+      },
+      "docs/l925": {
+        "symlink": "target"
+      },
+      "docs/l926": {
+        "symlink": "target"
+      },
+      "docs/l927": {
+        "symlink": "target"
+      },
+      "docs/l928": {
+        "symlink": "target"
+      },
+      "docs/l929": {
+        "symlink": "target"
+      },
+      "docs/l930": {
+        "symlink": "target"
+      },
+      "docs/l931": {
+        "symlink": "target"
+      },
+      "docs/l932": {
+        "symlink": "target"
+      },
+      "docs/l933": {
+        "symlink": "target"
+      },
+      "docs/l934": {
+        "symlink": "target"
+      },
+      "docs/l935": {
+        "symlink": "target"
+      },
+      "docs/l936": {
+        "symlink": "target"
+      },
+      "docs/l937": {
+        "symlink": "target"
+      },
+      "docs/l938": {
+        "symlink": "target"
+      },
+      "docs/l939": {
+        "symlink": "target"
+      },
+      "docs/l940": {
+        "symlink": "target"
+      },
+      "docs/l941": {
+        "symlink": "target"
+      },
+      "docs/l942": {
+        "symlink": "target"
+      },
+      "docs/l943": {
+        "symlink": "target"
+      },
+      "docs/l944": {
+        "symlink": "target"
+      },
+      "docs/l945": {
+        "symlink": "target"
+      },
+      "docs/l946": {
+        "symlink": "target"
+      },
+      "docs/l947": {
+        "symlink": "target"
+      },
+      "docs/l948": {
+        "symlink": "target"
+      },
+      "docs/l949": {
+        "symlink": "target"
+      },
+      "docs/l950": {
+        "symlink": "target"
+      },
+      "docs/l951": {
+        "symlink": "target"
+      },
+      "docs/l952": {
+        "symlink": "target"
+      },
+      "docs/l953": {
+        "symlink": "target"
+      },
+      "docs/l954": {
+        "symlink": "target"
+      },
+      "docs/l955": {
+        "symlink": "target"
+      },
+      "docs/l956": {
+        "symlink": "target"
+      },
+      "docs/l957": {
+        "symlink": "target"
+      },
+      "docs/l958": {
+        "symlink": "target"
+      },
+      "docs/l959": {
+        "symlink": "target"
+      },
+      "docs/l960": {
+        "symlink": "target"
+      },
+      "docs/l961": {
+        "symlink": "target"
+      },
+      "docs/l962": {
+        "symlink": "target"
+      },
+      "docs/l963": {
+        "symlink": "target"
+      },
+      "docs/l964": {
+        "symlink": "target"
+      },
+      "docs/l965": {
+        "symlink": "target"
+      },
+      "docs/l966": {
+        "symlink": "target"
+      },
+      "docs/l967": {
+        "symlink": "target"
+      },
+      "docs/l968": {
+        "symlink": "target"
+      },
+      "docs/l969": {
+        "symlink": "target"
+      },
+      "docs/l970": {
+        "symlink": "target"
+      },
+      "docs/l971": {
+        "symlink": "target"
+      },
+      "docs/l972": {
+        "symlink": "target"
+      },
+      "docs/l973": {
+        "symlink": "target"
+      },
+      "docs/l974": {
+        "symlink": "target"
+      },
+      "docs/l975": {
+        "symlink": "target"
+      },
+      "docs/l976": {
+        "symlink": "target"
+      },
+      "docs/l977": {
+        "symlink": "target"
+      },
+      "docs/l978": {
+        "symlink": "target"
+      },
+      "docs/l979": {
+        "symlink": "target"
+      },
+      "docs/l980": {
+        "symlink": "target"
+      },
+      "docs/l981": {
+        "symlink": "target"
+      },
+      "docs/l982": {
+        "symlink": "target"
+      },
+      "docs/l983": {
+        "symlink": "target"
+      },
+      "docs/l984": {
+        "symlink": "target"
+      },
+      "docs/l985": {
+        "symlink": "target"
+      },
+      "docs/l986": {
+        "symlink": "target"
+      },
+      "docs/l987": {
+        "symlink": "target"
+      },
+      "docs/l988": {
+        "symlink": "target"
+      },
+      "docs/l989": {
+        "symlink": "target"
+      },
+      "docs/l990": {
+        "symlink": "target"
+      },
+      "docs/l991": {
+        "symlink": "target"
+      },
+      "docs/l992": {
+        "symlink": "target"
+      },
+      "docs/l993": {
+        "symlink": "target"
+      },
+      "docs/l994": {
+        "symlink": "target"
+      },
+      "docs/l995": {
+        "symlink": "target"
+      },
+      "docs/l996": {
+        "symlink": "target"
+      },
+      "docs/l997": {
+        "symlink": "target"
+      },
+      "docs/l998": {
+        "symlink": "target"
+      },
+      "docs/l999": {
+        "symlink": "target"
+      },
+      "docs/l1000": {
+        "symlink": "target"
+      }
+    },
+    "skills": 1,
+    "links": 1001
+  }
+}

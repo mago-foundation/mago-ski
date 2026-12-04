@@ -1,0 +1,11 @@
+{
+  "id": "r9-reader-ctl-deep-comment-without-any-permissions-undeclared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "70 { in a comment and root flow map, no permissions anywhere.",
+  "files": {
+    "SKILL.md": "---\n# {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{\n{name: x,\nd: y, z: 1}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "Control: an ordinary Skill must stay undeclared."
+}

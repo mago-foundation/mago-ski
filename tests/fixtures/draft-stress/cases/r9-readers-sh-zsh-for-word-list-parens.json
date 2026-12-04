@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-sh-zsh-for-word-list-parens",
+  "mode": "r9-readers-sh-zsh-for-paren-word-list",
+  "description": "zsh `for tool (terraform kubectl helm); do ...`: the parentheses hold a word list.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-sh-zsh-for-word-list-parens\ndescription: Stress test skill r9-readers-sh-zsh-for-word-list-parens.\n---\n# r9-readers-sh-zsh-for-word-list-parens\n\nCheck the tools (zsh).\n\n```zsh\nfor tool (terraform kubectl helm); do\n  echo \"checking $tool\"\ndone\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "forHeader reads `(` as a command substitution (fish syntax) in every shell, so the first word of zsh's word list, terraform, is listed. Decision r7 handled `foreach x (...)` but not `for x (...)`."
+}

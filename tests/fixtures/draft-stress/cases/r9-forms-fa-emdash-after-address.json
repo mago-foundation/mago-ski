@@ -1,0 +1,21 @@
+{
+  "id": "r9-forms-fa-emdash-after-address",
+  "mode": "r9-hosts-fa-non-ascii-closing-punctuation",
+  "description": "https://example.com—the official site, and an en dash.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-fa-emdash-after-address\ndescription: Stress test skill r9-forms-fa-emdash-after-address.\n---\n# r9-forms-fa-emdash-after-address\n\nUse the files.\n",
+    "docs/a.md": "Visit https://example.com—the official site.\n\nOr https://example.org–the mirror.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "example.org"
+    ]
+  },
+  "why": "FALSE ALARM: an em or en dash written without spaces is ordinary English typography; the glued text is not plain, so \"*\".",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

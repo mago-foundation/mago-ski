@@ -1,0 +1,22 @@
+{
+  "id": "r9-surface-summary-note-nested-skill-md-names-with-commas-print-as-five",
+  "mode": "r9-surface-summary-list-entries-forged-in-problems-and-notes",
+  "description": "Three nested skill.md files in folders \"n1\", \"n2, n3\" and \"n4, n5\": the note says \"3 other SKILL.md files (n1/skill.md, n2, n3/skill.md, n4, n5/skill.md)\": five entries for three files.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The note joins the first three paths with \", \" and prints the count next to them.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=list-forgery-problem)",
+  "extra": {
+    "kind": "list-forgery-problem",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/a/n1/skill.md": "x",
+      "skills/a/n2, n3/skill.md": "x",
+      "skills/a/n4, n5/skill.md": "x"
+    },
+    "regex": "\\(([^)\\n]*skill\\.md)\\) are inside this Skill",
+    "realCount": 3
+  }
+}

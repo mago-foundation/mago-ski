@@ -1,0 +1,13 @@
+{
+  "id": "r9-reader-ctl-deep-comment-block-mapping-key-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "70 { in a comment; permissions is an ordinary column-0 key.",
+  "files": {
+    "SKILL.md": "---\n# {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{\nname: x\ndescription: d\npermissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: keyLine matches."
+}

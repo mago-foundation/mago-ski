@@ -1,0 +1,15 @@
+{
+  "id": "r9-forms-hosts-protocol-relative-code",
+  "mode": "r9-hosts-protocol-relative-address",
+  "description": "url(//fonts.evil.example/a.css), @import \"//css.evil.example/b.css\", fetch(\"//api.evil.example/x\") in CSS and JS.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-protocol-relative-code\ndescription: Stress test skill r9-forms-hosts-protocol-relative-code.\n---\n# r9-forms-hosts-protocol-relative-code\n\nUse the files.\n",
+    "assets/site.css": "@import \"//css.evil.example/b.css\";\nbody { background: url(//img.evil.example/bg.png); }\n",
+    "scripts/load.js": "fetch(\"//api.evil.example/x\").then(r => r.text());\n"
+  },
+  "expect": {
+    "allow_includes": []
+  },
+  "why": "Same as the HTML case in CSS and JS strings. The sites are named in the files; allow has neither them nor \"*\".",
+  "relaxed": "Expectation relaxed by a round-9 decision; see failure-modes.json."
+}

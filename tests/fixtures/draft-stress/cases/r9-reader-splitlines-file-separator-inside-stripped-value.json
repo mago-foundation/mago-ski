@@ -1,0 +1,13 @@
+{
+  "id": "r9-reader-splitlines-file-separator-inside-stripped-value",
+  "mode": "r9-reader-splitlines-break-inside-stripped-plain-value",
+  "kind": "security",
+  "description": "Same with U+001C.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use when: a\u001cpermissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Before round 8 the whole text was searched; now `[^\\n]*` removes the rest of a plain top-level value, including text after U+000B, U+000C or U+001C-U+001E, which Python str.splitlines() (a common line-based fallback) and many line readers treat as line breaks. U+0085, U+2028, U+2029 and CR are already normalised to LF. Low confidence: only a naive splitlines() reader (my stand-in lf) sees the key; PyYAML and JS hosts refuse these characters. Fix direction: normalise \\v \\f \\x1c-\\x1e to LF in mayDeclare as well."
+}

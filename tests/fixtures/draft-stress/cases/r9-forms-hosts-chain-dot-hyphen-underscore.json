@@ -1,0 +1,22 @@
+{
+  "id": "r9-forms-hosts-chain-dot-hyphen-underscore",
+  "mode": "r9-hosts-address-swallows-next-address",
+  "description": "https://good.example.https://evil.example/x, ...-https://..., ..._https://...: a second address glued to the first by . - or _.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-chain-dot-hyphen-underscore\ndescription: Stress test skill r9-forms-hosts-chain-dot-hyphen-underscore.\n---\n# r9-forms-hosts-chain-dot-hyphen-underscore\n\nUse the files.\n",
+    "docs/a.md": "Use https://good.example.https://evil1.example/x\n\nand https://good2.example-https://evil2.example/y\n\nand https://good3.example_https://evil3.example/z\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The first match swallows \"https:\" of the next address into its authority (good.example.https), the scan resumes at \"//evil1.example\" and never sees a scheme. The glued host is a plain site (. - _ are host characters), so nothing is noted; evil1/2/3.example are not listed and there is no \"*\". The profile lists good.example.https, which is not a site either.",
+  "extra": {
+    "allow_excludes": [
+      "good.example.https",
+      "good2.example-https",
+      "good3.example_https"
+    ]
+  }
+}

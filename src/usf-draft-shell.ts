@@ -57,6 +57,11 @@ const RUNNERS: Record<string, Runner> = {
   time: { value: /^-[fo]$|^--(?:format|output)$/u },
 };
 /** Runners whose positional argument is skipped only when the matching option did not already give it. */
+// A case pattern: alternatives of quoted text, extglobs, escapes and plain characters, concatenated ("docker "*, "$P"/x).
+const CASE_ALT = String.raw`(?:'[^'\n]*'|"[^"\n]*"|[!@+?*]\([^()\n]*\)|\\[^\n]|[^\s()|;'"\\])+`;
+const CASE_SEP = String.raw`[ \t]*(?:\\\n[ \t]*)?\|[ \t]*(?:\\\n[ \t]*)?`;
+// Comment lines may come before a pattern; a pattern may continue over lines (a|\<newline> b).
+const CASE_PATTERN = new RegExp(String.raw`(?:\s*#[^\n]*\n)*\s*\(?${CASE_ALT}(?:${CASE_SEP}${CASE_ALT})*[ \t]*\)`, 'uy');
 const POSITIONAL_UNLESS = new Map([['taskset', /^-c$|^--cpu-list$/u], ['runuser', /^-u$|^--user$/u]]);
 /** Shells: `-c STRING` and a heredoc fed to them are code. */
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'ksh', 'dash', 'ash', 'fish', 'mksh', 'busybox']);
@@ -124,7 +129,12 @@ class ShellReader {
       if (c === '(' && this.s[this.i + 1] === '(' && atStart()) { this.skipArithmetic(); continue; }
       // ( after a command's words is a zsh glob group (rm -- ^(make|rake), ls (git|svn)*), not a subshell; f () stays a definition.
       // A group with | and no spaces is a glob; one with spaces is fish command substitution or coproc NAME (cmd), read.
-      if (c === '(' && !atStart() && /^\([^\s()]*\|[^\s()]*\)/u.test(this.s.slice(this.i, this.i + 256))) { this.i = this.s.indexOf(')', this.i) + 1; continue; }
+      if (c === '(' && !atStart()) {
+        let j = this.i + 1;
+        let bar = false;
+        while (j < this.s.length && !/[\s()]/u.test(this.s[j]!)) { if (this.s[j] === '|') bar = true; j += 1; }
+        if (bar && this.s[j] === ')') { this.i = j + 1; continue; }
+      }
       if (c === '(' || c === ')') { flush(); this.i += 1; continue; }
       if ((c === '<' || c === '>') && this.s[this.i + 1] === '(') { this.i += 2; this.sub(')'); continue; }
       if (c === '<' || c === '>' || (/[0-9]/u.test(c) && /^[0-9]+[<>]/u.test(this.s.slice(this.i, this.i + 12)))) { this.redirect(words); continue; }
@@ -386,10 +396,14 @@ class ShellReader {
   private forHeader(): void {
     this.skipBlanks();
     if (this.s.startsWith('((', this.i)) { this.skipArithmetic(); return; }
+    let sawIn = false;
     while (this.i < this.s.length && this.s[this.i] !== '\n' && this.s[this.i] !== ';') {
-      // fish: for f in (seq 1 10)
+      // fish: for f in (seq 1 10) runs seq; zsh: for x (a b) is a word list.
+      if (this.s[this.i] === '(' && !sawIn) { const end = this.s.indexOf(')', this.i); this.i = end < 0 ? this.s.length : end + 1; continue; }
       if (this.s[this.i] === '(') { this.i += 1; this.sub(')'); continue; }
-      if (this.word() === null) this.i += 1;
+      const w = this.word();
+      if (w === null) this.i += 1;
+      else if (w.text === 'in') sawIn = true;
     }
   }
 
@@ -400,12 +414,10 @@ class ShellReader {
 
   /** Skips a case pattern such as `start|begin)`, `'two words'|"c")` or `(*)`, if one is next. */
   private casePattern(): void {
-    const rest = this.s.slice(this.i, this.i + 1024);
-    const alt = String.raw`(?:'[^'\n]*'|"[^"\n]*"|[!@+?*]\([^()\n]*\)|(?:\\[^\n]|[^\s()|;'"\\])+)`;
-    const sep = String.raw`[ \t]*(?:\\\n[ \t]*)?\|[ \t]*(?:\\\n[ \t]*)?`;
-    // Comment lines may come before a pattern; a pattern may hold escapes (a\ b) and continue over lines (a|\<newline> b).
-    const m = new RegExp(String.raw`^(?:\s*#[^\n]*\n)*\s*\(?${alt}(?:${sep}${alt})*[ \t]*\)`, 'u').exec(rest);
-    if (m && !/^\s*esac\b/u.test(rest)) this.i += m[0].length;
+    // Sticky, from here: the pattern is read as far as it goes (no window), and the regex is built once.
+    CASE_PATTERN.lastIndex = this.i;
+    const m = CASE_PATTERN.exec(this.s);
+    if (m && !/^\s*esac\b/u.test(this.s.slice(this.i, this.i + 64))) this.i += m[0].length;
   }
 
   /** One simple command, and the commands it runs (runners, -c strings, find -exec), with a work list instead of recursion. */
@@ -426,7 +438,7 @@ class ShellReader {
           if (w.text === 'command' || w.text === 'builtin') {
             // command -v NAME and -V only look NAME up; command -p ls runs the real ls, also when a function shadows it.
             let lookup = false;
-            for (let j = k; j < to && words[j]!.text.startsWith('-'); j += 1) if (/^-[a-zA-Z]*[vVq]/u.test(words[j]!.text) || words[j]!.text === '--query') lookup = true;
+            for (let j = k; j < to && words[j]!.text.startsWith('-'); j += 1) if (/^-[a-zA-Z]*[vVqs]/u.test(words[j]!.text) || words[j]!.text === '--query' || words[j]!.text === '--search') lookup = true; // fish: command -s / --search
             if (w.text === 'command' && lookup) { k = to; break; }
             bypass = true;
             while (k < to && words[k]!.text.startsWith('-')) k += 1;
@@ -774,10 +786,13 @@ function withoutRemoteBlocks(text: string): string {
   // One pass: at each Invoke-Command or icm, the rest of its line up to the first { is checked for a remote parameter.
   let out = '';
   let at = 0;
+  let nextBrace = -2;
   const call = /\b(?:Invoke-Command|icm)\b/giu;
   for (let m = call.exec(text); m !== null; m = call.exec(text)) {
     const lineEnd = text.indexOf('\n', m.index);
-    const brace = text.indexOf('{', m.index);
+    // The next { is remembered (positions only grow): a search per icm to the end of the text was quadratic.
+    if (nextBrace === -2 || (nextBrace !== -1 && nextBrace < m.index)) nextBrace = text.indexOf('{', m.index);
+    const brace = nextBrace;
     if (brace < 0 || (lineEnd >= 0 && brace > lineEnd)) continue;
     // Every Invoke-Command block is skipped: where it runs depends on parameters in many forms (before or after the
     // block, abbreviated, positional), and the commands in it may run on another machine.
@@ -887,10 +902,11 @@ function cmdStatements(text: string, onStatement: (tokens: string[]) => void): v
   let tokens: string[] = [];
   let word = '';
   const flushWord = () => {
-    if (word !== '') { tokens.push(word); if (tokens.length === 1 && /^@?for$/iu.test(word)) forOpen = true; else if (/^do$/iu.test(word)) forOpen = false; }
+    if (word !== '') { tokens.push(word); if (/^in$/iu.test(word)) hasIn = true; if (tokens.length === 1 && /^@?for$/iu.test(word)) forOpen = true; else if (/^do$/iu.test(word)) forOpen = false; }
     word = '';
   };
-  const flush = () => { flushWord(); if (tokens.length > 0) onStatement(tokens); tokens = []; forOpen = false; };
+  const flush = () => { flushWord(); if (tokens.length > 0) onStatement(tokens); tokens = []; forOpen = false; hasIn = false; };
+  let hasIn = false; // an 'in' among the tokens (tracked: a scan of the tokens at every ) was quadratic)
   let echoing = false; // after echo, the rest of the statement is text, parentheses included
   let forOpen = false; // a for statement before its do: ( ) hold its set
   for (let i = 0; i < text.length; i += 1) {
@@ -910,7 +926,7 @@ function cmdStatements(text: string, onStatement: (tokens: string[]) => void): v
       if (c === '(' && word === '' && (tokens.length === 0 || /^(?:do|else)$/iu.test(tokens.at(-1)!) || /^@?if$/iu.test(tokens[0]!))) {
         flush(); continue;
       }
-      if (c === ')' && !tokens.some((t) => t.toLowerCase() === 'in') ) { flush(); continue; }
+      if (c === ')' && !hasIn) { flush(); continue; }
       word += c; continue;
     }
     if (!echoing && /[0-9<>]/u.test(c) && word === '' && /^[0-9]?(?:>>?|<)&?[0-9]?/u.test(text.slice(i, i + 5))) {

@@ -1,0 +1,27 @@
+{
+  "id": "r9-surface-ctl-summary-twin-cyrillic-and-han-letters-marked-or-different",
+  "mode": "controls",
+  "description": "Control: Cyrillic lookalikes are marked; a Han name differing from an ASCII one is not a lookalike.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Marks stay where they are.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "map": {
+      "о": "o"
+    },
+    "groups": [
+      {
+        "good": "skills/foo",
+        "bad": "skills/fоо"
+      },
+      {
+        "good": "skills/foo",
+        "bad": "skills/技能"
+      }
+    ]
+  }
+}

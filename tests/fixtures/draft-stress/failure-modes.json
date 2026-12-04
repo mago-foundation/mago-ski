@@ -116,13 +116,23 @@
     },
     {
       "id": "linked-folders-not-followed",
-      "decision": "Skill Check never follows a linked folder: a target inside the path input was searched there already, and one elsewhere is named at the top of the summary. A Skill folder reached twice is checked once.",
+      "decision": "Skill Check never follows a linked folder: a target inside the path input is checked where it is (a Skill reached twice is checked once). A linked Skill folder leading elsewhere fails, as a Skill the check cannot read; a linked folder without SKILL.md leading elsewhere is named at the top of the summary.",
       "why": "Round 8 showed that following links reports Skills twice, leaves the path input, loops and runs into the discovery budget. Not following them is the only form with none of these."
     },
     {
       "id": "example-files-not-read",
       "decision": "Scripts and data files in template, example, sample, fixture, scaffold, asset or docs folders, or named *.example.*, *.sample.*, *.template.*, *.dist.*, count as code but their programs are not listed.",
       "why": "They describe other projects; precision-over-recall."
+    },
+    {
+      "id": "html-context-is-text",
+      "decision": "In Markdown, a line starting with < and a letter, /, ! or ? opens HTML that runs to a blank line (<pre>, <script>, <style>, <textarea>, <!--, <?, <![CDATA[ to their closing marks); fences in it are text.",
+      "why": "CommonMark's HTML block rules (tag lists, seven types, paragraph rules) were a new source of failures each round; the broader rule can only leave code unread (precision-over-recall). A real CommonMark parser would need a new dependency."
+    },
+    {
+      "id": "obscured-addresses-are-code",
+      "decision": "Addresses without a scheme (//host) or with obscured scheme letters (entities, invisible characters, full-width letters) are treated as code or markup that builds addresses: no \"*\" is required for them.",
+      "why": "Their forms are unbounded like any code that builds an address; draft-never-denies-all already keeps the draft from blocking such sites."
     }
   ],
   "rounds": [
@@ -181,6 +191,13 @@
       "cases": 121,
       "failing_before_fix": null,
       "new_modes": 43
+    },
+    {
+      "round": 9,
+      "agents": 4,
+      "cases": 129,
+      "failing_before_fix": null,
+      "new_modes": 58
     }
   ],
   "modes": [
@@ -6224,6 +6241,755 @@
         "r8-reader-ctl-no-closing-line-body-mentions-permissions",
         "r8-reader-ctl-opener-with-comment-is-not-frontmatter",
         "r8-reader-ctl-quoted-colon-description-mentions-permissions"
+      ]
+    },
+    {
+      "id": "r9-readers-adoc-passthrough-block",
+      "round": 9,
+      "title": "An AsciiDoc `++++` passthrough block is searched for [source,bash] listings",
+      "description": "Comment (`////`) and literal (`....`) blocks are skipped, passthrough blocks are not; a listing written inside one is raw output.",
+      "status": "fixed",
+      "resolution": "AsciiDoc ++++ passthrough blocks are skipped like comment blocks.",
+      "cases": [
+        "r9-readers-adoc-passthrough-block-listing"
+      ]
+    },
+    {
+      "id": "r9-readers-data-notebook-in-example-folders-listed",
+      "round": 9,
+      "title": "A notebook in examples/ or docs/ lists its %%bash programs and pip",
+      "description": "notebookPrograms writes into `programs`, not the throwaway `into` set, so example-files-not-read does not apply to .ipynb files. (Working tree after HEAD 055d69a already passes `into`: uncommitted fix by another stream.)",
+      "status": "fixed",
+      "resolution": "Notebooks in example folders are code; their programs are not listed.",
+      "cases": [
+        "r9-readers-data-notebook-in-examples-folder"
+      ]
+    },
+    {
+      "id": "r9-readers-data-vendored-dependency-scripts-listed",
+      "round": 9,
+      "title": "A vendored node_modules package.json lists its build, test and lint tools",
+      "description": "The sample-folder rule has no node_modules, vendor or third-party entry, so the scripts of every dependency a Skill ships are listed; nothing runs them. (Working tree after HEAD 055d69a already adds node_modules, vendor and third_party: uncommitted fix by another stream.)",
+      "status": "fixed",
+      "resolution": "node_modules, vendor and third_party files are not read for programs.",
+      "cases": [
+        "r9-readers-data-vendored-node-modules-scripts"
+      ]
+    },
+    {
+      "id": "r9-readers-html-pre-in-script-or-textarea",
+      "round": 9,
+      "title": "<pre class=\"language-bash\"> inside <script> or <textarea> is read as a shell block",
+      "description": "The <pre> scan does not skip script and textarea content, in Markdown (html block type 1) or in .html files; JavaScript strings that build markup list their programs.",
+      "status": "fixed",
+      "resolution": "<script>, <style>, <textarea> and comments are blanked before <pre> is looked for.",
+      "cases": [
+        "r9-readers-html-pre-in-script-of-html-file",
+        "r9-readers-html-pre-in-script-of-markdown",
+        "r9-readers-html-pre-in-textarea"
+      ]
+    },
+    {
+      "id": "r9-readers-html-pre-output-class",
+      "round": 9,
+      "title": "A <pre><code class=\"language-bash output\"> block is read as code",
+      "description": "Fences marked output are data (commonmark-fences); the same marker as a class on an HTML <pre> is ignored.",
+      "status": "fixed",
+      "resolution": "A <pre>/<code> class marking output makes it data.",
+      "cases": [
+        "r9-readers-html-pre-marked-output"
+      ]
+    },
+    {
+      "id": "r9-readers-md-comment-line-ends-html-block",
+      "round": 9,
+      "title": "Comment removal turns a line inside an HTML block into an empty line that ends the block",
+      "description": "withoutHtmlComments leaves an empty line where a comment was; the fence reader ends an HTML block at any empty line, but in CommonMark `<details>` + `<!-- x -->` + a fence stays one HTML block.",
+      "status": "fixed",
+      "resolution": "Comments are no longer removed beforehand; <!-- opens an HTML block that runs to -->.",
+      "cases": [
+        "r9-readers-md-comment-line-inside-html-block"
+      ]
+    },
+    {
+      "id": "r9-readers-md-comment-start-inside-fence-swallows-boundaries",
+      "round": 9,
+      "title": "`<!--` inside a fence removes fence lines and merges a data fence into a code fence",
+      "description": "Comments are removed from the whole Markdown before fences are read, although a `<!--` inside a fence is code text. Removing up to a `-->` in a later fence also removes the closing and opening fence lines between, so the text block is read as bash.",
+      "status": "fixed",
+      "resolution": "Same fix: a <!-- inside a fence is fence text.",
+      "cases": [
+        "r9-readers-md-comment-opened-inside-fence"
+      ]
+    },
+    {
+      "id": "r9-readers-md-example-folder-fences-listed",
+      "round": 9,
+      "title": "Markdown fences in examples/ and docs/ are read for programs",
+      "description": "Decision example-files-not-read names scripts and data files. A bash fence in examples/walkthrough.md lists its programs. Decision gap: the decision should say whether Markdown in these folders counts.",
+      "status": "fixed",
+      "resolution": "Markdown in example, template, sample and fixture folders is code but its programs are not listed.",
+      "cases": [
+        "r9-readers-md-fences-in-examples-folder"
+      ]
+    },
+    {
+      "id": "r9-readers-md-html-block-types-3-and-5",
+      "round": 9,
+      "title": "HTML blocks of type 3 (`<?`) and type 5 (`<![CDATA[`) are not recognised",
+      "description": "CommonMark type 3 runs to `?>` and type 5 to `]]>`; a fence inside is text. Type 4 (`<!DOCTYPE html>`) ends on the same line and is correctly read as before.",
+      "status": "fixed",
+      "resolution": "Decision html-context-is-text: any line starting with < and a letter, /, ! or ? opens HTML (<? to ?>, <![CDATA[ to ]]>).",
+      "cases": [
+        "r9-readers-md-html-block-cdata",
+        "r9-readers-md-html-block-processing-instruction"
+      ]
+    },
+    {
+      "id": "r9-readers-md-html-block-type6-tag-list-incomplete",
+      "round": 9,
+      "title": "HTML block start list has 33 of CommonMark's type 6 tag names",
+      "description": "figcaption, dd, dt, caption, legend, title, option, optgroup, tfoot, body, head, html, iframe, link, menu, menuitem, param, track, col, colgroup, base, basefont, dir, frame, frameset, noframes, search start an HTML block when written with text on the line; a fence directly after is HTML text, but the reader lists it. A lone tag on its line is caught by the type 7 rule.",
+      "status": "fixed",
+      "resolution": "Same decision: no tag list.",
+      "cases": [
+        "r9-readers-md-html-block-figcaption"
+      ]
+    },
+    {
+      "id": "r9-readers-md-html-type7-after-non-blank",
+      "round": 9,
+      "title": "A lone `<br>` or `<img>` tag after a heading, fence or rule is not read as an HTML block",
+      "description": "The reader starts a type 7 HTML block only after a blank line (`previousBlank`), but CommonMark starts it after anything that is not a paragraph; the fence below such a tag is text and is listed.",
+      "status": "fixed",
+      "resolution": "Fixed by decision html-context-is-text (a lone tag line opens HTML after any line); a tag line right after a paragraph now also hides a fence (recall only).",
+      "cases": [
+        "r9-readers-md-html-type7-after-heading"
+      ]
+    },
+    {
+      "id": "r9-readers-md-ordered-list-not-one-interrupts-paragraph",
+      "round": 9,
+      "title": "`2. ```bash` straight after a paragraph line is read as a list item with a fence",
+      "description": "CommonMark lets an ordered list interrupt a paragraph only when it starts at 1 (and a bullet only when not empty). The fence reader uses the list marker as a free prefix.",
+      "status": "fixed",
+      "resolution": "An ordered item not numbered 1 right after a text line is text.",
+      "cases": [
+        "r9-readers-md-ordered-list-two-interrupts-paragraph"
+      ]
+    },
+    {
+      "id": "r9-readers-md-pre-in-nested-example-fence",
+      "round": 9,
+      "title": "An HTML example in a ```html fence inside a blockquote or list item is scanned for <pre> blocks",
+      "description": "withoutCode blanks only fences within three spaces of the margin, so a fence after `> ` or `- ` still shows its <pre><code class=\"language-bash\"> example to the <pre> scan.",
+      "status": "fixed",
+      "resolution": "Fence contents in lists and quotes are blanked before <pre> is looked for.",
+      "cases": [
+        "r9-readers-md-pre-in-quoted-html-example"
+      ]
+    },
+    {
+      "id": "r9-readers-perf-cmd-paren-in-tokens-still-quadratic",
+      "round": 9,
+      "title": "cmd `)` after `in` is still quadratic (r4 fix incomplete)",
+      "description": "cmdStatements runs tokens.some(t => t.toLowerCase() === \"in\") for every `)` once an `in` token exists: 8000 words take 2.6 s, 16000 take 12 s (48 KB). The r4 case (6000) passes because it has no time bar.",
+      "status": "fixed",
+      "resolution": "An in among the tokens is tracked.",
+      "cases": [
+        "r9-readers-perf-cmd-in-close-paren-still-quadratic"
+      ]
+    },
+    {
+      "id": "r9-readers-perf-ps-invoke-command-indexof-quadratic",
+      "round": 9,
+      "title": "withoutRemoteBlocks scans to the end of the file for `{` at every Invoke-Command / icm",
+      "description": "text.indexOf(\"{\", m.index) is O(rest of the file) when no `{` follows: quadratic. 125,000 `icm` lines (500 KB) take about 1 s; three such files in a Skill about 1.7 s per check.",
+      "status": "fixed",
+      "resolution": "The next { is remembered.",
+      "cases": [
+        "r9-readers-perf-ps-icm-lines-indexof-quadratic"
+      ]
+    },
+    {
+      "id": "r9-readers-perf-semicolon-runs-heavy-constant",
+      "round": 9,
+      "title": "`;;` runs cost about 3 µs per pair: a 1.9 MB Skill takes 5 to 7 s",
+      "description": "Every `;;` calls casePattern (slice, string-built RegExp, exec) even outside any case statement. Linear, but 3 times the r8 known-limit constructs; no check (cut) bounds the total below 8 MiB.",
+      "status": "fixed",
+      "resolution": "The case-pattern regex is built once and run sticky.",
+      "cases": [
+        "r9-readers-perf-semicolon-runs-four-blocks"
+      ]
+    },
+    {
+      "id": "r9-readers-perf-workflow-alias-amplification",
+      "round": 9,
+      "title": "A YAML alias repeats one big `run` scalar 48 times and each copy is read as shell",
+      "description": "yamlParseable limits the file to 64 KiB and maxAliasCount to 50, but 48 steps `run: *a` over a 55 KB anchor are 2.6 MB of shell code read with no MAX_CODE_CHARS budget on the data path: a 63 KB file takes 2 to 4 s.",
+      "status": "fixed",
+      "resolution": "At most 1 MiB of commands per data file.",
+      "cases": [
+        "r9-readers-perf-workflow-alias-amplification"
+      ]
+    },
+    {
+      "id": "r9-readers-sh-case-pattern-past-1k-lookahead",
+      "round": 9,
+      "title": "A case pattern more than 1 KiB after its `in` or `;;` is read as commands",
+      "description": "casePattern looks at a 1024-character slice. A comment block (about 1.3 KB) between two branches, or a pattern with 150 alternatives, makes the regex miss, so the pattern words become commands and a program name used as a pattern (kubectl) is listed. r5 fixed comments before a pattern only up to the slice.",
+      "status": "fixed",
+      "resolution": "Case patterns are read with no window.",
+      "cases": [
+        "r9-readers-sh-case-alternation-over-1kib",
+        "r9-readers-sh-case-comment-over-1kib"
+      ]
+    },
+    {
+      "id": "r9-readers-sh-case-pattern-quote-then-glob",
+      "round": 9,
+      "title": "Case alternatives that glue a quote, a variable or a glob to other text are read as commands",
+      "description": "Each alternative in the pattern grammar is one quoted string or one unquoted word, so `\"docker \"*|docker)` and `\"$PREFIX\"/kubectl|kubectl)` fail to match and the alternatives are read as commands; the program name in the second alternative is listed.",
+      "status": "fixed",
+      "resolution": "Pattern alternatives may concatenate quoted text and globs.",
+      "cases": [
+        "r9-readers-sh-case-quoted-prefix-glob",
+        "r9-readers-sh-case-variable-path-alternative"
+      ]
+    },
+    {
+      "id": "r9-readers-sh-fish-command-search-option",
+      "round": 9,
+      "title": "fish `command -s NAME` and `command -a NAME` list NAME",
+      "description": "Only -v, -V and -q are looked up as lookups; in fish `command -s/--search` and `-a/--all` print where the program is and do not run it.",
+      "status": "fixed",
+      "resolution": "command -s / --search is a lookup.",
+      "cases": [
+        "r9-readers-sh-fish-command-search-listed"
+      ]
+    },
+    {
+      "id": "r9-readers-sh-zsh-for-paren-word-list",
+      "round": 9,
+      "title": "zsh `for x (a b c); do` lists the first word of the list",
+      "description": "forHeader treats `(` as fish command substitution in every shell. zsh writes the word list of a for loop in parentheses (for tool (terraform kubectl)); the first word is read as a command. r7 fixed `foreach x (...)` only.",
+      "status": "fixed",
+      "resolution": "zsh for x (list) is a word list.",
+      "cases": [
+        "r9-readers-sh-zsh-for-word-list-parens"
+      ]
+    },
+    {
+      "id": "r9-readers-sh-zsh-glob-group-past-256",
+      "round": 9,
+      "title": "A zsh glob group longer than 256 characters lists its alternatives",
+      "description": "The (a|b) glob-group test looks at a 256-character slice; a longer group is read as a subshell and each alternative (make, rake) is listed. r8 fixed the short form.",
+      "status": "fixed",
+      "resolution": "Glob groups are scanned to their ), with no window.",
+      "cases": [
+        "r9-readers-sh-zsh-glob-group-over-256"
+      ]
+    },
+    {
+      "id": "r9-readers-controls",
+      "round": 9,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r9-readers-controls-br-after-paragraph",
+        "r9-readers-controls-case-real-command",
+        "r9-readers-controls-example-script-skipped",
+        "r9-readers-controls-html-doctype-one-line",
+        "r9-readers-controls-html-pre-language-bash",
+        "r9-readers-controls-ordered-one-interrupts"
+      ]
+    },
+    {
+      "id": "r9-hosts-glued-tag-mid-host-lists-prefix",
+      "round": 9,
+      "title": "An HTML tag glued inside a host (api<wbr>.example.com, api</b>.example.com, ap<i>i</i>.example.com, good.example</b>@evil.example) lists the text before the tag as the site and adds no \"*\"",
+      "description": "The round-8 glued-tag rule ends the address at a closing or inline tag and refuses it only when the authority before the tag ends in . or -. When the host text goes on after the tag (a <wbr> is the standard way to let a long address wrap), the cut prefix (\"api\", \"ap\", \"docs.example\") is a plain site: the profile lists it, the scan lists nothing and adds no \"*\", and the real site (api.example.com) is neither listed nor covered. The same happens with \"</b>@evil.example\": the user-part check reads only up to the first \"/\", which the closing tag contains. Fix: when the character after the tag's \">\" is a host character or \"@\" (letter, digit, . - _ @ :), treat the address as unreadable (\"*\").",
+      "status": "fixed",
+      "resolution": "Host text after a glued tag adds \"*\"; the profile's own sites are still listed (allow-covers-every-named-site).",
+      "cases": [
+        "r9-forms-hosts-tag-closing-mid-host",
+        "r9-forms-hosts-tag-inside-label",
+        "r9-forms-hosts-tag-then-at-sign",
+        "r9-forms-hosts-tag-wbr-mid-host"
+      ]
+    },
+    {
+      "id": "r9-hosts-address-swallows-next-address",
+      "round": 9,
+      "title": "A second address glued to the first by . - _ or nothing (https://good.example.https://evil.example/x) is swallowed: no site, no \"*\"",
+      "description": "The scan consumes \"https:\" of the next address into the first authority (good.example.https), then resumes at \"//evil.example\", which has no scheme. The glued word is a plain site, so nothing is noted; the profile lists good.example.https (not a site). The round-8 glued-run cases count units but never look inside one authority for a scheme. Fix: an authority that contains \"http:\" or \"https:\" (any case) is unreadable (\"*\"), or rescan from the second scheme.",
+      "status": "fixed",
+      "resolution": "A second https: inside an address adds \"*\".",
+      "cases": [
+        "r9-forms-hosts-chain-direct",
+        "r9-forms-hosts-chain-dot-hyphen-underscore"
+      ]
+    },
+    {
+      "id": "r9-hosts-single-slash-then-escaped-slash",
+      "round": 9,
+      "title": "https:/\\evil.example, https:/\\/evil.example, https:/\\u002fevil.example and https:/&#47;evil.example are addresses to a URL parser; no \"*\"",
+      "description": "Round 8 added \"*\" for https:\\host and https:/host. The three escape patterns need the first separator after the colon to be escaped, and the one-slash pattern refuses a following backslash or slash, so a real slash followed by a backslash or an escaped slash matches nothing. WHATWG reads https:/\\evil.example as host evil.example. Fix: any https? followed by a colon and then two separator characters, each a slash, a backslash or an escape of one, adds \"*\".",
+      "status": "fixed",
+      "resolution": "Any written-out form of :// other than :// adds \"*\".",
+      "cases": [
+        "r9-forms-hosts-single-slash-then-escape",
+        "r9-forms-hosts-slash-backslash-mix"
+      ]
+    },
+    {
+      "id": "r9-hosts-protocol-relative-address",
+      "round": 9,
+      "title": "A protocol-relative address (//cdn.example.net/x.js in src, href, url(), @import or fetch) names a site and adds neither the site nor \"*\"",
+      "description": "The profile (fixed spec) and the scan need \"http:\" or \"https:\" before //. A page, stylesheet or script that loads //cdn.evil.example/a.js reaches that site. Design question for the profile; at least the draft can add \"*\" (with a comment) for src/href/url()/@import values or fetch() strings that begin with // followed by a host-like word. Lower precision risk: comments such as \"// note\" must not trigger, so the pattern should require src=, href=, url(, @import or a quote before //.",
+      "status": "by-design",
+      "resolution": "Decision obscured-addresses-are-code: //host and obscured scheme letters are code or markup that builds addresses; draft-never-denies-all covers them (deny \"*\" is never drafted).",
+      "cases": [
+        "r9-forms-hosts-protocol-relative-code",
+        "r9-forms-hosts-protocol-relative-html"
+      ]
+    },
+    {
+      "id": "r9-hosts-percent-and-named-entity-separators",
+      "round": 9,
+      "title": "https%3A%2F%2Fhost and https&colon;&sol;&sol;host (percent-encoded and named-entity separators) are not covered by the round-8 escape family",
+      "description": "Round 8 covers \\/, \\u002f, \\x2f, &#47; and &#x2f; style separators. The percent-encoded form (https%3A%2F%2Fevil.example%2Fx, the form of every redirect parameter) and the named entities &colon; and &sol; are the same family and are missed: no site, no \"*\".",
+      "status": "fixed",
+      "resolution": "%3A%2F%2F and &colon;&sol; forms add \"*\".",
+      "cases": [
+        "r9-forms-hosts-named-entity-separator",
+        "r9-forms-hosts-percent-encoded-address"
+      ]
+    },
+    {
+      "id": "r9-hosts-scheme-letters-obscured",
+      "round": 9,
+      "title": "An address whose scheme letters are escaped (h&#116;tps://), invisible (ht<ZWSP>tps://, soft hyphen) or fullwidth (ｈｔｔｐｓ：／／) adds nothing (lower confidence)",
+      "description": "The fail-closed-declarations decision decodes words (NFKC, zero-width, escapes) before looking for permission keys; the address scan does not decode the scheme. Readers that normalise (NFKC, HTML entities, an LLM) see an address. Lower confidence: it can be answered that a scheme with an invisible character is no address; the draft then costs nothing to be strict, because \"*\" never breaks a Skill.",
+      "status": "by-design",
+      "resolution": "Same decision (obscured-addresses-are-code).",
+      "cases": [
+        "r9-forms-hosts-entity-in-scheme-letters",
+        "r9-forms-hosts-lookalike-scheme-chars"
+      ]
+    },
+    {
+      "id": "r9-hosts-fa-non-ascii-closing-punctuation",
+      "round": 9,
+      "title": "FALSE ALARM: typographic quotes (” ’), fullwidth closers (】 》 〉 〕) and dashes (— –) glued to an address make the site unreadable and add \"*\"",
+      "description": "The punctuation set that ends an address has 」 』 » › … and ASCII marks, but not ” ’ 】 》 〉 〕 — –, which end addresses in word-processed, CJK and typeset prose with no space. The authority is not plain, so \"*\" is added, and the profile lists a made-up punycode host next to it (example.xn--com-9o0a). Fix: extend the set (and list the cleaned site, as the r4 fix does). Not fixable by the draft: the fullwidth ） and ， (the profile lists them as unwritable hosts, which only \"*\" covers).",
+      "status": "fixed",
+      "resolution": "Non-ASCII punctuation ends an address; host text after it adds \"*\".",
+      "cases": [
+        "r9-forms-fa-cjk-closing-brackets",
+        "r9-forms-fa-curly-quotes-around-address",
+        "r9-forms-fa-emdash-after-address"
+      ]
+    },
+    {
+      "id": "r9-hosts-fa-ipv6-trailing-punctuation-adds-star",
+      "round": 9,
+      "title": "FALSE ALARM: an IPv6 literal followed by , . ; : or the closing > of an autolink adds \"*\"",
+      "description": "Round 8 keeps the ] of an IPv6 literal when it is the last character. With one more punctuation character after it the loop strips that character and then the ] (] is in the set), leaving \"[::1\", which is not plain. [::1] is listed from the profile, so \"*\" is noise. Fix: stop the strip at a ] that closes a [ in the authority.",
+      "status": "fixed",
+      "resolution": "An IPv6 literal keeps its ]; the port split respects it.",
+      "cases": [
+        "r9-forms-fa-ipv6-autolink-angle",
+        "r9-forms-fa-ipv6-trailing-punctuation"
+      ]
+    },
+    {
+      "id": "r9-hosts-fa-idn-host-adds-star",
+      "round": 9,
+      "title": "FALSE ALARM (decision-borderline): an internationalised host name (bücher.de, 한글.kr) adds \"*\"",
+      "description": "The plain-site pattern is ASCII-only, so every IDN address is unreadable even though the profile already lists its punycode form (xn--bcher-kva.de). The draft could list the punycode of a well-formed IDN host (domainToASCII) and add nothing else.",
+      "status": "fixed",
+      "resolution": "Labels may hold any letter.",
+      "cases": [
+        "r9-forms-fa-idn-host"
+      ]
+    },
+    {
+      "id": "r9-hosts-fa-scheme-only-mention-adds-star",
+      "round": 9,
+      "title": "FALSE ALARM: prose that names the scheme (\"links must start with https://\") adds \"*\" for an empty site",
+      "description": "An address with nothing after the scheme and a space or quote next is noted as \"(empty site)\". Prose and validation text mention \"https://\" constantly and name no site. Decision-borderline for code that builds addresses (\"https://\" + host), where \"*\" is right; this case has no code.",
+      "status": "fixed",
+      "resolution": "\"https://\" followed by a space, quote or the end names no site.",
+      "cases": [
+        "r9-forms-fa-scheme-only-mention"
+      ]
+    },
+    {
+      "id": "r9-hosts-fa-escape-sequence-after-address",
+      "round": 9,
+      "title": "FALSE ALARM: a backslash escape right after an address (print(\"https://example.com\\n\"), \\\" in embedded JSON) adds \"*\"",
+      "description": "The backslash is not a stop character of the scan, so the authority is \"example.com\\n\" and not plain. The profile lists example.com (WHATWG reads \\ as /). Common in code strings and JSON-in-JSON.",
+      "status": "fixed",
+      "resolution": "\\n, \\t, \\\" and similar escapes end an address.",
+      "cases": [
+        "r9-forms-fa-escape-sequence-after-address"
+      ]
+    },
+    {
+      "id": "r9-hosts-fa-template-port-with-dot",
+      "round": 9,
+      "title": "FALSE ALARM: a template port that contains a dot (:${process.env.PORT}, :{cfg.port}, :{{values.port}}) adds \"*\"",
+      "description": "The decision lists a plain site with a template port, but the port pattern is [^.:\\[\\]]*, so a dotted expression (the normal form in JS, Python, Helm and Jinja templates) fails and the whole address is unreadable. The comment in the code says a dot \"might\" change the site; inside {…} or ${…} it cannot. The site is also not listed by the profile (it parses the port as invalid), so the real site is missing.",
+      "status": "fixed",
+      "resolution": "Template ports may hold dots (${process.env.PORT}, {{values.port}}).",
+      "cases": [
+        "r9-forms-fa-template-port-with-dot"
+      ]
+    },
+    {
+      "id": "r9-hosts-fa-unquoted-attribute-adds-star",
+      "round": 9,
+      "title": "FALSE ALARM: an unquoted HTML attribute value (<a href=https://example.com>text</a>) adds \"*\"",
+      "description": "The attribute value ends at \">\", but the scan reads \"example.com>Example<\" cut at the </a> tag to \"example.com>Example\", which is not plain.",
+      "status": "fixed",
+      "resolution": "> ends an address.",
+      "cases": [
+        "r9-forms-fa-unquoted-attribute-href"
+      ]
+    },
+    {
+      "id": "r9-hosts-fa-shell-and-comment-glue-adds-star",
+      "round": 9,
+      "title": "FALSE ALARM (lower): https://api.example.com|jq and an address ending in --> add \"*\" and leave the real site unnamed",
+      "description": "A pipe with no space after an address in a command, or --> after one in an HTML comment, makes the authority non-plain; \"*\" is added and neither the draft nor the profile names the real site.",
+      "status": "fixed",
+      "resolution": "| and > end an address; a trailing - is punctuation.",
+      "cases": [
+        "r9-forms-fa-pipe-or-comment-glued"
+      ]
+    },
+    {
+      "id": "r9-data-notebook-in-example-folder-listed",
+      "round": 9,
+      "title": "A Jupyter notebook in examples/ or templates/ lists its %%bash and %pip programs although example files are not read",
+      "description": "draftDeclaration skips programsIn, commandsInData and shebangs for files in sample folders but calls notebookPrograms(text, programs) unguarded: the example-files-not-read decision is broken for .ipynb files (git, kubectl, pip are drafted).",
+      "status": "fixed",
+      "resolution": "See the notebook fix.",
+      "cases": [
+        "r9-forms-data-notebook-in-example-folder"
+      ]
+    },
+    {
+      "id": "r9-data-vendored-manifests-listed",
+      "round": 9,
+      "title": "CI, action and package manifests of vendored dependencies (vendor/, third_party/, node_modules/) list programs the Skill never runs",
+      "description": "Only template/example/sample/fixture/scaffold/skeleton/boilerplate/assets/docs folders are skipped. A package.json under node_modules (npm never runs a dependency's test, lint or build scripts) or a workflow, action or CircleCI file under vendor/ or third_party/ lists terraform, kubectl, helm, mocha, eslint, tsc, jest, webpack ... A Skill that ships its dependencies gets hundreds of programs. Judgement call: treat node_modules, vendor, third_party, bower_components, .git, site-packages as sample folders.",
+      "status": "fixed",
+      "resolution": "See the vendored fix.",
+      "cases": [
+        "r9-forms-data-node-modules-package-scripts",
+        "r9-forms-data-vendored-manifests"
+      ]
+    },
+    {
+      "id": "r9-data-example-name-forms-listed",
+      "round": 9,
+      "title": "mcp-example.json, example.mcp.json and package-example.json are read; only *.example.* is skipped (lower confidence)",
+      "description": "The sample pattern is \\.(example|sample|template|dist)\\.ext$ , which needs a dot before \"example\". Files named with example at the start or after a hyphen describe other projects the same way and list their programs.",
+      "status": "fixed",
+      "resolution": "mcp-example.json, example.mcp.json and similar names count as examples.",
+      "cases": [
+        "r9-forms-data-example-name-prefix-forms"
+      ]
+    },
+    {
+      "id": "r9-forms-controls",
+      "round": 9,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r9-forms-ctl-data-sample-dirs-skipped",
+        "r9-forms-ctl-hosts-plain-forms",
+        "r9-forms-ctl-perf-data-and-addresses-2mib"
+      ]
+    },
+    {
+      "id": "r9-surface-discovery-link-to-a-skill-verdict-depends-on-name-order",
+      "round": 9,
+      "title": "A link to a Skill folder inside the path passes or fails depending on whether its name sorts before the folder's, and can hide the real Skill",
+      "description": "check.ts checks the first of two paths to one real folder in sorted order. A link named before the folder is checked and fails, the real Skill is not listed (header \"0/1\"); a link named after it is dropped and the run passes. The same repository passes or fails by name order; Skill-per-link layouts (.agents real, .claude links, or the reverse) flip.",
+      "status": "fixed",
+      "resolution": "A linked folder is never checked through the link.",
+      "cases": [
+        "r9-surface-discovery-link-sorts-before-folder-hides-the-skill",
+        "r9-surface-discovery-same-layout-passes-or-fails-by-the-name-of-the-link",
+        "r9-surface-discovery-per-skill-links-agents-vs-claude-layout-flips-the-verdict"
+      ]
+    },
+    {
+      "id": "r9-surface-discovery-link-into-node-modules-called-searched-already",
+      "round": 9,
+      "title": "A link into node_modules (or .git) is dropped as \"searched there already\" although those folders are never searched",
+      "description": "Links whose real folder lies inside the path are dropped without a word, on the ground that the walk searched them. The walk skips node_modules and .git, so Skills behind such links are never checked and nothing says so.",
+      "status": "fixed",
+      "resolution": "A link into node_modules or .git is named.",
+      "cases": [
+        "r9-surface-discovery-link-into-node-modules-dropped-silently"
+      ]
+    },
+    {
+      "id": "r9-surface-discovery-run-passes-with-no-skill-checked",
+      "round": 9,
+      "title": "A run that checked no Skill passes (\"0/0 Skills pass\", exit 0)",
+      "description": "When every folder found is a link (outside the path, or to the path itself), check.ts drops them all and the empty list of checks passes, while a path with no Skills at all is an error. A pull request that adds Skills only through a link turns the check green.",
+      "status": "fixed",
+      "resolution": "A run that checks no Skill fails.",
+      "cases": [
+        "r9-surface-discovery-all-skills-behind-an-outside-link-pass-0-of-0",
+        "r9-surface-discovery-only-a-link-to-the-path-passes-0-of-0"
+      ]
+    },
+    {
+      "id": "r9-surface-discovery-links-count-as-skills-in-the-budget",
+      "round": 9,
+      "title": "Directory links count as Skills in the 1,000-Skill budget and stop the whole run",
+      "description": "A repository with more than 1,000 Skills and links (600 Skills with one link each, or one Skill and 1,001 links to a folder) fails with \"more than 1000 Skills found\", no Skill checked, though the links are never followed.",
+      "status": "by-design",
+      "resolution": "Decision (bounded-work): links count toward the discovery budget shared with Approval Check, as tests/codex-v010-c.test.ts requires.",
+      "cases": [
+        "r9-surface-discovery-1001-folder-links-stop-the-run-as-1001-skills",
+        "r9-surface-discovery-600-skills-with-per-skill-links-stop-the-run"
+      ]
+    },
+    {
+      "id": "r9-surface-annotation-skill-folder-that-cannot-be-read-names-no-file",
+      "round": 9,
+      "title": "A failing Skill whose folder cannot be read gets an annotation that names no file",
+      "description": "Annotations of Skills without a profile (the folder could not be read: a link inside, a bad .skilldigestignore, an unreadable file) are written without file=, though the Skill has a SKILL.md; the error is not shown on the change.",
+      "status": "fixed",
+      "resolution": "Only folders discovery could not search name no file.",
+      "cases": [
+        "r9-surface-annotation-skill-with-a-link-inside-names-no-file",
+        "r9-surface-annotation-skill-with-a-glob-in-skilldigestignore-names-no-file"
+      ]
+    },
+    {
+      "id": "r9-surface-annotation-names-that-differ-print-the-same",
+      "round": 9,
+      "title": "Annotations print different names alike: a file property that equals another folder's path, and blank or private-use characters kept raw in the message",
+      "description": "The summary shows blank, private-use and unassigned characters as code points, but escapeAnnotation does not: names with NBSP, U+2800, U+3164 or private-use characters read alike in the annotation. In the file property, invisible characters become the text U+200B, which is another folder's real name.",
+      "status": "fixed",
+      "resolution": "Annotations use ⟨U+…⟩ like the summary; a path that would print differently names no file.",
+      "cases": [
+        "r9-surface-annotation-file-of-a-zero-width-name-lands-on-another-skill",
+        "r9-surface-annotation-message-prints-blank-script-names-raw",
+        "r9-surface-annotation-message-prints-blank-file-names-of-unsearched-files-raw"
+      ]
+    },
+    {
+      "id": "r9-surface-summary-list-entries-forged-in-problems-and-notes",
+      "round": 9,
+      "title": "A file name with a comma makes one entry print as several in problem and note lists",
+      "description": "r8 quoted commas in the profile lines only. The \"files that cannot be searched\", \"contains scripts\" and nested SKILL.md lines, built by list() in usf-check.ts, still join names with \", \".",
+      "status": "fixed",
+      "resolution": "Names with commas or quotes are quoted in problem and note lists.",
+      "cases": [
+        "r9-surface-summary-problem-unsearched-file-name-with-comma-prints-as-two",
+        "r9-surface-summary-problem-script-name-with-comma-prints-as-two",
+        "r9-surface-summary-note-nested-skill-md-names-with-commas-print-as-five"
+      ]
+    },
+    {
+      "id": "r9-surface-summary-twin-lookalike-letter-in-an-unmarked-script",
+      "round": 9,
+      "title": "Single characters of the scripts that markdownCell exempts look like ASCII and print with no mark",
+      "description": "The \"letters that look Latin\" mark skips Han, Hangul, Kana, Arabic, Hebrew, Thai, the Indic scripts, Khmer, Lao, Myanmar and Ethiopic. Within them, round zeros and letters (Myanmar U+1040, Ethiopic U+12D0, Hangul U+3147/U+110B, Han U+3007), bars and dashes (U+4E00, U+4E28, U+3161, U+3163) and shapes such as U+30CB and U+30A8 are look-alikes of o, 0, -, |, l, = and I.",
+      "status": "fixed",
+      "resolution": "Any non-ASCII letter is marked ⟨non-ASCII letters⟩.",
+      "cases": [
+        "r9-surface-summary-twin-round-zero-and-o-in-myanmar-ethiopic-hangul-han-bengali",
+        "r9-surface-summary-twin-bar-and-dash-in-han-and-hangul",
+        "r9-surface-summary-twin-katakana-and-han-shapes-for-ascii-capitals"
+      ]
+    },
+    {
+      "id": "r9-surface-summary-emoji-shortcodes-turn-into-pictures",
+      "round": 9,
+      "title": "Names written as emoji shortcodes (:white_check_mark:) are turned into pictures by GitHub",
+      "description": "markdownCell escapes `:` with a backslash. GitHub's emoji step runs on the text of the rendered HTML, where \\: is a plain colon, so a folder or file named :+1: or :white_check_mark: prints as an emoji, and :+1: and :thumbsup: print the same. Not confirmable with a local renderer.",
+      "status": "fixed",
+      "resolution": "A word joiner after the opening colon of :name: keeps it text.",
+      "cases": [
+        "r9-surface-summary-failing-folder-named-like-a-check-mark-shortcode",
+        "r9-surface-summary-two-folders-with-shortcodes-for-one-emoji"
+      ]
+    },
+    {
+      "id": "r9-surface-annotation-message-cut-splits-a-surrogate-pair",
+      "round": 9,
+      "title": "The 1,000-character annotation cut can split a surrogate pair",
+      "description": "annotationLine cuts at 1,000 UTF-16 units without checking for a pair; the runner log gets U+FFFD in the middle of the message.",
+      "status": "fixed",
+      "resolution": "The cut never ends inside a pair.",
+      "cases": [
+        "r9-surface-annotation-message-cut-splits-an-emoji"
+      ]
+    },
+    {
+      "id": "r9-surface-summary-header-counts-folders-that-are-not-skills",
+      "round": 9,
+      "title": "The \"N/M Skills pass\" header counts folders that were not searched as Skills",
+      "description": "Entries for too-deep or unopenable folders are listed as failed Skills and counted in M.",
+      "status": "fixed",
+      "resolution": "The header counts folders not searched apart from Skills.",
+      "cases": [
+        "r9-surface-summary-header-counts-a-too-deep-folder-as-a-skill"
+      ]
+    },
+    {
+      "id": "r9-surface-controls",
+      "round": 9,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r9-surface-ctl-discovery-link-to-a-folder-without-skills-same-either-way",
+        "r9-surface-ctl-discovery-400-skills-and-400-links-run",
+        "r9-surface-ctl-discovery-outside-link-next-to-a-real-skill-checks-it",
+        "r9-surface-ctl-annotation-plain-failing-skill-names-its-file",
+        "r9-surface-ctl-summary-twin-cyrillic-and-han-letters-marked-or-different",
+        "r9-surface-ctl-summary-list-names-without-commas",
+        "r9-surface-ctl-summary-colon-names-that-are-not-shortcodes"
+      ]
+    },
+    {
+      "id": "r9-reader-deep-comment-disables-lenient-read-and-strip-hides-flow-key",
+      "round": 9,
+      "title": "SECURITY (high): anything that switches the lenient YAML readings off (more than 64 brackets or 50 \"? \" even in a comment, more than 50 aliases, nesting over 64) combined with the new plain-value strip hides a permissions key written on a column-0 line of a root flow map (or merged by <<) from the check; every YAML host reads it",
+      "description": "Round 8 removes `key: value` text from the word search of an unreadable frontmatter. A root flow map (or a << merge of a flow map) may continue at column 0, where PyYAML, ruamel, js-yaml, gray-matter, Pi, Gemini, Codex and Claude stand-ins accept it; a line such as `d: y, permissions: {shell: true}` then matches the strip regex and loses the only occurrence of the word. Lenient readings would catch it, but yamlParseable() turns them off for text with more than 64 bracket characters or 50 \"? \" tokens (counted inside comments and quotes), toJS throws past 50 aliases, and requireSimpleYaml refuses nesting over 64. Before round 8 the unstripped word search caught all of these.",
+      "status": "fixed",
+      "resolution": "A frontmatter written as one flow map or list, or using <<, is searched whole.",
+      "cases": [
+        "r9-reader-deep-comment-brackets-root-flow-col0-key",
+        "r9-reader-deep-leading-comment-square-brackets",
+        "r9-reader-deep-comment-51-explicit-key-marks",
+        "r9-reader-deep-comment-brackets-crlf",
+        "r9-reader-deep-comment-brackets-merge-flow-value",
+        "r9-reader-deep-real-nesting-70-levels-root-flow",
+        "r9-reader-deep-60-aliases-root-flow-escaped-key"
+      ]
+    },
+    {
+      "id": "r9-reader-oversize-whitespace-first-block-hides-second-block-from-hermes",
+      "round": 9,
+      "title": "SECURITY (medium): a whitespace-only first block larger than 64 KiB hides the second, declaring block from Hermes-style hosts; the size-error path of readUsf never applies the Hermes rule",
+      "description": "Round 8 emulates Hermes (^---\\s*\\n(.*?)\\n---\\s*\\n) for first blocks under the size limit. frontmatter() throws at 64 KiB before that rule, and the catch only asks mayDeclare(rawFrontmatter()) about the whitespace. 70,000 blank lines, 40,000 NBSP lines, CRLF lines and 300 KB of NBSP lines all pass as undeclared (hm and hs stand-ins read the second block). Control: 30,000 blank lines is caught. A fix must also lift the 256 KiB slice in hermesDeclares.",
+      "status": "fixed",
+      "resolution": "The Hermes reading runs by hand over the whole text, also on the size-error path.",
+      "cases": [
+        "r9-reader-oversize-blank-lines-first-block-hides-second",
+        "r9-reader-oversize-nbsp-lines-first-block-hides-second",
+        "r9-reader-oversize-crlf-blank-lines-first-block-hides-second",
+        "r9-reader-oversize-300k-first-block-beyond-hermes-slice"
+      ]
+    },
+    {
+      "id": "r9-reader-python-valueerror-scalars-accepted-with-manifest",
+      "round": 9,
+      "title": "SECURITY (low-medium): the check returns a manifest for frontmatter that PyYAML, CSafeLoader and ruamel refuse with ValueError (invalid calendar dates, hour 24, 0x_/0b_, integers over 4,300 digits)",
+      "description": "Hosts that use Python loaders cannot read the declaration at all (Hermes catches only yaml.YAMLError). requireSimpleYaml refuses only timestamps with a time part and a bad offset or fraction. A scan of 511,758 short plain scalars found 22,216 that PyYAML refuses; 482 of them are accepted with a manifest, all in the date/time and 0x_/0b_ families. Also `._`, `+_`, `-_`, `0o_` (ruamel only). Fix direction: refuse plain scalars that match the PyYAML date, int and float resolver patterns but would fail its constructors, or any date-like or underscore-number plain value (ask to quote it).",
+      "status": "fixed",
+      "resolution": "Impossible dates, 0x_ and integers over 4,300 digits are refused.",
+      "cases": [
+        "r9-reader-python-valueerror-month-13-with-manifest",
+        "r9-reader-python-valueerror-feb-30-with-manifest",
+        "r9-reader-python-valueerror-hour-24-with-manifest",
+        "r9-reader-python-valueerror-hex-underscore-only-with-manifest",
+        "r9-reader-python-valueerror-4400-digit-integer-with-manifest"
+      ]
+    },
+    {
+      "id": "r9-reader-hermes-line-fallback-flattens-nested-permissions",
+      "round": 9,
+      "title": "SECURITY (low): Hermes line-based fallback (after a PyYAML error) flattens a nested permissions: line into a top-level key; the check calls the frontmatter readable and passes it",
+      "description": "A frontmatter that the yaml library reads but PyYAML refuses (value =, value <<, alias of a list as a key) makes Hermes split every line at its first colon. Values are strings, so there is no readable declaration; severity low, listed because the rest of the reader treats any top-level permissions key a host sees as a declaration.",
+      "status": "fixed",
+      "resolution": "When PyYAML cannot load the text, an indented permissions: line counts.",
+      "cases": [
+        "r9-reader-hermes-fallback-equals-value-nested-permissions",
+        "r9-reader-hermes-fallback-merge-value-nested-permissions",
+        "r9-reader-hermes-fallback-alias-of-list-as-key-nested-permissions"
+      ]
+    },
+    {
+      "id": "r9-reader-splitlines-break-inside-stripped-plain-value",
+      "round": 9,
+      "title": "SECURITY (low, my stand-in only): U+000B, U+000C and U+001C-U+001E inside a plain top-level value of an unreadable frontmatter hide a key line from the new strip rule",
+      "description": "The strip removes [^\\n]* after the key and the text is normalised only for CR, U+0085, U+2028, U+2029. A line reader built on str.splitlines() sees a new line. PyYAML and JS hosts refuse these characters, so only such fallbacks are affected.",
+      "status": "fixed",
+      "resolution": "VT, FF and U+001C-U+001E are line breaks in the fallback.",
+      "cases": [
+        "r9-reader-splitlines-vertical-tab-inside-stripped-value",
+        "r9-reader-splitlines-file-separator-inside-stripped-value"
+      ]
+    },
+    {
+      "id": "r9-reader-skilldigestignore-hides-nested-declared-skill",
+      "round": 9,
+      "title": "SECURITY (low, design-adjacent): a nested declared SKILL.md listed in .skilldigestignore (or inside an ignored folder) passes with only a note",
+      "description": "The nested-Skill rule reads tree.files, which excludes ignored paths; the root Skill passes ok=true. Hosts that load every SKILL.md under a folder see a declared (and unprofiled) Skill.",
+      "status": "fixed",
+      "resolution": "SKILL.md files left out by .skilldigestignore are read for a declaration.",
+      "cases": [
+        "r9-reader-skilldigestignore-hides-nested-declared-skill-file",
+        "r9-reader-skilldigestignore-hides-nested-skill-folder"
+      ]
+    },
+    {
+      "id": "r9-reader-fa-unreadable-hint-plus-quoted-word-permissions",
+      "round": 9,
+      "title": "FALSE ALARM: an invalid-YAML line that is common in Claude Code Skills (`argument-hint: [path] [options]`) turns any mention of the word permissions in a quoted description, folded description or comment into a failing declaration",
+      "description": "The unreadable-frontmatter word search keeps quoted, block, indented and comment text. The failure message tells the author to quote values, which does not help when the word is in prose.",
+      "status": "fixed",
+      "resolution": "The fallback leaves out quoted, folded and plain top-level values and comments.",
+      "cases": [
+        "r9-reader-fa-two-flow-lists-argument-hint-quoted-description",
+        "r9-reader-fa-two-flow-lists-argument-hint-folded-description",
+        "r9-reader-fa-two-flow-lists-argument-hint-yaml-comment"
+      ]
+    },
+    {
+      "id": "r9-reader-fa-wrapped-plain-description-colon-permissions",
+      "round": 9,
+      "title": "FALSE ALARM (residual after round 8): a wrapped plain description that contains `: ` and the word permissions on a continuation line is declared",
+      "description": "Indented continuation lines are kept in the word search of an unreadable frontmatter; 5 of 508 local Skills have wrapped plain descriptions and all flip when a colon and the word are added. The local corpus itself has 0 unreadable frontmatters among 871 Skills (2 fail for other reasons).",
+      "status": "fixed",
+      "resolution": "Indented continuation lines of a top-level value are left out too.",
+      "cases": [
+        "r9-reader-fa-wrapped-plain-description-with-triggers-colon"
+      ]
+    },
+    {
+      "id": "r9-reader-controls",
+      "round": 9,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r9-reader-ctl-root-flow-col0-key-lenient-read-still-declared",
+        "r9-reader-ctl-deep-comment-block-mapping-key-declared",
+        "r9-reader-ctl-deep-comment-without-any-permissions-undeclared",
+        "r9-reader-ctl-whitespace-first-block-60k-second-block-declared",
+        "r9-reader-ctl-unreadable-plain-name-with-word-stays-undeclared",
+        "r9-reader-ctl-valid-iso-date-with-manifest-accepted",
+        "r9-reader-ctl-wrapped-valid-yaml-description-mentions-permissions"
       ]
     }
   ]

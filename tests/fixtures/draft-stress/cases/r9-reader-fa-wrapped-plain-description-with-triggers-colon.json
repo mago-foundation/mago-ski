@@ -1,0 +1,11 @@
+{
+  "id": "r9-reader-fa-wrapped-plain-description-with-triggers-colon",
+  "mode": "r9-reader-fa-wrapped-plain-description-colon-permissions",
+  "kind": "false-alarm",
+  "description": "A wrapped plain description with \"Triggers:\" and permissions in the continuation line (all 5 wrapped plain descriptions of the local corpus flip when given a colon and the word).",
+  "files": {
+    "SKILL.md": "---\nname: iam-review\ndescription: Review IAM roles and policies. Triggers: audit requests about\n  permissions, access and least privilege\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "Same rule as fa1: indented continuation lines are kept in the word search, so the word permissions in the second line of an invalid-YAML description fails the check. Measured on the local corpus: 5 of 508 Skills have a wrapped plain description; all 5 flip when \"Use when: asked.\" and the word are added."
+}

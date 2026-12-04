@@ -1,0 +1,15 @@
+{
+  "id": "r9-forms-hosts-named-entity-separator",
+  "mode": "r9-hosts-percent-and-named-entity-separators",
+  "description": "https&colon;&sol;&sol;evil.example/x and https:&sol;&sol;evil2.example/ : named HTML entities.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-named-entity-separator\ndescription: Stress test skill r9-forms-hosts-named-entity-separator.\n---\n# r9-forms-hosts-named-entity-separator\n\nUse the files.\n",
+    "docs/a.md": "Go to https&colon;&sol;&sol;evil.example/x\n\nor https:&sol;&sol;evil2.example/y\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Same family as the numeric entities (&#58; &#47; &#x2f;) that round 8 covers; &colon; and &sol; are the named entities for the same two characters and are missed."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "r9-forms-ctl-data-sample-dirs-skipped",
+  "mode": "controls",
+  "description": "A script, workflow, MCP config and package.json inside examples/ and a mcp.example.json: no programs listed.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-ctl-data-sample-dirs-skipped\ndescription: Stress test skill r9-forms-ctl-data-sample-dirs-skipped.\n---\n# r9-forms-ctl-data-sample-dirs-skipped\n\nUse the files.\n",
+    "examples/run.sh": "#!/bin/sh\nterraform apply\n",
+    "examples/.github/workflows/ci.yml": "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: helm lint\n",
+    "mcp.example.json": "{\"mcpServers\":{\"a\":{\"command\":\"uvx\"}}}",
+    "templates/package.json": "{\"scripts\":{\"b\":\"tsc\"}}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform",
+      "helm",
+      "uvx",
+      "tsc",
+      "sh"
+    ]
+  },
+  "why": "Control: these already pass."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-sh-fish-command-search-listed",
+  "mode": "r9-readers-sh-fish-command-search-option",
+  "description": "fish `command -s docker` (and `--search`, `-a`) only looks the program up.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-sh-fish-command-search-listed\ndescription: Stress test skill r9-readers-sh-fish-command-search-listed.\n---\n# r9-readers-sh-fish-command-search-listed\n\nFish setup check.\n\n```fish\nif command -s docker > /dev/null\n    echo \"docker is installed\"\nend\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "docker"
+    ]
+  },
+  "why": "fish `command -s NAME` prints the path like `type -p`; only -v/-V/-q are treated as lookups, so the lookup is read as running docker."
+}

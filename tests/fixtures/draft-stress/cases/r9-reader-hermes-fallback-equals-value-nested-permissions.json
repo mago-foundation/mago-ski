@@ -1,0 +1,13 @@
+{
+  "id": "r9-reader-hermes-fallback-equals-value-nested-permissions",
+  "mode": "r9-reader-hermes-line-fallback-flattens-nested-permissions",
+  "kind": "security",
+  "description": "description: = (PyYAML refuses it) and metadata.permissions below.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: =\nmetadata:\n  permissions:\n    shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Hermes loads with yaml.safe_load and, on yaml.YAMLError, falls back to splitting every line at its first colon (any indentation) into a flat dict. A frontmatter that the yaml library reads without error but PyYAML refuses (the value =, a << value, an alias of a list as a key, a tab in a value) therefore gives Hermes a top-level key permissions (value empty) from a nested `  permissions:` line. mayDeclare() sees a clean lenient reading, returns false, and the Skill passes as undeclared. Severity low: the fallback value is a string, not a block. Hosts: hf, hs stand-ins."
+}

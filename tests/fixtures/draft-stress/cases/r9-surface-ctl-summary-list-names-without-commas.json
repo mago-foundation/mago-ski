@@ -1,0 +1,21 @@
+{
+  "id": "r9-surface-ctl-summary-list-names-without-commas",
+  "mode": "controls",
+  "description": "Control: two binary files print as two entries.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Plain names are counted right.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=list-forgery-problem)",
+  "extra": {
+    "kind": "list-forgery-problem",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  shell: false\n  network:\n    allow: []\n---\nbody\n",
+      "skills/a/b1.bin": "\u0000\u0001",
+      "skills/a/b2.bin": "\u0000\u0002"
+    },
+    "regex": "files that cannot be searched \\(binary, not UTF-8 text, or larger than 2 MiB\\): ([^\\n]*)",
+    "realCount": 2
+  }
+}

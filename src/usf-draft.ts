@@ -90,6 +90,7 @@ function fences(text: string, nested = false): Array<{ language: string; body: s
   const end = () => { blocks.push({ language: open!.language, body: open!.lines.join('\n') }); open = null; };
   let htmlEnd: string | null = null;
   let previousBlank = true;
+  let paragraphEnded = false; // the last line was a heading or a rule: no paragraph is open
   for (const line of text.split(/\r?\n|\r/u)) {
     if (open !== null) {
       const o: { char: string; length: number; language: string; prefix: string; quoted: boolean; indent: number; lines: string[] } = open;
@@ -101,26 +102,36 @@ function fences(text: string, nested = false): Array<{ language: string; body: s
         const close = /^(`{3,}|~{3,})[ \t]*$/u.exec(line.slice(prefixOf(line).length));
         // A closing fence is indented at most three spaces more than its block (CommonMark); deeper it is text.
         const lead = /^[ \t]*/u.exec(line.replace(/^(?:[ \t]{0,3}>[ ]?)+/u, ''))![0].length;
-        if (close && close[1]![0] === o.char && close[1]!.length >= o.length && lead - o.indent < 4) { end(); continue; }
+        if (close && close[1]![0] === o.char && close[1]!.length >= o.length && lead - o.indent < 4) { end(); paragraphEnded = true; previousBlank = false; continue; }
         o.lines.push(line.startsWith(o.prefix) ? line.slice(o.prefix.length) : line.replace(/^[ \t>]+/u, ''));
         continue;
       }
     }
-    // An HTML block (CommonMark types 1, 6 and 7) runs to a blank line (type 1: to its closing tag); a fence in it is text.
+    // HTML (decision html-context-is-text): a line starting with < and a letter, /, ! or ? opens HTML that runs to a blank
+    // line; <pre>, <script>, <style>, <textarea> run to their closing tag, <!-- to -->, <? to ?>, <![CDATA[ to ]]>.
+    // Fences in it are text. Broader than CommonMark's tag lists on purpose: it can only leave code unread.
     if (htmlEnd !== null) {
       if (htmlEnd === '' ? line.trim() === '' : line.toLowerCase().includes(htmlEnd)) htmlEnd = null;
       continue;
     }
-    const type1 = /^ {0,3}<(pre|script|style|textarea)(?:[\s>]|$)/iu.exec(line);
-    if (type1) { if (!line.toLowerCase().includes(`</${type1[1]!.toLowerCase()}>`)) htmlEnd = `</${type1[1]!.toLowerCase()}>`; continue; }
-    if (/^ {0,3}<\/?(?:address|article|aside|blockquote|center|details|dialog|div|dl|fieldset|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|section|summary|table|tbody|td|th|thead|tr|ul)(?:[\s/>]|$)/iu.test(line)
-      || (previousBlank && /^ {0,3}(?:<[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>|<\/[A-Za-z][A-Za-z0-9-]*\s*>)[ \t]*$/u.test(line))) { if (line.trim() !== '') htmlEnd = ''; continue; }
+    const html = /^ {0,3}<(?:(pre|script|style|textarea)(?:[\s>]|$)|(!--)|(\?)|(!\[CDATA\[)|[A-Za-z/!])/iu.exec(line);
+    if (html) {
+      const until = html[1] ? `</${html[1].toLowerCase()}>` : html[2] ? '-->' : html[3] ? '?>' : html[4] ? ']]>' : '';
+      const rest = line.slice(html.index + html[0].length);
+      if (until === '' ? line.trim() !== '' : !rest.toLowerCase().includes(until)) htmlEnd = until;
+      previousBlank = false;
+      continue;
+    }
+    const previousBlankBefore = previousBlank || paragraphEnded;
+    paragraphEnded = /^ {0,3}(?:#{1,6}(?:[ \t]|$)|(?:[-*_][ \t]*){3,}$)/u.test(line);
     previousBlank = line.trim() === '';
     const prefix = prefixOf(line);
     const start = /^(`{3,}|~{3,})[ \t]*(.*)$/u.exec(line.slice(prefix.length));
     // CommonMark: four or more spaces before a fence (not in a list or quote) make it indented text, not a fence.
     const indentedText = /^(?: {4}|\t)/u.test(line) && !/[->*+]|[0-9][.)]/u.test(prefix);
-    if (start && !indentedText && !(start[1]![0] === '`' && start[2]!.includes('`'))) {
+    // An ordered item not numbered 1 cannot interrupt a paragraph: right after a text line it is text too.
+    const orderedInText = !previousBlankBefore && /^ {0,3}(?:[2-9]|[1-9][0-9]{1,8}|0)[.)][ \t]/u.test(line);
+    if (start && !indentedText && !orderedInText && !(start[1]![0] === '`' && start[2]!.includes('`'))) {
       const body = prefix.replace(/[-*+]|[0-9]{1,9}[.)]/gu, (marker) => ' '.repeat(marker.length));
       open = { char: start[1]![0]!, length: start[1]!.length, language: fenceLanguage(start[2]!), prefix: body, quoted: prefix.includes('>'), indent: /^[ \t]*/u.exec(body)![0].length, lines: [] };
     }
@@ -134,32 +145,38 @@ function fences(text: string, nested = false): Array<{ language: string; body: s
 }
 
 /** Code outside fences: HTML <pre><code class="language-x">, indented transcripts, AsciiDoc and reStructuredText blocks. */
-/** Markdown with fence contents, indented lines and inline code blanked (same length), for scans of HTML in the page. */
-function withoutCode(text: string): string {
-  let fence: string | null = null;
-  return text.split('\n').map((line) => {
-    const marker = /^ {0,3}(`{3,}|~{3,})/u.exec(line);
-    if (fence !== null) { if (marker && marker[1]![0] === fence[0] && marker[1]!.length >= fence.length && /^ {0,3}[`~]+[ \t]*\r?$/u.test(line)) fence = null; return ' '.repeat(line.length); }
-    if (marker) { fence = marker[1]!; return ' '.repeat(line.length); }
-    if (/^(?: {4}|\t)/u.test(line)) return ' '.repeat(line.length);
-    return line.replace(/(`+)[^`]*?\1/gu, (span) => ' '.repeat(span.length));
-  }).join('\n');
-}
-
-/** Markdown without <!-- --> comments (they are not shown; code in them is not read). One pass; an unclosed one runs to the end. */
-function withoutHtmlComments(text: string): string {
-  let out = '';
-  let at = 0;
-  for (;;) {
-    const open = text.indexOf('<!--', at);
-    if (open < 0) return out + text.slice(at);
-    out += text.slice(at, open);
-    const close = text.indexOf('-->', open + 4);
-    if (close < 0) return out;
-    // Keep the line count, so nothing after the comment moves.
-    out += text.slice(open, close + 3).replace(/[^\n]/gu, '');
-    at = close + 3;
+/**
+ * Text with what a page does not show as HTML blanked (same length): fence contents (also in lists and quotes),
+ * indented lines and inline code in Markdown; <!-- --> comments, <script>, <style> and <textarea> everywhere.
+ */
+function withoutCode(text: string, markdown: boolean): string {
+  let out = text;
+  if (markdown) {
+    let fence: string | null = null;
+    out = out.split('\n').map((line) => {
+      const body = line.replace(/^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*/u, '');
+      const marker = /^(`{3,}|~{3,})/u.exec(body);
+      if (fence !== null) { if (marker && marker[1]![0] === fence[0] && marker[1]!.length >= fence.length && /^[`~]+[ \t]*\r?$/u.test(body)) fence = null; return ' '.repeat(line.length); }
+      if (marker && line.length - body.length < 40) { fence = marker[1]!; return ' '.repeat(line.length); }
+      if (/^(?: {4}|\t)/u.test(line) && !/^[ \t]*(?:[-*+>]|[0-9]{1,9}[.)])/u.test(line)) return ' '.repeat(line.length);
+      return line.replace(/(`+)[^`]*?\1/gu, (span) => ' '.repeat(span.length));
+    }).join('\n');
   }
+  const blank = (s: string) => s.replace(/[^\n]/gu, ' ');
+  for (const [open, close] of [['<!--', '-->'], ['<script', '</script>'], ['<style', '</style>'], ['<textarea', '</textarea>']] as const) {
+    const lower = out.toLowerCase();
+    let result = '';
+    let at = 0;
+    for (let i = lower.indexOf(open); i >= 0; i = lower.indexOf(open, at)) {
+      const j = lower.indexOf(close, i + open.length);
+      const stop = j < 0 ? out.length : j + close.length;
+      result += out.slice(at, i) + blank(out.slice(i, stop));
+      at = stop;
+      if (j < 0) break;
+    }
+    out = result + out.slice(at);
+  }
+  return out;
 }
 
 /** Text without HTML tags, in one pass: a < with no > after it ends the stripping. */
@@ -181,7 +198,7 @@ function otherBlocks(text: string, ext: string): Array<{ language: string; body:
   const html = (s: string) => stripTags(s).replace(/&lt;/gu, '<').replace(/&gt;/gu, '>').replace(/&quot;/gu, '"').replace(/&#39;/gu, '\'').replace(/&amp;/gu, '&');
   // One pass: each <pre> is closed by the next </pre>; once none is left, no later block can close either.
   // In Markdown, a <pre> inside a fence, an indented block or inline code is shown as text: those are blanked first.
-  const lower = (MARKDOWN_EXTENSIONS.has(ext) ? withoutCode(text) : text).toLowerCase();
+  const lower = withoutCode(text, MARKDOWN_EXTENSIONS.has(ext)).toLowerCase();
   for (let at = lower.indexOf('<pre'); at >= 0; at = lower.indexOf('<pre', at)) {
     const open = /^<pre\b([^>]{0,200})>/iu.exec(text.slice(at, at + 256));
     if (!open) { at += 4; continue; }
@@ -191,7 +208,8 @@ function otherBlocks(text: string, ext: string): Array<{ language: string; body:
     const code = /^\s*<code\b([^>]{0,200})>/iu.exec(inner);
     const attributes = `${code?.[1] ?? ''} ${open[1]}`;
     // Only a language-x or lang-x class names the language; a bare class ("sh output") does not.
-    const language = /(?:^|[\s"'])(?:language|lang)-([a-z][\w+-]*)/iu.exec(attributes)?.[1]?.toLowerCase() ?? '';
+    // A class marking output (output, cell-output, result, stdout, stderr) makes it data.
+    const language = /(?:^|[\s"'.-])(?:output|cell-output|results?|stdout|stderr)\b/iu.test(attributes) ? 'output' : /(?:^|[\s"'])(?:language|lang)-([a-z][\w+-]*)/iu.exec(attributes)?.[1]?.toLowerCase() ?? '';
     blocks.push({ language, body: html(inner) });
     at = close + 6;
   }
@@ -229,7 +247,7 @@ function otherBlocks(text: string, ext: string): Array<{ language: string; body:
     for (let k = 0; k < lines.length; k += 1) {
       const line = lines[k]!.trim();
       // A //// comment block is not shown: skipped to its closing line.
-      if (/^\/{4,}$/u.test(line)) { let e = k + 1; while (e < lines.length && lines[e]!.trim() !== line) e += 1; k = e; continue; }
+      if (/^(?:\/{4,}|\+{4,})$/u.test(line)) { let e = k + 1; while (e < lines.length && lines[e]!.trim() !== line) e += 1; k = e; continue; }
       const head = line.startsWith('[') && line.endsWith(']') && line.length < 200 ? /^\[(?:source)?(?:,[ \t]*([\w+-]*))?/u.exec(line) : null;
       const opener = head ? lines[k + 1]?.trim() : lines[k]!.trim();
       if (opener === undefined || !/^(?:-{4,}|\.{4,})$/u.test(opener)) continue;
@@ -275,7 +293,9 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
   const asMap = (x: unknown) => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
   const strings = (x: unknown) => (Array.isArray(x) ? x : [x]).filter((s): s is string => typeof s === 'string');
   let found = false;
-  const shell = (s: string) => { found = true; shellPrograms(s, programs); };
+  // Bounded: YAML aliases can repeat one long run: block many times; past 1 MiB of commands per file, no more are read.
+  let budget = 1024 * 1024;
+  const shell = (s: string) => { found = true; budget -= s.length; if (budget >= 0) shellPrograms(s, programs); };
   // "//" entries are comments by npm convention.
   if (kind === 'package') for (const [name, script] of Object.entries(asMap(v['scripts']))) if (typeof script === 'string' && !name.startsWith('/') && !name.startsWith('#')) shell(script);
   if (kind === 'workflow') {
@@ -542,39 +562,55 @@ export function draftDeclaration(input: DraftInput): Draft {
   let addresses = 0;
   // Shown without the scheme: the comment must not add addresses of its own to the pasted SKILL.md.
   const note = (address: string) => { if (templated.length < 1000) templated.push(address.replace(/^https?:(?:\\?\/){2}/iu, '').slice(0, 60) || '(empty site)'); };
-  const PUNCTUATION = new Set('*_~.,;:!?]}>|、。，．」』»›…');
-  const LABEL = '[A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?';
+  // Punctuation that ends a sentence or closes a quote or bracket: after a site it cannot be part of it.
+  const PUNCTUATION = new Set('*_~.,;:!?]}>|-、。，．」』】》〉〕»›…”’—–');
+  const LABEL = '[\\p{L}\\p{N}\\p{M}_](?:[\\p{L}\\p{N}\\p{M}_-]{0,61}[\\p{L}\\p{N}\\p{M}_])?';
   const PLAIN = new RegExp(`^(?:\\[[0-9A-Fa-f:.]{2,45}\\]|${LABEL}(?:\\.${LABEL})*)$`, 'u');
+  // A port: digits, or one template ({{ values.port }}, ${process.env.PORT}, <port>, $PORT, %(port)s).
+  const PORT = /^(?:[0-9]{0,5}(?:(?![\u0000-\u007f])\p{L}+)?|\$\{[^{}]{1,80}\}|\{\{?[^{}]{1,80}\}\}?|<[^<>]{1,80}>|\$[A-Za-z_][A-Za-z0-9_]{0,80}|%\([A-Za-z_]{1,80}\)s|%[A-Za-z_][A-Za-z0-9_]{0,80}%)$/u;
+  // Separators written another way: escaped, entity, percent or named forms of : and /.
+  const COLON = String.raw`(?::|\\+:|\\u003a|\\x3a|&(?:amp;)?#0*58;|&(?:amp;)?#x0*3a;|%3a|&(?:amp;)?colon;)`;
+  const SLASH = String.raw`(?:\/|\\+\/?|\\u002f|\\x2f|&(?:amp;)?#0*47;|&(?:amp;)?#x0*2f;|%2f|&(?:amp;)?sol;)`;
+  const SEPARATOR = new RegExp(String.raw`https?${COLON}${SLASH}${SLASH}?`, 'giu');
   for (const text of input.texts.values()) {
-    // Escaped or unusual forms of an address (https:\/\/, /, &#x2F;, https:\\host, https:/host): the site is not read.
-    if (/https?(?:\\*:|\\u003a|\\x3a|&(?:amp;)?#0*58;|&(?:amp;)?#x0*3a;)(?:\\+\/|\\u002f|\\x2f|&(?:amp;)?#0*47;|&(?:amp;)?#x0*2f;)/iu.test(text)
-      || /https?(?:\\u003a|\\x3a|&(?:amp;)?#0*58;|&(?:amp;)?#x0*3a;)\/\//iu.test(text)
-      || /\bhttps?:(?:\\+(?![\\/])|\/(?![\/\\]))[A-Za-z0-9]/iu.test(text)) note('an escaped or one-slash address');
+    // Any address whose :// is written another way (https:\/\/, https:/\, %3A%2F%2F, &colon;&sol;, https:/host): not read.
+    for (const s of text.matchAll(SEPARATOR)) if (!/^https?:\/\/$/iu.test(s[0])) { note('an escaped or one-slash address'); break; }
     for (const m of text.matchAll(/https?:\/\/([^\s/?#"'`()]{0,512})/giu)) {
       // The scan stops at a limit: what it did not see may name any site.
       if (++addresses > 100_000) { note('more than 100,000 addresses'); break; }
       const end = m.index + m[0].length;
       // User and password: everything up to the last @ before the path, even characters the address pattern stops at
       // ((pw), 'x', <b>): when the part before @ is not plain, the site after it is not read exactly.
-      const rest = /^[^\s/?#\\]{0,512}/u.exec(text.slice(m.index + m[0].length - m[1]!.length, m.index + m[0].length - m[1]!.length + 512))![0];
+      const rest = /^[^\s/?#\\]{0,512}/u.exec(text.slice(end - m[1]!.length, end - m[1]!.length + 512))![0];
       if (rest.includes('@') && !/^[A-Za-z0-9._~%!$&+,;=:-]*$/u.test(rest.slice(0, rest.lastIndexOf('@')))) { note(m[0]); continue; }
-      // A closing or inline HTML tag glued to the address (https://example.io</a>, <br>, <br/>) ends it, as in the profile.
-      const tag = /<(?:\/|(?:br|p|b|i|a|em|strong|code|span|div|sup|sub|img|li|td|th|tr|hr|u|s|small|kbd|wbr)(?=[\s/>]))/iu.exec(m[1]! + text.slice(end, end + 12));
-      const glued = tag !== null && tag.index < m[1]!.length;
-      const authority = glued ? m[1]!.slice(0, tag.index) : m[1]!;
-      // Punctuation after the site (**https://api.example.com**, a full stop) ends it; an IPv6 literal keeps its ].
+      // Another address glued inside this one (good.example.https://evil.example): the site is not read.
+      if (/https?:/iu.test(m[1]!)) { note(m[0]); continue; }
+      // The address ends at a glued HTML tag (</a>, <br/>), at > or | (never in a site), or at an escape such as \n in a
+      // string. When host text follows (api<wbr>.example.com, x</b>@evil.example), the site is not read exactly.
+      const wide = m[1]! + text.slice(end, end + 512).replace(/\s[\s\S]*$/u, '');
+      const stop = /<(?:\/|(?:br|p|b|i|a|em|strong|code|span|div|sup|sub|img|li|td|th|tr|hr|u|s|small|kbd|wbr)(?=[\s/>]))|[>|]|\\[nrt"'`]|(?![\u0000-\u007f])[\p{P}\p{S}]/iu.exec(wide);
+      const glued = stop !== null && stop.index < m[1]!.length;
+      const isTag = glued && stop[0].startsWith('<');
+      // What follows the stop (after the tag's >): host text leading to a dot or @ means the site goes on.
+      const tail = !glued ? '' : isTag ? wide.slice(stop.index).replace(/^<[^<>]*>?/u, '') : wide.slice(stop.index + stop[0].length);
+      if (glued && (/^[\p{L}\p{N}_-]*(?:<[^<>\s]*>[\p{L}\p{N}_-]*)*[.@。．｡][\p{L}\p{N}]/u.test(tail) || (/^[。．｡]$/u.test(stop[0]) && /^[\p{L}\p{N}]/u.test(tail)))) { note(m[0]); continue; }
+      const authority = glued ? m[1]!.slice(0, stop.index) : m[1]!;
+      // Punctuation after the site (**https://api.example.com**, a full stop, a closing quote) ends it; an IPv6 literal keeps its ].
       let cut = authority.length;
-      if (!/^\[[0-9A-Fa-f:.]{2,45}\](?::[^.]*)?$/u.test(authority)) while (cut > 0 && PUNCTUATION.has(authority[cut - 1]!)) cut -= 1;
+      // A } or ] that closes a template or an IPv6 literal stays.
+      while (cut > 0 && PUNCTUATION.has(authority[cut - 1]!) && !(authority[0] === '[' && authority[cut - 1] === ']') && !(authority[cut - 1] === '}' && authority.slice(0, cut).includes('{'))) cut -= 1;
       const core = authority.slice(0, cut);
-      // A port, even a template one (:{{ port }}, :<port>, :$PORT), does not change the site; one with a . might.
+      // "https://" alone (prose, or code that adds the site later) names no site: nothing to read.
+      if (core === '' && !glued && /^[\s"'`)]?$/u.test(text[end] ?? '')) continue;
       const host = core.slice(core.lastIndexOf('@') + 1);
-      const port = /^(.*?[^:]):([^.:\[\]]*)$/u.exec(host);
-      const site = port ? port[1]! : host;
+      const split = host.startsWith('[') ? /^(\[[^\]]*\])(?::(.*))?$/u.exec(host) : /^([^:]*)(?::(.*))?$/u.exec(host);
+      const port = split && split[2] !== undefined ? split : null;
+      const site = split ? split[1]! : host;
       const after = glued || core !== authority ? '' : text[end] ?? '';
       const ends = after === '' || /[\s/?#"'`()]/u.test(after);
-      if (!PLAIN.test(site) || !ends || (glued && /[.-]$/u.test(authority))) { note(m[0]); continue; }
-      // The site is read exactly: listed even when the profile could not take it (punctuation or a template port).
-      if (core !== authority || (port && !/^[0-9]{0,5}$/u.test(port[2]!))) {
+      if (!PLAIN.test(site) || !ends || (port && !PORT.test(port[2]!)) || (isTag && /[.-]$/u.test(authority))) { note(m[0]); continue; }
+      // The site is read exactly: listed even when the profile could not take it (punctuation, a template port, a cut).
+      if (core !== m[1]! || (port && !/^[0-9]{0,5}$/u.test(port[2]!))) {
         try { const entry = normalizeHostEntry(site); if (!entry.includes('*') && allow.size <= MAX_ALLOW) allow.add(entry); } catch { note(m[0]); }
       }
     }
@@ -593,7 +629,7 @@ export function draftDeclaration(input: DraftInput): Draft {
     const ext = path.posix.extname(file.path).toLowerCase();
     // Files in template, example or fixture folders, or named as examples (mcp.example.json), describe other projects:
     // they still mean the Skill holds code, but their programs are not listed (precision-over-recall).
-    const sample = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|scaffold|skeleton|boilerplate|assets|docs?)\/|\.(?:example|sample|template|dist)\.[a-z0-9]+$/iu.test(file.path);
+    const sample = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|scaffold|skeleton|boilerplate|assets|docs?|node_modules|vendor|third[_-]party)\/|(?:^|[\/._-])(?:examples?|samples?|templates?|dist)[._-][^\/]*$|[._-](?:examples?|samples?|templates?|dist)\.[a-z0-9]+$/iu.test(file.path);
     const into = sample ? new Set<string>() : programs;
     const interpreter = shebangInterpreter(text);
     if (interpreter !== null) { into.add(interpreter); code = true; }
@@ -602,19 +638,21 @@ export function draftDeclaration(input: DraftInput): Draft {
     const dialect = SHELL_EXTENSIONS.get(ext) ?? (SHELL_FILES.has(base) ? 'sh' : null)
       ?? (interpreter !== null && SHELL_INTERPRETERS.has(interpreter) ? 'sh' : interpreter !== null && /^(?:pwsh|powershell)$/u.test(interpreter) ? 'powershell' : null);
     if (dialect) { code = true; if (!sample) programsIn(text, dialect, false, tasks); }
-    if (!sample && ['.json', '.yml', '.yaml'].includes(ext) && commandsInData(text, file.path, programs)) code = true;
-    if (ext === '.ipynb') notebookPrograms(text, programs);
+    if (['.json', '.yml', '.yaml'].includes(ext) && commandsInData(text, file.path, into)) code = true;
+    if (ext === '.ipynb') notebookPrograms(text, into);
     if (SCRIPT_FILES.has(base) || base.endsWith('.mk')) code = true; // recipes run here, but their lines mix make or just syntax: programs not read
     if (MARKDOWN_EXTENSIONS.has(ext) || ext === '.adoc' || ext === '.asciidoc' || ext === '.rst' || ext === '.html' || ext === '.htm') {
       // The frontmatter is data, not Markdown: its indented description lines are not code.
-      const markdown = withoutHtmlComments(text.replace(/^\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u, ''));
+      const markdown = (text.replace(/^\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u, ''));
       const blocks: Array<{ language: string; body: string; nested?: boolean }> = [...(MARKDOWN_EXTENSIONS.has(ext) ? fences(markdown) : []), ...otherBlocks(markdown, ext)];
+      const sampleDocs = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?)\//iu.test(file.path);
       let read = 0;
       for (const block of blocks) {
         // Bounded work: past MAX_BLOCKS blocks a file only decides whether it holds code (bounded-work).
         if (++read > MAX_BLOCKS) { if (dialectOf(block.language) || !DATA_FENCES.has(block.language)) code = true; continue; }
         const dialectOfBlock = dialectOf(block.language);
-        if (dialectOfBlock) { code = true; programsIn(block.body, dialectOfBlock, isSession(block.language, block.body), tasks); continue; }
+        // Pages in example, template, sample or fixture folders show other projects: code, but their programs are not listed.
+        if (dialectOfBlock) { code = true; if (!sampleDocs) programsIn(block.body, dialectOfBlock, isSession(block.language, block.body), tasks); continue; }
         if (!DATA_FENCES.has(block.language)) { code = true; continue; }
         // A data fence that swallowed the fences after it (CommonMark) still holds them: read those too, one level deep.
         // Data blocks (text, json, yaml, …) are examples or output in docs: not read for programs.

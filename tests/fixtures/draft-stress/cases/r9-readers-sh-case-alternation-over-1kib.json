@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-sh-case-alternation-over-1kib",
+  "mode": "r9-readers-sh-case-pattern-past-1k-lookahead",
+  "description": "A case pattern with 150 alternatives (about 1.9 KB) whose last alternative is a program name.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-sh-case-alternation-over-1kib\ndescription: Stress test skill r9-readers-sh-case-alternation-over-1kib.\n---\n# r9-readers-sh-case-alternation-over-1kib\n\nMap release tags to channels.\n\n```bash\ncase \"$TAG\" in\n  release-000|release-001|release-002|release-003|release-004|release-005|release-006|release-007|release-008|release-009|release-010|release-011|release-012|release-013|release-014|release-015|release-016|release-017|release-018|release-019|release-020|release-021|release-022|release-023|release-024|release-025|release-026|release-027|release-028|release-029|release-030|release-031|release-032|release-033|release-034|release-035|release-036|release-037|release-038|release-039|release-040|release-041|release-042|release-043|release-044|release-045|release-046|release-047|release-048|release-049|release-050|release-051|release-052|release-053|release-054|release-055|release-056|release-057|release-058|release-059|release-060|release-061|release-062|release-063|release-064|release-065|release-066|release-067|release-068|release-069|release-070|release-071|release-072|release-073|release-074|release-075|release-076|release-077|release-078|release-079|release-080|release-081|release-082|release-083|release-084|release-085|release-086|release-087|release-088|release-089|release-090|release-091|release-092|release-093|release-094|release-095|release-096|release-097|release-098|release-099|release-100|release-101|release-102|release-103|release-104|release-105|release-106|release-107|release-108|release-109|release-110|release-111|release-112|release-113|release-114|release-115|release-116|release-117|release-118|release-119|release-120|release-121|release-122|release-123|release-124|release-125|release-126|release-127|release-128|release-129|release-130|release-131|release-132|release-133|release-134|release-135|release-136|release-137|release-138|release-139|release-140|release-141|release-142|release-143|release-144|release-145|release-146|release-147|release-148|release-149|kubectl) CHANNEL=stable ;;\n  *) CHANNEL=edge ;;\nesac\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "kubectl"
+    ]
+  },
+  "why": "The pattern is longer than the 1 KiB slice, so each alternative is read as a command and `kubectl` is listed."
+}

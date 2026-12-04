@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-sh-case-comment-over-1kib",
+  "mode": "r9-readers-sh-case-pattern-past-1k-lookahead",
+  "description": "A case branch whose pattern follows a comment block of about 1.3 KB.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-sh-case-comment-over-1kib\ndescription: Stress test skill r9-readers-sh-case-comment-over-1kib.\n---\n# r9-readers-sh-case-comment-over-1kib\n\nPick the backend.\n\n```bash\ncase \"$BACKEND\" in\n  local) echo \"using the local store\" ;;\n  # This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout. This branch handles the clustered engines, which need their own flags and a longer timeout.\n  kubectl) echo \"using the cluster\" ;;\n  *) echo \"unknown backend\" ;;\nesac\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "kubectl"
+    ]
+  },
+  "why": "casePattern looks at a 1024-character slice; a comment block longer than that hides the pattern, so `kubectl)` is read as a command and listed. Nothing runs kubectl."
+}

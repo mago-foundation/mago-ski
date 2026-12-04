@@ -1,0 +1,33 @@
+{
+  "id": "r9-surface-summary-twin-katakana-and-han-shapes-for-ascii-capitals",
+  "mode": "r9-surface-summary-twin-lookalike-letter-in-an-unmarked-script",
+  "description": "Katakana U+30CB (ni) draws as =, Katakana U+30A8 (e) and Han U+5DE5 as I: with no mark, ID and ID print alike. The names print with no mark, and a reader sees one heading twice.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "map": {
+      "ニ": "=",
+      "エ": "I",
+      "工": "I"
+    },
+    "groups": [
+      {
+        "good": "skills/a=b",
+        "bad": "skills/aニb"
+      },
+      {
+        "good": "skills/ID",
+        "bad": "skills/エD"
+      },
+      {
+        "good": "skills/ID",
+        "bad": "skills/工D"
+      }
+    ]
+  }
+}

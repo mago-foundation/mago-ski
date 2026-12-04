@@ -1,0 +1,20 @@
+{
+  "id": "r9-forms-fa-ipv6-autolink-angle",
+  "mode": "r9-hosts-fa-ipv6-trailing-punctuation-adds-star",
+  "description": "<http://[::1]> and <http://[2001:db8::1]> as Markdown autolinks.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-fa-ipv6-autolink-angle\ndescription: Stress test skill r9-forms-fa-ipv6-autolink-angle.\n---\n# r9-forms-fa-ipv6-autolink-angle\n\nUse the files.\n",
+    "docs/a.md": "Health: <http://[::1]>\n\nBackup: <http://[2001:db8::1]>\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "[::1]"
+    ]
+  },
+  "why": "FALSE ALARM: the closing > is in the punctuation set, and the loop then also strips the ], leaving \"[::1\".",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

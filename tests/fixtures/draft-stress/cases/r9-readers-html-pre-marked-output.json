@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-html-pre-marked-output",
+  "mode": "r9-readers-html-pre-output-class",
+  "description": "`<pre><code class=\"language-bash output\">` holding the output of `terraform version`.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-html-pre-marked-output\ndescription: Stress test skill r9-readers-html-pre-marked-output.\n---\n# r9-readers-html-pre-marked-output\n\nExpected result:\n\n<pre><code class=\"language-bash output\">terraform version\nTerraform v1.9.0\n</code></pre>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "Decision commonmark-fences: a fence marked as output is data. The same marker on an HTML <pre> (class \"output\" next to language-bash) is not looked at.",
+  "relaxed": "Expectation relaxed by a round-9 decision; see failure-modes.json."
+}

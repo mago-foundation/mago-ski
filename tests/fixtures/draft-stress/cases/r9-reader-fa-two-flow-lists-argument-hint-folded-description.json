@@ -1,0 +1,11 @@
+{
+  "id": "r9-reader-fa-two-flow-lists-argument-hint-folded-description",
+  "mode": "r9-reader-fa-unreadable-hint-plus-quoted-word-permissions",
+  "kind": "false-alarm",
+  "description": "Folded description mentions permissions; argument-hint holds two flow lists.",
+  "files": {
+    "SKILL.md": "---\nname: audit\ndescription: >-\n  Audit file permissions\n  and ownership.\nargument-hint: [path] [options]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "By design (decision fail-closed-declarations) a frontmatter no YAML reader loads counts as declared when any quoted, indented, flow, block or comment text names permissions; only plain top-level values are exempt since round 8. `argument-hint: [path] [options]` (two flow lists in a row) is invalid YAML and common in Claude Code Skills, so a quoted description or a comment that says \"permissions\" fails the check with a declaration message the author cannot act on. Fix direction: when the text is unreadable, look for keys (lines that start a mapping entry, plus quoted/escaped/anchored keys), not for the word in values."
+}

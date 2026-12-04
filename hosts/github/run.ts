@@ -58,6 +58,8 @@ export function markdownCell(value: string): string {
     // $ starts math on GitHub; a backslash does not stop @ from linking there, so a word joiner follows it.
     // GitHub renders $…$ as math even when escaped: $ is shown as the full-width ＄.
     .replace(/\$/gu, '\uff04')
+    // :name: is drawn as an emoji on GitHub: a word joiner after the opening colon keeps it text.
+    .replace(/:(?=[A-Za-z0-9_+-]+:)/gu, ':\u2060')
     .replace(/[\\`*_[\]<>|#!~(){}:&]/gu, (char) => `\\${char}`)
     // A cell that starts like a list item (- x, + x, 1. x) would nest a list: its first character is escaped.
     .replace(/^([-+]|[0-9]{1,9}(?=[.)]))/u, (m) => (m.length === 1 ? `\\${m}` : `${m}\\`))
@@ -68,9 +70,8 @@ export function markdownCell(value: string): string {
     .concat(value.normalize('NFC') === value ? '' : ' \u27e8not NFC\u27e9')
     // Letters that look like Latin ones (Cyrillic, Greek, Armenian, Cherokee, letter-like and number forms, full-width,
     // mathematical letters) are marked, also when a whole name uses them (сору next to copy).
-    // Any non-ASCII letter or number outside scripts that cannot pass for Latin (CJK, Hangul, Kana, Arabic, Hebrew,
-    // Indic, Thai, …) is marked: look-alike scripts, small capitals, IPA, ligatures and full-width forms are unbounded.
-    .concat(/(?![\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Thai}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Gujarati}\p{Script=Gurmukhi}\p{Script=Khmer}\p{Script=Lao}\p{Script=Myanmar}\p{Script=Ethiopic}])(?![\u0000-\u007f])[\p{L}\p{N}\p{M}]/u.test(value) ? ' \u27e8letters that look Latin\u27e9' : '');
+    // Any non-ASCII letter or number is marked: look-alikes exist in every script (ㅇ, 〇, 一, small capitals, IPA).
+    .concat(/(?![\u0000-\u007f])[\p{L}\p{N}\p{M}]/u.test(value) ? ' \u27e8non-ASCII letters\u27e9' : '');
 }
 
 export function within(root: string, target: string, label: string): string {
@@ -188,9 +189,9 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
 
 /** Escapes the message part of a workflow command (after the `::`). */
 export function escapeAnnotation(value: string): string {
-  // Invisible and bidirectional characters are shown as code points in annotations too.
+  // Invisible, blank, private-use and unassigned characters (and ⟨ itself) are shown as ⟨U+XXXX⟩, as in the summary.
   return value.replace(/%/gu, '%25').replace(/\r/gu, '%0D').replace(/\n/gu, '%0A')
-    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/gu, (c) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`);
+    .replace(/[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\u2800\u3164\uffa0]|(?! )\p{Zs}/gu, (c) => `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`);
 }
 
 /**
@@ -203,9 +204,13 @@ export function escapeAnnotationProperty(value: string): string {
 
 /** One annotation line for a failing Skill. */
 export function annotationLine(level: 'error' | 'warning', file: string | null, verdict: string, message: string, product = 'Mago SKI Approval Check'): string {
-  const location = file === null ? '' : `file=${escapeAnnotationProperty(file)},`;
-  // The runner keeps about 4 KiB of a message: the start is what counts, so long messages are cut with a marker.
-  const text = message.length > 1000 ? `${message.slice(0, 1000)} …` : message;
+  // A path that would print differently from itself (invisible or blank characters) names no file: GitHub would
+  // attach the annotation to whatever file has the printed name.
+  const location = file === null || escapeAnnotation(file) !== file.replace(/%/gu, '%25') ? '' : `file=${escapeAnnotationProperty(file)},`;
+  // The runner keeps about 4 KiB of a message: the start is what counts, so long messages are cut with a marker (never
+  // inside a surrogate pair).
+  const kept = message.slice(0, 1000).replace(/[\ud800-\udbff]$/u, '');
+  const text = message.length > 1000 ? `${kept} …` : message;
   return `::${level} ${location}title=${product}${verdict ? ` ${escapeAnnotationProperty(verdict)}` : ''}::${escapeAnnotation(text)}\n`;
 }
 

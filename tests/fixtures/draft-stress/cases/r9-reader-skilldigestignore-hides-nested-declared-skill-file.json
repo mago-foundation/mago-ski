@@ -1,0 +1,17 @@
+{
+  "id": "r9-reader-skilldigestignore-hides-nested-declared-skill-file",
+  "mode": "r9-reader-skilldigestignore-hides-nested-declared-skill",
+  "kind": "security",
+  "description": ".skilldigestignore lists sub/SKILL.md; the root Skill is undeclared and clean.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\n---\n# Demo\n\nA Skill that explains things.\n",
+    ".skilldigestignore": "sub/SKILL.md\n",
+    "sub/SKILL.md": "---\nname: y\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Y\n"
+  },
+  "expect": {},
+  "why": "checkSkill() searches nested SKILL.md files from tree.files, which leaves out what .skilldigestignore lists; the only trace is a note (\"files left out by .skilldigestignore\") and the Skill passes (ok=true). A host that loads nested SKILL.md files (Codex, which does not stop at a Skill root) loads the ignored one as its own declared Skill, with its scripts and addresses never profiled. Design-adjacent (an ignore file is the author's choice) but it is a passing hiding place for a whole nested Skill. Fix direction: a nested SKILL.md that is ignored is a problem, not a note.",
+  "extra": {
+    "expect_problem": "another Skill|declaration|left out"
+  },
+  "harness_gap": true
+}

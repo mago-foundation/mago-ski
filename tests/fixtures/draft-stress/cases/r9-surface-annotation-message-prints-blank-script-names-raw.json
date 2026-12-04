@@ -1,0 +1,21 @@
+{
+  "id": "r9-surface-annotation-message-prints-blank-script-names-raw",
+  "mode": "r9-surface-annotation-names-that-differ-print-the-same",
+  "description": "A Skill with scripts named ok.sh, ok<NBSP>.sh, ok<U+2800>.sh and ok<U+E001>.sh: the annotation message lists four entries that all read ok.sh (the summary shows code points).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "escapeAnnotation covers Cc, Cf, Zl, Zp and default-ignorable characters only; spaces other than U+0020, blank glyphs and private-use characters stay raw there.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-blank)",
+  "extra": {
+    "kind": "annotation-blank",
+    "workspace": {
+      "skills/n/SKILL.md": "---\nname: n\ndescription: Stress test skill.\npermissions:\n  shell: false\n  network:\n    allow: []\n---\nbody\n",
+      "skills/n/ok⠀.sh": "#!/bin/sh\necho 1\n",
+      "skills/n/ok.sh": "#!/bin/sh\necho 2\n",
+      "skills/n/ok.sh": "#!/bin/sh\necho 3\n",
+      "skills/n/ok .sh": "#!/bin/sh\necho 4\n"
+    }
+  }
+}

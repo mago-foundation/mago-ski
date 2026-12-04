@@ -1,0 +1,28 @@
+{
+  "id": "r9-surface-discovery-same-layout-passes-or-fails-by-the-name-of-the-link",
+  "mode": "r9-surface-discovery-link-to-a-skill-verdict-depends-on-name-order",
+  "description": "One Skill and one link to it. With the link named zz-link the run passes (1/1, the link is dropped without a word); named 0-link, the same files fail (0/1).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The link is dropped when it sorts after its target and fails when it sorts before: the verdict depends on how two names compare, not on what the repository holds.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=order-consistent)",
+  "extra": {
+    "kind": "order-consistent",
+    "layouts": [
+      {
+        "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+        "skills/zz-link": {
+          "symlink": "a"
+        }
+      },
+      {
+        "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+        "skills/0-link": {
+          "symlink": "a"
+        }
+      }
+    ]
+  }
+}

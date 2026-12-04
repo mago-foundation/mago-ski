@@ -5,7 +5,7 @@
 import path from 'node:path';
 import { profileTree, searchableText, type ObservedProfile } from './profile.ts';
 import { draftDeclaration, type Draft } from './usf-draft.ts';
-import { lstat, readFile } from 'node:fs/promises';
+import { lstat, opendir, readFile } from 'node:fs/promises';
 import { parseCertificate } from './certificate.ts';
 import { CERTIFICATE_FILENAME, collectSkillTree, SKILL_FILENAME } from './tree-digest.ts';
 import { hostAllowed, namesPermissions, readUsf, USF_FORMAT, type UsfManifest } from './usf.ts';
@@ -27,6 +27,30 @@ function alternateDecoding(bytes: Buffer): string | null {
     return null;
   }
   return isUtf8(bytes) ? null : bytes.toString('utf8').replace(/\uFFFD/gu, '');
+}
+
+/** SKILL.md files (any case) among the paths .skilldigestignore leaves out, folders walked (bounded, no links). */
+async function ignoredSkillMds(skillDir: string, excluded: readonly string[]): Promise<string[]> {
+  const found: string[] = [];
+  let entries = 0;
+  const isSkillMd = (name: string) => /^\s*skill\.md[\s.]*$/iu.test(name);
+  const walk = async (relative: string, depth: number): Promise<void> => {
+    if (depth > 16 || entries > 20_000 || found.length >= 100) return;
+    const dir = await opendir(path.join(skillDir, relative)).catch(() => null);
+    if (dir === null) return;
+    for await (const entry of dir) {
+      if (++entries > 20_000) break;
+      const child = relative === '' ? entry.name : `${relative}/${entry.name}`;
+      if (entry.isFile() && isSkillMd(entry.name)) found.push(child);
+      else if (entry.isDirectory()) await walk(child, depth + 1);
+    }
+  };
+  for (const item of excluded) {
+    if (item === '.git/' || item === CERTIFICATE_FILENAME) continue;
+    if (item.endsWith('/')) await walk(item.slice(0, -1), 0);
+    else if (isSkillMd(path.posix.basename(item))) found.push(item);
+  }
+  return found;
 }
 
 export interface CheckOptions {
@@ -55,7 +79,8 @@ export interface SkillCheck {
 }
 
 function list(values: readonly string[], limit = 10): string {
-  const shown = values.slice(0, limit).join(', ');
+  // A name with a comma or a quote is quoted, so one name never reads as two list items.
+  const shown = values.slice(0, limit).map((value) => (/[,"]/u.test(value) ? JSON.stringify(value) : value)).join(', ');
   return values.length > limit ? `${shown} and ${values.length - limit} more` : shown;
 }
 
@@ -116,9 +141,16 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
     if (declares) nestedDeclared.push(file.path);
     else nestedPlain.push(file.path);
   }
+  // A SKILL.md left out by .skilldigestignore (or inside a left-out folder) is still read for a declaration: a host
+  // loads it as a Skill of its own, whatever the ignore file says.
+  for (const hidden of await ignoredSkillMds(skillDir, tree.excluded)) {
+    const bytes = await readFile(path.join(skillDir, hidden)).catch(() => null);
+    if (bytes === null) continue;
+    if (readUsf(searchableText(bytes) ?? alternateDecoding(bytes) ?? bytes.toString('utf8')).declared) nestedDeclared.push(hidden);
+  }
   // One note for all of them, so a long list cannot push other notes (files the check cannot search) out of view.
-  if (nestedPlain.length > 0) result.notes.push(`${nestedPlain.length === 1 ? `${nestedPlain[0]} is another SKILL.md` : `${nestedPlain.length} other SKILL.md files (${nestedPlain.slice(0, 3).join(', ')}${nestedPlain.length > 3 ? ', …' : ''}) are`} inside this Skill; checked as part of this Skill`);
-  const nestedProblem = nestedDeclared.length === 0 ? null : `${nestedDeclared.length === 1 ? `${nestedDeclared[0]} is another Skill` : `${nestedDeclared.length} other Skills (${nestedDeclared.slice(0, 3).join(', ')}${nestedDeclared.length > 3 ? ', …' : ''}) are inside this one`} with its own USF declaration; check each on its own (point the path input at its folder)`;
+  if (nestedPlain.length > 0) result.notes.push(`${nestedPlain.length === 1 ? `${nestedPlain[0]} is another SKILL.md` : `${nestedPlain.length} other SKILL.md files (${list(nestedPlain, 3)}) are`} inside this Skill; checked as part of this Skill`);
+  const nestedProblem = nestedDeclared.length === 0 ? null : `${nestedDeclared.length === 1 ? `${nestedDeclared[0]} is another Skill` : `${nestedDeclared.length} other Skills (${list(nestedDeclared, 3)}) are inside this one`} with its own USF declaration; check each on its own (point the path input at its folder)`;
 
   const manifest = reading.manifest;
   if (manifest) {

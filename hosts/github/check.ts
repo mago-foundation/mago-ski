@@ -46,6 +46,8 @@ export interface SkillCheckRun {
   error?: string;
   exitCode: number;
   summary: string;
+  /** Entries for folders discovery could not search (counted apart from Skills). */
+  notSearched?: ReadonlySet<SkillCheck>;
 }
 
 async function isFile(file: string): Promise<boolean> {
@@ -91,15 +93,21 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   // was searched there already; one leading elsewhere is named in the summary. A Skill reached twice is checked once.
   const realSearch = await realpath(searchRoot).catch(() => searchRoot);
   const seen = new Set<string>();
+  // A link's target counts as searched only when the walk went there: inside the path, and not through node_modules or .git.
+  const searched = (real: string) => (real === realSearch || real.startsWith(`${realSearch}${path.sep}`)) && !/(?:^|[\\/])(?:node_modules|\.git)(?:[\\/]|$)/u.test(real.slice(realSearch.length));
   for (const skillDir of skillDirs) {
     const real = await realpath(skillDir).catch(() => skillDir);
     if (seen.has(real)) continue;
-    seen.add(real);
-    // Any SKILL.md entry (a file, or a link the check reports) makes a Skill; none at all makes a linked folder.
-    if (!(await lstat(path.join(skillDir, 'SKILL.md')).then(() => true, () => false))) {
-      if (!(real === realSearch || real.startsWith(`${realSearch}${path.sep}`))) linked.push(path.relative(root, skillDir));
-      continue;
+    // A linked folder (with or without SKILL.md) is never checked through the link: its target is checked where it is.
+    const hasSkillMd = await lstat(path.join(skillDir, 'SKILL.md')).then(() => true, () => false);
+    if ((await lstat(skillDir).catch(() => null))?.isSymbolicLink()) {
+      // Inside the path: checked where it is. Elsewhere with a SKILL.md: a Skill this check cannot read, which fails
+      // (the check below refuses a linked root). Elsewhere without one: named in the summary.
+      if (searched(real)) continue;
+      if (!hasSkillMd) { linked.push(path.relative(root, skillDir)); continue; }
     }
+    seen.add(real);
+    if (!hasSkillMd) continue;
     const check = await checkSkill(skillDir, root, { requireManifest });
     checks.push(check);
     if (baseRoot !== undefined) {
@@ -109,6 +117,8 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
       additions.set(check.dir, describeAdditions(base, check));
     }
   }
+  if (checks.length === 0 && tooDeep.length === 0) return failed(`no Skill was checked under ${searchPath}: the Skill folders found are linked folders, which are not followed${linked.length > 0 ? ` (${linked.slice(0, 3).join(', ')})` : ''}; point the path input at the real folder`);
+  const skillsChecked = checks.length;
   for (const directory of tooDeep) {
     checks.push({
       format: 'owasp.usf/v1.0', dir: path.relative(root, directory), ok: false, profile: null, manifest: null, declared: false, manifestError: null, undeclaredHosts: [],
@@ -117,10 +127,11 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   }
 
   const failures = checks.filter((check) => !check.ok);
+  const notSearched = new Set(checks.slice(skillsChecked));
   const ordered = [...failures, ...checks.filter((check) => check.ok)];
   const shown = ordered.slice(0, MAX_SUMMARY_ROWS);
   const lines = [
-    `### Mago SKI Skill Check: ${checks.length - failures.length}/${checks.length} Skills pass`,
+    `### Mago SKI Skill Check: ${skillsChecked - failures.filter((f) => !notSearched.has(f)).length}/${skillsChecked} Skills pass${checks.length > skillsChecked ? `, ${checks.length - skillsChecked} folders not searched` : ''}`,
     '',
     '_Shows what each Skill\'s files contain, and, for Skills that declare their needs in an OWASP Universal Skill Format manifest, whether the declaration covers it. It does not say a Skill is safe._',
     '',
@@ -167,7 +178,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     const shown = (summary.match(/^#### /gmu) ?? []).length;
     summary += `\n\n_The summary was cut at its size limit: ${Math.max(0, checks.length - shown)} of ${checks.length} Skills are not shown (failed Skills come first). Run \`mago-ski check\` locally for the rest._`;
   }
-  return { checks, additions, exitCode: failures.length > 0 ? 1 : 0, summary };
+  return { checks, additions, exitCode: failures.length > 0 ? 1 : 0, summary, notSearched };
 }
 
 async function main(): Promise<void> {
@@ -188,7 +199,7 @@ async function main(): Promise<void> {
     }
     annotations += 1;
     // A folder discovery could not search has no SKILL.md to point at: the annotation names no file.
-    process.stdout.write(annotationLine('error', check.profile === null ? null : path.join(check.dir, 'SKILL.md'), '', check.problems.join('; '), 'Mago SKI Skill Check'));
+    process.stdout.write(annotationLine('error', result.notSearched?.has(check) ? null : path.join(check.dir, 'SKILL.md'), '', check.problems.join('; '), 'Mago SKI Skill Check'));
   }
   process.stdout.write(`${result.summary}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${result.summary}\n${brandFooter()}`);
