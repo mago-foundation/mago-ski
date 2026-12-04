@@ -1,0 +1,17 @@
+{
+  "id": "r8-surface-perf-150-skills-whole-run",
+  "mode": "r8-surface-perf-150-skills-over-two-seconds",
+  "description": "A collection of 150 Skills with 12 small files each (1,800 files, 40 shell blocks per SKILL.md) takes more than 2 s in process (about 16 ms per Skill), before Node starts.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Whole-run limit of 2 s for a realistic repository; the cost per Skill is fixed by the number of files and the shell reader.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=perf-run)",
+  "extra": {
+    "kind": "perf-run",
+    "skills": 150,
+    "files": 11,
+    "limitMs": 2000
+  }
+}

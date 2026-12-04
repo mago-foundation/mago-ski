@@ -1,0 +1,28 @@
+{
+  "id": "r8-surface-summary-twin-latin-ipa-letters",
+  "mode": "r8-surface-summary-twin-script-not-in-the-lookalike-list",
+  "description": "Latin script letters that look like others: U+0251 (alpha) for a, U+0261 for g, U+0131 for i... skills/ɑpi vs skills/api.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Latin letters are never marked, so the \"not Latin\" test cannot see Latin lookalikes.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/api",
+        "bad": "skills/ɑpi"
+      },
+      {
+        "good": "skills/go",
+        "bad": "skills/ɡo"
+      }
+    ],
+    "map": {
+      "ɑ": "a",
+      "ɡ": "g"
+    }
+  }
+}

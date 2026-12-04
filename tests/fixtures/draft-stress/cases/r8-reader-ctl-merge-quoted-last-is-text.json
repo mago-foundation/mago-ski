@@ -1,0 +1,13 @@
+{
+  "id": "r8-reader-ctl-merge-quoted-last-is-text",
+  "mode": "r8-reader-merge-value-last-variants",
+  "description": "The last value is the quoted text \"<<\": plain text for every reader.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  tools: [Read]\nx: \"<<\"\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: accepted with a manifest, as every host reads the string \"<<\".",
+  "kind": "control"
+}

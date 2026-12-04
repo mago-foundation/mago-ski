@@ -49,7 +49,7 @@ const RUNNERS: Record<string, Runner> = {
   flock: { value: /^-[wE]$|^--(?:timeout|conflict-exit-code)$/u, positional: 1, code: /^-c$|^--command$/u },
   'xvfb-run': { value: /^-[nsfe]$|^--(?:server-num|server-args|auth-file|error-file)$/u },
   taskset: { value: /^-c$|^--cpu-list$/u, positional: 1 },
-  runuser: { value: /^-[ugl]$|^--(?:user|group)$/u, code: /^-c$|^--command$/u },
+  runuser: { value: /^-[ugl]$|^--(?:user|group)$/u, code: /^-c$|^--command$/u, positional: 1 }, // runuser USER [-c cmd], unless -u USER
   su: { value: /^-[gGs]$|^--(?:group|shell)$/u, code: /^-c$|^--command$/u, noUnwrap: true },
   watch: { value: /^-n$|^--interval$/u, codeArg: true },
   chroot: { positional: 1, noUnwrap: true }, // the command runs in another root (commands-elsewhere-not-listed)
@@ -57,7 +57,7 @@ const RUNNERS: Record<string, Runner> = {
   time: { value: /^-[fo]$|^--(?:format|output)$/u },
 };
 /** Runners whose positional argument is skipped only when the matching option did not already give it. */
-const POSITIONAL_UNLESS = new Map([['taskset', /^-c$|^--cpu-list$/u]]);
+const POSITIONAL_UNLESS = new Map([['taskset', /^-c$|^--cpu-list$/u], ['runuser', /^-u$|^--user$/u]]);
 /** Shells: `-c STRING` and a heredoc fed to them are code. */
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'ksh', 'dash', 'ash', 'fish', 'mksh', 'busybox']);
 /** Programs whose arguments run on another machine or inside an image: only the client is listed. */
@@ -122,6 +122,9 @@ class ShellReader {
         flush(); this.i += this.s[this.i + 1] === c ? 2 : 1; continue;
       }
       if (c === '(' && this.s[this.i + 1] === '(' && atStart()) { this.skipArithmetic(); continue; }
+      // ( after a command's words is a zsh glob group (rm -- ^(make|rake), ls (git|svn)*), not a subshell; f () stays a definition.
+      // A group with | and no spaces is a glob; one with spaces is fish command substitution or coproc NAME (cmd), read.
+      if (c === '(' && !atStart() && /^\([^\s()]*\|[^\s()]*\)/u.test(this.s.slice(this.i, this.i + 256))) { this.i = this.s.indexOf(')', this.i) + 1; continue; }
       if (c === '(' || c === ')') { flush(); this.i += 1; continue; }
       if ((c === '<' || c === '>') && this.s[this.i + 1] === '(') { this.i += 2; this.sub(')'); continue; }
       if (c === '<' || c === '>' || (/[0-9]/u.test(c) && /^[0-9]+[<>]/u.test(this.s.slice(this.i, this.i + 12)))) { this.redirect(words); continue; }
@@ -494,13 +497,16 @@ class ShellReader {
           continue;
         }
         if (runner.noUnwrap) continue;
-        // sudo -l / --list only shows what may be run.
-        if (name === 'sudo' && words.slice(r, to).some((w) => /^-[A-Za-z]*l[A-Za-z]*$|^--list$/u.test(w.text))) continue;
         let j = r;
         let gaveValue = false;
+        // sudo -l / --list only shows what may be run; parallel -S runs elsewhere. Only the runner's own options are
+        // looked at (a scan of the whole command was quadratic in a chain of runners).
+        let notRun = false;
         while (j < to && words[j]!.text.startsWith('-') && words[j]!.text !== '-') {
           const option = words[j]!.text.split('=')[0]!;
           const attached = words[j]!.text.includes('=');
+          if (name === 'sudo' && /^-[A-Za-z]*l[A-Za-z]*$|^--list$/u.test(option)) notRun = true;
+          if (name === 'parallel' && /^-S$|^--(?:sshlogin|slf|sshloginfile)$/u.test(option)) notRun = true;
           j += 1;
           if (option === '--') break;
           // In a cluster, the first letter that takes a value takes the rest of the word (-ugit) or, when it is last, the next word (-nu deploy).
@@ -514,7 +520,7 @@ class ShellReader {
         }
         if (runner.positional && !gaveValue) j += runner.positional;
         // parallel -S / --sshlogin / --slf run the command on other machines (commands-elsewhere-not-listed).
-        if (name === 'parallel' && words.slice(r, to).some((w) => /^-S$|^--(?:sshlogin|slf|sshloginfile)$/u.test(w.text))) continue;
+        if (notRun) continue;
         if (runner.codeArg && j < to) { read(words.slice(j, to).map((w) => w.text).join(' ').split(' ::: ')[0]!, this.out, true); continue; }
         if (j < to) work.push({ words, from: j, to, bypass: false });
         continue;
@@ -705,7 +711,16 @@ function powershellStatements(text: string, onStatement: (tokens: string[], end:
       i = end;
       continue;
     }
-    if (c === '\n' || c === ';' || c === '{' || c === '}' || c === '(' || c === ')') { flush(c); continue; }
+    if (c === '\n') {
+      flushWord();
+      // A line ending in a comma continues the statement (a list); a word alone before a line starting with { is a
+      // label or a block's head (switch labels in Allman style), not a command. One look ahead per statement.
+      if (tokens[tokens.length - 1]?.endsWith(',')) continue;
+      if (tokens.length > 0) { let j = i + 1; while (j < text.length && /\s/u.test(text[j]!)) j += 1; if (text[j] === '{') { flush('{'); continue; } }
+      flush('\n');
+      continue;
+    }
+    if (c === ';' || c === '{' || c === '}' || c === '(' || c === ')') { flush(c); continue; }
     if (c === '|') { flush(); if (text[i + 1] === '|') i += 1; continue; }
     if (c === '&' && text[i + 1] === '&') { flush(); i += 1; continue; }
     if (c === ' ' || c === '\t' || c === '\r') { flushWord(); continue; }

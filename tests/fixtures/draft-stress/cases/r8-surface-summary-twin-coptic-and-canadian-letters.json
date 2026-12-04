@@ -1,0 +1,28 @@
+{
+  "id": "r8-surface-summary-twin-coptic-and-canadian-letters",
+  "mode": "r8-surface-summary-twin-script-not-in-the-lookalike-list",
+  "description": "Coptic small o (U+2C9F) and Latin small capital C (U+1D04) in names.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Coptic and Latin phonetic small capitals are not in the list.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/ok",
+        "bad": "skills/ⲟk"
+      },
+      {
+        "good": "skills/ck",
+        "bad": "skills/ᴄk"
+      }
+    ],
+    "map": {
+      "ⲟ": "o",
+      "ᴄ": "c"
+    }
+  }
+}

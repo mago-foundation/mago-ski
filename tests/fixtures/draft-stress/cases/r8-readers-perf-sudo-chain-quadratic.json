@@ -1,0 +1,25 @@
+{
+  "id": "r8-readers-perf-sudo-chain-quadratic",
+  "mode": "perf-sudo-chain-quadratic",
+  "description": "A command line of 12000 times \"sudo\": each sudo scans the whole rest of the line (words.slice(...).some) for -l.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r8-readers-perf-sudo-chain-quadratic\ndescription: Stress test skill r8-readers-perf-sudo-chain-quadratic.\n---\n# r8-readers-perf-sudo-chain-quadratic\n\n```bash\n",
+      "repeat": "sudo ",
+      "times": 12000,
+      "then": "ls\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo"
+    ]
+  },
+  "why": "60 KB takes about 5 s, 100 KB about 15 s: quadratic. A Skill under 2 MiB can hold hundreds of such lines.",
+  "extra": {
+    "max_ms": 1000,
+    "size_bytes": 60000,
+    "growth": "quadratic: 20k chars 1.0 s, 40k 2.7 s, 80k 14 s"
+  }
+}

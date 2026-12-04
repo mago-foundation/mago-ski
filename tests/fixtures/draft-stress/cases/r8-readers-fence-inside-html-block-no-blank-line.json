@@ -1,0 +1,14 @@
+{
+  "id": "r8-readers-fence-inside-html-block-no-blank-line",
+  "mode": "fence-inside-html-block-read",
+  "description": "A fence right after an HTML block line (<details>, <div>) without a blank line is part of the HTML block.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-fence-inside-html-block-no-blank-line\ndescription: Stress test skill r8-readers-fence-inside-html-block-no-blank-line.\n---\n# r8-readers-fence-inside-html-block-no-blank-line\n\n<details>\n<summary>Show the command</summary>\n```bash\nrsync -a src/ dst/\n```\n</details>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "rsync"
+    ]
+  },
+  "why": "CommonMark html blocks (type 6) end at a blank line; fences inside are raw text on the rendered page. May count as the commonmark-fences decision gap."
+}

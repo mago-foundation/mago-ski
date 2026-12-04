@@ -1,0 +1,19 @@
+{
+  "id": "r8-readers-adoc-comment-block-source-listed",
+  "mode": "adoc-comment-block-read",
+  "description": "An AsciiDoc //// comment block holding a [source,bash] listing.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-adoc-comment-block-source-listed\ndescription: Stress test skill r8-readers-adoc-comment-block-source-listed.\n---\n# r8-readers-adoc-comment-block-source-listed\n\nSee reference.adoc.\n",
+    "reference.adoc": "= Reference\n\n////\n[source,bash]\n----\ngit clone https://example.com/repo.git\n----\n////\n\n[source,bash]\n----\nrsync -a src/ dst/\n----\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rsync"
+    ],
+    "binaries_excludes": [
+      "git"
+    ]
+  },
+  "why": "Comment blocks are not rendered; the listing in one is not run. The reader cuts the listing by its markers only."
+}

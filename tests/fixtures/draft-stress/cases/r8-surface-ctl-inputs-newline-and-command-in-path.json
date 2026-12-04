@@ -1,0 +1,19 @@
+{
+  "id": "r8-surface-ctl-inputs-newline-and-command-in-path",
+  "mode": "controls",
+  "description": "Control: a path input with a newline and a workflow command (and one with %0A and ::) stops the run with an error, and no stdout line is a command except our own ::error.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Inputs are not trusted.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=inputs-injection)",
+  "extra": {
+    "kind": "inputs-injection",
+    "args": [
+      "skills/a\n::set-env name=X::y\n",
+      "false"
+    ],
+    "mustMention": "not a folder|must stay"
+  }
+}

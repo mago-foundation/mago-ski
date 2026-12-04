@@ -1,0 +1,23 @@
+{
+  "id": "r8-forms-hosts-escape-unicode-slashes",
+  "mode": "r8-hosts-other-escapes-of-the-separator",
+  "description": "\"https:\\u002f\\u002fevil.example/x\" and \"https\\u003a//other.example/x\" (JSON and JS unicode escapes).",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-hosts-escape-unicode-slashes\ndescription: Stress test skill r8-forms-hosts-escape-unicode-slashes.\n---\n# r8-forms-hosts-escape-unicode-slashes\n\nUse the files.\n",
+    "data/a.json": "{\"u\": \"https:\\u002f\\u002fevil.example/x\", \"v\": \"https\\u003a//other.example/x\"}\n"
+  },
+  "expect": {},
+  "why": "A reader that decodes the escape (a JSON parser, a JS or Python string, an HTML parser, a URL parser) sees an address to evil.example. Only https:\\/\\/ is noticed; the profile sees nothing and the draft adds no \"*\".",
+  "extra": {
+    "allow_groups": [
+      [
+        "*",
+        "evil.example"
+      ],
+      [
+        "*",
+        "other.example"
+      ]
+    ]
+  }
+}

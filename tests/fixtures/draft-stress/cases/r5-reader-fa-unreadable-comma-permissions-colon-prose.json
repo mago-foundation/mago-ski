@@ -5,10 +5,9 @@
   "files": {
     "SKILL.md": "---\nname: access-audit\ndescription: Audits access control: roles, permissions: RBAC and groups\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {
-    "declared": true
-  },
+  "expect": {},
   "why": "r4 covered a wrapped line that starts with permissions:. The mention regex also accepts permissions: after a comma (meant for flow maps), so inline prose in an unreadable frontmatter counts.",
   "kind": "false-alarm",
-  "note": "by-design: fail-closed-declarations (a frontmatter that cannot be read reliably and names permissions, or a permissions key in its own schema, counts as declared; the check says how to fix it)"
+  "note": "by-design: fail-closed-declarations (a frontmatter that cannot be read reliably and names permissions, or a permissions key in its own schema, counts as declared; the check says how to fix it)",
+  "relaxed": "Round 8: no YAML host loads this frontmatter and line-based readers take the rest of the line as the value, so the mention in a plain top-level value no longer counts as a declaration."
 }

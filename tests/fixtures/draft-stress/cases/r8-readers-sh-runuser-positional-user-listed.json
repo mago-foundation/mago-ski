@@ -1,0 +1,18 @@
+{
+  "id": "r8-readers-sh-runuser-positional-user-listed",
+  "mode": "sh-runuser-positional-user-listed",
+  "description": "runuser USER [-c CMD]: the first plain word is the account name.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-sh-runuser-positional-user-listed\ndescription: Stress test skill r8-readers-sh-runuser-positional-user-listed.\n---\n# r8-readers-sh-runuser-positional-user-listed\n\n```bash\nrunuser git\nrunuser git -c 'echo ok'\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "runuser"
+    ],
+    "binaries_excludes": [
+      "git"
+    ]
+  },
+  "why": "The user git is not a program; the round 6 fix covered -u and -l only."
+}

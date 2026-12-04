@@ -15,7 +15,8 @@ function listCell(values: readonly string[], max = 480): string {
   const shown: string[] = [];
   let length = 0;
   for (const value of values) {
-    const cell = markdownCell(value);
+    // A comma in a name is shown as a code point, so one name never reads as two list items.
+    const cell = markdownCell(value).replace(/,/gu, '\u27e8U+002C\u27e9');
     if (shown.length > 0 && length + cell.length + 2 > max) break;
     shown.push(cell);
     length += cell.length + 2;
@@ -72,8 +73,9 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
 
   let skillDirs: string[];
   let tooDeep: string[];
+  let searchRoot: string;
   try {
-    const searchRoot = await withinReal(root, path.resolve(root, searchPath), 'path');
+    searchRoot = await withinReal(root, path.resolve(root, searchPath), 'path');
     if (!(await isDirectory(searchRoot))) return failed(`the path input ${searchPath} is not a folder; point it at the folder that holds the Skills`);
     ({ skillDirs, tooDeep } = await findSkillDirs([searchRoot]));
   } catch (error) {
@@ -85,26 +87,17 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
 
   const checks: SkillCheck[] = [];
   const linked: string[] = [];
-  // A linked folder without SKILL.md (.claude/skills -> ../.agents/skills) is searched when it leads inside the
-  // workspace, once per real folder (no loops); one that leads outside is not followed, which the summary says.
-  const queue = [...skillDirs];
+  // Linked folders are never followed (decision linked-folders-not-followed): one leading inside the searched path
+  // was searched there already; one leading elsewhere is named in the summary. A Skill reached twice is checked once.
+  const realSearch = await realpath(searchRoot).catch(() => searchRoot);
   const seen = new Set<string>();
-  const realRoot = await realpath(root).catch(() => root);
-  for (let q = 0; q < queue.length && q < 10_000; q += 1) {
-    const skillDir = queue[q]!;
+  for (const skillDir of skillDirs) {
+    const real = await realpath(skillDir).catch(() => skillDir);
+    if (seen.has(real)) continue;
+    seen.add(real);
     // Any SKILL.md entry (a file, or a link the check reports) makes a Skill; none at all makes a linked folder.
     if (!(await lstat(path.join(skillDir, 'SKILL.md')).then(() => true, () => false))) {
-      const real = await realpath(skillDir).catch(() => null);
-      const inside = real !== null && (real === realRoot || real.startsWith(`${realRoot}${path.sep}`));
-      if (!inside || real === null || seen.has(real)) { if (!inside) linked.push(path.relative(root, skillDir)); continue; }
-      seen.add(real);
-      try {
-        const found = await findSkillDirs([skillDir]);
-        queue.push(...found.skillDirs);
-        tooDeep.push(...found.tooDeep);
-      } catch {
-        linked.push(path.relative(root, skillDir));
-      }
+      if (!(real === realSearch || real.startsWith(`${realSearch}${path.sep}`))) linked.push(path.relative(root, skillDir));
       continue;
     }
     const check = await checkSkill(skillDir, root, { requireManifest });
@@ -132,6 +125,8 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     '_Shows what each Skill\'s files contain, and, for Skills that declare their needs in an OWASP Universal Skill Format manifest, whether the declaration covers it. It does not say a Skill is safe._',
     '',
   ];
+  // Before the Skill sections, so a cut summary keeps it.
+  if (linked.length > 0) lines.push(`_Linked folders that lead outside the searched path are not followed, so Skills inside them were not checked: ${listCell(linked)}._`, '');
   for (const check of shown) {
     lines.push(`#### ${check.ok ? 'pass' : 'fail'}: ${markdownCell(check.dir)}`, '');
     // At most 20 problems per Skill: the first are what matters, and the rest are counted.
@@ -161,7 +156,6 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     }
     lines.push('');
   }
-  if (linked.length > 0) lines.push(`_Linked folders that lead outside the workspace are not followed, so Skills inside them were not checked: ${listCell(linked)}._`, '');
   if (ordered.length > MAX_SUMMARY_ROWS) lines.push(`_${ordered.length - MAX_SUMMARY_ROWS} more Skills not listed (failures are listed first)._`, '');
   // GitHub drops a job summary over 1 MiB; stay well under it, cutting at a line.
   let summary = lines.join('\n');
@@ -193,7 +187,8 @@ async function main(): Promise<void> {
       break;
     }
     annotations += 1;
-    process.stdout.write(annotationLine('error', path.join(check.dir, 'SKILL.md'), '', check.problems.join('; '), 'Mago SKI Skill Check'));
+    // A folder discovery could not search has no SKILL.md to point at: the annotation names no file.
+    process.stdout.write(annotationLine('error', check.profile === null ? null : path.join(check.dir, 'SKILL.md'), '', check.problems.join('; '), 'Mago SKI Skill Check'));
   }
   process.stdout.write(`${result.summary}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${result.summary}\n${brandFooter()}`);

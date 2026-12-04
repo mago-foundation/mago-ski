@@ -7,9 +7,7 @@
     "docs/mcp-example.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"path/to/server\"\n    },\n    \"b\": {\n      \"command\": \"C:\\\\path\\\\to\\\\winserver.exe\"\n    },\n    \"c\": {\n      \"command\": \"node_modules/.bin/my-mcp\"\n    },\n    \"d\": {\n      \"command\": \"vendor/bin/phpmcp\"\n    },\n    \"e\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"real-pkg\"\n      ]\n    }\n  }\n}"
   },
   "expect": {
-    "binaries_includes": [
-      "npx"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "server",
       "winserver",
@@ -17,5 +15,6 @@
       "phpmcp"
     ]
   },
-  "why": "Only absolute and ./ paths are treated as the Skill's own files; path/to/server, a Windows path to a placeholder .exe and a project-relative bin path list their last segment."
+  "why": "Only absolute and ./ paths are treated as the Skill's own files; path/to/server, a Windows path to a placeholder .exe and a project-relative bin path list their last segment.",
+  "relaxed": "Expectation relaxed in round 8: files in docs folders or named as examples are not read for programs."
 }

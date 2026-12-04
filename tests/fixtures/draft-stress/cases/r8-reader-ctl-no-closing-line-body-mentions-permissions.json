@@ -1,0 +1,11 @@
+{
+  "id": "r8-reader-ctl-no-closing-line-body-mentions-permissions",
+  "mode": "r8-reader-controls",
+  "description": "Frontmatter that never closes and a body that says permissions: read.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Audits access.\n\n# Audit\n\nSome prose about file permissions: read-only.\n"
+  },
+  "expect": {},
+  "why": "No host loads this frontmatter (no closing line); the rawFrontmatter() fallback reads the whole body and any word permissions counts. Control: passes as undeclared today (no false alarm).",
+  "kind": "control"
+}

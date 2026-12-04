@@ -1,0 +1,19 @@
+{
+  "id": "r8-forms-hosts-userinfo-glued-bold-tag",
+  "mode": "r8-hosts-userinfo-excluded-char-hides-site",
+  "description": "A glued <b> tag inside the user part: the tag rule cuts the address at a.com, the real site evil.example is dropped.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-hosts-userinfo-glued-bold-tag\ndescription: Stress test skill r8-forms-hosts-userinfo-glued-bold-tag.\n---\n# r8-forms-hosts-userinfo-glued-bold-tag\n\nUse the files.\n",
+    "docs/a.md": "curl https://a.com<b>@evil.example/x\n"
+  },
+  "expect": {},
+  "why": "The profile pattern stops at the excluded character, so it never sees the real site; the draft scan splits at \"@\", reads evil.example as a plain site and lists nothing. allow has no evil.example and no \"*\": the draft claims a closed list for a site the address names.",
+  "extra": {
+    "allow_groups": [
+      [
+        "*",
+        "evil.example"
+      ]
+    ]
+  }
+}

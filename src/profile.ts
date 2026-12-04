@@ -116,9 +116,11 @@ function shellPrograms(text: string, into: Set<string>): void {
       const close = fenceClosePattern.exec(line);
       if (close && close[1]![0] === open.char && close[1]!.length >= open.length) { open = null; continue; }
       if (!open.shell) continue;
-      let words = line.replace(/^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*/u, '').replace(/^(?:\$|PS>|>|%)[ \t]+/u, '').split(/[ \t]+/u).filter(Boolean);
-      while (words.length > 0 && (PREFIX_WORDS.has(words[0]!) || /^[A-Za-z_][A-Za-z0-9_]*=/u.test(words[0]!))) words = words.slice(1);
-      const first = words[0];
+      const words = line.replace(/^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*/u, '').replace(/^(?:\$|PS>|>|%)[ \t]+/u, '').split(/[ \t]+/u).filter(Boolean);
+      // An index, not words.slice(1) per prefix word (quadratic on x= x= x= …); the result is the same.
+      let at = 0;
+      while (at < words.length && (PREFIX_WORDS.has(words[at]!) || /^[A-Za-z_][A-Za-z0-9_]*=/u.test(words[at]!))) at += 1;
+      const first = words[at];
       if (first === undefined || first.startsWith('#')) continue;
       const name = path.posix.basename(first);
       if (programPattern.test(name) && into.size < MAX_PROGRAMS) into.add(name);

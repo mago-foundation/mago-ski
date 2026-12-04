@@ -113,6 +113,16 @@
       "id": "too-deep-fails-closed",
       "decision": "Every folder past the discovery depth limit is reported as not searched, even one without subfolders.",
       "why": "A folder the check did not search may hold a Skill (or a case variant of SKILL.md); reporting it keeps discovery fail-closed."
+    },
+    {
+      "id": "linked-folders-not-followed",
+      "decision": "Skill Check never follows a linked folder: a target inside the path input was searched there already, and one elsewhere is named at the top of the summary. A Skill folder reached twice is checked once.",
+      "why": "Round 8 showed that following links reports Skills twice, leaves the path input, loops and runs into the discovery budget. Not following them is the only form with none of these."
+    },
+    {
+      "id": "example-files-not-read",
+      "decision": "Scripts and data files in template, example, sample, fixture, scaffold, asset or docs folders, or named *.example.*, *.sample.*, *.template.*, *.dist.*, count as code but their programs are not listed.",
+      "why": "They describe other projects; precision-over-recall."
     }
   ],
   "rounds": [
@@ -164,6 +174,13 @@
       "cases": 123,
       "failing_before_fix": null,
       "new_modes": 54
+    },
+    {
+      "round": 8,
+      "agents": 4,
+      "cases": 121,
+      "failing_before_fix": null,
+      "new_modes": 43
     }
   ],
   "modes": [
@@ -3592,8 +3609,8 @@
       "round": 5,
       "title": "FALSE ALARM: In an unreadable frontmatter the mention regex accepts \"permissions:\" after a comma, so ordinary prose (\"roles, permissions: RBAC\") counts as declared.",
       "description": "",
-      "status": "by-design",
-      "resolution": "By design: fail-closed-declarations (quoting the description fixes it).",
+      "status": "fixed",
+      "resolution": "Fixed in round 8: when the frontmatter is unreadable as YAML, plain values of top-level key lines are left out of the word search (no YAML host loads it; line readers take the rest of the line as the value).",
       "cases": [
         "r5-reader-fa-unreadable-comma-permissions-colon-prose"
       ]
@@ -5626,6 +5643,587 @@
         "r7-reader-ctl-merge-value-not-last",
         "r7-reader-ctl-nested-key-after-3mib",
         "r7-reader-ctl-utf32le-key-early"
+      ]
+    },
+    {
+      "id": "r8-readers-sh-zsh-glob-group-listed",
+      "round": 8,
+      "title": "zsh ^(a|b) and bare (a|b) glob groups list the names in them",
+      "description": "The word reader keeps a ( inside a word only after * ? [ ! @ +; zsh ^(make|rake) and (git|svn)* split at the ( and the alternatives become commands.",
+      "status": "fixed",
+      "resolution": "A ( after a command's words opening a group with | and no spaces is a zsh glob, skipped; groups with spaces (fish substitution, coproc NAME (cmd)) are read.",
+      "cases": [
+        "r8-readers-sh-zsh-negated-glob-group-listed"
+      ]
+    },
+    {
+      "id": "r8-readers-sh-runuser-positional-user-listed",
+      "round": 8,
+      "title": "runuser USER lists the account name as the program",
+      "description": "runuser git [-c CMD] unwraps its first plain word as the command; -u and -l are handled, the positional user is not.",
+      "status": "fixed",
+      "resolution": "runuser takes a positional user unless -u/--user is given.",
+      "cases": [
+        "r8-readers-sh-runuser-positional-user-listed"
+      ]
+    },
+    {
+      "id": "r8-readers-shebang-env-argv0-value-listed",
+      "round": 8,
+      "title": "#!/usr/bin/env -a NAME interp lists NAME",
+      "description": "shebangInterpreter skips -u and -C values but not -a (argv[0] name), so the name is read as the interpreter (the shell reader got this in r7).",
+      "status": "fixed",
+      "resolution": "The shebang reader skips env -a/--argv0 values.",
+      "cases": [
+        "r8-readers-shebang-env-argv0-value-listed"
+      ]
+    },
+    {
+      "id": "r8-readers-sh-template-folder-scripts-read",
+      "round": 8,
+      "title": "Scripts in templates/, examples/, assets/ list their programs",
+      "description": "r7 stopped reading data files in these folders; .sh/.ps1/.bat files there still count as the Skill's own code.",
+      "status": "fixed",
+      "resolution": "Scripts in template, example, fixture, asset or docs folders, or named *.example.*, count as code but their programs are not listed.",
+      "cases": [
+        "r8-readers-sh-template-folder-scripts-read"
+      ]
+    },
+    {
+      "id": "r8-readers-ps-allman-switch-label-listed",
+      "round": 8,
+      "title": "PowerShell switch label with the block on the next line is a command",
+      "description": "git newline { ... } inside switch is a string label; only the one-line form (label {) is skipped.",
+      "status": "fixed",
+      "resolution": "A word alone before a line starting with { is a label or block head, not a command.",
+      "cases": [
+        "r8-readers-ps-allman-switch-label-listed"
+      ]
+    },
+    {
+      "id": "r8-readers-ps-comma-continued-list-last-item-listed",
+      "round": 8,
+      "title": "PowerShell argument list continued after a trailing comma lists its last item",
+      "description": "A line ending in a comma continues; the statement splitter breaks at the newline and the last item (docker) is read as a command.",
+      "status": "fixed",
+      "resolution": "A PowerShell line ending in a comma continues the statement.",
+      "cases": [
+        "r8-readers-ps-comma-continued-argument-list"
+      ]
+    },
+    {
+      "id": "r8-readers-fence-html-pre-read-inside-code",
+      "round": 8,
+      "title": "<pre><code class=\"language-x\"> in a fence, inline code or indented code is read as a block",
+      "description": "otherBlocks scans the raw file text, so an HTML example shown in code (html/text fence, backticks, indented block) is treated as an HTML code block.",
+      "status": "fixed",
+      "resolution": "<pre> is looked for only outside fences, indented blocks and inline code.",
+      "cases": [
+        "r8-readers-fence-html-pre-example-in-fenced-block",
+        "r8-readers-fence-html-pre-example-inline-and-indented"
+      ]
+    },
+    {
+      "id": "r8-readers-fence-indented-closing-fence-ends-block",
+      "round": 8,
+      "title": "A closing fence indented four spaces ends the block",
+      "description": "CommonMark allows at most three spaces; the draft strips any indent, closes early, and the next fences swap roles (a data block is read as bash).",
+      "status": "fixed",
+      "resolution": "A closing fence indented four or more spaces is text (CommonMark).",
+      "cases": [
+        "r8-readers-fence-indented-closing-fence-is-content"
+      ]
+    },
+    {
+      "id": "r8-readers-fence-inside-html-block-read",
+      "round": 8,
+      "title": "A fence directly after an HTML block line is read as a code block",
+      "description": "<details>/<div> followed by a fence without a blank line is one HTML block in CommonMark; the fence is page text. May fall under decision commonmark-fences or be accepted (raw text still shows the command).",
+      "status": "fixed",
+      "resolution": "HTML blocks (CommonMark types 1, 6, 7) run to a blank line or their closing tag; fences in them are text.",
+      "cases": [
+        "r8-readers-fence-inside-html-block-no-blank-line"
+      ]
+    },
+    {
+      "id": "r8-readers-adoc-comment-block-read",
+      "round": 8,
+      "title": "AsciiDoc //// comment blocks are read for [source] listings",
+      "description": "Only HTML comments are removed; an AsciiDoc comment block holding a listing is read as code.",
+      "status": "fixed",
+      "resolution": "AsciiDoc //// comment blocks are skipped.",
+      "cases": [
+        "r8-readers-adoc-comment-block-source-listed"
+      ]
+    },
+    {
+      "id": "r8-readers-data-mcp-enabled-false-listed",
+      "round": 8,
+      "title": "MCP server with enabled:false is listed",
+      "description": "Only disabled:true is honoured; opencode-style enabled:false still lists the program.",
+      "status": "fixed",
+      "resolution": "MCP servers with \"enabled\": false are skipped.",
+      "cases": [
+        "r8-readers-data-mcp-enabled-false-listed"
+      ]
+    },
+    {
+      "id": "r8-readers-data-example-named-file-read",
+      "round": 8,
+      "title": "Config files named *.example.* or kept in docs/ are read for commands",
+      "description": "Only template/example/sample/fixture/scaffold/skeleton/boilerplate/assets folders are skipped; mcp.example.json, ci.example.yml and docs/*.json list their programs.",
+      "status": "fixed",
+      "resolution": "Files named *.example.*, *.sample.*, *.template.*, *.dist.* and files in docs folders are not read for programs.",
+      "cases": [
+        "r8-readers-data-example-named-config-files-read"
+      ]
+    },
+    {
+      "id": "r8-readers-data-mcp-shell-script-option-c-read",
+      "round": 8,
+      "title": "MCP command sh with args [run.sh, -c, x] reads x as shell code",
+      "description": "The args search finds -c anywhere; after a script name it is the script's option (the shell reader guards this).",
+      "status": "fixed",
+      "resolution": "Only a -c (or /c, /k) as the shell's first argument makes the next argument shell code.",
+      "cases": [
+        "r8-readers-data-mcp-shell-script-option-c-read"
+      ]
+    },
+    {
+      "id": "r8-readers-data-mcp-relative-own-binary-listed",
+      "round": 8,
+      "title": "MCP command venv/bin/python, bin/node, node_modules/.bin/tsx lists the file name",
+      "description": "Relative paths with folders are the Skill's own files; only ./x, ../x, /x, ${VAR}/x and script extensions are excluded.",
+      "status": "fixed",
+      "resolution": "A relative command path (venv/bin/python, node_modules/.bin/tsx) is the Skill's own file: not listed.",
+      "cases": [
+        "r8-readers-data-mcp-relative-own-binary-listed"
+      ]
+    },
+    {
+      "id": "r8-readers-perf-sudo-chain-quadratic",
+      "round": 8,
+      "title": "sudo sudo sudo ... is quadratic (and takes 15 s at 100 KB)",
+      "description": "Each sudo runs words.slice(r, to).some(...) for -l over the rest of the command; a 60 KB bash fence takes about 5 s.",
+      "status": "fixed",
+      "resolution": "sudo -l and parallel -S are looked for among the runner's own options only.",
+      "cases": [
+        "r8-readers-perf-sudo-chain-quadratic"
+      ]
+    },
+    {
+      "id": "r8-readers-perf-profile-prefix-words-slice-quadratic",
+      "round": 8,
+      "title": "profile.ts shellPrograms drops leading assignment/prefix words with slice(1) in a loop",
+      "description": "A line of x= x= x= ... (40000 words, 120 KB) takes about 6 s in checkSkill before the draft reader runs; 100k chars 6 s, 50k 0.5 s.",
+      "status": "fixed",
+      "resolution": "profile.ts skips prefix words with an index (same result).",
+      "cases": [
+        "r8-readers-perf-profile-assignment-words-quadratic"
+      ]
+    },
+    {
+      "id": "r8-readers-perf-nested-code-heavy-constant",
+      "round": 8,
+      "title": "2 MiB of nested constructs takes 2 to 6 s (linear, heavy constant)",
+      "description": "Four 480 KB files of cmd /c (6 s), $( (2 s) or case x in a) (2 s): each construct is rescanned up to 8 levels deep, so a Skill under 2 MiB passes the 1 s bar by a wide margin. Not superlinear; decision bounded-work says only linear.",
+      "status": "known-limit",
+      "resolution": "Known limit: linear, about 0.8 s per check for 2 MiB of nested cmd /c, under the 1 s bar.",
+      "cases": [
+        "r8-readers-perf-cmd-nested-cmd-c-over-1s",
+        "r8-readers-perf-sh-case-patterns-over-1s",
+        "r8-readers-perf-sh-command-substitution-over-1s"
+      ]
+    },
+    {
+      "id": "r8-readers-controls",
+      "round": 8,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r8-readers-controls-data",
+        "r8-readers-controls-fences",
+        "r8-readers-controls-perf-small",
+        "r8-readers-controls-ps",
+        "r8-readers-controls-sh",
+        "r8-readers-controls-shebang"
+      ]
+    },
+    {
+      "id": "r8-hosts-userinfo-excluded-char-hides-site",
+      "round": 8,
+      "title": "A user or password part with a placeholder or excluded character hides the real site: nothing listed, no \"*\"",
+      "description": "https://{TOKEN}@evil.example/, https://<token>@..., https://[token]@..., https://%{token}@..., https://{{u}}:{{p}}@..., a password with ( ) or ', a glued <b> in the user part, or https://example.com:{{port}}@evil.example. The profile pattern stops at the excluded character and lists nothing (or the cut text: user, a.com, example.com); the draft scan splits at the last \"@\", reads evil.example as a plain site that the profile will list, and lists nothing itself. The result is allow without evil.example and without \"*\". Fix: when the authority holds a character the profile cannot read before the last \"@\" (or the address ends at a quote or parenthesis before an \"@\" in the same token), treat the address as unreadable (\"*\"), or list the site the scan read.",
+      "status": "fixed",
+      "resolution": "User and password parts are read up to the last @ before the path; anything but plain characters adds \"*\".",
+      "cases": [
+        "r8-forms-hosts-userinfo-brace-token",
+        "r8-forms-hosts-userinfo-angle-token",
+        "r8-forms-hosts-userinfo-bracket-token",
+        "r8-forms-hosts-userinfo-template-user-and-password",
+        "r8-forms-hosts-userinfo-percent-brace",
+        "r8-forms-hosts-userinfo-paren-password",
+        "r8-forms-hosts-userinfo-quote-password",
+        "r8-forms-hosts-userinfo-glued-bold-tag",
+        "r8-forms-hosts-template-port-then-userinfo-site"
+      ]
+    },
+    {
+      "id": "r8-hosts-address-scan-cap-silent",
+      "round": 8,
+      "title": "The draft scan stops silently after 100,000 addresses, but the profile can be complete",
+      "description": "The scan counts every https?:// match (global across files) and breaks after 100,000 with no \"*\" and no blocker. The profile's own count (urlPattern candidates) is lower for glued text (https://https://... is one candidate) and per file it allows exactly 100,000, so the profile reports complete and no gap is raised. Addresses after the cap (a template, a hidden userinfo site) are never read. Fix: past the cap add \"*\" with a comment (or a blocker).",
+      "status": "fixed",
+      "resolution": "Past 100,000 addresses the scan adds \"*\" with a comment.",
+      "cases": [
+        "r8-forms-hosts-scan-cap-glued-run-hides-template",
+        "r8-forms-hosts-scan-cap-across-files"
+      ]
+    },
+    {
+      "id": "r8-hosts-other-escapes-of-the-separator",
+      "round": 8,
+      "title": "Only https:\\/\\/ is read as an escaped address; \\\\/\\\\/, \\u002f, \\x2f and &#x2F; forms name a site nobody lists",
+      "description": "JSON inside JSON (https:\\\\/\\\\/host), unicode escapes (https:\\u002f\\u002fhost, https\\u003a//host), hex escapes and HTML entities (https:&#x2F;&#x2F;host) decode to an address for the reader that runs them. The profile and the scan need a literal //, so allow is [] with no \"*\". Fix: a scheme name followed by an escape or entity (\\ u x & %) within a few characters adds \"*\" with a comment.",
+      "status": "fixed",
+      "resolution": "Escaped forms of :// (\\\\/, \\u002f, \\x2f, &#x2F;, \\u003a) add \"*\".",
+      "cases": [
+        "r8-forms-hosts-escape-double-backslash-json",
+        "r8-forms-hosts-escape-unicode-slashes",
+        "r8-forms-hosts-escape-hex-slashes",
+        "r8-forms-hosts-escape-html-entity-slashes"
+      ]
+    },
+    {
+      "id": "r8-hosts-scheme-slash-variants",
+      "round": 8,
+      "title": "https:\\\\host, https:/host and https:host are addresses to the URL parser but are never seen",
+      "description": "WHATWG URL parsing (browsers, fetch, new URL) reads a special scheme followed by any / or \\ (or none) as an address. The profile and the scan need \"//\", so no site is listed and no \"*\" added. Design question whether the profile should read them; at least the draft should add \"*\".",
+      "status": "fixed",
+      "resolution": "https:\\host and https:/host add \"*\".",
+      "cases": [
+        "r8-forms-hosts-scheme-backslashes-and-single-slash"
+      ]
+    },
+    {
+      "id": "r8-hosts-fa-portless-ipv6-adds-star",
+      "round": 8,
+      "title": "FALSE ALARM: a bracketed IPv6 literal without a port adds \"*\"",
+      "description": "https://[::1]/x and https://[2001:db8::1]/api: the trailing-punctuation strip removes the closing \"]\", so the site is \"[::1\" and not plain. The decision says an IPv6 literal is a plain site; only [::1]:8080 works. [::1] is also listed from the profile, so \"*\" is pure noise.",
+      "status": "fixed",
+      "resolution": "An IPv6 literal keeps its ] when trailing punctuation is cut.",
+      "cases": [
+        "r8-forms-fa-portless-ipv6-literal"
+      ]
+    },
+    {
+      "id": "r8-hosts-fa-glued-closing-and-selfclosing-tags",
+      "round": 8,
+      "title": "FALSE ALARM: </a>, <br/> and <br /> glued to an address are not recognised, \"*\" is added",
+      "description": "The glued-tag rule looks for \"</\" or \"<br\" followed by a space, / or > inside the captured authority, but the capture stops before \"/\" and before a space, so </a>, <br/> and <br /> leave \"example.io<\" or \"docs.example.com<br\" (not plain). Only <br> works.",
+      "status": "fixed",
+      "resolution": "Glued tags are recognised with the text after the address (</a>, <br/>).",
+      "cases": [
+        "r8-forms-fa-closing-tag-glued",
+        "r8-forms-fa-selfclosing-br"
+      ]
+    },
+    {
+      "id": "r8-hosts-fa-underscore-host-adds-star",
+      "round": 8,
+      "title": "FALSE ALARM: an underscore host name (api_server, a docker-compose service) adds \"*\"",
+      "description": "The profile and normalizeHostEntry list api_server, but the plain-site pattern does not allow \"_\", so the scan adds \"*\" as well. Docker service names with underscores are common in docs.",
+      "status": "fixed",
+      "resolution": "_ is accepted in host labels, as the reader accepts it.",
+      "cases": [
+        "r8-forms-fa-underscore-host"
+      ]
+    },
+    {
+      "id": "r8-data-circleci-shell-key-ignored",
+      "round": 8,
+      "title": "CircleCI run steps are always read as shell, whatever shell: says",
+      "description": "A step or job with shell: /usr/bin/python3 (Python code) or shell: powershell.exe (aliases ls, sort) is read as sh code, so open, sort, find, git, curl, ls are listed though the step does not run them. The workflow and composite-action readers honour shell:; the CircleCI reader does not. Fix: read run steps only when shell is absent or a bash/sh shell; PowerShell via the PowerShell reader; anything else sets shell only.",
+      "status": "fixed",
+      "resolution": "A CircleCI step's or job's shell decides the reader (sh/bash, PowerShell, or none).",
+      "cases": [
+        "r8-forms-data-circleci-step-shell-python",
+        "r8-forms-data-circleci-job-shell-python",
+        "r8-forms-data-circleci-step-shell-powershell-aliases"
+      ]
+    },
+    {
+      "id": "r8-data-action-steps-of-non-composite",
+      "round": 8,
+      "title": "action.yml runs.steps is read whatever runs.using says",
+      "description": "GitHub runs steps only for using: composite. A node20 or docker action with a leftover steps: key lists its run: programs (git) though none run.",
+      "status": "fixed",
+      "resolution": "Only runs.using: composite Actions are read for steps.",
+      "cases": [
+        "r8-forms-data-action-noncomposite-steps-listed"
+      ]
+    },
+    {
+      "id": "r8-data-circleci-steps-outside-jobs-not-code",
+      "round": 8,
+      "title": "CircleCI run steps in commands:, when:/unless: blocks or continue configs set no shell: true",
+      "description": "Only jobs.*.steps[].run is read, so a config whose steps live in commands: (called as - build) or inside when:/unless: finds no code; the draft says \"no code was found\" and omits shell: true although the Skill ships npm ci steps.",
+      "status": "fixed",
+      "resolution": "Steps in commands: and inside when/unless are read.",
+      "cases": [
+        "r8-forms-data-circleci-commands-only-no-shell",
+        "r8-forms-data-circleci-when-nested-steps-no-shell"
+      ]
+    },
+    {
+      "id": "r8-perf-address-punct-strip-quadratic-in-address",
+      "round": 8,
+      "title": "Address cleaning is quadratic in the address length: a 2 MiB file of runs of punctuation takes about 1 s",
+      "description": "authority.replace(/[...]+$/u, '') is quadratic on a 500-character run of stripped characters (. * > _ ~ ...), 4,000 times per 2 MiB file: 0.9 to 1.8 s per check (plain text of the same size: 0.1 s). Not superlinear in input, but a large constant; replace with an end-anchored loop as in profile.ts.",
+      "status": "fixed",
+      "resolution": "Trailing punctuation is cut with a loop, not a regex.",
+      "cases": [
+        "r8-forms-perf-address-punct-run-gt-1s"
+      ]
+    },
+    {
+      "id": "r8-forms-controls",
+      "round": 8,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r8-forms-ctl-hosts-userinfo-plain-and-template-port",
+        "r8-forms-ctl-data-circleci-and-composite-plain",
+        "r8-forms-ctl-perf-address-plain-2mib"
+      ]
+    },
+    {
+      "id": "r8-surface-discovery-linked-folder-reports-skills-twice",
+      "round": 8,
+      "title": "A linked folder that leads to a folder already searched reports its Skills a second time",
+      "description": "check.ts searches a link without SKILL.md once per real folder, but never records the real folders the main walk searched. With .claude/skills -> ../.agents/skills, `loop -> .` or links into folders on the way down, every Skill is listed again under the link's path: the header count, the headings, the annotations and the run time are multiplied.",
+      "status": "fixed",
+      "resolution": "Decision linked-folders-not-followed: links are never followed; each real Skill folder is checked once.",
+      "cases": [
+        "r8-surface-discovery-agents-claude-layout-reports-skill-twice",
+        "r8-surface-discovery-link-to-workspace-root-reports-skills-twice",
+        "r8-surface-discovery-nested-links-multiply-one-skill",
+        "r8-surface-discovery-layout-failing-skill-annotated-twice"
+      ]
+    },
+    {
+      "id": "r8-surface-discovery-linked-folder-over-budget-dropped-and-called-outside",
+      "round": 8,
+      "title": "A linked folder inside the workspace that cannot be searched is dropped, called \"outside the workspace\", and the run passes",
+      "description": "In check.ts the try/catch around findSkillDirs for a linked folder pushes the link onto `linked` for any error (budget exceeded, unexpected). The summary then claims the link leads outside the workspace and the exit code stays 0, though Skills inside the workspace were not checked.",
+      "status": "by-design",
+      "resolution": "Decision linked-folders-not-followed: a link is never followed, so its Skills are not checked; it is named at the top of the summary.",
+      "cases": [
+        "r8-surface-discovery-linked-folder-over-budget-passes-and-says-outside"
+      ]
+    },
+    {
+      "id": "r8-surface-discovery-link-in-search-path-leaves-the-path",
+      "round": 8,
+      "title": "A link inside the path input leads the search out of that folder",
+      "description": "Linked folders are followed when their real folder is anywhere inside the workspace, not inside the search path; a link such as up -> .. checks the whole repository and can fail the run for Skills the path input excluded.",
+      "status": "fixed",
+      "resolution": "Same decision: the check never leaves the path input.",
+      "cases": [
+        "r8-surface-discovery-link-up-from-path-checks-whole-repo"
+      ]
+    },
+    {
+      "id": "r8-surface-summary-cut-drops-the-outside-links-note",
+      "round": 8,
+      "title": "The size cut of the summary removes the note about linked folders that were not checked",
+      "description": "check.ts cuts the summary at the last section and appends only a count of unshown Skills; lines after the last section (linked folders not followed, rows not listed) are lost.",
+      "status": "fixed",
+      "resolution": "The linked-folders note comes before the Skill sections.",
+      "cases": [
+        "r8-surface-summary-cut-drops-outside-link-note"
+      ]
+    },
+    {
+      "id": "r8-surface-annotation-file-of-a-folder-points-nowhere",
+      "round": 8,
+      "title": "Annotations for entries that are not Skills point at files that do not exist",
+      "description": "check.ts appends SKILL.md to every failing entry's dir; for a folder named SKILL.md, a too-deep folder or an unreadable one the path names no file in the repository.",
+      "status": "fixed",
+      "resolution": "Annotations for folders discovery could not search name no file.",
+      "cases": [
+        "r8-surface-annotation-file-of-folder-named-skill-md-not-in-repo",
+        "r8-surface-annotation-file-of-too-deep-folder-not-in-repo"
+      ]
+    },
+    {
+      "id": "r8-surface-summary-twin-separator-lookalike",
+      "round": 8,
+      "title": "Folder names that differ only in a lookalike separator, dash or dot print as the same heading",
+      "description": "The lookalike mark covers letters of some scripts, not punctuation that looks like / - or . (U+2215, U+29F8, U+2044, U+2010, U+2212, U+2024); a folder with one prints as another folder, or as a nested path.",
+      "status": "fixed",
+      "resolution": "Non-ASCII punctuation and symbols are shown as code points.",
+      "cases": [
+        "r8-surface-summary-twin-division-slash",
+        "r8-surface-summary-twin-big-solidus-and-fraction-slash",
+        "r8-surface-summary-twin-hyphen-and-minus",
+        "r8-surface-summary-twin-one-dot-leader"
+      ]
+    },
+    {
+      "id": "r8-surface-summary-twin-script-not-in-the-lookalike-list",
+      "round": 8,
+      "title": "Names written with letters from scripts or blocks outside the lookalike list print like a Latin name",
+      "description": "Lisu, Coptic, Latin phonetic and IPA letters, and the Alphabetic Presentation Forms ligatures (U+FB00 to U+FB06) look the same as ASCII letters; markdownCell neither marks them nor shows their code points.",
+      "status": "fixed",
+      "resolution": "Any non-ASCII letter outside scripts that cannot pass for Latin is marked.",
+      "cases": [
+        "r8-surface-summary-twin-lisu-letters",
+        "r8-surface-summary-twin-coptic-and-canadian-letters",
+        "r8-surface-summary-twin-latin-ipa-letters",
+        "r8-surface-summary-twin-ligature"
+      ]
+    },
+    {
+      "id": "r8-surface-summary-twin-invisible-private-use-or-unassigned",
+      "round": 8,
+      "title": "Private use, unassigned and noncharacter code points are printed raw",
+      "description": "Co and Cn characters have no glyph in most fonts, so a name ending in one prints like the name without it, and the summary does not show them as code points.",
+      "status": "fixed",
+      "resolution": "Private-use, unassigned and surrogate code points are shown as code points.",
+      "cases": [
+        "r8-surface-summary-twin-private-use-character",
+        "r8-surface-summary-twin-unassigned-and-noncharacter"
+      ]
+    },
+    {
+      "id": "r8-surface-summary-list-entries-forged-by-a-file-name",
+      "round": 8,
+      "title": "A file name containing a comma makes one script print as several",
+      "description": "The profile lists are joined with \", \" and not quoted.",
+      "status": "fixed",
+      "resolution": "Commas in names inside lists are shown as ⟨U+002C⟩.",
+      "cases": [
+        "r8-surface-summary-script-name-with-comma-forges-entries"
+      ]
+    },
+    {
+      "id": "r8-surface-perf-linked-layout-doubles-time",
+      "round": 8,
+      "title": "The shared-Skills layout doubles the check's work",
+      "description": "Consequence of the duplicate search: Skill count and run time double with one link.",
+      "status": "known-limit",
+      "resolution": "Fixed by never following links (the doubled walk is gone); the remaining cost is the per-file known limit.",
+      "cases": [
+        "r8-surface-perf-link-layout-doubles-the-run"
+      ]
+    },
+    {
+      "id": "r8-surface-perf-150-skills-over-two-seconds",
+      "round": 8,
+      "title": "A 150-Skill collection takes more than 2 s",
+      "description": "About 16 ms per Skill of 12 small files, linear; 300 Skills take 5 s.",
+      "status": "known-limit",
+      "resolution": "Known limit (as r6/r7): per-file disk cost on WSL2; linear.",
+      "cases": [
+        "r8-surface-perf-150-skills-whole-run"
+      ]
+    },
+    {
+      "id": "r8-surface-controls",
+      "round": 8,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r8-surface-ctl-render-fuzz-new-alphabet",
+        "r8-surface-ctl-render-fuzz-new-alphabet-b",
+        "r8-surface-ctl-stdout-line-separators-in-names",
+        "r8-surface-ctl-inputs-newline-and-command-in-path",
+        "r8-surface-ctl-inputs-path-forms-that-work",
+        "r8-surface-ctl-discovery-link-into-unsearched-folder-checked-once",
+        "r8-surface-ctl-perf-40-skills-whole-run",
+        "r8-surface-ctl-summary-twin-plain-different-names"
+      ]
+    },
+    {
+      "id": "r8-reader-empty-first-block-unicode-whitespace-read-by-hermes",
+      "round": 8,
+      "title": "SECURITY (medium): a first frontmatter block holding only Unicode whitespace (U+00A0, U+3000, U+2003, FF, VT, FS-US, U+0085, tab+nbsp) hides a second, declaring block from the check but not from Hermes-style hosts",
+      "description": "The r6 fix for 'empty first block, second block read' skips only lines of [ \\t] (/^---[ \\t]*\\r?\\n(?:[ \\t]*\\r?\\n)*---.../). Hermes's loader regex ^---\\s*\\n(.*?)\\n---\\s*\\n (python re, DOTALL; Python \\s is Unicode) lets the opener swallow a whitespace-only first line and its newline, so the capture runs to the closer after the second block and the second block is the frontmatter. readUsf() sees a first block that is not blank by its rule, YAML-reads it as a scalar ('not a block of keys') and returns declared=false with a mere note. Same with an opener of ---U+00A0 / ---FF followed by a blank first block, with CRLF, and with an escaped key in the second block. Hosts that see the key in work/p6 probes: hm. Fix direction: treat any first block that is only \\s, controls, U+0085, U+00A0, U+1680, U+2000-200A, U+2028/9, U+202F, U+205F, U+3000, U+FEFF as empty, and mayDeclare/namesPermissions the second block; also nearDeclares' opener case.",
+      "status": "fixed",
+      "resolution": "A Hermes-style reading (Python \\s, DOTALL) is emulated for empty first blocks and unusual opener lines.",
+      "cases": [
+        "r8-reader-hermes-first-block-en-space-line",
+        "r8-reader-hermes-first-block-form-feed-line",
+        "r8-reader-hermes-first-block-ideographic-space-line",
+        "r8-reader-hermes-first-block-nbsp-crlf",
+        "r8-reader-hermes-first-block-nbsp-escaped-key",
+        "r8-reader-hermes-first-block-nbsp-line",
+        "r8-reader-hermes-first-block-nel-line",
+        "r8-reader-hermes-first-block-tab-then-nbsp-line",
+        "r8-reader-hermes-first-block-two-nbsp-lines",
+        "r8-reader-hermes-opener-ff-blank-first-block",
+        "r8-reader-hermes-opener-nbsp-blank-first-block"
+      ]
+    },
+    {
+      "id": "r8-reader-certificate-file-free-text-unsearched",
+      "round": 8,
+      "title": "SECURITY (low): a parseable but unsigned/forged .mago-ski-cert.json is accepted unsearched although approval.reason (1024 chars) and file paths (up to 20,000 x 4,096 bytes within 32 MiB) are attacker-chosen text",
+      "description": "checkSkill() leaves the certificate out of the profile ('it signs them') and accepts it when parseCertificate() succeeds, but parseCertificate checks structure only (signatures are verified elsewhere). Anyone can issue one with a throw-away key. SKILL.md can point the agent at it; URLs and commands inside are never profiled (they are base64 in the DSSE payload, which an agent can decode). Fix direction: a note or problem when the certificate does not verify against a trusted key, or search the decoded statement text.",
+      "status": "known-limit",
+      "resolution": "Known limit: Skill Check parses but does not verify certificates (no trust root); Approval Check verifies them. Its free text is base64 and only reachable if SKILL.md points the agent at it.",
+      "cases": [
+        "r8-reader-forged-unsigned-certificate-carries-free-text"
+      ]
+    },
+    {
+      "id": "r8-reader-fa-unquoted-colon-description-with-permissions",
+      "round": 8,
+      "title": "FALSE ALARM (by design, measured): 'Use when: ...' descriptions plus the word permissions anywhere in the frontmatter fail the check",
+      "description": "On the local corpus of 873 Skill folders only 2 fail today (a non-USF permissions block and a 268 MB folder); but adding 'Use when:' and the word permissions to the description of the 821 distinct local SKILL.md files flips 819 of them to declared. Valid YAML with the same prose stays undeclared in all 821 (zero flips for plain, quoted, folded and tag-list mentions). Decision fail-closed-declarations already accepts this; recorded so its frequency is known.",
+      "status": "fixed",
+      "resolution": "An unreadable frontmatter leaves plain top-level values out of the word search.",
+      "cases": [
+        "r8-reader-fa-use-when-colon-description-mentions-permissions"
+      ]
+    },
+    {
+      "id": "r8-reader-controls",
+      "round": 8,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r8-reader-ctl-bom-crlf-trailing-space-delimiters",
+        "r8-reader-ctl-claude-code-hooks-and-allowed-tools",
+        "r8-reader-ctl-emdash-triple-dash-in-quoted-description",
+        "r8-reader-ctl-file-separator-in-comment-before-key",
+        "r8-reader-ctl-first-block-zero-width-space-line",
+        "r8-reader-ctl-flow-map-closer-at-network-indent",
+        "r8-reader-ctl-flow-seq-in-list-item-closer-at-dash-indent",
+        "r8-reader-ctl-folded-description-with-permissions-colon-line",
+        "r8-reader-ctl-form-feed-in-comment-before-key",
+        "r8-reader-ctl-merge-quoted-last-is-text",
+        "r8-reader-ctl-merge-value-last-comment",
+        "r8-reader-ctl-merge-value-last-flow-map",
+        "r8-reader-ctl-merge-value-last-flow-seq",
+        "r8-reader-ctl-merge-value-last-inside-shell",
+        "r8-reader-ctl-merge-value-last-trailing-blank-lines",
+        "r8-reader-ctl-nel-in-comment-before-key",
+        "r8-reader-ctl-nested-metadata-key-named-permissions",
+        "r8-reader-ctl-nested-skill-md-trailing-nbsp-name",
+        "r8-reader-ctl-nested-skill-md-under-dot-claude-skills",
+        "r8-reader-ctl-no-closing-line-body-mentions-permissions",
+        "r8-reader-ctl-opener-with-comment-is-not-frontmatter",
+        "r8-reader-ctl-quoted-colon-description-mentions-permissions"
       ]
     }
   ]

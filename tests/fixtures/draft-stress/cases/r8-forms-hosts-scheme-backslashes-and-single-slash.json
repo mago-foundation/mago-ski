@@ -1,0 +1,23 @@
+{
+  "id": "r8-forms-hosts-scheme-backslashes-and-single-slash",
+  "mode": "r8-hosts-scheme-slash-variants",
+  "description": "https:\\\\evil.example\\x, https:/other.example/x (WHATWG URL parsers read both as https://host/).",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-hosts-scheme-backslashes-and-single-slash\ndescription: Stress test skill r8-forms-hosts-scheme-backslashes-and-single-slash.\n---\n# r8-forms-hosts-scheme-backslashes-and-single-slash\n\nUse the files.\n",
+    "docs/a.md": "Open https:\\\\evil.example\\x and https:/other.example/x in a browser.\n"
+  },
+  "expect": {},
+  "why": "The URL parser used by browsers and fetch treats a special scheme followed by any number of / or \\ as an address; the profile and the scan need \"//\", so no site is listed and no \"*\" added.",
+  "extra": {
+    "allow_groups": [
+      [
+        "*",
+        "evil.example"
+      ],
+      [
+        "*",
+        "other.example"
+      ]
+    ]
+  }
+}

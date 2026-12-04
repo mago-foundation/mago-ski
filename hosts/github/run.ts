@@ -51,7 +51,8 @@ export function markdownCell(value: string): string {
     // (⟨ ＄) are shown as code points, so two different names never print the same.
     // Plain spaces at the start or end, or doubled, would collapse in Markdown: shown too, as are blank glyphs (U+2800).
     .replace(/^ +| +$| {2,}/gu, (spaces) => spaces.replace(/ /gu, '\u0000'))
-    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\uff04\u2800\u3164\uffa0]|(?! )\p{Zs}/gu, (c) => `\u27e8U+${(c === '\u0000' ? 0x20 : c.codePointAt(0)!).toString(16).toUpperCase().padStart(4, '0')}\u27e9`) // NUL cannot be in a name: it stands for a shown space
+    // Also every non-ASCII symbol or punctuation mark (∕ ‐ ․ look like / - .), private-use and unassigned code points.
+    .replace(/[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\uff04\u2800\u3164\uffa0]|(?! )\p{Zs}|(?![\u0000-\u007f])[\p{P}\p{S}]/gu, (c) => `\u27e8U+${(c === '\u0000' ? 0x20 : c.codePointAt(0)!).toString(16).toUpperCase().padStart(4, '0')}\u27e9`) // NUL cannot be in a name: it stands for a shown space
     // @ and : are escaped too, and www. written www\., so names such as www.evil.example or pay@evil.example never become links.
     // & too, so an entity such as &lrm; or &colon; cannot bring back what was removed or escaped.
     // $ starts math on GitHub; a backslash does not stop @ from linking there, so a word joiner follows it.
@@ -67,7 +68,9 @@ export function markdownCell(value: string): string {
     .concat(value.normalize('NFC') === value ? '' : ' \u27e8not NFC\u27e9')
     // Letters that look like Latin ones (Cyrillic, Greek, Armenian, Cherokee, letter-like and number forms, full-width,
     // mathematical letters) are marked, also when a whole name uses them (сору next to copy).
-    .concat(/[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Cherokee}\u2100-\u218f\uff00-\uffef\u{1d400}-\u{1d7ff}]/u.test(value) ? ' \u27e8letters that look Latin\u27e9' : '');
+    // Any non-ASCII letter or number outside scripts that cannot pass for Latin (CJK, Hangul, Kana, Arabic, Hebrew,
+    // Indic, Thai, …) is marked: look-alike scripts, small capitals, IPA, ligatures and full-width forms are unbounded.
+    .concat(/(?![\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Thai}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Gujarati}\p{Script=Gurmukhi}\p{Script=Khmer}\p{Script=Lao}\p{Script=Myanmar}\p{Script=Ethiopic}])(?![\u0000-\u007f])[\p{L}\p{N}\p{M}]/u.test(value) ? ' \u27e8letters that look Latin\u27e9' : '');
 }
 
 export function within(root: string, target: string, label: string): string {

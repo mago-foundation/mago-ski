@@ -1,0 +1,15 @@
+{
+  "id": "r8-forms-data-action-noncomposite-steps-listed",
+  "mode": "r8-data-action-steps-of-non-composite",
+  "description": "action.yml with runs.using: node20 and a leftover steps: key.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-data-action-noncomposite-steps-listed\ndescription: Stress test skill r8-forms-data-action-noncomposite-steps-listed.\n---\n# r8-forms-data-action-noncomposite-steps-listed\n\nUse the files.\n",
+    "action.yml": "name: x\ndescription: y\nruns:\n  using: node20\n  main: index.js\n  steps:\n    - run: git push\n      shell: bash\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "git"
+    ]
+  },
+  "why": "GitHub only runs runs.steps for using: composite; the draft reads steps whatever runs.using says, so git (not run) is listed."
+}

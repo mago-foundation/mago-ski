@@ -1,0 +1,20 @@
+{
+  "id": "r8-readers-controls-shebang",
+  "mode": "controls",
+  "description": "Shebang forms that already work.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-controls-shebang\ndescription: Stress test skill r8-readers-controls-shebang.\n---\n# r8-readers-controls-shebang\n\nRun scripts/a.js, scripts/b.py and scripts/c.rb.\n",
+    "scripts/a.js": "#!/usr/bin/env -S node --no-warnings\n",
+    "scripts/b.py": "#!/usr/bin/env python3\n",
+    "scripts/c.rb": "#!/usr/bin/env -u HOME ruby\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node",
+      "python3",
+      "ruby"
+    ]
+  },
+  "why": "env -S, -u and plain interpreters."
+}

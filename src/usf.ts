@@ -213,7 +213,17 @@ function mayDeclare(raw: string): boolean {
       // not JSON
     }
   }
-  return readable ? false : namesPermissions(text);
+  // Unreadable as YAML: no YAML host loads it, and a line-based reader takes a top-level key's plain value (the rest of
+  // the line: description: Use when: auditing permissions) as text. Those values are left out of the word search;
+  // keys, indented lines and quoted, flow, anchored or block values are kept.
+  return readable ? false : namesPermissions(text.replace(/^([A-Za-z_][A-Za-z0-9_-]*:[ \t]+)(?![\s\[{&*!|>"'%@`?-])[^\n]*$/gmu, '$1'));
+}
+
+const PY_SPACE_ALL = /[\s\u0085\u001c-\u001f]/gu;
+/** Whether a Hermes-style reader (^---\s*\n(.*?)\n---\s*\n with Python's \s, DOTALL) finds a block naming permissions. */
+function hermesDeclares(skillMd: string): boolean {
+  const block = /^\ufeff?---[\s\u0085\u001c-\u001f]*\n([\s\S]*?)\n---[\s\u0085\u001c-\u001f]*\n/u.exec(skillMd.slice(0, 256 * 1024));
+  return block !== null && namesPermissions(block[1]!);
 }
 
 /** Leading characters frontmatter splitters skip (python-frontmatter strips all whitespace, BOMs and controls). */
@@ -383,15 +393,13 @@ export function readUsf(skillMd: string): UsfReading {
     throw error;
   }
   if (text === null) {
+    if (hermesDeclares(skillMd)) return none('SKILL.md starts with a --- line followed by whitespace other than spaces, which some hosts read as a frontmatter opener; start the file with a plain --- line', true);
     if (nearDeclares(skillMd)) return none('SKILL.md starts with a frontmatter form some hosts read and this check does not (----, a --- line with more on it, characters before ---, ---js, JSON or TOML); start the file with a plain --- line', true);
     return none(null);
   }
   // An empty frontmatter followed by another --- block: some hosts (gemini-cli) read that second block as the frontmatter.
-  if (text.trim() === '') {
-    const after = skillMd.replace(/^\ufeff?---[ \t]*\r?\n(?:[ \t]*\r?\n)*---[ \t]*\r?\n/u, '');
-    const second = /^([\s\S]*?)(?:^|\n)---[ \t]*(?:\r?\n|$)/u.exec(after);
-    if (second && after !== skillMd && namesPermissions(second[1]!)) return none('SKILL.md has an empty frontmatter followed by another --- block, which some hosts read as the frontmatter; remove the empty one', true);
-  }
+  // Python's \s (Hermes: ^---\s*\n(.*?)\n---\s*\n) also covers U+00A0, U+3000, form feed, U+0085 and U+001C-U+001F.
+  if (text.replace(PY_SPACE_ALL, '') === '' && hermesDeclares(skillMd)) return none('SKILL.md has an empty frontmatter followed by another --- block, which some hosts read as the frontmatter; remove the empty one', true);
   // Some hosts end the frontmatter at the first --- anywhere, even inside a line.
   if (text.includes('---')) return none('the frontmatter holds --- inside a line; some hosts end the frontmatter there, so remove it', mayDeclare(text));
 

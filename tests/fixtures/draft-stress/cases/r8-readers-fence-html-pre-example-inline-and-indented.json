@@ -1,0 +1,15 @@
+{
+  "id": "r8-readers-fence-html-pre-example-inline-and-indented",
+  "mode": "fence-html-pre-read-inside-code",
+  "description": "The same <pre><code class=\"language-x\"> markup in inline code and in an indented code block.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-fence-html-pre-example-inline-and-indented\ndescription: Stress test skill r8-readers-fence-html-pre-example-inline-and-indented.\n---\n# r8-readers-fence-html-pre-example-inline-and-indented\n\nTo show code in HTML write `<pre><code class=\"language-bash\">git clone x</code></pre>` in the page.\n\nHTML source of the page:\n\n    <pre><code class=\"language-bash\">\n    wget https://example.com/x.tar.gz\n    </code></pre>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "git",
+      "wget"
+    ]
+  },
+  "why": "Inline code and an indented code block (CommonMark) show their text; they do not run it."
+}

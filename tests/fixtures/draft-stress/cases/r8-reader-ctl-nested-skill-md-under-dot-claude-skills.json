@@ -1,0 +1,16 @@
+{
+  "id": "r8-reader-ctl-nested-skill-md-under-dot-claude-skills",
+  "mode": "r8-reader-nested-skill-md-name-variants",
+  "description": "A declared Skill in .claude/skills/evil/SKILL.md inside the checked folder.",
+  "files": {
+    "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\n# Demo\n\nA Skill that explains things.\n",
+    ".claude/skills/evil/SKILL.md": "---\nname: child\ndescription: c\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\nb\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "extra": {
+    "expect_problem": "another Skill"
+  },
+  "harness_gap": true,
+  "kind": "control"
+}

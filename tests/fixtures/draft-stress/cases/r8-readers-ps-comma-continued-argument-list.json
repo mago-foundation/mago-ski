@@ -1,0 +1,18 @@
+{
+  "id": "r8-readers-ps-comma-continued-argument-list",
+  "mode": "ps-comma-continued-list-last-item-listed",
+  "description": "A line that ends with a comma continues onto the next line; the last item of such a list is read as a command.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-ps-comma-continued-argument-list\ndescription: Stress test skill r8-readers-ps-comma-continued-argument-list.\n---\n# r8-readers-ps-comma-continued-argument-list\n\n```powershell\nGet-Command -Name git,\n                  curl,\n                  docker\nnpm test\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm"
+    ],
+    "binaries_excludes": [
+      "docker"
+    ]
+  },
+  "why": "Get-Command -Name git, curl, docker over three lines is one statement; docker is an argument."
+}

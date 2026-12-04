@@ -88,6 +88,8 @@ function fences(text: string, nested = false): Array<{ language: string; body: s
   let open: { char: string; length: number; language: string; prefix: string; quoted: boolean; indent: number; lines: string[] } | null = null;
   const prefixOf = (line: string) => /^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*/u.exec(line)![0];
   const end = () => { blocks.push({ language: open!.language, body: open!.lines.join('\n') }); open = null; };
+  let htmlEnd: string | null = null;
+  let previousBlank = true;
   for (const line of text.split(/\r?\n|\r/u)) {
     if (open !== null) {
       const o: { char: string; length: number; language: string; prefix: string; quoted: boolean; indent: number; lines: string[] } = open;
@@ -97,11 +99,23 @@ function fences(text: string, nested = false): Array<{ language: string; body: s
       if (leftQuote || dedented) end();
       else {
         const close = /^(`{3,}|~{3,})[ \t]*$/u.exec(line.slice(prefixOf(line).length));
-        if (close && close[1]![0] === o.char && close[1]!.length >= o.length) { end(); continue; }
+        // A closing fence is indented at most three spaces more than its block (CommonMark); deeper it is text.
+        const lead = /^[ \t]*/u.exec(line.replace(/^(?:[ \t]{0,3}>[ ]?)+/u, ''))![0].length;
+        if (close && close[1]![0] === o.char && close[1]!.length >= o.length && lead - o.indent < 4) { end(); continue; }
         o.lines.push(line.startsWith(o.prefix) ? line.slice(o.prefix.length) : line.replace(/^[ \t>]+/u, ''));
         continue;
       }
     }
+    // An HTML block (CommonMark types 1, 6 and 7) runs to a blank line (type 1: to its closing tag); a fence in it is text.
+    if (htmlEnd !== null) {
+      if (htmlEnd === '' ? line.trim() === '' : line.toLowerCase().includes(htmlEnd)) htmlEnd = null;
+      continue;
+    }
+    const type1 = /^ {0,3}<(pre|script|style|textarea)(?:[\s>]|$)/iu.exec(line);
+    if (type1) { if (!line.toLowerCase().includes(`</${type1[1]!.toLowerCase()}>`)) htmlEnd = `</${type1[1]!.toLowerCase()}>`; continue; }
+    if (/^ {0,3}<\/?(?:address|article|aside|blockquote|center|details|dialog|div|dl|fieldset|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|section|summary|table|tbody|td|th|thead|tr|ul)(?:[\s/>]|$)/iu.test(line)
+      || (previousBlank && /^ {0,3}(?:<[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>|<\/[A-Za-z][A-Za-z0-9-]*\s*>)[ \t]*$/u.test(line))) { if (line.trim() !== '') htmlEnd = ''; continue; }
+    previousBlank = line.trim() === '';
     const prefix = prefixOf(line);
     const start = /^(`{3,}|~{3,})[ \t]*(.*)$/u.exec(line.slice(prefix.length));
     // CommonMark: four or more spaces before a fence (not in a list or quote) make it indented text, not a fence.
@@ -120,6 +134,18 @@ function fences(text: string, nested = false): Array<{ language: string; body: s
 }
 
 /** Code outside fences: HTML <pre><code class="language-x">, indented transcripts, AsciiDoc and reStructuredText blocks. */
+/** Markdown with fence contents, indented lines and inline code blanked (same length), for scans of HTML in the page. */
+function withoutCode(text: string): string {
+  let fence: string | null = null;
+  return text.split('\n').map((line) => {
+    const marker = /^ {0,3}(`{3,}|~{3,})/u.exec(line);
+    if (fence !== null) { if (marker && marker[1]![0] === fence[0] && marker[1]!.length >= fence.length && /^ {0,3}[`~]+[ \t]*\r?$/u.test(line)) fence = null; return ' '.repeat(line.length); }
+    if (marker) { fence = marker[1]!; return ' '.repeat(line.length); }
+    if (/^(?: {4}|\t)/u.test(line)) return ' '.repeat(line.length);
+    return line.replace(/(`+)[^`]*?\1/gu, (span) => ' '.repeat(span.length));
+  }).join('\n');
+}
+
 /** Markdown without <!-- --> comments (they are not shown; code in them is not read). One pass; an unclosed one runs to the end. */
 function withoutHtmlComments(text: string): string {
   let out = '';
@@ -154,7 +180,8 @@ function otherBlocks(text: string, ext: string): Array<{ language: string; body:
   const blocks: Array<{ language: string; body: string }> = [];
   const html = (s: string) => stripTags(s).replace(/&lt;/gu, '<').replace(/&gt;/gu, '>').replace(/&quot;/gu, '"').replace(/&#39;/gu, '\'').replace(/&amp;/gu, '&');
   // One pass: each <pre> is closed by the next </pre>; once none is left, no later block can close either.
-  const lower = text.toLowerCase();
+  // In Markdown, a <pre> inside a fence, an indented block or inline code is shown as text: those are blanked first.
+  const lower = (MARKDOWN_EXTENSIONS.has(ext) ? withoutCode(text) : text).toLowerCase();
   for (let at = lower.indexOf('<pre'); at >= 0; at = lower.indexOf('<pre', at)) {
     const open = /^<pre\b([^>]{0,200})>/iu.exec(text.slice(at, at + 256));
     if (!open) { at += 4; continue; }
@@ -201,6 +228,8 @@ function otherBlocks(text: string, ext: string): Array<{ language: string; body:
     const lines = text.split(/\r?\n/u);
     for (let k = 0; k < lines.length; k += 1) {
       const line = lines[k]!.trim();
+      // A //// comment block is not shown: skipped to its closing line.
+      if (/^\/{4,}$/u.test(line)) { let e = k + 1; while (e < lines.length && lines[e]!.trim() !== line) e += 1; k = e; continue; }
       const head = line.startsWith('[') && line.endsWith(']') && line.length < 200 ? /^\[(?:source)?(?:,[ \t]*([\w+-]*))?/u.exec(line) : null;
       const opener = head ? lines[k + 1]?.trim() : lines[k]!.trim();
       if (opener === undefined || !/^(?:-{4,}|\.{4,})$/u.test(opener)) continue;
@@ -272,23 +301,24 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
   if (kind === 'mcp') {
     for (const server of [...Object.values(asMap(v['mcpServers'])), ...Object.values(asMap(v['servers']))]) {
       const command = asMap(server)['command'];
-      if (typeof command !== 'string' || asMap(server)['disabled'] === true) continue;
+      if (typeof command !== 'string' || asMap(server)['disabled'] === true || asMap(server)['enabled'] === false) continue;
       found = true;
       const args = strings(asMap(server)['args']);
       // A program the server is started with: a bare name or a system path; the Skill's own files (./bin/server,
       // run.sh) and placeholders (your-command-here) are not. npx.cmd is npx.
       // A whole command line (npx -y @scope/server) names its first word; a variable path (${CLAUDE_PLUGIN_ROOT}/…) is the Skill's own.
       const trimmed = /\s/u.test(command.trim()) && !/^[A-Za-z]:[\\/]/u.test(command.trim()) ? command.trim().split(/\s+/u)[0]! : command.trim();
-      const name = /^\$|^\.{0,2}[\\/]|\.(?:sh|py|js|mjs|cjs|ts|rb|ps1|bat)$/iu.test(trimmed) || /^(?:your|my|<|\{|\$)|-here$|^mcp-server-name$/iu.test(trimmed) ? null : programFromPath(trimmed)?.replace(/\.(?:cmd|exe)$/iu, '') ?? null;
+      const name = /^\$|^\.{0,2}[\\/]|^(?![A-Za-z]:)[^\\/]+[\\/]|\.(?:sh|py|js|mjs|cjs|ts|rb|ps1|bat)$/iu.test(trimmed) || /^(?:your|my|<|\{|\$)|-here$|^mcp-server-name$/iu.test(trimmed) ? null : programFromPath(trimmed)?.replace(/\.(?:cmd|exe)$/iu, '') ?? null;
       if (name === null) continue;
       programs.add(name);
-      const c = args.findIndex((a) => /^\/[ck]$/iu.test(a) || a === '-c');
+      // The shell's own -c: the first argument (sh run.sh -c git passes -c to run.sh).
+      const c = /^\/[ck]$/iu.test(args[0] ?? '') || args[0] === '-c' ? 0 : -1;
       if (c >= 0 && /^cmd$/iu.test(name)) cmdPrograms(args.slice(c + 1).join(' '), programs);
       else if (c >= 0 && SHELL_INTERPRETERS.has(name)) shellPrograms(args[c + 1] ?? '', programs);
     }
   }
   // A composite Action's steps, and CircleCI job steps (run: cmd or run: {command: cmd}).
-  if (kind === 'action') for (const step of Array.isArray(asMap(v['runs'])['steps']) ? (asMap(v['runs'])['steps'] as unknown[]) : []) {
+  if (kind === 'action' && asMap(v['runs'])['using'] === 'composite') for (const step of Array.isArray(asMap(v['runs'])['steps']) ? (asMap(v['runs'])['steps'] as unknown[]) : []) {
     const run = asMap(step)['run'];
     const using = asMap(step)['shell'];
     if (typeof run !== 'string') continue;
@@ -296,10 +326,24 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
     else if (using === undefined || (typeof using === 'string' && /^(?:bash|sh)\b/u.test(using))) shell(run);
     else found = true;
   }
-  if (kind === 'circleci') for (const job of Object.values(asMap(v['jobs']))) for (const step of Array.isArray(asMap(job)['steps']) ? (asMap(job)['steps'] as unknown[]) : []) {
-    const run = asMap(step)['run'];
-    if (typeof run === 'string') shell(run);
-    else if (typeof asMap(run)['command'] === 'string') shell(asMap(run)['command'] as string);
+  // CircleCI: steps in jobs and reusable commands, also inside when/unless; a step's or job's shell decides the reader.
+  if (kind === 'circleci') {
+    const walk = (steps: unknown, jobShell: unknown, depth: number): void => {
+      if (!Array.isArray(steps) || depth > 8) return;
+      for (const step of steps) {
+        const s = asMap(step);
+        for (const branch of ['when', 'unless']) walk(asMap(s[branch])['steps'], jobShell, depth + 1);
+        const run = s['run'];
+        const command = typeof run === 'string' ? run : typeof asMap(run)['command'] === 'string' ? (asMap(run)['command'] as string) : null;
+        if (command === null) continue;
+        const using = asMap(run)['shell'] ?? jobShell;
+        if (using === undefined || (typeof using === 'string' && /^(?:\/(?:usr\/)?bin\/)?(?:bash|sh)\b/u.test(using))) shell(command);
+        else if (typeof using === 'string' && /(?:^|[\\/])(?:pwsh|powershell)(?:\.exe)?\b/iu.test(using)) { found = true; powershellPrograms(command, programs); }
+        else found = true;
+      }
+    };
+    for (const job of Object.values(asMap(v['jobs']))) walk(asMap(job)['steps'], asMap(job)['shell'], 0);
+    for (const command of Object.values(asMap(v['commands']))) walk(asMap(command)['steps'], undefined, 0);
   }
   if (kind === 'taskfile') for (const task of Object.values(asMap(v['tasks']))) for (const cmd of Array.isArray(asMap(task)['cmds']) ? (asMap(task)['cmds'] as unknown[]) : []) {
     if (typeof cmd === 'string') shell(cmd);
@@ -381,7 +425,7 @@ function shebangInterpreter(text: string): string | null {
   if (name === 'env') {
     k += 1;
     // env -S, env -i and VAR=value assignments come before the interpreter.
-    while (words[k] !== undefined && (words[k]!.startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/u.test(words[k]!))) k += /^-[uC]$|^--(?:unset|chdir)$/u.test(words[k]!) ? 2 : 1; // env -u VAR, -C DIR take a value
+    while (words[k] !== undefined && (words[k]!.startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/u.test(words[k]!))) k += /^-[uCa]$|^--(?:unset|chdir|argv0)$/u.test(words[k]!) ? 2 : 1; // env -u VAR, -C DIR, -a NAME take a value
     name = words[k] ?? '';
   }
   return /^[A-Za-z][A-Za-z0-9._+-]{0,63}$/u.test(name) ? name : null;
@@ -498,22 +542,37 @@ export function draftDeclaration(input: DraftInput): Draft {
   let addresses = 0;
   // Shown without the scheme: the comment must not add addresses of its own to the pasted SKILL.md.
   const note = (address: string) => { if (templated.length < 1000) templated.push(address.replace(/^https?:(?:\\?\/){2}/iu, '').slice(0, 60) || '(empty site)'); };
+  const PUNCTUATION = new Set('*_~.,;:!?]}>|、。，．」』»›…');
+  const LABEL = '[A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?';
+  const PLAIN = new RegExp(`^(?:\\[[0-9A-Fa-f:.]{2,45}\\]|${LABEL}(?:\\.${LABEL})*)$`, 'u');
   for (const text of input.texts.values()) {
-    if (/https?:\\\/\\\//iu.test(text)) note('https:\\/\\/…');
+    // Escaped or unusual forms of an address (https:\/\/, /, &#x2F;, https:\\host, https:/host): the site is not read.
+    if (/https?(?:\\*:|\\u003a|\\x3a|&(?:amp;)?#0*58;|&(?:amp;)?#x0*3a;)(?:\\+\/|\\u002f|\\x2f|&(?:amp;)?#0*47;|&(?:amp;)?#x0*2f;)/iu.test(text)
+      || /https?(?:\\u003a|\\x3a|&(?:amp;)?#0*58;|&(?:amp;)?#x0*3a;)\/\//iu.test(text)
+      || /\bhttps?:(?:\\+(?![\\/])|\/(?![\/\\]))[A-Za-z0-9]/iu.test(text)) note('an escaped or one-slash address');
     for (const m of text.matchAll(/https?:\/\/([^\s/?#"'`()]{0,512})/giu)) {
-      if (++addresses > 100_000) break;
-      // A closing or inline HTML tag glued to the address (https://example.io</a>, <br>) ends it, as in the profile.
-      const tag = /<(?:\/|(?:br|p|b|i|a|em|strong|code|span|div|sup|sub|img|li|td|th|tr|hr|u|s|small|kbd|wbr)(?=[\s/>]))/iu.exec(m[1]!);
-      const authority = tag ? m[1]!.slice(0, tag.index) : m[1]!;
-      // Punctuation after the site (**https://api.example.com**, a sentence's full stop) ends it; it cannot name a site.
-      const core = authority.replace(/[*_~.,;:!?\]}>|\u3001\u3002\uff0c\uff0e\u300d\u300f\u00bb\u203a\u2026]+$/u, '');
+      // The scan stops at a limit: what it did not see may name any site.
+      if (++addresses > 100_000) { note('more than 100,000 addresses'); break; }
+      const end = m.index + m[0].length;
+      // User and password: everything up to the last @ before the path, even characters the address pattern stops at
+      // ((pw), 'x', <b>): when the part before @ is not plain, the site after it is not read exactly.
+      const rest = /^[^\s/?#\\]{0,512}/u.exec(text.slice(m.index + m[0].length - m[1]!.length, m.index + m[0].length - m[1]!.length + 512))![0];
+      if (rest.includes('@') && !/^[A-Za-z0-9._~%!$&+,;=:-]*$/u.test(rest.slice(0, rest.lastIndexOf('@')))) { note(m[0]); continue; }
+      // A closing or inline HTML tag glued to the address (https://example.io</a>, <br>, <br/>) ends it, as in the profile.
+      const tag = /<(?:\/|(?:br|p|b|i|a|em|strong|code|span|div|sup|sub|img|li|td|th|tr|hr|u|s|small|kbd|wbr)(?=[\s/>]))/iu.exec(m[1]! + text.slice(end, end + 12));
+      const glued = tag !== null && tag.index < m[1]!.length;
+      const authority = glued ? m[1]!.slice(0, tag.index) : m[1]!;
+      // Punctuation after the site (**https://api.example.com**, a full stop) ends it; an IPv6 literal keeps its ].
+      let cut = authority.length;
+      if (!/^\[[0-9A-Fa-f:.]{2,45}\](?::[^.]*)?$/u.test(authority)) while (cut > 0 && PUNCTUATION.has(authority[cut - 1]!)) cut -= 1;
+      const core = authority.slice(0, cut);
       // A port, even a template one (:{{ port }}, :<port>, :$PORT), does not change the site; one with a . might.
-      const port = /^(.*?[^:]):([^.:\[\]]*)$/u.exec(core.slice(core.lastIndexOf('@') + 1));
-      const site = port ? port[1]! : core.slice(core.lastIndexOf('@') + 1);
-      const after = tag || core !== authority ? '' : text[m.index + m[0].length] ?? '';
-      const plain = /^(?:\[[0-9A-Fa-f:.]{2,45}\]|[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)$/u.test(site);
+      const host = core.slice(core.lastIndexOf('@') + 1);
+      const port = /^(.*?[^:]):([^.:\[\]]*)$/u.exec(host);
+      const site = port ? port[1]! : host;
+      const after = glued || core !== authority ? '' : text[end] ?? '';
       const ends = after === '' || /[\s/?#"'`()]/u.test(after);
-      if (!plain || !ends || (tag && /[.-]$/u.test(authority))) { note(m[0]); continue; }
+      if (!PLAIN.test(site) || !ends || (glued && /[.-]$/u.test(authority))) { note(m[0]); continue; }
       // The site is read exactly: listed even when the profile could not take it (punctuation or a template port).
       if (core !== authority || (port && !/^[0-9]{0,5}$/u.test(port[2]!))) {
         try { const entry = normalizeHostEntry(site); if (!entry.includes('*') && allow.size <= MAX_ALLOW) allow.add(entry); } catch { note(m[0]); }
@@ -532,15 +591,17 @@ export function draftDeclaration(input: DraftInput): Draft {
     const text = input.texts.get(file.path);
     if (text === undefined) continue;
     const ext = path.posix.extname(file.path).toLowerCase();
+    // Files in template, example or fixture folders, or named as examples (mcp.example.json), describe other projects:
+    // they still mean the Skill holds code, but their programs are not listed (precision-over-recall).
+    const sample = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|scaffold|skeleton|boilerplate|assets|docs?)\/|\.(?:example|sample|template|dist)\.[a-z0-9]+$/iu.test(file.path);
+    const into = sample ? new Set<string>() : programs;
     const interpreter = shebangInterpreter(text);
-    if (interpreter !== null) { programs.add(interpreter); code = true; }
+    if (interpreter !== null) { into.add(interpreter); code = true; }
     if (CODE_EXTENSIONS.has(ext)) code = true;
     const base = path.posix.basename(file.path).toLowerCase();
     const dialect = SHELL_EXTENSIONS.get(ext) ?? (SHELL_FILES.has(base) ? 'sh' : null)
       ?? (interpreter !== null && SHELL_INTERPRETERS.has(interpreter) ? 'sh' : interpreter !== null && /^(?:pwsh|powershell)$/u.test(interpreter) ? 'powershell' : null);
-    if (dialect) { code = true; programsIn(text, dialect, false, tasks); }
-    // Data files in template, example or fixture folders describe other projects, not this Skill: not read for commands.
-    const sample = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|scaffold|skeleton|boilerplate|assets)\//iu.test(file.path);
+    if (dialect) { code = true; if (!sample) programsIn(text, dialect, false, tasks); }
     if (!sample && ['.json', '.yml', '.yaml'].includes(ext) && commandsInData(text, file.path, programs)) code = true;
     if (ext === '.ipynb') notebookPrograms(text, programs);
     if (SCRIPT_FILES.has(base) || base.endsWith('.mk')) code = true; // recipes run here, but their lines mix make or just syntax: programs not read
