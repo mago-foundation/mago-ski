@@ -951,6 +951,7 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
       throw error;
     }
     
+    const decodedNames = new Map<string, number>();
     for await (const child of dir) {
       entries += 1;
       if (entries > maxEntries) 
@@ -961,6 +962,11 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
       // name is not searched, and never silently (an unapproved Skill could hide there); it is reported like a directory
       // past the depth limit. A real U+FFFD in a valid name is fine: the path is checked before it counts.
       if (child.name.includes('\uFFFD') && (child.isDirectory() || child.isSymbolicLink() || !child.isFile())) {
+        // Two entries decoding to the same name (a real U+FFFD and invalid bytes, or two invalid names): the repeat is
+        // reported on its own, keyed with a NUL (never in a real name), so neither hides behind the other.
+        const seenCount = (decodedNames.get(child.name) ?? 0) + 1;
+        decodedNames.set(child.name, seenCount);
+        if (seenCount > 1) { tooDeep.add(`${childPath}\u0000${seenCount}`); unreadable.add(`${childPath}\u0000${seenCount}`); checkSkills(); continue; }
         let opens = false;
         try { await lstat(childPath); opens = true; } catch { /* the decoded name is not the real one */ }
         if (!opens) {

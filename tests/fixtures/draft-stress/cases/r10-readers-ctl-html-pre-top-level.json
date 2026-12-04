@@ -1,0 +1,16 @@
+{
+  "id": "r10-readers-ctl-html-pre-top-level",
+  "mode": "controls",
+  "description": "A <pre class=\"language-bash\"> block in a page.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-ctl-html-pre-top-level\ndescription: Stress test skill r10-readers-ctl-html-pre-top-level.\n---\n# r10-readers-ctl-html-pre-top-level\n\nSee the notes.\n",
+    "guide.html": "<p>Plan:</p>\n<pre class=\"language-bash\">terraform plan</pre>\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "terraform"
+    ]
+  },
+  "why": "A real code block."
+}

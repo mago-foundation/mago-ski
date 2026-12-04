@@ -93,7 +93,7 @@ test('summary lists are cut between items, and a block cut by the size limit is 
   }
   const { summary } = await runSkillCheck({ workspace: ws, searchPath: '.' });
   for (const line of summary.split('\n').filter((l) => l.startsWith('- Websites in its files: '))) {
-    const items = line.slice('- Websites in its files: '.length).replace(/ and [0-9]+ more$/u, '').split(', ');
+    const items = line.slice('- Websites in its files: '.length).replace(/ \u2026and [0-9]+ more$/u, '').split(', ');
     for (const item of items) assert.match(item.replace(/\\/gu, ''), /^[a-z0-9.-]+\.example$/u, `a listed site is cut: ${item.slice(0, 60)}`);
   }
   assert.ok(Buffer.byteLength(summary) <= 900 * 1024 + 200);

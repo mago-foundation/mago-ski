@@ -80,7 +80,7 @@ export interface SkillCheck {
 
 function list(values: readonly string[], limit = 10): string {
   // A name with a comma or a quote is quoted, so one name never reads as two list items.
-  const shown = values.slice(0, limit).map((value) => (/[,"]/u.test(value) ? JSON.stringify(value) : value)).join(', ');
+  const shown = values.slice(0, limit).map((value) => (/[,"]|\band [0-9]+ more\b/u.test(value) ? JSON.stringify(value) : value)).join(', ');
   return values.length > limit ? `${shown} and ${values.length - limit} more` : shown;
 }
 
@@ -114,7 +114,8 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   // A SKILL.md that is not UTF-8 (UTF-16/32 with a BOM, or invalid bytes) is decoded differently by some hosts: one that
   // names permissions in any decoding counts as a declaration this check cannot read.
   const otherDecoding = alternateDecoding(rawSkillMd);
-  const otherDeclares = otherDecoding !== null && readUsf(otherDecoding).declared;
+  // Latin-1 too for bytes that are not UTF-8: there 0x85 is U+0085, a line break to YAML 1.1 readers.
+  const otherDeclares = otherDecoding !== null && (readUsf(otherDecoding).declared || (!isUtf8(rawSkillMd) && readUsf(rawSkillMd.toString('latin1')).declared));
   if (otherDeclares) result.declared = true;
   if (otherDeclares) result.problems.push(`${SKILL_FILENAME} is not UTF-8 text, and a host that decodes it another way may read a USF declaration; save it as UTF-8`);
   const reading = readUsf(skillMd);
@@ -124,6 +125,8 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
 
   const gaps: string[] = [];
   if (profile.not_searched.unreadable.length > 0) gaps.push(`files that cannot be searched (binary, not UTF-8 text, or larger than 2 MiB): ${list(profile.not_searched.unreadable)}`);
+  // A .git folder inside a Skill that is not the repository root is never searched (built-in exclusion): a gap.
+  if (path.resolve(skillDir) !== path.resolve(root) && tree.excluded.includes('.git/')) gaps.push('the .git folder inside this Skill (it is never searched; a Skill folder has no .git of its own unless it is a repository)');
   if (profile.not_searched.ignored.length > 0) gaps.push(`files left out by .skilldigestignore: ${list(profile.not_searched.ignored)}`);
   if (!profile.complete && gaps.length === 0) gaps.push('every web address, because the scan stopped at a limit (more than 128 different origins, counting scheme, site and port; more than 100,000 addresses; or an address too long to be a site)');
   if (profile.not_searched.media.length > 0) result.notes.push(`images, fonts and media files were not searched: ${list(profile.not_searched.media)}`);
@@ -197,7 +200,7 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
 /** What a pull request adds to a Skill, in plain words, compared with the base revision. */
 export function describeAdditions(base: SkillCheck | null, head: SkillCheck): string[] {
   if (base === null) return ['adds this Skill'];
-  const added = (before: readonly string[], after: readonly string[]) => after.filter((value) => !before.includes(value));
+  const added = (before: readonly string[], after: readonly string[]) => { const known = new Set(before); return after.filter((value) => !known.has(value)); }; // a Set: includes() per item was quadratic
   const lines: string[] = [];
   const before = base.manifest;
   const after = head.manifest;
@@ -214,7 +217,7 @@ export function describeAdditions(base: SkillCheck | null, head: SkillCheck): st
   if (newReads.length > 0) lines.push(`asks to read new files: ${list(newReads)}`);
   const newWrites = added(before?.files.write ?? [], after?.files.write ?? []);
   if (newWrites.length > 0) lines.push(`asks to write new files: ${list(newWrites)}`);
-  const unprotected = (before?.files.deny_write ?? []).filter((file) => !(after?.files.deny_write ?? []).includes(file));
+  const unprotected = added(after?.files.deny_write ?? [], before?.files.deny_write ?? []);
   if (unprotected.length > 0) lines.push(`no longer protects these files from writes: ${list(unprotected)}`);
   const newTools = added(before?.tools ?? [], after?.tools ?? []);
   if (newTools.length > 0) lines.push(`asks for new tools: ${list(newTools)}`);

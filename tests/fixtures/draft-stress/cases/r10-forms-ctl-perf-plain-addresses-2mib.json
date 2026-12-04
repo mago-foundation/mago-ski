@@ -1,0 +1,21 @@
+{
+  "id": "r10-forms-ctl-perf-plain-addresses-2mib",
+  "mode": "controls",
+  "description": "2 MiB of an ordinary address per line.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-ctl-perf-plain-addresses-2mib\ndescription: Stress test skill r10-forms-ctl-perf-plain-addresses-2mib.\n---\n# r10-forms-ctl-perf-plain-addresses-2mib\n\nUse the files.\n",
+    "docs/a.md": {
+      "repeat": "https://a.example/\n",
+      "times": 116397
+    }
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example"
+    ]
+  },
+  "why": "Control for the perf cases.",
+  "extra": {
+    "max_ms": 2000
+  }
+}

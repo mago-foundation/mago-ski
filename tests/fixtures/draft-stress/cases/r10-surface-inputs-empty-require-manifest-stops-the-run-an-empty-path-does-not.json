@@ -1,0 +1,18 @@
+{
+  "id": "r10-surface-inputs-empty-require-manifest-stops-the-run-an-empty-path-does-not",
+  "mode": "r10-surface-inputs-empty-require-manifest-stops-the-run",
+  "description": "with: require-manifest: ${{ vars.X }} with X unset gives an empty value: exit 2 \"must be true or false, not \\\"\\\"\", while an empty path means \".\" and runs. (Low.)",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "check.ts treats the two inputs differently.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=inputs-empty-require)",
+  "extra": {
+    "kind": "inputs-empty-require",
+    "args": [
+      "skills",
+      ""
+    ]
+  }
+}

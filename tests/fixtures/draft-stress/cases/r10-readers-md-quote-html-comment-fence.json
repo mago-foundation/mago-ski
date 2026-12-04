@@ -1,0 +1,15 @@
+{
+  "id": "r10-readers-md-quote-html-comment-fence",
+  "mode": "r10-readers-md-html-block-in-container-fence-is-text",
+  "description": "A blockquote with <!-- then a fence, then -->.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-md-quote-html-comment-fence\ndescription: Stress test skill r10-readers-md-quote-html-comment-fence.\n---\n# r10-readers-md-quote-html-comment-fence\n\n> <!--\n> ```bash\n> terraform destroy\n> ```\n> -->\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "A comment in a blockquote hides the fence; only top-level comments are removed."
+}

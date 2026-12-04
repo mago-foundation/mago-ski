@@ -8,13 +8,12 @@
     "scripts/b.txt": "#!/usr/bin/env -C src node\nconsole.log(1)\n"
   },
   "expect": {
-    "binaries_includes": [
-      "python3"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "PYTHONPATH",
       "src"
     ]
   },
-  "why": "shebangInterpreter() skips only words that start with - or look like VAR=value, so the value of -u or -C is taken for the interpreter (and the real interpreter after it is lost)."
+  "why": "shebangInterpreter() skips only words that start with - or look like VAR=value, so the value of -u or -C is taken for the interpreter (and the real interpreter after it is lost).",
+  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
 }

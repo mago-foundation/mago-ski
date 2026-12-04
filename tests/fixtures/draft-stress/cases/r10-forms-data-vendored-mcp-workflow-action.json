@@ -1,0 +1,20 @@
+{
+  "id": "r10-forms-data-vendored-mcp-workflow-action",
+  "mode": "r10-data-vendored-dir-name-variants-listed",
+  "description": "vendors/ .mcp.json, deps/ workflow and external/ composite action list their programs.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-data-vendored-mcp-workflow-action\ndescription: Stress test skill r10-forms-data-vendored-mcp-workflow-action.\n---\n# r10-forms-data-vendored-mcp-workflow-action\n\nUse the files.\n",
+    "vendors/x/.mcp.json": "{\"mcpServers\":{\"a\":{\"command\":\"terraform\",\"args\":[\"serve\"]}}}",
+    "deps/y/.github/workflows/ci.yml": "on: push\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: kubectl get pods\n",
+    "external/z/action.yml": "name: z\nruns:\n  using: composite\n  steps:\n    - run: helm install x y\n      shell: bash\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform",
+      "kubectl",
+      "helm"
+    ]
+  },
+  "why": "Same as the package.json case for the other three data sources: MCP servers, workflows and composite Actions inside vendored dependency folders (vendors, deps, external) are read as the Skill's own."
+}

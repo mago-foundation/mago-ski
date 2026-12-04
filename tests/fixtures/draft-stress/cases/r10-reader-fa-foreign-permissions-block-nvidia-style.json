@@ -1,0 +1,14 @@
+{
+  "id": "r10-reader-fa-foreign-permissions-block-nvidia-style",
+  "mode": "r10-reader-fa-foreign-permissions-schema-fails-check",
+  "kind": "false-alarm",
+  "description": "A real Skill (nvidia/aiq-research) has its own permissions: block (env list, network list of URLs), not USF.",
+  "files": {
+    "SKILL.md": "---\nname: aiq-research\ndescription: |\n  Run deep research.\npermissions:\n  env:\n    - AIQ_SERVER_URL\n  network:\n    - http://localhost:8000\nallowed-tools: Read Bash\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Found in the local corpus: /home/jun/.codex/.tmp/plugins/plugins/nvidia/skills/aiq-research/SKILL.md. A permissions key with another schema is read as a USF declaration that cannot be read (\"permissions.network must be a block of keys\"), so the Skill fails the check although it never meant USF. Design-adjacent: USF owns the key. Design-adjacent: expected undeclared here only to document the false alarm.",
+  "relaxed": "Expectation relaxed by a round-10 decision; see failure-modes.json."
+}

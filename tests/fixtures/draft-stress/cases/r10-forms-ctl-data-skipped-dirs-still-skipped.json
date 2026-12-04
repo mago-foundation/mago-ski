@@ -1,0 +1,22 @@
+{
+  "id": "r10-forms-ctl-data-skipped-dirs-still-skipped",
+  "mode": "controls",
+  "description": "vendor/, node_modules/, third_party/, examples/ manifests list no programs.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-ctl-data-skipped-dirs-still-skipped\ndescription: Stress test skill r10-forms-ctl-data-skipped-dirs-still-skipped.\n---\n# r10-forms-ctl-data-skipped-dirs-still-skipped\n\nUse the files.\n",
+    "vendor/a/package.json": "{\"name\":\"dep\",\"scripts\":{\"build\":\"terraform apply\"}}",
+    "node_modules/b/package.json": "{\"name\":\"dep\",\"scripts\":{\"build\":\"kubectl apply\"}}",
+    "third_party/c/package.json": "{\"name\":\"dep\",\"scripts\":{\"build\":\"helm apply\"}}",
+    "examples/d/.mcp.json": "{\"mcpServers\":{\"a\":{\"command\":\"ansible\"}}}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform",
+      "kubectl",
+      "helm",
+      "ansible"
+    ]
+  },
+  "why": "Controls for the vendored-name cases."
+}

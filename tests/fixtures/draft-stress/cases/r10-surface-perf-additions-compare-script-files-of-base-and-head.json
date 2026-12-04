@@ -1,0 +1,18 @@
+{
+  "id": "r10-surface-perf-additions-compare-script-files-of-base-and-head",
+  "mode": "r10-surface-perf-additions-list-is-quadratic-in-script-files",
+  "description": "describeAdditions compares the script file paths of the base and the head with includes() inside filter(): 5,000 script files take 1.5 s, 10,000 4 s, 20,000 (the file limit) 10 s, on every Skill of a pull request.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "added(before, after) is O(n*m) over file paths; a Set would make it linear.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=perf-additions)",
+  "extra": {
+    "kind": "perf-additions",
+    "sizes": [
+      3000,
+      12000
+    ]
+  }
+}

@@ -200,7 +200,8 @@ function mayDeclare(raw: string, pyyamlFails = true): boolean {
   if (keyLine.test(text)) return true;
   // An indented permissions key line: a host that falls back to splitting lines at their first colon (Hermes, when
   // PyYAML refuses the text) reads it as a key.
-  if (pyyamlFails && /^[ \t]+["']?permissions["']?[ \t]*:/mu.test(text)) return true;
+  // Any leading whitespace Python strips (U+00A0, U+3000, …).
+  if (pyyamlFails && /^[^\S\n]+["']?permissions["']?[^\S\n]*:/mu.test(text)) return true;
   // Lenient YAML readings cost more than linear time: above 64 KiB, the decoded word decides (fail closed).
   if (text.length > 64 * 1024) return namesPermissions(text);
   const hasKey = (value: unknown) => isMap(value) && Object.keys(value).some((key) => key.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').trim().toLowerCase() === 'permissions');
@@ -233,16 +234,25 @@ function mayDeclare(raw: string, pyyamlFails = true): boolean {
   // Unreadable as YAML: no YAML host loads it, and line-based readers take each top-level key's value as text. The word
   // search leaves out those values (plain, quoted or block, with their indented continuation lines) and comments.
   // A frontmatter written as one flow map or list, or using <<, is searched whole: its keys may sit on any line.
-  if (/^(?:\s|#[^\n]*\n)*[{[]/u.test(text) || text.includes('<<')) return namesPermissions(text);
+  // Also behind an anchor or tag (&a {, !!map {), and a << merge key (a heredoc << in a value is text).
+  if (/^(?:\s|#[^\n]*\n)*(?:[&!][^\s]*(?:\s|#[^\n]*\n)+)*[{[|>]/u.test(text) || /<<[ \t]*:/u.test(text)) return namesPermissions(text);
+  // Values (plain, quoted, flow or block, at any depth) are left out, unless a flow value holds a key: permissions: x.
+  // Kept: a flow value holding a key (permissions: x), and anchored, aliased or tagged values (an alias may be a key).
+  const value = (v: string) => (/^[&*!]/u.test(v) || (/^[[{]/u.test(v) && namesPermissions(v) && v.includes(':')) ? v : '');
   let scalar = false;
-  const kept = text.split('\n').map((line) => {
+  const kept = text.split('\n').map((raw) => {
+    const line = raw.replace(/(^|[ \t])#.*$/u, '$1');
     if (/^[^\s#]/u.test(line)) {
-      const pair = /^([A-Za-z_][A-Za-z0-9_-]*:)(?:[ \t]+(.*))?$/u.exec(line);
-      scalar = pair !== null && pair[2] !== undefined && pair[2] !== '' && !/^[[{&*!%@`?-]/u.test(pair[2]);
-      return scalar ? pair![1] : line;
+      const pair = /^([^\s:#][^:]*:)(?:[ \t]+(.*))?$/u.exec(line);
+      scalar = pair !== null && pair[2] !== undefined && pair[2] !== '';
+      return pair ? `${pair[1]} ${scalar ? value(pair[2]!) : ''}` : line;
     }
     if (scalar && line.trim() !== '') return '';
-    return line.replace(/(^|[ \t])#.*$/u, '$1');
+    const nested = /^([ \t]*(?:-[ \t]+)?[^\s:#-][^:]*:)(?:[ \t]+(.*))?$/u.exec(line);
+    if (nested) return `${nested[1]} ${nested[2] === undefined ? '' : value(nested[2])}`;
+    // A list item without a key is a value.
+    if (/^[ \t]*-[ \t]/u.test(line)) return value(line);
+    return line;
   });
   return namesPermissions(kept.join('\n'));
 }
@@ -458,7 +468,8 @@ export function readUsf(skillMd: string): UsfReading {
     return none(error.message, mayDeclare(text));
   }
   if (modern === null || modern === undefined) return none(null);
-  if (!isMap(modern) || !isMap(legacy)) return none('the frontmatter is not a block of keys');
+  // A frontmatter that is one string or list (| text, - item): PyYAML hosts may refuse it and fall back to lines.
+  if (!isMap(modern) || !isMap(legacy)) return none('the frontmatter is not a block of keys', mayDeclare(text));
   // A << merge key where it can change the declaration: YAML 1.1 (PyYAML) merges it, YAML 1.2 keeps a key named <<.
   const merges = (value: unknown) => isMap(value) && Object.hasOwn(value, '<<');
   if (merges(modern) || merges(modern.permissions) || merges(modern.requires) || (isMap(modern.permissions) && Object.values(modern.permissions).some(merges)))

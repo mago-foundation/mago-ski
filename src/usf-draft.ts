@@ -17,7 +17,7 @@
 import path from 'node:path';
 import { parseDocument, isMap } from 'yaml';
 import { KNOWN_PROGRAMS } from './known-programs.ts';
-import { MARKDOWN_EXTENSIONS, MAX_SEARCHED_BYTES, type ObservedProfile } from './profile.ts';
+import { MARKDOWN_EXTENSIONS, MAX_SEARCHED_BYTES, type ObservedProfile, SCRIPT_EXTENSIONS } from './profile.ts';
 import { cmdPrograms, hasPrompts, powershellPrograms, shellDefinitions, shellPrograms } from './usf-draft-shell.ts';
 import { frontmatter, normalizeHostEntry, readUsf, UsfError, yamlParseable, type UsfReading } from './usf.ts';
 
@@ -111,14 +111,16 @@ function fences(text: string, nested = false): Array<{ language: string; body: s
     // line; <pre>, <script>, <style>, <textarea> run to their closing tag, <!-- to -->, <? to ?>, <![CDATA[ to ]]>.
     // Fences in it are text. Broader than CommonMark's tag lists on purpose: it can only leave code unread.
     if (htmlEnd !== null) {
-      if (htmlEnd === '' ? line.trim() === '' : line.toLowerCase().includes(htmlEnd)) htmlEnd = null;
+      if (htmlEnd === '' ? line.replace(/^[ \t>]*/u, '').trim() === '' : line.toLowerCase().includes(htmlEnd)) htmlEnd = null;
       continue;
     }
-    const html = /^ {0,3}<(?:(pre|script|style|textarea)(?:[\s>]|$)|(!--)|(\?)|(!\[CDATA\[)|[A-Za-z/!])/iu.exec(line);
+    // In a quote or list item too: the container's markers come first.
+    const inner = line.replace(/^(?:[ ]{0,3}>[ ]?|[ ]{0,3}(?:[-*+]|[0-9]{1,9}[.)])[ ]{1,4})*/u, '');
+    const html = /^ {0,3}<(?:(pre|script|style|textarea)(?:[\s>]|$)|(!--)|(\?)|(!\[CDATA\[)|[A-Za-z/!])/iu.exec(inner);
     if (html) {
       const until = html[1] ? `</${html[1].toLowerCase()}>` : html[2] ? '-->' : html[3] ? '?>' : html[4] ? ']]>' : '';
-      const rest = line.slice(html.index + html[0].length);
-      if (until === '' ? line.trim() !== '' : !rest.toLowerCase().includes(until)) htmlEnd = until;
+      const rest = inner.slice(html.index + html[0].length);
+      if (until === '' ? inner.trim() !== '' : !rest.toLowerCase().includes(until)) htmlEnd = until;
       previousBlank = false;
       continue;
     }
@@ -128,7 +130,8 @@ function fences(text: string, nested = false): Array<{ language: string; body: s
     const prefix = prefixOf(line);
     const start = /^(`{3,}|~{3,})[ \t]*(.*)$/u.exec(line.slice(prefix.length));
     // CommonMark: four or more spaces before a fence (not in a list or quote) make it indented text, not a fence.
-    const indentedText = /^(?: {4}|\t)/u.test(line) && !/[->*+]|[0-9][.)]/u.test(prefix);
+    // Also in a container: four or more spaces after > (and its optional space), or five or more after a list marker.
+    const indentedText = (/^(?: {4}|\t)/u.test(line) && !/[->*+]|[0-9][.)]/u.test(prefix)) || /^[ ]{0,3}>[ ]{5,}(?:`{3}|~{3})/u.test(line) || /^[ ]{0,3}(?:[-*+]|[0-9]{1,9}[.)])[ ]{5,}(?:`{3}|~{3})/u.test(line);
     // An ordered item not numbered 1 cannot interrupt a paragraph: right after a text line it is text too.
     const orderedInText = !previousBlankBefore && /^ {0,3}(?:[2-9]|[1-9][0-9]{1,8}|0)[.)][ \t]/u.test(line);
     if (start && !indentedText && !orderedInText && !(start[1]![0] === '`' && start[2]!.includes('`'))) {
@@ -163,7 +166,7 @@ function withoutCode(text: string, markdown: boolean): string {
     }).join('\n');
   }
   const blank = (s: string) => s.replace(/[^\n]/gu, ' ');
-  for (const [open, close] of [['<!--', '-->'], ['<script', '</script>'], ['<style', '</style>'], ['<textarea', '</textarea>']] as const) {
+  for (const [open, close] of [['<!--', '-->'], ['<script', '</script>'], ['<style', '</style>'], ['<textarea', '</textarea>'], ['<xmp', '</xmp>'], ['<template', '</template>'], ['<plaintext', '\u0000']] as const) {
     const lower = out.toLowerCase();
     let result = '';
     let at = 0;
@@ -247,6 +250,8 @@ function otherBlocks(text: string, ext: string): Array<{ language: string; body:
     for (let k = 0; k < lines.length; k += 1) {
       const line = lines[k]!.trim();
       // A //// comment block is not shown: skipped to its closing line.
+      // [comment] before a delimited block makes it a comment too.
+      if (/^\[comment\]$/iu.test(line) && /^(?:-{2,}|\.{4,}|={4,}|\*{4,})$/u.test(lines[k + 1]?.trim() ?? '')) { const d = lines[k + 1]!.trim(); let e = k + 2; while (e < lines.length && lines[e]!.trim() !== d) e += 1; k = e; continue; }
       if (/^(?:\/{4,}|\+{4,})$/u.test(line)) { let e = k + 1; while (e < lines.length && lines[e]!.trim() !== line) e += 1; k = e; continue; }
       const head = line.startsWith('[') && line.endsWith(']') && line.length < 200 ? /^\[(?:source)?(?:,[ \t]*([\w+-]*))?/u.exec(line) : null;
       const opener = head ? lines[k + 1]?.trim() : lines[k]!.trim();
@@ -300,12 +305,16 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
   if (kind === 'package') for (const [name, script] of Object.entries(asMap(v['scripts']))) if (typeof script === 'string' && !name.startsWith('/') && !name.startsWith('#')) shell(script);
   if (kind === 'workflow') {
     const workflowShell = asMap(asMap(v['defaults'])['run'])['shell'];
+    // A literal if: false (or 'false') never runs: its job or step is skipped.
+    const never = (x: unknown) => x === false || (typeof x === 'string' && /^\s*(?:\$\{\{\s*)?false(?:\s*\}\})?\s*$/u.test(x));
     for (const job of Object.values(asMap(v['jobs']))) {
+      if (never(asMap(job)['if'])) continue;
       // Per job, not per step (a JSON workflow could repeat a huge runs-on for each step).
       const runsOn = asMap(job)['runs-on'];
       const windows = /windows/iu.test(typeof runsOn === 'string' ? runsOn : Array.isArray(runsOn) ? runsOn.filter((x) => typeof x === 'string').join(' ').slice(0, 4096) : '');
       const jobShell = asMap(asMap(asMap(job)['defaults'])['run'])['shell'];
       for (const step of Array.isArray(asMap(job)['steps']) ? (asMap(job)['steps'] as unknown[]) : []) {
+      if (never(asMap(step)['if'])) continue;
       const run = asMap(step)['run'];
       // The step's shell, else the job's and the workflow's defaults, else bash (pwsh on Windows runners).
       const pick = (x: unknown) => (typeof x === 'string' ? x : undefined);
@@ -371,7 +380,7 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
   }
   // GitLab CI: jobs on Windows runners (a windows tag) run PowerShell: not read as shell.
   // Top-level keys that are not jobs (variables, stages, include …) are skipped.
-  if (kind === 'gitlab') for (const [jobName, job] of Object.entries(v)) { if (['variables', 'stages', 'include', 'workflow', 'image', 'services', 'cache', 'spec'].includes(jobName)) continue; if (strings(asMap(job)['tags']).some((tag) => /windows/iu.test(tag))) { found = true; continue; } for (const key of ['before_script', 'script', 'after_script']) for (const line of strings(asMap(job)[key])) shell(line); }
+  if (kind === 'gitlab') for (const [jobName, job] of Object.entries(v)) { if (['variables', 'stages', 'include', 'workflow', 'image', 'services', 'cache', 'spec'].includes(jobName)) continue; if (strings(asMap(job)['tags']).some((tag) => /windows/iu.test(tag))) { found = true; continue; } const rules = asMap(job)['rules']; if (asMap(job)['when'] === 'never' || (Array.isArray(rules) && rules.length > 0 && rules.every((rule) => asMap(rule)['when'] === 'never'))) { found = true; continue; } for (const key of ['before_script', 'script', 'after_script']) for (const line of strings(asMap(job)[key])) shell(line); }
   if (kind === 'compose') for (const service of Object.values(asMap(v['services']))) if (asMap(service)['command'] !== undefined) found = true; // runs in the image: code, no programs
   return found;
 }
@@ -567,7 +576,7 @@ export function draftDeclaration(input: DraftInput): Draft {
   const LABEL = '[\\p{L}\\p{N}\\p{M}_](?:[\\p{L}\\p{N}\\p{M}_-]{0,61}[\\p{L}\\p{N}\\p{M}_])?';
   const PLAIN = new RegExp(`^(?:\\[[0-9A-Fa-f:.]{2,45}\\]|${LABEL}(?:\\.${LABEL})*)$`, 'u');
   // A port: digits, or one template ({{ values.port }}, ${process.env.PORT}, <port>, $PORT, %(port)s).
-  const PORT = /^(?:[0-9]{0,5}(?:(?![\u0000-\u007f])\p{L}+)?|\$\{[^{}]{1,80}\}|\{\{?[^{}]{1,80}\}\}?|<[^<>]{1,80}>|\$[A-Za-z_][A-Za-z0-9_]{0,80}|%\([A-Za-z_]{1,80}\)s|%[A-Za-z_][A-Za-z0-9_]{0,80}%)$/u;
+  const PORT = /^(?:[0-9]{0,5}(?:(?![\u0000-\u007f])\p{L}+)?|\$\{[^{}]{1,80}\}|\{\{?[^{}]{1,80}\}\}?|<[^<>]{1,80}>|\$[A-Za-z_][A-Za-z0-9_]{0,80}|%\([A-Za-z_]{1,80}\)s|%[A-Za-z_][A-Za-z0-9_]{0,80}%|[A-Za-z_][A-Za-z0-9_]{0,40})$/u;
   // Separators written another way: escaped, entity, percent or named forms of : and /.
   const COLON = String.raw`(?::|\\+:|\\u003a|\\x3a|&(?:amp;)?#0*58;|&(?:amp;)?#x0*3a;|%3a|&(?:amp;)?colon;)`;
   const SLASH = String.raw`(?:\/|\\+\/?|\\u002f|\\x2f|&(?:amp;)?#0*47;|&(?:amp;)?#x0*2f;|%2f|&(?:amp;)?sol;)`;
@@ -591,28 +600,45 @@ export function draftDeclaration(input: DraftInput): Draft {
       const stop = /<(?:\/|(?:br|p|b|i|a|em|strong|code|span|div|sup|sub|img|li|td|th|tr|hr|u|s|small|kbd|wbr)(?=[\s/>]))|[>|]|\\[nrt"'`]|(?![\u0000-\u007f])[\p{P}\p{S}]/iu.exec(wide);
       const glued = stop !== null && stop.index < m[1]!.length;
       const isTag = glued && stop[0].startsWith('<');
-      // What follows the stop (after the tag's >): host text leading to a dot or @ means the site goes on.
       const tail = !glued ? '' : isTag ? wide.slice(stop.index).replace(/^<[^<>]*>?/u, '') : wide.slice(stop.index + stop[0].length);
-      if (glued && (/^[\p{L}\p{N}_-]*(?:<[^<>\s]*>[\p{L}\p{N}_-]*)*[.@。．｡][\p{L}\p{N}]/u.test(tail) || (/^[。．｡]$/u.test(stop[0]) && /^[\p{L}\p{N}]/u.test(tail)))) { note(m[0]); continue; }
+      // > and | end an address (shell redirections and pipes; never in a site): what follows is a file or a command.
+      // A line-break tag (<br>, a block tag) ends it too, unless a dot or @ goes on. An inline tag inside a word
+      // (<wbr>, <b>, <i>, …), or a symbol that closes nothing (· ・ emoji ․), followed by host text: the site goes on.
+      const blockTag = isTag && /^<\/?(?:br|p|div|li|td|th|tr|hr|img)\b/iu.test(stop[0] + wide.slice(stop.index + stop[0].length, stop.index + stop[0].length + 4));
+      const closer = glued && !isTag && /^[”’」』】》〉〕）。．、，»›…]$/u.test(stop[0]);
+      const continues = /^[\p{L}\p{N}_-]*(?:<[^<>\s]*>[\p{L}\p{N}_-]*)*[.@。．｡][\p{L}\p{N}]/u.test(tail) || (/^[。．｡]$/u.test(glued ? stop[0] : '') && /^[A-Za-z0-9-]+(?:$|[.。．｡/:])/u.test(tail));
+      const wordGoesOn = /^[\p{L}\p{N}_]/u.test(tail);
+      if (glued && stop[0] !== '>' && stop[0] !== '|' && !stop[0].startsWith('\\') && (continues || (wordGoesOn && !blockTag && !closer))) { note(m[0]); continue; }
       const authority = glued ? m[1]!.slice(0, stop.index) : m[1]!;
-      // Punctuation after the site (**https://api.example.com**, a full stop, a closing quote) ends it; an IPv6 literal keeps its ].
+      // Punctuation after the site (**https://api.example.com**, a full stop, a closing quote) ends it; an IPv6 literal
+      // keeps its ], a template its }.
       let cut = authority.length;
-      // A } or ] that closes a template or an IPv6 literal stays.
       while (cut > 0 && PUNCTUATION.has(authority[cut - 1]!) && !(authority[0] === '[' && authority[cut - 1] === ']') && !(authority[cut - 1] === '}' && authority.slice(0, cut).includes('{'))) cut -= 1;
       const core = authority.slice(0, cut);
-      // "https://" alone (prose, or code that adds the site later) names no site: nothing to read.
-      if (core === '' && !glued && /^[\s"'`)]?$/u.test(text[end] ?? '')) continue;
+      // "https://" alone (prose) names no site; before a quote, backtick or paren it may be code that adds one.
+      if (core === '' && !glued && /^\s?$/u.test(text[end] ?? '')) continue;
       const host = core.slice(core.lastIndexOf('@') + 1);
       const split = host.startsWith('[') ? /^(\[[^\]]*\])(?::(.*))?$/u.exec(host) : /^([^:]*)(?::(.*))?$/u.exec(host);
-      const port = split && split[2] !== undefined ? split : null;
+      let port = split && split[2] !== undefined ? split[2] : null;
       const site = split ? split[1]! : host;
-      const after = glued || core !== authority ? '' : text[end] ?? '';
-      const ends = after === '' || /[\s/?#"'`()]/u.test(after);
-      if (!PLAIN.test(site) || !ends || (port && !PORT.test(port[2]!)) || (isTag && /[.-]$/u.test(authority))) { note(m[0]); continue; }
-      // The site is read exactly: listed even when the profile could not take it (punctuation, a template port, a cut).
-      if (core !== m[1]! || (port && !/^[0-9]{0,5}$/u.test(port[2]!))) {
-        try { const entry = normalizeHostEntry(site); if (!entry.includes('*') && allow.size <= MAX_ALLOW) allow.add(entry); } catch { note(m[0]); }
+      // A template port written with spaces or parentheses ({{ .Values.port }}, $(PORT), <%= port %>): read to its close.
+      if (port !== null && /^(?:\{\{|<%|\$\(?)$|^\{\{|^<%|^\$\(/u.test(port)) {
+        const closing = /^[^\n]{0,80}?(?:\}\}|%>|\))/u.exec(text.slice(end, end + 100));
+        if (closing) port = 'template';
       }
+      const after = glued || core !== authority || port === 'template' ? '' : text[end] ?? '';
+      const ends = after === '' || /[\s/?#"'`()]/u.test(after);
+      // A label mixing ASCII letters with letters of another script (example.com에서, api.example.com的): text glued on.
+      const mixed = site.split('.').some((label) => /[A-Za-z]/u.test(label) && /(?![\u0000-ɏ])\p{L}/u.test(label));
+      if (!PLAIN.test(site) || mixed || !ends || (port !== null && port !== 'template' && !PORT.test(port)) || (isTag && /[.-]$/u.test(authority))) { note(m[0]); continue; }
+      // The scan never lists a site (decision scan-never-lists): a site the profile did not name as written is "*".
+      let named = false;
+      try { named = allow.has(normalizeHostEntry(site)); } catch { named = false; }
+      // One exception: a site written exactly, with only a template port (http://localhost:{{port}}), is listed.
+      if (!named && port !== null && !glued && core === m[1] && !/^[0-9]{0,5}$/u.test(port)) {
+        try { const entry = normalizeHostEntry(site); if (!entry.includes('*') && !entry.includes('---') && allow.size <= MAX_ALLOW) { allow.add(entry); named = true; } } catch { /* not a site */ }
+      }
+      if (!named) note(m[0]);
     }
   }
   if (unwritable.length > 0 || templated.length > 0) allow.add('*');
@@ -623,15 +649,17 @@ export function draftDeclaration(input: DraftInput): Draft {
   const programs = new Set<string>();
   const tasks: Tasks = [];
   let code = input.profile.scripts.length > 0 || input.gaps.length > 0;
+  let read = 0; // blocks read in the whole Skill (bounded-work: the cap is per Skill, not per file)
   for (const file of input.files) {
     const text = input.texts.get(file.path);
     if (text === undefined) continue;
     const ext = path.posix.extname(file.path).toLowerCase();
     // Files in template, example or fixture folders, or named as examples (mcp.example.json), describe other projects:
     // they still mean the Skill holds code, but their programs are not listed (precision-over-recall).
-    const sample = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|scaffold|skeleton|boilerplate|assets|docs?|node_modules|vendor|third[_-]party)\/|(?:^|[\/._-])(?:examples?|samples?|templates?|dist)[._-][^\/]*$|[._-](?:examples?|samples?|templates?|dist)\.[a-z0-9]+$/iu.test(file.path);
+    const sample = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|scaffold|skeleton|boilerplate|assets|docs?|node_modules|bower_components|_?vendors?|vendored|third[_-]?party|3rdparty|deps|external)\/|(?:^|[\/._-])(?:examples?|samples?|templates?|dist)[._-][^\/]*$|[._-](?:examples?|samples?|templates?|dist)\.[a-z0-9]+$|\.(?:examples?|samples?|templates?|dist|tmpl|tpl|j2|jinja2?|erb|in)$/iu.test(file.path);
     const into = sample ? new Set<string>() : programs;
-    const interpreter = shebangInterpreter(text);
+    // A #! line makes a script only of a file without an extension or with a code extension (not .txt, .md, .conf).
+    const interpreter = ext === '' || file.exec || SCRIPT_EXTENSIONS.has(ext) || CODE_EXTENSIONS.has(ext) || SHELL_EXTENSIONS.has(ext) ? shebangInterpreter(text) : null;
     if (interpreter !== null) { into.add(interpreter); code = true; }
     if (CODE_EXTENSIONS.has(ext)) code = true;
     const base = path.posix.basename(file.path).toLowerCase();
@@ -646,7 +674,6 @@ export function draftDeclaration(input: DraftInput): Draft {
       const markdown = (text.replace(/^\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u, ''));
       const blocks: Array<{ language: string; body: string; nested?: boolean }> = [...(MARKDOWN_EXTENSIONS.has(ext) ? fences(markdown) : []), ...otherBlocks(markdown, ext)];
       const sampleDocs = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?)\//iu.test(file.path);
-      let read = 0;
       for (const block of blocks) {
         // Bounded work: past MAX_BLOCKS blocks a file only decides whether it holds code (bounded-work).
         if (++read > MAX_BLOCKS) { if (dialectOf(block.language) || !DATA_FENCES.has(block.language)) code = true; continue; }

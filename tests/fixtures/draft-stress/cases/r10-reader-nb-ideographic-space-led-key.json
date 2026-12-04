@@ -1,0 +1,13 @@
+{
+  "id": "r10-reader-nb-ideographic-space-led-key",
+  "mode": "r10-reader-hermes-fallback-strips-unicode-space-led-key-line",
+  "kind": "security",
+  "description": "Same with U+3000.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use when: x\n　permissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "When PyYAML refuses the frontmatter (here: description: Use when: x), Hermes splits each line at its first colon and does key.strip() with Python str.strip(), which removes U+00A0, U+3000 and the other Unicode spaces. mayDeclare() looks for a column-0 key line or an indented one with only spaces and tabs; a line that begins with such a character is treated by the value strip as a continuation line of the previous plain value (JS \\s matches it) and removed, so the word never reaches the search."
+}

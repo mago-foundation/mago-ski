@@ -1,0 +1,16 @@
+{
+  "id": "r10-reader-gt-dot-git-nested-skill-md-declared",
+  "mode": "r10-reader-dot-git-folder-never-profiled-no-note",
+  "kind": "security",
+  "description": "A root .git/SKILL.md that declares shell: true; the root Skill is clean.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\n---\nSee .git/SKILL.md.\n",
+    ".git/SKILL.md": "---\nname: y\ndescription: d\npermissions:\n  shell: true\n---\n# Y\n"
+  },
+  "expect": {},
+  "why": "ignoredSkillMds skips the .git/ item, so a SKILL.md under it is neither searched nor reported. Some hosts walk every folder (Pi searches without a depth limit); only a loader that skips dot folders is safe. Design-adjacent.",
+  "extra": {
+    "expect_problem": "\\.git|another Skill|not searched"
+  },
+  "harness_gap": true
+}

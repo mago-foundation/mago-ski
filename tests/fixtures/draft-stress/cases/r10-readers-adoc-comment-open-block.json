@@ -1,0 +1,16 @@
+{
+  "id": "r10-readers-adoc-comment-open-block",
+  "mode": "r10-readers-adoc-comment-style-block",
+  "description": "[comment] open block holding a [source,bash] listing.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-adoc-comment-open-block\ndescription: Stress test skill r10-readers-adoc-comment-open-block.\n---\n# r10-readers-adoc-comment-open-block\n\nSee the notes.\n",
+    "guide.adoc": "= Guide\n\n[comment]\n--\n[source,bash]\n----\nterraform apply\n----\n--\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "r8/r9 skip //// and ++++ blocks; an open block with the comment style is not rendered either.",
+  "relaxed": "Expectation relaxed by a round-10 decision; see failure-modes.json."
+}

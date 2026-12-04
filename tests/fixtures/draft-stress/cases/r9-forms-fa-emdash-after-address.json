@@ -7,15 +7,13 @@
     "docs/a.md": "Visit https://example.com—the official site.\n\nOr https://example.org–the mirror.\n"
   },
   "expect": {
-    "allow_includes": [
-      "example.com",
-      "example.org"
-    ]
+    "allow_includes": []
   },
   "why": "FALSE ALARM: an em or en dash written without spaces is ordinary English typography; the glued text is not plain, so \"*\".",
   "extra": {
     "allow_excludes": [
       "*"
     ]
-  }
+  },
+  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
 }

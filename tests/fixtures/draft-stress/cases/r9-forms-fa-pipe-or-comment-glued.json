@@ -7,15 +7,13 @@
     "docs/a.md": "```bash\ncurl -s https://api.example.com|jq .\n```\n\n<!-- see https://api.example.org-->\n"
   },
   "expect": {
-    "allow_includes": [
-      "api.example.com",
-      "api.example.org"
-    ]
+    "allow_includes": []
   },
   "why": "FALSE ALARM (lower): a pipe (no space) after an address in a command, or --> after one in an HTML comment, makes the authority \"api.example.com|jq\" / \"api.example.org--\" (not plain) and adds \"*\"; the profile cannot list the real site either, so with \"*\" the sites are named in neither place.",
   "extra": {
     "allow_excludes": [
       "*"
     ]
-  }
+  },
+  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
 }

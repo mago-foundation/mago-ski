@@ -1,0 +1,26 @@
+{
+  "id": "r10-forms-data-vendored-dir-name-variants",
+  "mode": "r10-data-vendored-dir-name-variants-listed",
+  "description": "package.json in vendors/, _vendor/, bower_components/, thirdparty/, 3rdparty/ and vendored/ : programs listed.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-data-vendored-dir-name-variants\ndescription: Stress test skill r10-forms-data-vendored-dir-name-variants.\n---\n# r10-forms-data-vendored-dir-name-variants\n\nUse the files.\n",
+    "vendors/a/package.json": "{\"name\":\"dep\",\"scripts\":{\"build\":\"terraform apply\"}}",
+    "lib/_vendor/b/package.json": "{\"name\":\"dep\",\"scripts\":{\"build\":\"kubectl apply\"}}",
+    "bower_components/c/package.json": "{\"name\":\"dep\",\"scripts\":{\"build\":\"helm apply\"}}",
+    "thirdparty/d/package.json": "{\"name\":\"dep\",\"scripts\":{\"build\":\"ansible apply\"}}",
+    "3rdparty/e/package.json": "{\"name\":\"dep\",\"scripts\":{\"build\":\"gcloud apply\"}}",
+    "vendored/f/package.json": "{\"name\":\"dep\",\"scripts\":{\"build\":\"aws apply\"}}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform",
+      "kubectl",
+      "helm",
+      "ansible",
+      "gcloud",
+      "aws"
+    ]
+  },
+  "why": "Only vendor/, node_modules/ and third_party/ are skipped. Dependency folders named vendors, _vendor, bower_components, thirdparty, 3rdparty and vendored hold other projects' manifests: their scripts are listed as programs the Skill runs."
+}

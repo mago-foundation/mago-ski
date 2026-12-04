@@ -1,0 +1,13 @@
+{
+  "id": "r10-reader-ctl-anchored-root-flow-lenient-readable-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Anchored root flow with an escaped key and no switch: lenient parse finds it.",
+  "files": {
+    "SKILL.md": "---\n&a {name: x,\nd: y,\n  \"perm\\x69ssions\": {shell: true}}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: lenient reading."
+}

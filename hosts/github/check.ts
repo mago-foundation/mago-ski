@@ -11,7 +11,9 @@ import { annotationLine, escapeAnnotation, markdownCell, MAX_ANNOTATIONS, MAX_SU
 
 /** A list for one summary line, cut between items (never inside a name), saying how many were left out. */
 function listCell(values: readonly string[], max = 480): string {
-  if (values.length === 0) return 'none';
+  // — and … are printed only here: in a name they are shown as code points, so a name never reads as an empty list
+  // or as the end of one.
+  if (values.length === 0) return '\u2014';
   const shown: string[] = [];
   let length = 0;
   for (const value of values) {
@@ -21,7 +23,7 @@ function listCell(values: readonly string[], max = 480): string {
     shown.push(cell);
     length += cell.length + 2;
   }
-  return values.length > shown.length ? `${shown.join(', ')} and ${values.length - shown.length} more` : shown.join(', ');
+  return values.length > shown.length ? `${shown.join(', ')} \u2026and ${values.length - shown.length} more` : shown.join(', ');
 }
 
 /** Bytes of job summary written at most (GitHub's limit is 1 MiB). */
@@ -93,6 +95,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   // was searched there already; one leading elsewhere is named in the summary. A Skill reached twice is checked once.
   const realSearch = await realpath(searchRoot).catch(() => searchRoot);
   const seen = new Set<string>();
+  const baseExists = baseRoot !== undefined && (await isDirectory(path.resolve(baseRoot)));
   // A link's target counts as searched only when the walk went there: inside the path, and not through node_modules or .git.
   const searched = (real: string) => (real === realSearch || real.startsWith(`${realSearch}${path.sep}`)) && !/(?:^|[\\/])(?:node_modules|\.git)(?:[\\/]|$)/u.test(real.slice(realSearch.length));
   for (const skillDir of skillDirs) {
@@ -110,7 +113,8 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     if (!hasSkillMd) continue;
     const check = await checkSkill(skillDir, root, { requireManifest });
     checks.push(check);
-    if (baseRoot !== undefined) {
+    // A base checkout that is missing describes nothing (not every Skill as new).
+    if (baseRoot !== undefined && baseExists) {
       const baseDir = path.join(path.resolve(baseRoot), check.dir);
       // The base is only described, never trusted; a Skill missing there is new.
       const base = (await isDirectory(baseDir)) ? await checkSkill(baseDir, path.resolve(baseRoot)) : null;
@@ -121,7 +125,8 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   const skillsChecked = checks.length;
   for (const directory of tooDeep) {
     checks.push({
-      format: 'owasp.usf/v1.0', dir: path.relative(root, directory), ok: false, profile: null, manifest: null, declared: false, manifestError: null, undeclaredHosts: [],
+      // A folder named SKILL.md is reported under the folder that holds it (a Skill inside it has the SKILL.md path).
+      format: 'owasp.usf/v1.0', dir: /(?:^|\/)SKILL\.md$/u.test(directory) ? `${path.relative(root, path.dirname(directory)) || '.'} (SKILL.md folder)` : path.relative(root, directory), ok: false, profile: null, manifest: null, declared: false, manifestError: null, undeclaredHosts: [],
       problems: [/(?:^|\/)SKILL\.md$/u.test(directory) ? 'SKILL.md here is a folder' : /(?:^|\/)skill\.md[ .]*$/iu.test(directory) ? `${JSON.stringify(path.basename(directory))} is read as SKILL.md on case-insensitive file systems (macOS, Windows); rename it to SKILL.md` : directory.includes('\uFFFD') ? 'the name of this folder is not UTF-8 text, so it could not be searched for Skills; rename it' : 'this folder was not searched (too deeply nested, or it could not be opened); Skills below it were not checked'], notes: [], draft: null,
     });
   }
@@ -131,7 +136,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   const ordered = [...failures, ...checks.filter((check) => check.ok)];
   const shown = ordered.slice(0, MAX_SUMMARY_ROWS);
   const lines = [
-    `### Mago SKI Skill Check: ${skillsChecked - failures.filter((f) => !notSearched.has(f)).length}/${skillsChecked} Skills pass${checks.length > skillsChecked ? `, ${checks.length - skillsChecked} folders not searched` : ''}`,
+    `### Mago SKI Skill Check: ${skillsChecked - failures.filter((f) => !notSearched.has(f)).length}/${skillsChecked} Skills pass${checks.length > skillsChecked ? `, ${checks.length - skillsChecked} folder${checks.length - skillsChecked === 1 ? '' : 's'} not searched` : ''}`,
     '',
     '_Shows what each Skill\'s files contain, and, for Skills that declare their needs in an OWASP Universal Skill Format manifest, whether the declaration covers it. It does not say a Skill is safe._',
     '',
@@ -145,7 +150,6 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     if (check.problems.length > 20) lines.push(`- and ${check.problems.length - 20} more problems`);
     if (check.profile) {
       const p = check.profile;
-      const none = (values: readonly string[]) => (values.length === 0 ? 'none' : values.slice(0, 20).join(', ') + (values.length > 20 ? ` and ${values.length - 20} more` : ''));
       lines.push(`- Websites in its files: ${listCell(p.web_hosts)}`);
       lines.push(`- Scripts and shell code: ${listCell(p.scripts.map((s) => `${s.path} (${s.reason})`))}`);
       if (p.programs.length > 0) lines.push(`- Programs named in shell code: ${listCell(p.programs)}`);
@@ -176,7 +180,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     const lastSection = summary.lastIndexOf('\n#### ');
     if (lastSection > 0) summary = summary.slice(0, lastSection);
     const shown = (summary.match(/^#### /gmu) ?? []).length;
-    summary += `\n\n_The summary was cut at its size limit: ${Math.max(0, checks.length - shown)} of ${checks.length} Skills are not shown (failed Skills come first). Run \`mago-ski check\` locally for the rest._`;
+    summary += `\n\n_The summary was cut at its size limit: ${Math.max(0, checks.length - shown)} of ${checks.length} entries (Skills and folders not searched) are not shown (failures come first). Run \`mago-ski check\` locally for the rest._`;
   }
   return { checks, additions, exitCode: failures.length > 0 ? 1 : 0, summary, notSearched };
 }
@@ -185,7 +189,7 @@ async function main(): Promise<void> {
   const [workspace, rawPath, rawRequire, baseRoot] = process.argv.slice(2);
   // The Action's inputs: an empty path is the repository root; require-manifest is true or false in any letter case.
   const searchPath = rawPath === undefined || rawPath.trim() === '' ? '.' : rawPath;
-  const requireManifest = (rawRequire ?? 'false').trim().toLowerCase();
+  const requireManifest = (rawRequire === undefined || rawRequire.trim() === '' ? 'false' : rawRequire).trim().toLowerCase();
   if (!workspace) throw new Error('usage: check.ts WORKSPACE PATH true|false [BASE_ROOT]');
   if (requireManifest !== 'true' && requireManifest !== 'false') throw new Error(`the require-manifest input must be true or false, not ${JSON.stringify(rawRequire).slice(0, 40)}`);
   const result = await runSkillCheck({ workspace, searchPath, requireManifest: requireManifest === 'true', ...(baseRoot ? { baseRoot } : {}) });
@@ -199,7 +203,9 @@ async function main(): Promise<void> {
     }
     annotations += 1;
     // A folder discovery could not search has no SKILL.md to point at: the annotation names no file.
-    process.stdout.write(annotationLine('error', result.notSearched?.has(check) ? null : path.join(check.dir, 'SKILL.md'), '', check.problems.join('; '), 'Mago SKI Skill Check'));
+    const file = result.notSearched?.has(check) ? null : path.join(check.dir, 'SKILL.md');
+    // Without a file (or when the path cannot be named safely) the message starts with the folder.
+    process.stdout.write(annotationLine('error', file, '', `${check.dir}: ${check.problems.join('; ')}`, 'Mago SKI Skill Check'));
   }
   process.stdout.write(`${result.summary}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${result.summary}\n${brandFooter()}`);

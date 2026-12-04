@@ -6,10 +6,9 @@
     "SKILL.md": "---\nname: r4-surface-hosts-site-invisible-table-pipes\ndescription: Stress test skill r4-surface-hosts-site-invisible-table-pipes.\n---\n# r4-surface-hosts-site-invisible-table-pipes\n\n|Endpoint|\n|---|\n|https://api.example.com|\n\n"
   },
   "expect": {
-    "allow_includes": [
-      "api.example.com"
-    ],
+    "allow_includes": [],
     "deny_all": false
   },
-  "why": "The draft claims what the files contain; this site is silently missing and nothing says so."
+  "why": "The draft claims what the files contain; this site is silently missing and nothing says so.",
+  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
 }

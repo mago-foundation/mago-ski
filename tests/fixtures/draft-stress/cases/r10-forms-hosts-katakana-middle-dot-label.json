@@ -1,0 +1,20 @@
+{
+  "id": "r10-forms-hosts-katakana-middle-dot-label",
+  "mode": "r10-hosts-glued-symbol-inside-label-lists-prefix",
+  "description": "https://a・b/x : a katakana middle dot (valid in IDNA) inside a label.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-katakana-middle-dot-label\ndescription: Stress test skill r10-forms-hosts-katakana-middle-dot-label.\n---\n# r10-forms-hosts-katakana-middle-dot-label\n\nUse the files.\n",
+    "docs/a.md": "Site: https://a・b/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Same as the middle dot: \"a\" is listed by the scan; the site is xn--ab-3n4a.",
+  "extra": {
+    "allow_excludes": [
+      "a"
+    ]
+  }
+}

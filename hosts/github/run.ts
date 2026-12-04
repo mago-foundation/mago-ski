@@ -50,9 +50,10 @@ export function markdownCell(value: string): string {
     // Controls, every space but U+0020, format and invisible characters, and the characters used as markers here
     // (⟨ ＄) are shown as code points, so two different names never print the same.
     // Plain spaces at the start or end, or doubled, would collapse in Markdown: shown too, as are blank glyphs (U+2800).
-    .replace(/^ +| +$| {2,}/gu, (spaces) => spaces.replace(/ /gu, '\u0000'))
     // Also every non-ASCII symbol or punctuation mark (∕ ‐ ․ look like / - .), private-use and unassigned code points.
-    .replace(/[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\uff04\u2800\u3164\uffa0]|(?! )\p{Zs}|(?![\u0000-\u007f])[\p{P}\p{S}]/gu, (c) => `\u27e8U+${(c === '\u0000' ? 0x20 : c.codePointAt(0)!).toString(16).toUpperCase().padStart(4, '0')}\u27e9`) // NUL cannot be in a name: it stands for a shown space
+    .replace(/[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\uff04\u2800\u3164\uffa0]|(?! )\p{Zs}|(?![\u0000-\u007f])[\p{P}\p{S}]/gu, (c) => `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`)
+    // After that (so the marker's ⟨ is not shown as a code point itself): leading, trailing and doubled spaces.
+    .replace(/^ +| +$| {2,}/gu, (spaces) => '\u27e8U+0020\u27e9'.repeat(spaces.length))
     // @ and : are escaped too, and www. written www\., so names such as www.evil.example or pay@evil.example never become links.
     // & too, so an entity such as &lrm; or &colon; cannot bring back what was removed or escaped.
     // $ starts math on GitHub; a backslash does not stop @ from linking there, so a word joiner follows it.
@@ -206,7 +207,8 @@ export function escapeAnnotationProperty(value: string): string {
 export function annotationLine(level: 'error' | 'warning', file: string | null, verdict: string, message: string, product = 'Mago SKI Approval Check'): string {
   // A path that would print differently from itself (invisible or blank characters) names no file: GitHub would
   // attach the annotation to whatever file has the printed name.
-  const location = file === null || escapeAnnotation(file) !== file.replace(/%/gu, '%25') ? '' : `file=${escapeAnnotationProperty(file)},`;
+  // Also a path with a space at the edge of a name: runners may trim it and attach the annotation elsewhere.
+  const location = file === null || escapeAnnotation(file) !== file.replace(/%/gu, '%25') || /(?:^|\/) | (?:\/|$)/u.test(file) ? '' : `file=${escapeAnnotationProperty(file)},`;
   // The runner keeps about 4 KiB of a message: the start is what counts, so long messages are cut with a marker (never
   // inside a surrogate pair).
   const kept = message.slice(0, 1000).replace(/[\ud800-\udbff]$/u, '');

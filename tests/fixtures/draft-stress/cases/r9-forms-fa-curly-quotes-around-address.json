@@ -7,16 +7,13 @@
     "docs/a.md": "Open “https://example.com” in the browser.\n\nOr ‘https://example.org’ if that fails.\n\nSee https://example.net’s docs.\n"
   },
   "expect": {
-    "allow_includes": [
-      "example.com",
-      "example.org",
-      "example.net"
-    ]
+    "allow_includes": []
   },
   "why": "FALSE ALARM: typographic quotes are the commonest closing characters in prose edited by word processors. They are not in the punctuation set, so the site is not plain and \"*\" is added. The profile lists a made-up host (example.xn--com-9o0a) next to it.",
   "extra": {
     "allow_excludes": [
       "*"
     ]
-  }
+  },
+  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
 }

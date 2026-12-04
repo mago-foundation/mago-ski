@@ -1,0 +1,20 @@
+{
+  "id": "r10-forms-fa-port-mustache-with-spaces",
+  "mode": "r10-hosts-fa-placeholder-port-adds-star",
+  "description": "https://api.example.com:{{ .Values.service.port }}/health : a Helm port template with spaces.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-fa-port-mustache-with-spaces\ndescription: Stress test skill r10-forms-fa-port-mustache-with-spaces.\n---\n# r10-forms-fa-port-mustache-with-spaces\n\nUse the files.\n",
+    "docs/a.md": "Probe: https://api.example.com:{{ .Values.service.port }}/health\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com"
+    ]
+  },
+  "why": "FALSE ALARM: the address pattern stops at the first space, leaving the port \"{{\", which is not a complete template, so \"*\" is added. The same site written with {{port}} (no spaces) is listed.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

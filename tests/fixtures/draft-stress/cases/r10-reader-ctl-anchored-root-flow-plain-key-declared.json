@@ -1,0 +1,13 @@
+{
+  "id": "r10-reader-ctl-anchored-root-flow-plain-key-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Same shape as the anchored-flow cases with a literal permissions key (indented rule).",
+  "files": {
+    "SKILL.md": "---\n# {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{\n&a {name: x,\nd: y,\n  permissions: {shell: true}}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: the indented-line rule catches the literal word."
+}

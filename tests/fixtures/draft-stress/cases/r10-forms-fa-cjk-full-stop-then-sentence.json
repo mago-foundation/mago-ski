@@ -1,0 +1,16 @@
+{
+  "id": "r10-forms-fa-cjk-full-stop-then-sentence",
+  "mode": "r10-hosts-fa-cjk-full-stop-then-text-adds-star",
+  "description": "详见https://example.com。然后请运行 : an ideographic full stop and the next sentence with no space.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-fa-cjk-full-stop-then-sentence\ndescription: Stress test skill r10-forms-fa-cjk-full-stop-then-sentence.\n---\n# r10-forms-fa-cjk-full-stop-then-sentence\n\nUse the files.\n",
+    "docs/a.md": "详见https://example.com。然后请运行脚本。\n"
+  },
+  "expect": {},
+  "why": "FALSE ALARM (decision-borderline: IDNA maps the full stop to a dot). In Chinese and Japanese text no space follows a sentence end, so every address ending a sentence that is followed by another adds \"*\". The profile lists example.com.xn--... and the scan lists the same, never plain example.com.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

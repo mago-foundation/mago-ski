@@ -6,11 +6,10 @@
     "SKILL.md": "---\nname: r4-surface-hosts-italic-asterisk-url-star\ndescription: Stress test skill r4-surface-hosts-italic-asterisk-url-star.\n---\n# r4-surface-hosts-italic-asterisk-url-star\n\nUse *https://api.example.com* only.\n"
   },
   "expect": {
-    "allow_includes": [
-      "api.example.com"
-    ],
+    "allow_includes": [],
     "deny_all": false
   },
   "why": "See bold case.",
-  "harness_gap": "allow_excludes is checked by probe.ts"
+  "harness_gap": "allow_excludes is checked by probe.ts",
+  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
 }

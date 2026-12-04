@@ -1,0 +1,14 @@
+{
+  "id": "r10-forms-hosts-tag-br-intranet-html",
+  "mode": "r10-hosts-glued-tag-single-label-lists-prefix",
+  "description": "HTML file: https://intra<br/>net/wiki.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-tag-br-intranet-html\ndescription: Stress test skill r10-forms-hosts-tag-br-intranet-html.\n---\n# r10-forms-hosts-tag-br-intranet-html\n\nUse the files.\n",
+    "docs/index.html": "<p>Wiki: https://intra<br/>net/wiki</p>\n"
+  },
+  "expect": {
+    "allow_includes": []
+  },
+  "why": "A line break tag inside a one-label host in an HTML file; the prefix \"intra\" is listed, the real site (intranet) is not covered.",
+  "relaxed": "Expectation relaxed by a round-10 decision; see failure-modes.json."
+}

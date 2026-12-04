@@ -1,0 +1,16 @@
+{
+  "id": "r10-readers-ctl-txt-without-shebang",
+  "mode": "controls",
+  "description": "A text file with prose lines and no shebang.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-ctl-txt-without-shebang\ndescription: Stress test skill r10-readers-ctl-txt-without-shebang.\n---\n# r10-readers-ctl-txt-without-shebang\n\nSee the notes.\n",
+    "references/notes.txt": "git is required for this step.\nkubectl must be configured first.\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "git",
+      "kubectl"
+    ]
+  },
+  "why": "Plain prose."
+}

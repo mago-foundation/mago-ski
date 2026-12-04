@@ -266,6 +266,8 @@ class ShellReader {
         }
         continue;
       }
+      // A comment (# at a word start) runs to the end of its line: a ) in it closes nothing.
+      if (close === ')' && c === '#' && (this.i === start || /[\s;&|(]/u.test(this.s[this.i - 1]!))) { const end = this.s.indexOf('\n', this.i); this.i = end < 0 ? this.s.length : end; continue; }
       if (close === ')' && c === '\'') { const end = this.s.indexOf('\'', this.i + 1); this.i = end < 0 ? this.s.length : end + 1; continue; }
       if (close === ')' && c === '"') { this.i += 1; while (this.i < this.s.length && this.s[this.i] !== '"') this.i += this.s[this.i] === '\\' ? 2 : 1; this.i += 1; continue; }
       if (close === '`' && c === '`') break;

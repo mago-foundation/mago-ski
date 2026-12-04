@@ -1,0 +1,11 @@
+{
+  "id": "r10-reader-ctl-unreadable-hint-plain-description-with-word",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Unreadable hint, plain top-level description with the word (value strip).",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Audit file permissions on a box\nargument-hint: [a] [b]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "Control: plain top-level values are left out."
+}

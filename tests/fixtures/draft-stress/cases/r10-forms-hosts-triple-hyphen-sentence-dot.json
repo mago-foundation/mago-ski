@@ -1,0 +1,14 @@
+{
+  "id": "r10-forms-hosts-triple-hyphen-sentence-dot",
+  "mode": "r10-hosts-scan-lists-triple-hyphen-site-blocks-paste",
+  "description": "Open https://my---app.example.com. : a full stop after a --- site.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-triple-hyphen-sentence-dot\ndescription: Stress test skill r10-forms-hosts-triple-hyphen-sentence-dot.\n---\n# r10-forms-hosts-triple-hyphen-sentence-dot\n\nUse the files.\n",
+    "docs/a.md": "Open https://my---app.example.com.\n"
+  },
+  "expect": {},
+  "why": "Trailing dot stripped by the scan: the site is listed with --- and the paste fails; \"*\" alone would pass.",
+  "extra": {
+    "no_blockers": true
+  }
+}

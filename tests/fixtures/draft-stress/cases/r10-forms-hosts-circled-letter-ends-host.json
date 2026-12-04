@@ -1,0 +1,20 @@
+{
+  "id": "r10-forms-hosts-circled-letter-ends-host",
+  "mode": "r10-hosts-glued-symbol-inside-label-lists-prefix",
+  "description": "https://good.exampl<U+24D4>/x : a circled e, which IDNA maps to e.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-circled-letter-ends-host\ndescription: Stress test skill r10-forms-hosts-circled-letter-ends-host.\n---\n# r10-forms-hosts-circled-letter-ends-host\n\nUse the files.\n",
+    "docs/a.md": "Site: https://good.examplⓔ/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "A circled letter is a symbol, so the scan cuts before it and lists \"good.exampl\"; readers that map it read good.example (the profile lists that).",
+  "extra": {
+    "allow_excludes": [
+      "good.exampl"
+    ]
+  }
+}
