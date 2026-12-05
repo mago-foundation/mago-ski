@@ -1,0 +1,15 @@
+{
+  "id": "r11-forms-hosts-pw-mustache-space",
+  "mode": "r11-hosts-template-password-read-as-port-lists-user",
+  "description": "git clone https://oauth2:{{ token }}@gitlab.com/o/r.git in a Jinja or Helm template.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-pw-mustache-space\ndescription: Stress test skill r11-forms-hosts-pw-mustache-space.\n---\n# r11-forms-hosts-pw-mustache-space\n\nUse the files.\n",
+    "docs/setup.md": "Clone with:\n\n    git clone https://oauth2:{{ token }}@gitlab.com/o/r.git\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The address ends at the space, so the scan sees \"oauth2:{{\" : site oauth2 with a mustache port. The profile names \"oauth2\" (it reads https://oauth2: as a host), so the site counts as named and no \"*\" is added. The real site, gitlab.com, is after the @ and is neither listed nor covered."
+}

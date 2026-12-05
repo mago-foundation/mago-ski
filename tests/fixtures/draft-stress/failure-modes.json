@@ -138,6 +138,11 @@
       "id": "scan-never-lists",
       "decision": "The draft's address scan never lists a site; network.allow holds the profile's sites, and the scan only decides \"*\". One exception: a site written exactly with only a template port (http://localhost:{{port}}).",
       "why": "Rounds 8-10 showed that every rescue of a site from glued text (punctuation, tags, symbols, scripts) listed prefixes or junk in new forms. Leaving sites to the profile removes the class; \"*\" with a comment covers the rest."
+    },
+    {
+      "id": "pre-at-line-start",
+      "decision": "<pre> blocks are read only in Markdown and HTML files, and only when <pre starts its line (or, in HTML, follows a tag), outside what the page shows as text.",
+      "why": "Rounds 9-11 found <pre> examples inside every kind of text container; requiring the block form removes the class (precision-over-recall)."
     }
   ],
   "rounds": [
@@ -210,6 +215,13 @@
       "cases": 127,
       "failing_before_fix": null,
       "new_modes": 40
+    },
+    {
+      "round": 11,
+      "agents": 4,
+      "cases": 133,
+      "failing_before_fix": null,
+      "new_modes": 37
     }
   ],
   "modes": [
@@ -7559,6 +7571,519 @@
         "r10-reader-ctl-git-folder-with-real-config-passes-with-manifest",
         "r10-reader-ctl-unreadable-first-line-nbsp-continuation-of-plain-value",
         "r10-reader-ctl-unreadable-hint-plain-description-with-word"
+      ]
+    },
+    {
+      "id": "r11-readers-adoc-rst-html-text-read-as-markup",
+      "round": 11,
+      "title": "<pre> in AsciiDoc and reStructuredText text, listings and code blocks is read as an HTML code block",
+      "description": "otherBlocks searches every .adoc, .asciidoc and .rst text for <pre ...>...</pre>. In those formats a < is text (AsciiDoc escapes it, reST only reads HTML in .. raw:: html), and an html listing or code-block that shows a <pre> example is data. withoutCode(text, false) blanks only comments, script, style, textarea, xmp and template, so the example's language-bash class makes terraform a drafted program. Extends html-context-is-text, which names Markdown.",
+      "status": "fixed",
+      "resolution": "Decision pre-at-line-start: <pre> blocks are read only in Markdown and HTML files.",
+      "cases": [
+        "r11-readers-adoc-html-listing-with-pre",
+        "r11-readers-adoc-prose-pre-tag",
+        "r11-readers-rst-code-block-html-with-pre",
+        "r11-readers-rst-prose-pre-tag"
+      ]
+    },
+    {
+      "id": "r11-readers-html-text-containers-not-blanked",
+      "round": 11,
+      "title": "<pre> inside <title>, <iframe>, <noframes>/<noembed> or an attribute value is read as a code block",
+      "description": "r10 added <xmp> and <template> to the elements withoutCode blanks. Other places where the HTML parser keeps text, not markup, are still searched: <title> (RCDATA), <iframe> and <noframes>/<noembed> (RAWTEXT), and quoted attribute values (data-example='<pre ...>'). A <pre class=\"language-bash\"> in them lists its programs.",
+      "status": "fixed",
+      "resolution": "<title>, <iframe>, <noframes>, <noscript> are blanked; a <pre> must start its line (or follow a tag in HTML).",
+      "cases": [
+        "r11-readers-html-attribute-value",
+        "r11-readers-html-iframe-content",
+        "r11-readers-html-noframes-content",
+        "r11-readers-html-title-element"
+      ]
+    },
+    {
+      "id": "r11-readers-md-inline-code-span-forms-not-blanked",
+      "round": 11,
+      "title": "Inline code spans over two lines or with inner backticks, and backslash-escaped <pre>, are read as HTML code blocks",
+      "description": "withoutCode blanks inline code with one regex per line, (`+)[^`]*?\\1, so a span wrapped over a line break, or a ``double`` span that holds a single backtick, is not blanked; a \\<pre ...> (escaped, literal text in Markdown) is not recognised either. The <pre ...>language-bash text inside is then read as code.",
+      "status": "known-limit",
+      "resolution": "Inline code spans across lines and double-backtick spans are not fully followed; pre-at-line-start removes most of these (a <pre> must start its line).",
+      "cases": [
+        "r11-readers-md-backslash-escaped-pre-tag",
+        "r11-readers-md-inline-code-double-backtick",
+        "r11-readers-md-inline-code-spans-lines"
+      ]
+    },
+    {
+      "id": "r11-readers-lowercase-shifts-offsets-after-dotted-capital-i",
+      "round": 11,
+      "title": "toLowerCase() indexes drift after U+0130 (Turkish dotted capital I): a commented-out <pre> becomes visible",
+      "description": "withoutCode and otherBlocks find positions in out.toLowerCase() and use them on the original text. U+0130 lower-cases to two UTF-16 units, so after N such characters every index is N too high: the comment blanking lands N characters late (leaving the start of the comment readable) and text.slice(at) in otherBlocks reads N characters further on. The cases use 60 of them and align a second <pre> there; an ordinary Turkish page is more likely to lose code than to invent it, but any text with U+0130 misreads which part is blanked. Control without the characters is blanked.",
+      "status": "fixed",
+      "resolution": "Searches are case-insensitive patterns on the original text.",
+      "cases": [
+        "r11-readers-html-turkish-text-before-commented-pre",
+        "r11-readers-md-turkish-text-before-commented-pre",
+        "r11-readers-ctl-html-no-turkish-commented-pre"
+      ]
+    },
+    {
+      "id": "r11-readers-md-indented-code-starting-with-container-marker-read-as-fence",
+      "round": 11,
+      "title": "An indented code block (or one in a quote) whose first characters look like '> ```', '1. ```' or '- ```' is read as a fence",
+      "description": "In fences(), indentedText is false whenever the line's prefix holds a quote or list marker, which is right for a marker inside a container but wrong for four spaces at top level after a blank line, or four spaces after '> ': those are indented code, so the fence in it is text. r10 fixed '>' plus five spaces plus fence; the same with a marker between the indentation and the fence is still read.",
+      "status": "fixed",
+      "resolution": "Four or more spaces before anything outside a list, or five after >, make indented code.",
+      "cases": [
+        "r11-readers-md-indented-code-ordered-fence",
+        "r11-readers-md-indented-code-quote-fence",
+        "r11-readers-md-quote-indented-code-bullet-fence"
+      ]
+    },
+    {
+      "id": "r11-readers-md-indented-transcript-inside-html-block-with-blank-lines",
+      "round": 11,
+      "title": "An indented '$ cmd' line inside an HTML comment, <script>, <style> or <textarea> block is read as a console transcript",
+      "description": "The indented-transcript scan in otherBlocks is a separate line loop that knows fences but not HTML blocks. An HTML comment, <script>, <style> or <textarea> block runs past blank lines to its closing tag, so '    $ cmd' after a blank line inside it is part of the comment or script, not an indented code block. fences() already treats the same text as HTML (html-context-is-text); the transcript scan does not.",
+      "status": "fixed",
+      "resolution": "HTML the page does not show is blanked before transcripts are read.",
+      "cases": [
+        "r11-readers-md-html-comment-indented-prompt",
+        "r11-readers-md-script-block-indented-prompt",
+        "r11-readers-md-style-block-indented-prompt",
+        "r11-readers-md-textarea-block-indented-prompt",
+        "r11-readers-ctl-md-comment-closed-before-indented-prompt"
+      ]
+    },
+    {
+      "id": "r11-readers-mdx-and-liquid-comments-read-as-fences",
+      "round": 11,
+      "title": "Fences inside an MDX {/* */} comment or a Liquid {% comment %} block are read as code",
+      "description": "MDX has no HTML comments: {/* ... */} is the way to remove content, and a Liquid {% comment %} block is removed by the template engine before Markdown. Both are read as CommonMark, so the fence in them lists its programs. LOWER CONFIDENCE: a maintainer may call MDX and template languages out of scope for a reader without a parser (jinja-template-script was decided that way for scripts).",
+      "status": "by-design",
+      "resolution": "MDX and template languages (Liquid) are out of scope: files are read as Markdown.",
+      "cases": [
+        "r11-readers-markdown-liquid-comment-fence",
+        "r11-readers-mdx-expression-comment-fence"
+      ]
+    },
+    {
+      "id": "r11-readers-withoutcode-fence-prefix-limit",
+      "round": 11,
+      "title": "withoutCode blanks a fence only when its container prefix is under 40 characters",
+      "description": "fences() reads a fence at any depth, but withoutCode (used for the <pre> search) recognises a fence only when line.length - body.length < 40, so an html fence shown 21 quote levels deep leaves its <pre> example readable. Extreme depth; low value.",
+      "status": "fixed",
+      "resolution": "The prefix limit is gone.",
+      "cases": [
+        "r11-readers-md-deep-quote-html-fence-with-pre"
+      ]
+    },
+    {
+      "id": "r11-readers-perf-per-line-cost",
+      "round": 11,
+      "title": "Markdown readers cost per line, not per byte: a 1.9 MB file of blank lines takes about 2.5 s",
+      "description": "fences() runs several regexes per line, withoutCode maps every line, an indented $ line switches on a third per-line loop (indented transcripts) and the profile scans again, so 1.9 million blank lines (under 2 MiB) take 2.4 s CPU per check on a quiet machine, twice the r10 perf case that was accepted as failing at 1.1 s. Linear in lines (no superlinear growth found: 250k, 500k, 1M, 1.9M lines scale evenly). MAX_BLOCKS and MAX_CODE_CHARS bound blocks and code, not lines.",
+      "status": "fixed",
+      "resolution": "Empty lines take no pattern work; about 0.8 s per check for 1.9 million lines (the rest is the profile).",
+      "cases": [
+        "r11-readers-perf-md-1900000-blank-lines-with-indented-prompt"
+      ]
+    },
+    {
+      "id": "r11-readers-controls",
+      "round": 11,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r11-readers-ctl-adoc-source-bash-listing",
+        "r11-readers-ctl-html-no-turkish-commented-pre",
+        "r11-readers-ctl-html-pre-language-bash",
+        "r11-readers-ctl-md-comment-closed-before-indented-prompt",
+        "r11-readers-ctl-md-inline-code-single-line-pre",
+        "r11-readers-ctl-md-quote-fence-real",
+        "r11-readers-ctl-mdx-jsx-wrapper-fence",
+        "r11-readers-ctl-perf-md-2000-blank-lines",
+        "r11-readers-ctl-powershell-here-string-text"
+      ]
+    },
+    {
+      "id": "r11-hosts-template-password-read-as-port-lists-user",
+      "round": 11,
+      "title": "A template password written with a space or a slash ({{ token }}, <%= token %>, $(cat f), {{ a/b }}) between \"user:\" and \"@host\" is read as a port: the user name is the site and the real host adds no \"*\"",
+      "description": "The address ends at the first space, ( or /, leaving \"user:{{\" or \"user:$\". The template-port rule (and the profile, which reads https://user: as a host) names \"user\" as the site, so the host after the @ (gitlab.com, git.evil.example) is neither listed nor covered. Without spaces the whole userinfo is read and \"*\" is added. Fix: a template port must not be followed by @ in the text after the template close; or any \"user:\" + template port form is unreadable.",
+      "status": "fixed",
+      "resolution": "A template port followed by @ is a password: \"*\".",
+      "cases": [
+        "r11-forms-hosts-pw-mustache-space",
+        "r11-forms-hosts-pw-erb-space",
+        "r11-forms-hosts-pw-shell-subst-paren",
+        "r11-forms-hosts-pw-slash-in-template"
+      ]
+    },
+    {
+      "id": "r11-hosts-hash-interpolation-ends-address",
+      "round": 11,
+      "title": "A # { } interpolation (Ruby, Elixir, CoffeeScript), or a ( or ? after a dot, ends the address at \"user:\" or \"api.\" and the real site adds no \"*\"",
+      "description": "r10 made a dot, hyphen, colon or underscore before a quote or backtick unreadable. The same continuation after # (interpolation start), ( or ? is still read as a sentence end: \"https://deploy:#{token}@git.evil.example/\", \"https://api.#{env}.example.com\", \"https://example.#{tld}/\" list only \"deploy\", \"api\", \"example\" (also named by the profile) and add no \"*\". Fix: after the cut punctuation, a following # ( ? in the same word means unreadable.",
+      "status": "fixed",
+      "resolution": "A site ending in . : or - before code (#{}, (, ?, ${, `) adds \"*\"; :#{port} not followed by @ is a port.",
+      "cases": [
+        "r11-forms-hosts-ruby-userinfo-interp",
+        "r11-forms-hosts-elixir-userinfo-interp",
+        "r11-forms-hosts-dot-hash-interp-host",
+        "r11-forms-hosts-tld-hash-interp",
+        "r11-forms-hosts-dot-paren-host",
+        "r11-forms-hosts-dot-question-host"
+      ]
+    },
+    {
+      "id": "r11-forms-controls",
+      "round": 11,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r11-forms-hosts-ctl-hash-port-interp-no-star",
+        "r11-forms-hosts-ctl-escape-then-text-no-star",
+        "r11-forms-data-ctl-ordinary-sources-listed",
+        "r11-forms-hosts-ctl-ordinary-r11",
+        "r11-forms-hosts-ctl-template-password-no-space-star",
+        "r11-forms-hosts-ctl-perf-template-forms-2mib",
+        "r11-forms-hosts-ctl-perf-long-labels-2mib"
+      ]
+    },
+    {
+      "id": "r11-hosts-wildcard-address-adds-star-too",
+      "round": 11,
+      "title": "A wildcard address (https://*.example.com) is listed by the profile as a legal wildcard entry, and the scan still adds \"*\"",
+      "description": "The profile names \"*.example.com\" exactly and the check accepts it as an allow entry, but the scan's plain-host test rejects \"*\" and notes the address, so the draft grants every site on top of the narrower wildcard. Fix: accept a leading \"*.\" label in the plain-site test (normalizeHostEntry already does).",
+      "status": "fixed",
+      "resolution": "A wildcard site the profile lists is covered by that entry.",
+      "cases": [
+        "r11-forms-hosts-wildcard-site-prose",
+        "r11-forms-hosts-wildcard-site-code-span-list",
+        "r11-forms-hosts-wildcard-site-json-config"
+      ]
+    },
+    {
+      "id": "r11-hosts-template-port-lists-numeric-form",
+      "round": 11,
+      "title": "The template-port exception lists a numeric host as written (2130706433, 0177.0.0.1, 0x7f.1, 1.2.3), which is not the address's site and covers nothing",
+      "description": "The exception writes the text through normalizeHostEntry, which only checks characters. The URL parser reads these as 127.0.0.1 and 1.2.0.3, so the listed entry is not the site and the real site is not covered (no \"*\"). Fix: a site whose last label is numeric or 0x... is not listed by the exception (it adds \"*\").",
+      "status": "fixed",
+      "resolution": "Only plain dotted IPv4 or names are listed through the template-port exception.",
+      "cases": [
+        "r11-forms-hosts-tport-decimal-ipv4",
+        "r11-forms-hosts-tport-octal-dotted",
+        "r11-forms-hosts-tport-hex-with-profile-site",
+        "r11-forms-hosts-tport-three-part-ipv4"
+      ]
+    },
+    {
+      "id": "r11-hosts-escape-removed-by-parser-splits-host",
+      "round": 11,
+      "title": "A string escape (\\t, \\r, \\n, \\\", \\') or a real line break inside a host or before an @ is removed or decoded by the URL parser, so the site is a different host and no \"*\" is added",
+      "description": "The scan treats \\n, \\r, \\t, \\\", \\' and \\` after an address as its end (round 9, a deliberate false-alarm rule). A URL parser removes tab, CR and LF anywhere (api\\t.evil.example is api.evil.example), JSON decodes \\\" into a user-name character (good.example\\\"@evil.example is host evil.example), and browsers drop real line breaks in an href. LOWER CONFIDENCE: the escapes usually do end an address. Fix: an escape followed by . - @ or a host character that leads to a dot makes the address unreadable; \\n followed by ordinary words stays fine.",
+      "status": "fixed",
+      "resolution": "Host text after an escape leading to . or @, or a line break before . or @ (or after a trailing . in an attribute), adds \"*\".",
+      "cases": [
+        "r11-forms-hosts-esc-tab-splits-host",
+        "r11-forms-hosts-esc-return-joins-labels",
+        "r11-forms-hosts-esc-quote-in-userinfo-json",
+        "r11-forms-hosts-esc-single-quote-in-userinfo-js",
+        "r11-forms-hosts-html-attr-newline-in-host"
+      ]
+    },
+    {
+      "id": "r11-data-steps-that-cannot-run-listed-more-sources",
+      "round": 11,
+      "title": "Steps that cannot run (composite Action if: false, CircleCI when/unless with a literal condition, GitLab workflow rules all never) still list their programs",
+      "description": "r10 made workflow jobs and steps with a literal false, and GitLab jobs whose rules are all when: never, unread. The composite Action reader, the CircleCI when/unless walker and the GitLab workflow: rules have no such check, so terraform, kubectl are listed in requires.binaries and a host may refuse the Skill if they are missing. LOWER CONFIDENCE (literal false only).",
+      "status": "fixed",
+      "resolution": "Composite steps with if: false, CircleCI when condition false / unless condition true, GitLab workflow rules all when: never are skipped.",
+      "cases": [
+        "r11-forms-data-composite-action-step-if-false",
+        "r11-forms-data-circleci-when-condition-false",
+        "r11-forms-data-gitlab-workflow-rules-never"
+      ]
+    },
+    {
+      "id": "r11-data-dependency-folder-names-listed",
+      "round": 11,
+      "title": "Dependency install folders other than node_modules/vendor/third_party (jspm_packages, python site-packages, CocoaPods Pods, extern, a singular asset/ folder) are read as the Skill's own",
+      "description": "The example-files-not-read pattern lists a fixed set of folder names. package.json scripts of other package managers' install folders, and files in an asset/ folder (the decision says \"asset\"), list their programs (terraform, kubectl, helm, pulumi). The name set is open, so this is a near-certain repeat each round; the fix is the name list, nothing deterministic closes it.",
+      "status": "fixed",
+      "resolution": "jspm_packages, site-packages, dist-packages, Pods, extern and asset folders are not read for programs.",
+      "cases": [
+        "r11-forms-data-dependency-install-folders",
+        "r11-forms-data-asset-singular-folder"
+      ]
+    },
+    {
+      "id": "r11-surface-summary-skill-md-folder-heading-equals-a-folder-name",
+      "round": 11,
+      "title": "A folder named SKILL.md is reported as \"<parent> (SKILL.md folder)\"; a real folder with that name prints the same heading",
+      "description": "The entry for skills/a/SKILL.md (a folder) is named \"skills/a (SKILL.md folder)\" by string concatenation. A real folder called \"a (SKILL.md folder)\" holding a Skill prints the identical heading text, with the other verdict.",
+      "status": "fixed",
+      "resolution": "Headings of entries discovery reports carry a label after — (which a name prints as a code point).",
+      "cases": [
+        "r11-surface-summary-folder-named-skill-md-and-a-folder-named-like-its-label-print-one-heading",
+        "r11-surface-summary-root-folder-named-skill-md-and-a-folder-named-dot-label-print-one-heading"
+      ]
+    },
+    {
+      "id": "r11-surface-summary-additions-base-that-cannot-be-read-lists-every-site-as-new",
+      "round": 11,
+      "title": "When the base copy of a Skill cannot be read, \"This change\" lists every site as new",
+      "description": "describeAdditions treats a base check with no profile as an empty Skill: a pull request that changes nothing in a Skill whose base copy has a stray case-variant file (or is a link) says \"uses new websites: ...\" for all its sites.",
+      "status": "fixed",
+      "resolution": "A base copy that cannot be read lists no changes and says so.",
+      "cases": [
+        "r11-surface-summary-additions-base-skill-is-a-link-lists-every-site-as-new",
+        "r11-surface-summary-additions-stray-case-variant-file-in-base-lists-every-site-as-new"
+      ]
+    },
+    {
+      "id": "r11-surface-summary-row-cap-notice-counts-folders-as-skills",
+      "round": 11,
+      "title": "\"N more Skills not listed\" counts folders that were not searched as Skills",
+      "description": "The header counts folders not searched apart from Skills; the 200-row cap notice and its plural (\"1 more Skills\") do not.",
+      "status": "fixed",
+      "resolution": "The notice counts entries.",
+      "cases": [
+        "r11-surface-summary-row-cap-notice-counts-seven-folders-and-one-skill-as-eight-skills",
+        "r11-surface-summary-row-cap-notice-says-skills-when-only-folders-are-hidden"
+      ]
+    },
+    {
+      "id": "r11-surface-summary-header-calls-files-folders",
+      "round": 11,
+      "title": "The header says \"N folders not searched\" for files",
+      "description": "skill.md (another case) is a file; it is counted and named as a folder in the header.",
+      "status": "fixed",
+      "resolution": "The header says \"N not searched\"; labels say file or folder.",
+      "cases": [
+        "r11-surface-summary-header-says-folder-for-a-case-variant-file"
+      ]
+    },
+    {
+      "id": "r11-surface-annotation-file-property-leads-through-a-link",
+      "round": 11,
+      "title": "An annotation file property can name a path through a link, which is not a file of the repository",
+      "description": "annotationLine attaches annotations to <dir>/SKILL.md; when <dir> is reached through a linked folder, that path does not exist in the checked-out tree's git index, so GitHub shows the annotation nowhere useful.",
+      "status": "fixed",
+      "resolution": "file= is the real path inside the workspace, or none.",
+      "cases": [
+        "r11-surface-annotation-linked-skill-folder-names-a-file-through-the-link",
+        "r11-surface-annotation-path-input-is-a-link-and-the-file-property-uses-the-link-name"
+      ]
+    },
+    {
+      "id": "r11-surface-annotation-prints-what-the-summary-marks",
+      "round": 11,
+      "title": "Annotations print look-alike letters and U+FFFD bare; the summary marks both",
+      "description": "markdownCell marks non-ASCII letters, NFC differences and symbols; escapeAnnotation only converts controls, format and blank characters, so an annotation for a failing skills/dеploy reads like the passing skills/deploy.",
+      "status": "fixed",
+      "resolution": "Annotations mark non-ASCII letters and show non-ASCII symbols as code points.",
+      "cases": [
+        "r11-surface-annotation-cyrillic-letter-in-a-folder-name-is-not-marked",
+        "r11-surface-annotation-replacement-character-in-a-folder-name-is-printed-raw"
+      ]
+    },
+    {
+      "id": "r11-surface-annotation-folder-name-pushes-the-reason-out",
+      "round": 11,
+      "title": "A long or invisible-character folder name fills the annotation budget, so the reason is missing",
+      "description": "Messages start with the folder and are cut at 1,000 characters (before escaping); the runner keeps about 4 KiB after escaping (each invisible character becomes 8 characters).",
+      "status": "fixed",
+      "resolution": "The reason comes first; the escaped message is cut at 3,500 characters.",
+      "cases": [
+        "r11-surface-annotation-five-long-folder-names-cut-the-message-before-the-reason",
+        "r11-surface-annotation-invisible-characters-expand-eight-fold-past-the-runner-budget"
+      ]
+    },
+    {
+      "id": "r11-surface-summary-complete-looking-lists-after-a-stopped-scan",
+      "round": 11,
+      "title": "After the address scan stops at its limit, the Websites line looks complete and the note is a fragment",
+      "description": "With more than 128 origins the profile keeps 128 and sets complete=false; the \"Websites in its files\" bullet prints \"...and N more\" with no sign of the cut, and the only warning is the note \"- every web address, because the scan stopped at a limit (...)\", which has no subject or verb outside a failure message.",
+      "status": "fixed",
+      "resolution": "The Websites line says when the scan stopped at a limit; gap notes have a subject.",
+      "cases": [
+        "r11-surface-summary-note-of-a-stopped-scan-has-no-subject-or-verb",
+        "r11-surface-summary-websites-line-of-a-stopped-scan-reads-as-complete"
+      ]
+    },
+    {
+      "id": "r11-surface-summary-unreadable-root-has-no-name",
+      "round": 11,
+      "title": "An unreadable search root prints an empty heading and an annotation that starts with \":\"",
+      "description": "path.relative(root, directory) is \"\" when the unreadable folder is the workspace itself; only the SKILL.md-folder branch has the \"|| '.'\" fallback.",
+      "status": "fixed",
+      "resolution": "An empty folder name prints as \".\".",
+      "cases": [
+        "r11-surface-summary-unreadable-workspace-root-prints-an-empty-folder-name"
+      ]
+    },
+    {
+      "id": "r11-surface-summary-invalid-folder-names-print-an-internal-counter",
+      "round": 11,
+      "title": "The second and later invalid folder names print \"⟨U+0000⟩N\" after the name",
+      "description": "Discovery keys repeated decoded names with a NUL and a counter; the report prints the key.",
+      "status": "fixed",
+      "resolution": "The counter is a label after —, not part of the name.",
+      "cases": [
+        "r11-surface-summary-invalid-utf8-folder-names-end-in-u0000-and-a-number"
+      ]
+    },
+    {
+      "id": "r11-surface-discovery-error-for-links-only-misreports",
+      "round": 11,
+      "title": "The \"no Skill was checked\" error lists three of the linked folders without saying more exist, does not quote commas, and calls plain folders Skill folders",
+      "description": "check.ts prints linked.slice(0, 3).join(\", \") in the error; the summary note uses listCell (comma-safe, \"and N more\").",
+      "status": "fixed",
+      "resolution": "Lists up to five quoted names and how many more; says linked folders.",
+      "cases": [
+        "r11-surface-discovery-error-calls-links-to-folders-without-skill-md-skill-folders",
+        "r11-surface-discovery-error-link-name-with-a-comma-prints-as-two-folders",
+        "r11-surface-discovery-error-lists-three-of-seven-linked-folders-with-no-more"
+      ]
+    },
+    {
+      "id": "r11-surface-inputs-path-whitespace-stops-the-run",
+      "round": 11,
+      "title": "A path input with a trailing newline or spaces stops the run with a message that does not show the whitespace",
+      "description": "The empty path input is forgiven and require-manifest is trimmed; a path with whitespace is not, and the message prints it as if it were \"skills\".",
+      "status": "fixed",
+      "resolution": "The path input is trimmed.",
+      "cases": [
+        "r11-surface-inputs-path-with-a-trailing-newline-stops-the-run"
+      ]
+    },
+    {
+      "id": "r11-surface-summary-unreadable-skill-prints-a-raw-errno-and-the-runner-path",
+      "round": 11,
+      "title": "A Skill whose file or folder cannot be opened prints \"EACCES: permission denied, open '<runner path>'\" as its problem",
+      "description": "The path input error was reworded in r6; the Skill-folder error still prints Node's message with the absolute path of the runner.",
+      "status": "fixed",
+      "resolution": "Error texts lose absolute paths and raw codes.",
+      "cases": [
+        "r11-surface-summary-unreadable-skill-md-prints-eacces-and-the-absolute-path"
+      ]
+    },
+    {
+      "id": "r11-surface-perf-frontmatter-of-nested-skill-md-files",
+      "round": 11,
+      "title": "Every nested SKILL.md is parsed as YAML: 100 files of 22 KB take 20 s or more",
+      "description": "readUsf costs about 45 microseconds per key (6.6 ms per 100 keys), 150 ms for a 22 KB frontmatter; a Skill may hold 20,000 SKILL.md files. Linear, but about 100 times the cost per byte of everything else the check does (low).",
+      "status": "fixed",
+      "resolution": "Nested SKILL.md files are parsed only when they name permissions (decoded-word rule).",
+      "cases": [
+        "r11-surface-perf-hundred-nested-skill-md-files-with-1900-keys-each"
+      ]
+    },
+    {
+      "id": "r11-surface-controls",
+      "round": 11,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r11-surface-ctl-annotation-plain-skill-names-its-own-file",
+        "r11-surface-ctl-discovery-error-lists-all-three-linked-folders",
+        "r11-surface-ctl-summary-additions-same-skill-in-base-has-no-changes",
+        "r11-surface-ctl-summary-header-one-file-and-one-folder-reads-plainly",
+        "r11-surface-ctl-summary-row-cap-hidden-passing-skills-are-counted-as-skills",
+        "r11-surface-ctl-summary-skill-md-folder-heading-is-unique-when-no-folder-spells-it",
+        "r11-surface-ctl-summary-unreadable-folder-with-a-name-keeps-it"
+      ]
+    },
+    {
+      "id": "r11-reader-hermes-fallback-skipped-when-frontmatter-holds-dashes-inline",
+      "round": 11,
+      "title": "SECURITY (low-medium): a frontmatter that holds --- inside a line is searched with pyyamlFails=false, so an indented permissions line (which Hermes reads after its PyYAML failure) is not counted. Fix: pass true.",
+      "description": "SECURITY (low-medium): a frontmatter that holds --- inside a line is searched with pyyamlFails=false, so an indented permissions line (which Hermes reads after its PyYAML failure) is not counted. Fix: pass true.",
+      "status": "fixed",
+      "resolution": "Whether PyYAML fails is decided from the text on the --- path too.",
+      "cases": [
+        "r11-reader-dash-block-scalar-with-dashes-holds-indented-key-line",
+        "r11-reader-dash-crlf",
+        "r11-reader-dash-four-dashes-value-block-key",
+        "r11-reader-dash-nbsp-indented-key",
+        "r11-reader-dash-plain-value-then-indented-flow-key",
+        "r11-reader-dash-quoted-dashes-then-indented-flow-key",
+        "r11-reader-dash-url-with-dashes-then-indented-block-key"
+      ]
+    },
+    {
+      "id": "r11-reader-hermes-strip-treats-unit-separator-as-space-the-check-does-not",
+      "round": 11,
+      "title": "SECURITY (low-medium): U+001F is whitespace to Python strip() (Hermes key fallback) but not to JavaScript \\s or to the line-break conversion; a permissions key with U+001F before it (column 0 or indented) or before its colon is read by Hermes and missed by the check, in readable-by-the-yaml-library frontmatter too.",
+      "description": "SECURITY (low-medium): U+001F is whitespace to Python strip() (Hermes key fallback) but not to JavaScript \\s or to the line-break conversion; a permissions key with U+001F before it (column 0 or indented) or before its colon is read by Hermes and missed by the check, in readable-by-the-yaml-library frontmatter too.",
+      "status": "fixed",
+      "resolution": "Hermes's own reading (split at \\n, keys stripped of all Python whitespace) is checked too.",
+      "cases": [
+        "r11-reader-us-before-colon-column-0",
+        "r11-reader-us-before-colon-indented-with-colon-noise",
+        "r11-reader-us-column-0-key-no-other-noise",
+        "r11-reader-us-indent-after-space-with-colon-noise",
+        "r11-reader-us-nested-after-indent",
+        "r11-reader-us-nested-block-value-two-unit-separators",
+        "r11-reader-us-nested-crlf"
+      ]
+    },
+    {
+      "id": "r11-reader-indented-key-split-by-a-line-break-char-before-its-colon",
+      "round": 11,
+      "title": "SECURITY (low-medium): an indented permissions key with U+0085, U+001C-E, U+000B/C, U+2028/9 between the word and the colon; the check converts those to newlines and splits the key from its colon; Hermes strips them from the key. Column-0 keys are caught by the $ alternative; indented keys are not.",
+      "description": "SECURITY (low-medium): an indented permissions key with U+0085, U+001C-E, U+000B/C, U+2028/9 between the word and the colon; the check converts those to newlines and splits the key from its colon; Hermes strips them from the key. Column-0 keys are caught by the $ alternative; indented keys are not.",
+      "status": "fixed",
+      "resolution": "Same: the \\n-only reading keeps such a key whole.",
+      "cases": [
+        "r11-reader-brk-file-separator-before-colon-nested",
+        "r11-reader-brk-form-feed-before-colon-block-value",
+        "r11-reader-brk-group-separator-and-space-before-colon",
+        "r11-reader-brk-line-separator-before-colon-nested",
+        "r11-reader-brk-nel-after-space-before-colon-nested",
+        "r11-reader-brk-nel-before-colon-nested",
+        "r11-reader-brk-nel-crlf-nested",
+        "r11-reader-brk-paragraph-separator-before-colon-colon-noise",
+        "r11-reader-brk-vertical-tab-before-colon-colon-noise"
+      ]
+    },
+    {
+      "id": "r11-reader-requires-block-without-permissions-passes-silently",
+      "round": 11,
+      "title": "DESIGN (low): requires without permissions reads as no declaration and no remark.",
+      "description": "DESIGN (low): requires without permissions reads as no declaration and no remark.",
+      "status": "by-design",
+      "resolution": "permissions is the declaring key; requires alone is not a declaration.",
+      "cases": [
+        "r11-reader-req-requires-block-only-no-permissions"
+      ]
+    },
+    {
+      "id": "r11-reader-controls",
+      "round": 11,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r11-reader-ctl-body-hr-and-word-with-manifest",
+        "r11-reader-ctl-colon-description-without-word-undeclared",
+        "r11-reader-ctl-dash-line-start-with-text-declared",
+        "r11-reader-ctl-dash-nested-metadata-comment-hr-declared",
+        "r11-reader-ctl-dash-with-column-0-key-declared",
+        "r11-reader-ctl-nbsp-indented-key-colon-noise-declared",
+        "r11-reader-ctl-nel-before-colon-column-0-declared",
+        "r11-reader-ctl-nested-skill-md-upper-ext-declared-fails",
+        "r11-reader-ctl-ordinary-mentions-no-declaration",
+        "r11-reader-ctl-unit-separator-with-colon-noise-column-0-declared"
       ]
     }
   ]

@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-inline-code-spans-lines",
+  "mode": "r11-readers-md-inline-code-span-forms-not-blanked",
+  "description": "An inline code span that is wrapped over two lines in a paragraph.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-inline-code-spans-lines\ndescription: Stress test skill r11-readers-md-inline-code-spans-lines.\n---\n# r11-readers-md-inline-code-spans-lines\n\nSee the notes.\n",
+    "notes/html.md": "# HTML\n\nTo show a command, use `<pre class=\"language-bash\">terraform\ndestroy</pre>` in your page.\n"
+  },
+  "why": "CommonMark inline code may contain a line ending inside a paragraph; withoutCode blanks spans one line at a time, so the <pre> is read.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

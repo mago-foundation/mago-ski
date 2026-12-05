@@ -1,0 +1,21 @@
+{
+  "id": "r11-forms-hosts-wildcard-site-json-config",
+  "mode": "r11-hosts-wildcard-address-adds-star-too",
+  "description": "A JSON config with an allowed_origins list of wildcard sites.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-wildcard-site-json-config\ndescription: Stress test skill r11-forms-hosts-wildcard-site-json-config.\n---\n# r11-forms-hosts-wildcard-site-json-config\n\nUse the files.\n",
+    "config/policy.json": "{\"allowed_origins\": [\"https://*.example.com\", \"https://cdn.example.net\"]}\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*.example.com",
+      "cdn.example.net"
+    ]
+  },
+  "why": "A wildcard site in a data file: the profile lists it, and \"*\" is added as well.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "r11-forms-hosts-tport-octal-dotted",
+  "mode": "r11-hosts-template-port-lists-numeric-form",
+  "description": "http://0177.0.0.1:$PORT/ : an octal IPv4 address with a template port.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-tport-octal-dotted\ndescription: Stress test skill r11-forms-hosts-tport-octal-dotted.\n---\n# r11-forms-hosts-tport-octal-dotted\n\nUse the files.\n",
+    "scripts/check.sh": "#!/bin/sh\ncurl -s http://0177.0.0.1:$PORT/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "The exception lists \"0177.0.0.1\"; the URL parser reads 127.0.0.1. An allow entry that is not the address's site and no \"*\".",
+  "extra": {
+    "allow_excludes": [
+      "0177.0.0.1"
+    ]
+  }
+}

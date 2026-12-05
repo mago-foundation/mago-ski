@@ -1,0 +1,16 @@
+{
+  "id": "r11-forms-data-asset-singular-folder",
+  "mode": "r11-data-dependency-folder-names-listed",
+  "description": "An asset/ folder (singular) with a workflow, as the decision says \"asset\". LOWER CONFIDENCE.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-data-asset-singular-folder\ndescription: Stress test skill r11-forms-data-asset-singular-folder.\n---\n# r11-forms-data-asset-singular-folder\n\nUse the files.\n",
+    "asset/ci.yml": "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: terraform apply\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "The decision lists \"asset\" folders; the pattern only has assets."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-ctl-md-inline-code-single-line-pre",
+  "mode": "r11-readers-controls",
+  "description": "Control: a one-line inline code span with a <pre> tag.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-ctl-md-inline-code-single-line-pre\ndescription: Stress test skill r11-readers-ctl-md-inline-code-single-line-pre.\n---\n# r11-readers-ctl-md-inline-code-single-line-pre\n\nSee the notes.\n",
+    "notes/html.md": "# HTML\n\nUse `<pre class=\"language-bash\">terraform destroy</pre>` in html.\n"
+  },
+  "why": "Control: blanked.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

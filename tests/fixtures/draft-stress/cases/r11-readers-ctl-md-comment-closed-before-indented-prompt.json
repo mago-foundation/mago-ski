@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-ctl-md-comment-closed-before-indented-prompt",
+  "mode": "r11-readers-controls",
+  "description": "Control: a closed comment, then an indented transcript.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-ctl-md-comment-closed-before-indented-prompt\ndescription: Stress test skill r11-readers-ctl-md-comment-closed-before-indented-prompt.\n---\n# r11-readers-ctl-md-comment-closed-before-indented-prompt\n\nSee the notes.\n",
+    "notes/old.md": "# Notes\n\n<!-- x -->\n\n    $ terraform destroy\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "terraform"
+    ]
+  },
+  "why": "Control: a real indented code block."
+}

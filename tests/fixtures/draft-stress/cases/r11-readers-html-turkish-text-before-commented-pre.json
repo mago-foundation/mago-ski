@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-html-turkish-text-before-commented-pre",
+  "mode": "r11-readers-lowercase-shifts-offsets-after-dotted-capital-i",
+  "description": "Sixty U+0130 characters (Turkish dotted capital I) before an HTML comment that holds a <pre>.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-html-turkish-text-before-commented-pre\ndescription: Stress test skill r11-readers-html-turkish-text-before-commented-pre.\n---\n# r11-readers-html-turkish-text-before-commented-pre\n\nSee the notes.\n",
+    "notes/page.html": "İİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİ\n<!-- <pre class=\"language-text\">xxxxxxxxxxxxxxxxx</pre>          <pre class=\"language-bash\">terraform destroy</pre> -->\n"
+  },
+  "why": "U+0130 lower-cases to two UTF-16 units, so toLowerCase() indexes drift from the original text in withoutCode (blanking lands 60 characters late, leaving the commented <pre> visible) and in otherBlocks (text.slice(at) reads at the shifted index). Without the İ run the same comment is blanked (control).",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

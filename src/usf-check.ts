@@ -93,7 +93,9 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   try {
     tree = await collectSkillTree(skillDir, { includeContents: true });
   } catch (error) {
-    result.problems.push(`the Skill folder could not be read: ${(error as Error).message}`);
+    // Without the runner's absolute paths or raw error codes: a reason a reader can act on.
+    const message = (error as Error).message.split(path.resolve(skillDir)).join('.').replace(/^E[A-Z]+: /u, '').replace(/, (?:open|scandir|lstat|stat|opendir) '[^']*'/gu, '');
+    result.problems.push(`the Skill folder could not be read: ${message}`);
     return result;
   }
   const profile = profileTree(tree);
@@ -140,7 +142,10 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
     if (file.path === SKILL_FILENAME || !/(?:^|\/)skill\.md\s*$/iu.test(file.path)) continue;
     const bytes = tree.contents!.get(file.path)!;
     const nested = searchableText(bytes);
-    const declares = nested !== null ? readUsf(nested).declared : readUsf(alternateDecoding(bytes) ?? bytes.toString('utf8')).declared;
+    // The YAML reader only runs when the file names permissions at all (decoded-word rule): parsing every nested
+    // frontmatter was the slowest part of a check.
+    const textOf = nested ?? alternateDecoding(bytes) ?? bytes.toString('utf8');
+    const declares = namesPermissions(textOf) && readUsf(textOf).declared;
     if (declares) nestedDeclared.push(file.path);
     else nestedPlain.push(file.path);
   }
@@ -176,8 +181,8 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   } else {
     if (reading.error) result.notes.push(`${SKILL_FILENAME} frontmatter: ${reading.error}. Hosts may not read this Skill's name and description`);
     const missing = `${SKILL_FILENAME} has no USF "permissions" block, so only what its files show is reported`;
-    if (options.requireManifest) result.problems.push(missing, ...gaps);
-    else result.notes.push(missing, ...gaps);
+    if (options.requireManifest) result.problems.push(missing, ...gaps.map((gap) => `the check cannot search ${gap}`));
+    else result.notes.push(missing, ...gaps.map((gap) => `the check cannot search ${gap}`));
     const texts = new Map<string, string>();
     for (const [file, content] of tree.contents!) {
       const text = searchableText(content);

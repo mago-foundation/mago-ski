@@ -1,0 +1,21 @@
+{
+  "id": "r11-forms-hosts-ctl-perf-long-labels-2mib",
+  "mode": "controls",
+  "description": "2 MiB of addresses with long labels that end in a character no label holds.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-ctl-perf-long-labels-2mib\ndescription: Stress test skill r11-forms-hosts-ctl-perf-long-labels-2mib.\n---\n# r11-forms-hosts-ctl-perf-long-labels-2mib\n\nUse the files.\n",
+    "docs/a.md": {
+      "repeat": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.{x} \n",
+      "times": 4000
+    }
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Control (time): the plain-host check backtracks over 61-character labels but stays linear.",
+  "extra": {
+    "max_ms": 1000
+  }
+}

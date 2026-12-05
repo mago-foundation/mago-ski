@@ -192,7 +192,7 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
 export function escapeAnnotation(value: string): string {
   // Invisible, blank, private-use and unassigned characters (and ⟨ itself) are shown as ⟨U+XXXX⟩, as in the summary.
   return value.replace(/%/gu, '%25').replace(/\r/gu, '%0D').replace(/\n/gu, '%0A')
-    .replace(/[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\u2800\u3164\uffa0]|(?! )\p{Zs}/gu, (c) => `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`);
+    .replace(/[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\u2800\u3164\uffa0]|(?! )\p{Zs}|(?![\u0000-\u007f\u27e9\u2014\u2026])[\p{P}\p{S}]/gu, (c) => `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`);
 }
 
 /**
@@ -213,7 +213,10 @@ export function annotationLine(level: 'error' | 'warning', file: string | null, 
   // inside a surrogate pair).
   const kept = message.slice(0, 1000).replace(/[\ud800-\udbff]$/u, '');
   const text = message.length > 1000 ? `${kept} …` : message;
-  return `::${level} ${location}title=${product}${verdict ? ` ${escapeAnnotationProperty(verdict)}` : ''}::${escapeAnnotation(text)}\n`;
+  // Escaping can grow the text; the runner keeps about 4 KiB, so the escaped message is cut too (never inside a mark).
+  let escaped = escapeAnnotation(text);
+  if (escaped.length > 3500) escaped = `${escaped.slice(0, 3500).replace(/%[0-9A-F]?$|\u27e8[^\u27e9]*$/u, '')} \u2026`;
+  return `::${level} ${location}title=${product}${verdict ? ` ${escapeAnnotationProperty(verdict)}` : ''}::${escaped}\n`;
 }
 
 async function main(): Promise<void> {

@@ -1,0 +1,20 @@
+{
+  "id": "r11-forms-hosts-tport-hex-with-profile-site",
+  "mode": "r11-hosts-template-port-lists-numeric-form",
+  "description": "http://0x7f.1:{{port}}/ : the profile names 127.0.0.1, the scan lists the hex text too.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-tport-hex-with-profile-site\ndescription: Stress test skill r11-forms-hosts-tport-hex-with-profile-site.\n---\n# r11-forms-hosts-tport-hex-with-profile-site\n\nUse the files.\n",
+    "docs/a.md": "Open http://0x7f.1:{{port}}/ once the server is up.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "127.0.0.1"
+    ]
+  },
+  "why": "The profile reads the address up to the port and lists 127.0.0.1; the exception adds \"0x7f.1\", an entry no host is ever called.",
+  "extra": {
+    "allow_excludes": [
+      "0x7f.1"
+    ]
+  }
+}

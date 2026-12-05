@@ -1,0 +1,21 @@
+{
+  "id": "r11-forms-hosts-ctl-perf-template-forms-2mib",
+  "mode": "controls",
+  "description": "2 MiB of addresses with spaced template ports, passwords and # interpolations.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-ctl-perf-template-forms-2mib\ndescription: Stress test skill r11-forms-hosts-ctl-perf-template-forms-2mib.\n---\n# r11-forms-hosts-ctl-perf-template-forms-2mib\n\nUse the files.\n",
+    "docs/a.md": {
+      "repeat": "https://u:{{ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx }}@h.example/ https://h:$( yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy ) \"https://api.#{e}.example.com\" \n",
+      "times": 12000
+    }
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Control (time): the closing-mark search and tail checks stay linear.",
+  "extra": {
+    "max_ms": 1000
+  }
+}

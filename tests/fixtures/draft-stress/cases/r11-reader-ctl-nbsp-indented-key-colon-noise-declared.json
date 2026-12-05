@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-ctl-nbsp-indented-key-colon-noise-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "NBSP before an indented key after a colon description.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use when: you audit things\n permissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Round 10 rule."
+}

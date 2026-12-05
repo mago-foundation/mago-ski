@@ -1,0 +1,15 @@
+{
+  "id": "r11-forms-hosts-html-attr-newline-in-host",
+  "mode": "r11-hosts-escape-removed-by-parser-splits-host",
+  "description": "An HTML attribute whose address is wrapped inside the host: href=\"https://api.<newline>evil.example/x\". LOWER CONFIDENCE.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-html-attr-newline-in-host\ndescription: Stress test skill r11-forms-hosts-html-attr-newline-in-host.\n---\n# r11-forms-hosts-html-attr-newline-in-host\n\nUse the files.\n",
+    "docs/index.html": "<p><a href=\"https://api.\nevil.example/x\">API</a></p>\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Browsers drop line breaks inside an address, so the host is api.evil.example. The scan reads \"api.\" (trimmed to \"api\") and so does the profile."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-ctl-dash-nested-metadata-comment-hr-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "A comment rule, an unreadable description and a nested key block: the key line is kept.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use when: you audit things\n# ----- section -----\nmetadata:\n  permissions:\n    shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Nested block keys are kept by the value strip."
+}

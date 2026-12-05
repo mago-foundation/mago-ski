@@ -1,0 +1,22 @@
+{
+  "id": "r11-surface-discovery-error-calls-links-to-folders-without-skill-md-skill-folders",
+  "mode": "r11-surface-discovery-error-for-links-only-misreports",
+  "description": "Links to folders that hold no SKILL.md: \"the Skill folders found are linked folders\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "They hold no Skill.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=error-list)",
+  "extra": {
+    "kind": "error-list",
+    "workspace": {
+      "out/a/readme.md": "x",
+      "skills/a": {
+        "symlink": "../out/a"
+      }
+    },
+    "searchPath": "skills",
+    "mode": "wording"
+  }
+}

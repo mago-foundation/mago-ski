@@ -1,0 +1,14 @@
+{
+  "id": "r11-reader-ctl-nested-skill-md-upper-ext-declared-fails",
+  "mode": "controls",
+  "kind": "control",
+  "description": "sub/SKILL.MD with its own declaration fails the parent.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\n---\n# Demo\n\nA Skill that explains things.\n",
+    "sub/SKILL.MD": "---\nname: y\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": false
+  },
+  "why": "Nested Skill with a declaration fails until checked alone (needs harness gap check)."
+}

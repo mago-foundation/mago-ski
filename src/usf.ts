@@ -189,6 +189,13 @@ export function yamlParseable(text: string): boolean {
   return true;
 }
 
+/** Whether PyYAML would refuse the text: a form this reader refuses for PyYAML, or a YAML error (bounded cost). */
+function pyyamlRefuses(text: string): boolean {
+  try { requireSimpleYaml(text); } catch { return true; }
+  if (!yamlParseable(text)) return true;
+  try { return parseDocument(text, { version: '1.1', uniqueKeys: false }).errors.length > 0; } catch { return true; }
+}
+
 /** `pyyamlFails`: PyYAML refuses the text, so a host may fall back to splitting lines (Hermes). */
 function mayDeclare(raw: string, pyyamlFails = true): boolean {
   // Every line break any reader honours (PyYAML: CR alone and U+0085 too) is a line break here.
@@ -202,6 +209,13 @@ function mayDeclare(raw: string, pyyamlFails = true): boolean {
   // PyYAML refuses the text) reads it as a key.
   // Any leading whitespace Python strips (U+00A0, U+3000, …).
   if (pyyamlFails && /^[^\S\n]+["']?permissions["']?[^\S\n]*:/mu.test(text)) return true;
+  // Hermes's own reading: lines split at \n only, each key stripped with Python's strip() (which also removes
+  // U+001C-U+001F, U+0085, VT, FF and U+2028/9): a permissions key there counts too.
+  if (pyyamlFails) {
+    const space = '[^\\S\\n]|[\\u000b\\u000c\\u001c-\\u001f\\u0085\\u2028\\u2029]';
+    const hermesKey = new RegExp(`^(?:${space})*["']?permissions["']?(?:${space})*:`, 'mu');
+    if (hermesKey.test(raw.replace(/\r\n?/gu, '\n').replace(/\ufeff/gu, ''))) return true;
+  }
   // Lenient YAML readings cost more than linear time: above 64 KiB, the decoded word decides (fail closed).
   if (text.length > 64 * 1024) return namesPermissions(text);
   const hasKey = (value: unknown) => isMap(value) && Object.keys(value).some((key) => key.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').trim().toLowerCase() === 'permissions');
@@ -454,7 +468,7 @@ export function readUsf(skillMd: string): UsfReading {
   // Python's \s (Hermes: ^---\s*\n(.*?)\n---\s*\n) also covers U+00A0, U+3000, form feed, U+0085 and U+001C-U+001F.
   if (text.replace(PY_SPACE_ALL, '') === '' && hermesDeclares(skillMd)) return none('SKILL.md has an empty frontmatter followed by another --- block, which some hosts read as the frontmatter; remove the empty one', true);
   // Some hosts end the frontmatter at the first --- anywhere, even inside a line.
-  if (text.includes('---')) return none('the frontmatter holds --- inside a line; some hosts end the frontmatter there, so remove it', mayDeclare(text, false));
+  if (text.includes('---')) return none('the frontmatter holds --- inside a line; some hosts end the frontmatter there, so remove it', mayDeclare(text, pyyamlRefuses(text)));
 
   let modern: unknown;
   let legacy: unknown;
