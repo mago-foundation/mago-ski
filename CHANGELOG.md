@@ -2,9 +2,9 @@
 
 All notable changes to mago-ski are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, minor releases may change formats and commands.
 
-## [Unreleased]
+## [0.5.1] - 2026-12-06
 
-Planned as 0.5.1: the USF block Skill Check drafts can no longer break a Skill when pasted, and the USF reader can no longer be made to miss a declaration that other hosts read. Found by adversarial stress rounds; every case is a regression test (`tests/draft-stress.test.ts`, catalogue in `tests/fixtures/draft-stress/failure-modes.json`).
+The USF block Skill Check drafts can no longer break a Skill when pasted, and the USF reader can no longer be made to miss a declaration that other hosts read. Found by adversarial stress rounds; every case is a regression test (`tests/draft-stress.test.ts`, catalogue in `tests/fixtures/draft-stress/failure-modes.json`).
 
 ### Changed
 
@@ -228,7 +228,8 @@ First release, published to npm as `@mago-foundation/mago-ski`.
 - Specifications, threat model, test vectors for other implementations, and demos.
 - Linux and macOS support. Windows is not supported in 0.1.
 
-[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0-beta.1...v0.5.0
 [0.5.0-beta.1]: https://github.com/mago-foundation/mago-ski/compare/v0.4.1...v0.5.0-beta.1
 [0.4.1]: https://github.com/mago-foundation/mago-ski/compare/v0.4.0...v0.4.1
