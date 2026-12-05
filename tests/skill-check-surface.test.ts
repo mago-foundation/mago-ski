@@ -142,3 +142,17 @@ test('code scanning fixes: many tags in a frontmatter stay fast; --!> ends an HT
   const draft = draftDeclaration({ profile: { web_hosts: [], scripts: [] } as never, files: [{ path: 'SKILL.md', exec: false }], texts: new Map([['SKILL.md', md]]), skillMd: md, reading: { manifest: null, declared: false, error: null, ambiguous: [] } as never, gaps: [] });
   assert.match(draft.text, /binaries: \["git"\]/u);
 });
+
+test('reader: tags and anchors with any characters keep a list-key or flow declaration counted; no input backtracks', async () => {
+  const { readUsf } = await import('../src/usf.ts');
+  // js-yaml reads [ permissions ] as the key permissions; YAML allows #, ! and & inside tag and anchor names.
+  for (const lead of ['!a', '!a#b', '!<tag:x#y>', '&a#b', '&a!b', '&&a', '!a&b']) assert.equal(readUsf(`---\n${lead} [permissions]:\n  shell: true\n---\n`).declared, true, lead);
+  // A tagged flow frontmatter that the lenient readings cannot take (over 50 "? ") is searched whole.
+  for (const lead of ['!a', '!a#b', '!e!map', '&&a']) assert.equal(readUsf(`---\n${lead} {\n  a: "${' ?'.repeat(51)}",\n  c: 1, permissions: { shell: true }\n}\n---\n`).declared, true, lead);
+  // Inputs that backtracked exponentially (CodeQL js/redos; a VT run against the Hermes key pattern) stay linear.
+  for (const unit of ['!#\n', '#\n!', '\u000b', '\u000c', ' ', ' ']) {
+    const started = performance.now();
+    readUsf(`---\n${unit.repeat(40)}x\n---\n`);
+    assert.ok(performance.now() - started < 500, JSON.stringify(unit));
+  }
+});

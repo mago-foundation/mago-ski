@@ -65,8 +65,6 @@ const CASE_PATTERN = new RegExp(String.raw`(?:\s*#[^\n]*\n)*\s*\(?${CASE_ALT}(?:
 const POSITIONAL_UNLESS = new Map([['taskset', /^-c$|^--cpu-list$/u], ['runuser', /^-u$|^--user$/u]]);
 /** Shells: `-c STRING` and a heredoc fed to them are code. */
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'ksh', 'dash', 'ash', 'fish', 'mksh', 'busybox']);
-/** Programs whose arguments run on another machine or inside an image: only the client is listed. */
-const ELSEWHERE = new Set(['ssh', 'docker', 'podman', 'kubectl', 'oc', 'nerdctl', 'lxc', 'vagrant', 'gcloud', 'az', 'aws']);
 /** Directories whose programs are named by path; other paths are the Skill's own files. */
 const BIN_PATH = /^(?:\/(?:usr\/(?:local\/)?)?s?bin|\/opt\/homebrew\/bin|\/opt\/[^/]+\/bin|(?:~|\$HOME|\$\{HOME\})(?:\/\.local|\/go|\/\.[a-z0-9-]+)?\/bin)\/[^/]+$/u; // ~/.claude/skills/x/bin/tool is the Skill's own file
 const WINDOWS_PATH = /^(?:[A-Za-z]:[\\/]|\\\\)/u;

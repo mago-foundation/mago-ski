@@ -56,14 +56,6 @@ export interface SkillCheckRun {
   labels?: ReadonlyMap<SkillCheck, string>;
 }
 
-async function isFile(file: string): Promise<boolean> {
-  try {
-    return (await stat(file)).isFile();
-  } catch {
-    return false;
-  }
-}
-
 async function isDirectory(target: string): Promise<boolean> {
   try {
     return (await stat(target)).isDirectory(); // a linked folder (path: .claude/skills -> ../.agents/skills) counts

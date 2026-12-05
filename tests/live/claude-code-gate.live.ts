@@ -14,7 +14,7 @@
 // Not part of `npm test`; prints one JSON report on stdout and exits 1 if any expectation failed.
 import { execFileSync, spawn } from 'node:child_process';
 import { realpathSync } from 'node:fs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import type { Mode } from '../../src/policy.ts';

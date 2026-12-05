@@ -217,7 +217,7 @@ export async function requireSkillRoot(root: string): Promise<BigIntStats> {
 }
 
 async function enumerate(root: string): Promise<{ root: string; records: FileRecord[]; excluded: string[] }> {
-  const rootStat = await requireSkillRoot(root);
+  await requireSkillRoot(root);
   const canonicalRoot = await realpath(root);
   let rules: IgnoreRule[] = [];
   const ignorePath = path.join(canonicalRoot, IGNORE_FILENAME);

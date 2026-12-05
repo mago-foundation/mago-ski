@@ -212,13 +212,14 @@ function mayDeclare(raw: string, pyyamlFails = true): boolean {
   // Hermes's own reading: lines split at \n only, each key stripped with Python's strip() (which also removes
   // U+001C-U+001F, U+0085, VT, FF and U+2028/9): a permissions key there counts too.
   if (pyyamlFails) {
-    const space = '[^\\S\\n]|[\\u000b\\u000c\\u001c-\\u001f\\u0085\\u2028\\u2029]';
-    const hermesKey = new RegExp(`^(?:${space})*["']?permissions["']?(?:${space})*:`, 'mu');
-    if (hermesKey.test(raw.replace(/\r\n?/gu, '\n').replace(/\ufeff/gu, ''))) return true;
+    // The two classes are disjoint ([^\S\n] already holds VT, FF, U+2028 and U+2029), and each line is tested on its
+    // own without the m flag: linear, and ^ does not match after U+2028/U+2029, which Hermes does not split on.
+    const hermesKey = /^(?:[^\S\n]|[\u001c-\u001f\u0085])*["']?permissions["']?(?:[^\S\n]|[\u001c-\u001f\u0085])*:/u;
+    if (raw.replace(/\r\n?/gu, '\n').replace(/\ufeff/gu, '').split('\n').some((line) => hermesKey.test(line))) return true;
   }
   // A list, map or alias used as a key ([ permissions ]:, ? - permissions, *k :): js-yaml reads a one-item list key
   // as its item, so such a frontmatter is searched whole.
-  if (/^[ \t]*(?:\?[ \t]*)?(?:[&!]!?[^\s&!#]*[ \t]+)*(?:[[{]|-[ \t])|^[ \t]*\?[ \t]*$|^[ \t]*\*[^\s:]+[ \t]*:/mu.test(text.replace(/^[ \t]*-[ \t].*$/gmu, (line) => (/^[ \t]*\?/u.test(line) ? line : '')))) return namesPermissions(text);
+  if (/^[ \t]*(?:\?[ \t]*)?(?:[&!]\S*[ \t]+)*(?:[[{]|-[ \t])|^[ \t]*\?[ \t]*$|^[ \t]*\*[^\s:]+[ \t]*:/mu.test(text.replace(/^[ \t]*-[ \t].*$/gmu, ''))) return namesPermissions(text);
   // Lenient YAML readings cost more than linear time: above 64 KiB, the decoded word decides (fail closed).
   if (text.length > 64 * 1024) return namesPermissions(text);
   // Thousands of tags, anchors or aliases make the YAML library build an error object for each: bounded work, the
@@ -255,7 +256,8 @@ function mayDeclare(raw: string, pyyamlFails = true): boolean {
   // search leaves out those values (plain, quoted or block, with their indented continuation lines) and comments.
   // A frontmatter written as one flow map or list, or using <<, is searched whole: its keys may sit on any line.
   // Also behind an anchor or tag (&a {, !!map {), and a << merge key (a heredoc << in a value is text).
-  if (/^(?:\s|#[^\n]*\n)*(?:[&!]!?[^\s&!#]*(?:\s|#[^\n]*\n)+)*[{[|>]/u.test(text) || /<<[ \t]*:/u.test(text)) return namesPermissions(text);
+  // Linear: a comment starts only after whitespace, so a tag or anchor (any characters, # included) cannot overlap it.
+  if (/^\s*(?:#[^\n]*\n\s*)*(?:[&!]\S*\s+(?:#[^\n]*\n\s*)*)*[{[|>]/u.test(text) || /<<[ \t]*:/u.test(text)) return namesPermissions(text);
   // Values (plain, quoted, flow or block, at any depth) are left out, unless a flow value holds a key: permissions: x.
   // Kept: a flow value holding a key (permissions: x), and anchored, aliased or tagged values (an alias may be a key).
   const value = (v: string) => (/^[&*!]/u.test(v) || (/^[[{]/u.test(v) && namesPermissions(v) && v.includes(':')) ? v : '');

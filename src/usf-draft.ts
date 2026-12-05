@@ -3,14 +3,14 @@
 //
 // Rules, from the stress cases in tests/fixtures/draft-stress (failure-modes.json says why each exists):
 // - network.allow lists every site the observed profile lists, so the pasted draft passes the check. A site that
-//   cannot be written as an allow entry, or an address whose site is a template (https://api.<env>.example.com,
-//   https://${HOST}/), adds "*"; every wildcard entry gets a comment saying why.
+//   cannot be written as an allow entry, or an address whose site the profile did not name exactly (a template such
+//   as https://api.<env>.example.com, glued text, an escaped ://), adds "*"; every wildcard gets a comment saying why.
 // - deny: "*" is never drafted. Programs (gh, npm, ssh), code that builds addresses and instructions in plain words
 //   reach sites no file names; a host enforcing a too-short list would break the Skill for its users.
-// - requires.binaries lists the programs shell, PowerShell and cmd code runs (src/usf-draft-shell.ts), and the
-//   interpreters of #! scripts.
+// - requires.binaries lists the well-known programs (src/known-programs.ts, without tools every system has) that
+//   shell, PowerShell and cmd code runs (src/usf-draft-shell.ts), and the interpreters of #! scripts.
 // - shell: true for scripts, shell code, any code block or file that is not plain data, workflow `run:` steps,
-//   package.json scripts, MCP `command`s, transcripts with prompts, or files the check cannot search. shell: false is
+//   package.json scripts, MCP `command`s, or files the check cannot search. shell: false is
 //   never drafted: a command written in plain words or inline code is still a command.
 // - When pasting cannot give a declaration that passes (unsearched files, a frontmatter the USF reader refuses or
 //   that is not a plain block of keys, an existing `requires` in another shape, the size limits), `blockers` says why.
@@ -126,7 +126,7 @@ function fences(text: string): Array<{ language: string; body: string }> {
   return blocks;
 }
 
-/** Code outside fences: HTML <pre><code class="language-x">, indented transcripts, AsciiDoc and reStructuredText blocks. */
+/** Code outside fences: HTML <pre><code class="language-x"> blocks (pre-at-line-start), AsciiDoc and reStructuredText blocks. */
 /**
  * Text with what a page does not show as HTML blanked (same length): fence contents (also in lists and quotes),
  * indented lines and inline code in Markdown; <!-- --> comments, <script>, <style> and <textarea> everywhere.
@@ -559,12 +559,11 @@ export function draftDeclaration(input: DraftInput): Draft {
       unwritable.push(host);
     }
   }
-  // An address whose site is a template names a site that is not fixed: https://api.<env>.example.com, https://example.{tld}/.
   // Every address the check cannot read exactly (decision unreadable-address-means-any-site): after the credentials, an
   // IPv6 literal and the port, the site must be a plain host name followed by the end of the address. A template
   // ({{ host }}, <env>, %s, ${HOST}, #{host}, <%= %>), glued markup or text, an escaped address (https:\/\/ in JSON)
   // or an invisible character means the Skill may reach a site the files do not name: "*", with a comment. The scan
-  // never lists a site of its own; the profile's sites are listed above.
+  // lists no site of its own (scan-never-lists), except an exact site whose only template is the port.
   const templated: string[] = [];
   let addresses = 0;
   // Shown without the scheme: the comment must not add addresses of its own to the pasted SKILL.md.

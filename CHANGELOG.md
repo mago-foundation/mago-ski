@@ -43,7 +43,7 @@ Planned as 0.5.1: the USF block Skill Check drafts can no longer break a Skill w
 - Skill Check: parsing time is linear in the input (pathological inputs took up to minutes): one-pass shell, PowerShell and cmd readers, bounded nesting and work, and bounded YAML parsing.
 - Observed profile: trimming trailing punctuation after a backslash host no longer takes quadratic time (results unchanged).
 
-## [0.5.0] - 2026-11-30
+## [0.5.0] - 2026-12-01
 
 The first release of Mago SKI's publisher side, now on npm `latest`. It contains everything in 0.5.0-beta.1 (below) and the changes in this section. Skill publishers can use the free Skill check and keyless publishing from the GitHub Marketplace as `mago-foundation/skill-check` and `mago-foundation/skill-publish`, which run this release's `check` and `publish` Actions. Admission rules stay a **preview**: hosts do not enforce them yet, rule files are not signed yet, and the format may change.
 

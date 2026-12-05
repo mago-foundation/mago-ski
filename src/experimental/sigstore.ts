@@ -5,7 +5,6 @@ import { createHash } from 'node:crypto';
 import { constants as fsConstants } from 'node:fs';
 import { lstat, open, realpath } from 'node:fs/promises';
 import { endianness } from 'node:os';
-import path from 'node:path';
 import { promisify } from 'node:util';
 
 export const COSIGN_PINNED_VERSION = 'v3.1.3';
