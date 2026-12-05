@@ -20,7 +20,8 @@
     "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀13.bin": "\u0000"
   },
   "expect": {
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "slice(0, 500) works on UTF-16 units; a high surrogate at the end becomes U+FFFD (the replacement mark) in the written summary and in stdout. The 900 KiB cap handles its own cut, cells do not.",
   "harness_gap": "sur.ts: lines ending in a lone high surrogate; expect_extra.summary_no_lone_surrogate"

@@ -11,7 +11,8 @@
     }
   },
   "expect": {
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "Frontmatter is read for every Skill; the size limit (64 KiB) does not bound the cost.",
   "harness_gap": "time limit 2000 ms is checked by probe.ts (checkSkill)"

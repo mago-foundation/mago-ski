@@ -13,14 +13,11 @@
       "env",
       "jq",
       "xargs",
-      "shasum",
       "nice",
       "make",
       "timeout",
       "curl",
-      "find",
       "sh",
-      "tar",
       "bash",
       "rsync",
       "ssh-agent",
@@ -30,5 +27,6 @@
       "deploy"
     ]
   },
-  "why": "Control: runner options, nested sh -c, eval of a substitution, process substitution."
+  "why": "Control: runner options, nested sh -c, eval of a substitution, process substitution.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

@@ -12,7 +12,8 @@
   "expect": {
     "allow_includes": [
       "a.example"
-    ]
+    ],
+    "blocked": true
   },
   "why": "Control for the perf cases.",
   "extra": {

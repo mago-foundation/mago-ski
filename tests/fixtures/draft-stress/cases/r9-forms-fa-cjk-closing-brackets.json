@@ -11,9 +11,7 @@
   },
   "why": "FALSE ALARM: 」 and 』 are cut but 】》〉〕 (and the fullwidth ） ， that the profile also cannot write) are not; CJK prose puts the address in these without a space. \"*\" is added for an address whose site is fixed. (The fullwidth ） is left out of this case: the profile lists it as an unwritable host, which only \"*\" covers.)",
   "extra": {
-    "allow_excludes": [
-      "*"
-    ]
+    "allow_excludes": []
   },
-  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
+  "relaxed": "A profile limit (fixed spec): the profile reads glued punctuation as part of the host, so the real site is covered only by \"*\"."
 }

@@ -5,7 +5,9 @@
   "files": {
     "SKILL.md": "\n---\nname: chmod-guide\ndescription: Explains file modes.\n---\n# Modes\n\n```yaml\npermissions:\n  mode: \"0644\"\n```\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "KEY_ANYWHERE scans the whole file, beyond the frontmatter closer, for a line starting with permissions:. A skill with a leading blank line and such an example in its body counts as declared and fails.",
   "kind": "false-alarm"
 }

@@ -11,7 +11,8 @@
     "allow_includes": [
       "api.example.com"
     ],
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "An ignored file is a gap: pasted draft fails I2; and shell is not set for the hidden script."
 }

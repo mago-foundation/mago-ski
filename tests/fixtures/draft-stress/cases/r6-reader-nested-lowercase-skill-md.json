@@ -6,6 +6,8 @@
     "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\nUse sub/ for details.\n",
     "sub/skill.md": "---\nname: child\ndescription: Child.\npermissions:\n  shell: false\n---\nbody\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "findSkillDirs() lstat()s 'SKILL.md' (ENOENT on Linux for skill.md, Skill.md, SKILL.MD, 'SKILL.md ' with a trailing space) and keeps walking, so a directory whose only Skill file has another case is not a Skill and is never checked or reported; checkSkill's nested rule does the same with endsWith('/SKILL.md'). The repository is checked on Linux and used on macOS/Windows. discovery-probe.out."
 }

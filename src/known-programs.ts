@@ -2,7 +2,10 @@
 // command readers find words in command position; only words on this list are drafted, so a word that is not a program
 // (a shell function, a DSL keyword, a file name, an option value the reader misread) can never be listed, whatever the
 // syntax. Programs not on the list are left to the publisher, as the draft's comment says. Names that are also common
-// English words or shell builtins (install, test, time, file, more, top, …) are left out on purpose.
+// English words or shell builtins (install, test, time, file, more, top, …) are left out on purpose, and so are the
+// tools every system has (POSIX utilities and coreutils: cat, ls, grep, sed, awk, find, tar, …; decision
+// ubiquitous-tools-not-listed): requires.binaries is for programs a host may need to install. Runners (env, xargs,
+// timeout, nohup, sudo, …) stay: they run other programs (runners-are-programs).
 export const KNOWN_PROGRAMS: ReadonlySet<string> = new Set([
   // shells and interpreters
   'sh', 'bash', 'zsh', 'fish', 'ksh', 'dash', 'pwsh', 'powershell', 'cmd', 'node', 'nodejs', 'deno', 'bun', 'python', 'python3', 'python2', 'pypy3', 'ruby', 'perl',
@@ -29,13 +32,10 @@ export const KNOWN_PROGRAMS: ReadonlySet<string> = new Set([
   'flyctl', 'fly', 'vercel', 'netlify', 'wrangler', 'heroku', 'firebase', 'supabase', 'railway', 'stripe', 'vault', 'consul', 'nomad',
   // data, text and files
   'jq', 'yq', 'gojq', 'jaq', 'xq', 'csvkit', 'csvlook', 'mlr', 'xsv', 'qsv', 'sqlite3', 'psql', 'pg_dump', 'pg_restore', 'createdb', 'mysql', 'mysqldump', 'mariadb',
-  'mongosh', 'mongodump', 'redis-cli', 'duckdb', 'clickhouse', 'grep', 'egrep', 'fgrep', 'rg', 'ag', 'ack', 'sed', 'awk', 'gawk', 'perl', 'fd', 'fzf', 'bat', 'eza', 'exa',
-  'tree', 'diff', 'patch', 'cmp', 'comm', 'sort', 'uniq', 'wc', 'cut', 'tr', 'tee', 'head', 'tail', 'cat', 'tac', 'nl', 'fold', 'fmt', 'column', 'expand', 'iconv', 'base64',
-  'xxd', 'hexdump', 'od', 'strings', 'md5sum', 'sha1sum', 'sha256sum', 'sha512sum', 'shasum', 'b2sum', 'cksum', 'tar', 'gzip', 'gunzip', 'zcat', 'bzip2', 'xz', 'zstd',
-  'zip', 'unzip', '7z', '7za', 'rar', 'unrar', 'ls', 'cp', 'mv', 'rm', 'mkdir', 'rmdir', 'ln', 'chmod', 'chown', 'chgrp', 'stat', 'du', 'df', 'realpath', 'readlink',
-  'basename', 'dirname', 'mktemp', 'find', 'xargs', 'locate', 'which', 'whereis', 'whoami', 'hostname', 'uname', 'env', 'printenv', 'id', 'groups', 'sudo', 'doas',
-  'su', 'runuser', 'nohup', 'nice', 'ionice', 'timeout', 'watch', 'flock', 'setsid', 'stdbuf', 'parallel', 'strace', 'ltrace', 'lsof', 'ps', 'pgrep', 'pkill', 'killall',
-  'htop', 'uptime', 'free', 'vmstat', 'iostat', 'systemctl', 'journalctl', 'launchctl', 'crontab', 'open', 'xdg-open', 'pbcopy', 'pbpaste', 'xclip', 'xsel', 'wl-copy',
+  'mongosh', 'mongodump', 'redis-cli', 'duckdb', 'clickhouse', 'rg', 'ag', 'ack', 'gawk', 'perl', 'fd', 'fzf', 'bat', 'eza', 'exa',
+  'tree', 'patch', 'bzip2', 'xz', 'zstd',
+  'zip', 'unzip', '7z', '7za', 'rar', 'unrar', 'xargs', 'locate', 'env', 'sudo', 'doas',
+  'su', 'runuser', 'nohup', 'nice', 'ionice', 'timeout', 'watch', 'flock', 'setsid', 'stdbuf', 'parallel', 'strace', 'ltrace', 'lsof', 'htop', 'systemctl', 'journalctl', 'launchctl', 'crontab', 'open', 'xdg-open', 'pbcopy', 'pbpaste', 'xclip', 'xsel', 'wl-copy',
   'notify-send', 'osascript', 'defaults', 'plutil', 'mdfind', 'sips', 'tmux', 'screen', 'vim', 'nvim', 'nano', 'emacs', 'code', 'cursor', 'subl',
   // media and documents
   'ffmpeg', 'ffprobe', 'magick', 'convert', 'identify', 'mogrify', 'gs', 'pdftotext', 'pdfinfo', 'pdftoppm', 'qpdf', 'mutool', 'pandoc', 'latexmk', 'pdflatex',

@@ -11,9 +11,7 @@
   },
   "why": "FALSE ALARM: typographic quotes are the commonest closing characters in prose edited by word processors. They are not in the punctuation set, so the site is not plain and \"*\" is added. The profile lists a made-up host (example.xn--com-9o0a) next to it.",
   "extra": {
-    "allow_excludes": [
-      "*"
-    ]
+    "allow_excludes": []
   },
-  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
+  "relaxed": "A profile limit (fixed spec): the profile reads glued punctuation as part of the host, so the real site is covered only by \"*\"."
 }

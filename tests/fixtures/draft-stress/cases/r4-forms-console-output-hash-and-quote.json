@@ -12,10 +12,8 @@
       "quoted",
       "total"
     ],
-    "binaries_includes": [
-      "cat",
-      "ls"
-    ]
+    "binaries_includes": []
   },
-  "why": "Session reading accepts #, > and % as prompts, so output that starts with a heading, quote or comment is a command."
+  "why": "Session reading accepts #, > and % as prompts, so output that starts with a heading, quote or comment is a command.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

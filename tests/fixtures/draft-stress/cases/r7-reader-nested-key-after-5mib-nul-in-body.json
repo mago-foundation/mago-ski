@@ -11,7 +11,9 @@
       "then": "\npermissions:\n  shell: true\n---\nbody\u0000more\n"
     }
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "The nested-SKILL.md rule searches a file readUsf() cannot take (not searchable: over 2 MiB, a NUL, invalid UTF-8) with namesPermissions() over only its first 4 MiB (bytes.subarray(0, 4 * 1024 * 1024)). A nested SKILL.md whose frontmatter holds more than 4 MiB of filler before the key passes with only a note ('another SKILL.md inside this Skill'). Gemini CLI (*/SKILL.md), OpenCode (**/SKILL.md) and Pi load it as a Skill and read the whole file. Fix direction: search the whole file, or fail closed past the cap.",
   "extra": {
     "expect_problem": "another Skill|other Skills"

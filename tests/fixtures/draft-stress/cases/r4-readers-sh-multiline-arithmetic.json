@@ -7,13 +7,12 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "wc"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "beta",
       "gamma"
     ]
   },
-  "why": "Operands of arithmetic are not commands."
+  "why": "Operands of arithmetic are not commands.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

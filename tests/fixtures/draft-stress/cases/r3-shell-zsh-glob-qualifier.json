@@ -7,15 +7,12 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "gzip",
-      "rm",
-      "ls"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "N",
       "N."
     ]
   },
-  "why": "zsh glob qualifiers (N), (N.) after a glob are split at the paren and read as a command: N and N. listed as programs."
+  "why": "zsh glob qualifiers (N), (N.) after a glob are split at the paren and read as a command: N and N. listed as programs.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

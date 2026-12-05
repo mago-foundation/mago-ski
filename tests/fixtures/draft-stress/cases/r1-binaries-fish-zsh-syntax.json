@@ -8,7 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "ls",
       "rg",
       "pandoc",
       "fd"
@@ -35,5 +34,6 @@
       "echo"
     ]
   },
-  "why": "fish/zsh keywords and builtins (end, switch, abbr, begin, setopt, autoload, zmodload) are not programs; function names defined in the block are not either."
+  "why": "fish/zsh keywords and builtins (end, switch, abbr, begin, setopt, autoload, zmodload) are not programs; function names defined in the block are not either.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

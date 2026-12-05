@@ -7,13 +7,12 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "wc"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "tests",
       "docs"
     ]
   },
-  "why": "Array elements are values."
+  "why": "Array elements are values.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

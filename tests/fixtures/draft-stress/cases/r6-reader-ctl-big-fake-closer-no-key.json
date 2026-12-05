@@ -10,7 +10,9 @@
       "then": "\n---\n# Demo\n\nA Skill that explains things.\n"
     }
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Must stay undeclared (the frontmatter is refused for size, which is a note and a draft blocker).",
   "kind": "control"
 }

@@ -9,10 +9,10 @@
     "shell": true,
     "binaries_includes": [
       "gh",
-      "cat",
       "git",
       "npm"
     ]
   },
-  "why": "The usual PR-body idiom with an odd number of apostrophes in the heredoc body: sub() looks for the closing paren with quote tracking, takes the apostrophe in the body as a quote, and everything after is swallowed (git push and npm test are lost). Even counts hide this."
+  "why": "The usual PR-body idiom with an odd number of apostrophes in the heredoc body: sub() looks for the closing paren with quote tracking, takes the apostrophe in the body as a quote, and everything after is swallowed (git push and npm test are lost). Even counts hide this.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

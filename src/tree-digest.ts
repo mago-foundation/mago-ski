@@ -16,6 +16,11 @@ export const IGNORE_FILENAME          = '.skilldigestignore';
 export function pathsNotCovered(excluded: readonly string[]): string[] {
   return excluded.filter((item) => item !== '.git/' && item !== CERTIFICATE_FILENAME);
 }
+/** A name hosts read as SKILL.md on case-insensitive file systems (skill.md, SKILL.MD, `skill.md ` and `skill.md.` on Windows). */
+export function isSkillMdName(name: string): boolean {
+  return /^\s*skill\.md[\s.]*$/iu.test(name);
+}
+
 /** Always covered: it holds the instructions and the description hosts show the model. */
 export const SKILL_FILENAME           = 'SKILL.md';
 export const MAX_TREE_FILES           = 20_000;

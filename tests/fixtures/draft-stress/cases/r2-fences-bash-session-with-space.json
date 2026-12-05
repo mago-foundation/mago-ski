@@ -7,13 +7,12 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "ls"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "README.md",
       "src"
     ]
   },
-  "why": "The language is cut at whitespace to bash, so it is not a session block and output lines become programs."
+  "why": "The language is cut at whitespace to bash, so it is not a session block and output lines become programs.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

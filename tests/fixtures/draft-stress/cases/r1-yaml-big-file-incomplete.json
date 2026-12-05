@@ -13,7 +13,8 @@
     "allow_includes": [
       "api.example.com"
     ],
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "Over 2 MiB is not searched: pasted draft fails I2 and deny \"*\" cannot be trusted."
 }

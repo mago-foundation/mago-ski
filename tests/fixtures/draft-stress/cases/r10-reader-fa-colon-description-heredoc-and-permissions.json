@@ -6,6 +6,8 @@
   "files": {
     "SKILL.md": "---\nname: x\ndescription: Use when: writing shell heredocs (cat <<EOF) for file permissions\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "mayDeclare searches the whole text when it contains << anywhere (a merge key may sit on any line). A heredoc marker in a description or allowed-tools value is ordinary text; with any YAML error elsewhere (here \"Use when:\"), a plain value that mentions permissions then counts as a declaration. Fix direction: treat << as a merge only at the start of a key or in a flow."
 }

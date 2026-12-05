@@ -11,9 +11,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "ls"
-    ]
+    "binaries_includes": []
   },
-  "why": "Linear, but about 30 us per block: 60,000 blocks (0.8 MB) take 1.8 s and a 2 MiB Skill about 5 s per draft (twice per check run in the harness)."
+  "why": "Linear, but about 30 us per block: 60,000 blocks (0.8 MB) take 1.8 s and a 2 MiB Skill about 5 s per draft (twice per check run in the harness).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

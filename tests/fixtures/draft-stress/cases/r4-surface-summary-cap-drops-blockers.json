@@ -7,7 +7,8 @@
     "blob.bin": "\u0000\u0001"
   },
   "expect": {
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "The cut drops only the partial last line, so a block can end the summary with its blockers gone; the reader pastes a draft the check says cannot pass. The cut notice comes after, at the very end.",
   "harness_gap": "needs runSkillCheck over 200 folders and the 900 KiB cap; run probe.ts"

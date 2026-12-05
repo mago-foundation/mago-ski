@@ -12,7 +12,8 @@
   "expect": {
     "allow_includes": [
       "*"
-    ]
+    ],
+    "blocked": true
   },
   "why": "Control (time): the closing-mark search and tail checks stay linear.",
   "extra": {

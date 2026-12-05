@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\n- name: demo\n- description: x\n---\n# Skill\n\nDo things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Not a map: no valid paste exists; the instruction should detect and say so."
 }

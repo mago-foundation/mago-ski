@@ -8,8 +8,7 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "git",
-      "diff"
+      "git"
     ],
     "binaries_excludes": [
       "random",
@@ -20,5 +19,6 @@
       "prevd"
     ]
   },
-  "why": "These are fish builtins or functions, no program."
+  "why": "These are fish builtins or functions, no program.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

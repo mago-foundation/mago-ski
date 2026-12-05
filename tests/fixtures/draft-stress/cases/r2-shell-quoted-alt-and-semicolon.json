@@ -8,10 +8,7 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "grep",
-      "git",
-      "wc",
-      "sed"
+      "git"
     ],
     "binaries_excludes": [
       "bar",
@@ -20,5 +17,6 @@
       "b"
     ]
   },
-  "why": "A one-word quoted argument keeps its text and is then split on | ; & ( ), so the alternatives of a regex or sed script become fake programs (bar, feat, p)."
+  "why": "A one-word quoted argument keeps its text and is then split on | ; & ( ), so the alternatives of a regex or sed script become fake programs (bar, feat, p).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

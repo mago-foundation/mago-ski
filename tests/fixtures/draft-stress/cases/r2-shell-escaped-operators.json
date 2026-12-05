@@ -7,16 +7,12 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "grep",
-      "sort",
-      "wc",
-      "tee"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "b",
       "y"
     ]
   },
-  "why": "A backslash-escaped | ; or & is a literal character in the argument, but the line is split on it and the next word is read as a program."
+  "why": "A backslash-escaped | ; or & is a literal character in the argument, but the line is split on it and the next word is read as a program.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

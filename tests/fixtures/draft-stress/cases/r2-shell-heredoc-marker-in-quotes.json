@@ -8,11 +8,9 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "rg",
-      "grep",
-      "sed",
-      "wc"
+      "rg"
     ]
   },
-  "why": "`<<EOF` inside quotes (echo \"<<EOF\", grep '<<EOF') starts a heredoc that swallows the rest of the script."
+  "why": "`<<EOF` inside quotes (echo \"<<EOF\", grep '<<EOF') starts a heredoc that swallows the rest of the script.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

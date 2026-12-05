@@ -6,6 +6,8 @@
   "files": {
     "SKILL.md": "---\nname: pdf-tools\ndescription: \"Use when the user asks to merge, split or rotate PDF files. Handles file permissions and encryption.\"\nallowed-tools: Read, Grep, Bash(python:*)\nargument-hint: [file] [action]\nlicense: MIT\nmetadata:\n  author: someone\n  version: \"1.0\"\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Nothing here is a declaration."
 }

@@ -11,7 +11,9 @@
       "then": "\npermissions:\n  shell: true\n---\nbody\n"
     }
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Inside the window.",
   "kind": "control",
   "extra": {

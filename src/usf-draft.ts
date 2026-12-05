@@ -15,6 +15,7 @@
 // - When pasting cannot give a declaration that passes (unsearched files, a frontmatter the USF reader refuses or
 //   that is not a plain block of keys, an existing `requires` in another shape, the size limits), `blockers` says why.
 import path from 'node:path';
+import { domainToASCII } from 'node:url';
 import { parseDocument, isMap } from 'yaml';
 import { KNOWN_PROGRAMS } from './known-programs.ts';
 import { MARKDOWN_EXTENSIONS, MAX_SEARCHED_BYTES, type ObservedProfile, SCRIPT_EXTENSIONS } from './profile.ts';
@@ -130,19 +131,21 @@ function fences(text: string): Array<{ language: string; body: string }> {
  * indented lines and inline code in Markdown; <!-- --> comments, <script>, <style> and <textarea> everywhere.
  */
 function withoutCode(text: string, markdown: boolean): string {
-  let out = text;
+  // Comments and other unshown HTML first: a fence opener inside a comment does not hide what follows the comment.
+  let out = blankHtml(text);
   if (markdown) {
     // The same fences as fences(): no container prefix; indented lines (4+ spaces) and inline code are text too.
     let fence: string | null = null;
     out = out.replace(/\r(?!\n)/gu, '\n').split('\n').map((line) => {
       const marker = /^ {0,3}(`{3,}|~{3,})/u.exec(line);
       if (fence !== null) { if (marker && marker[1]![0] === fence[0] && marker[1]!.length >= fence.length && /^ {0,3}[`~]+[ \t]*\r?$/u.test(line)) fence = null; return ' '.repeat(line.length); }
-      if (marker) { fence = marker[1]!; return ' '.repeat(line.length); }
+      // As in fences(): a backtick opener with a backtick after it is inline code, not a fence.
+      if (marker && !(marker[1]![0] === '`' && line.slice(marker.index + marker[0].length).includes('`'))) { fence = marker[1]!; return ' '.repeat(line.length); }
       if (/^(?: {4}|\t)/u.test(line)) return ' '.repeat(line.length);
       return line.replace(/(`+)[^`]*?\1/gu, (span) => ' '.repeat(span.length));
     }).join('\n');
   }
-  return blankHtml(out);
+  return out;
 }
 
 /** Text with the HTML a page does not show as markup blanked (same length): comments, scripts, styles, text-only elements. */
@@ -413,7 +416,7 @@ function commandsInData(text: string, file: string, programs: Set<string>): bool
       value = undefined;
     }
   }
-  if (value === undefined) return /\bPROGRAM\b\s*'/u.test(text);
+  if (value === undefined) return false;
   return commandsInValue(value, dataKind(file, value), programs);
 }
 
@@ -477,7 +480,6 @@ function runTasks(tasks: readonly Task[], into: Set<string>): void {
   }
 }
 
-const depthOf = (block: { nested?: boolean }) => (block.nested ? 1 : 0);
 const yamlList = (values: readonly string[]) => `[${values.map((value) => JSON.stringify(value)).join(', ')}]`;
 
 /** Why the frontmatter cannot take the draft as it is, or null. */
@@ -577,6 +579,7 @@ export function draftDeclaration(input: DraftInput): Draft {
   const SLASH = String.raw`(?:\/|\\+\/?|\\u002f|\\x2f|&(?:amp;)?#0*47;|&(?:amp;)?#x0*2f;|%2f|&(?:amp;)?sol;)`;
   const SEPARATOR = new RegExp(String.raw`https?${COLON}${SLASH}${SLASH}?`, 'giu');
   for (const text of input.texts.values()) {
+    if (addresses > 100_000) break; // the cap holds for the whole Skill, not each file
     // Any address whose :// is written another way (https:\/\/, https:/\, %3A%2F%2F, &colon;&sol;, https:/host): not read.
     for (const s of text.matchAll(SEPARATOR)) if (!/^https?:\/\/$/iu.test(s[0])) { note('an escaped or one-slash address'); break; }
     for (const m of text.matchAll(/https?:\/\/([^\s/?#"'`()]{0,512})/giu)) {
@@ -592,7 +595,7 @@ export function draftDeclaration(input: DraftInput): Draft {
       // The address ends at a glued HTML tag (</a>, <br/>), at > or | (never in a site), or at an escape such as \n in a
       // string. When host text follows (api<wbr>.example.com, x</b>@evil.example), the site is not read exactly.
       const wide = m[1]! + text.slice(end, end + 128).replace(/\s[\s\S]*$/u, '');
-      const stop = /<\/?[A-Za-z][A-Za-z0-9-]*(?=[\s/>])|[>|]|(?<=.)\[|\\(?:[nrt"'`]|$)|(?![\u0000-\u007f])[\p{P}\p{S}]/iu.exec(wide);
+      const stop = /<\/?[A-Za-z][A-Za-z0-9-]*(?=[\s/>]|$)|[>|]|(?<=[^@])\[|(?<!\{[^{}]*)\}|\\(?:[nrt"'`]|$)|(?![\u0000-\u007f])[\p{P}\p{S}]/iu.exec(wide);
       const glued = stop !== null && stop.index < m[1]!.length;
       const isTag = glued && stop[0].startsWith('<');
       // Escapes and raw line breaks right after the stop are removed or decoded before a URL parser reads the text.
@@ -607,13 +610,16 @@ export function draftDeclaration(input: DraftInput): Draft {
       const wordGoesOn = /^[\p{L}\p{N}_]/u.test(tail);
       // An escape (\t, \r, \n, \") is removed or decoded before a URL parser sees the text: host text after it that
       // leads to a dot or @ goes on the same site. So does a raw tab or line break before . or @.
-      if (glued && stop[0] !== '>' && stop[0] !== '|' && (continues || (!stop[0].startsWith('\\') && wordGoesOn && !blockTag && !closer))) { note(m[0]); continue; }
+      // [ (a footnote, a link label) ends the address unless the host goes on past its ] (db.[env].internal).
+      if (glued && stop[0] === '[' && /^[^\s\]]*\](?:[.@-][\p{L}\p{N}]|[\p{L}\p{N}])/u.test(wide.slice(stop.index + 1))) { note(m[0]); continue; }
+      if (glued && stop[0] !== '>' && stop[0] !== '|' && (continues || (!stop[0].startsWith('\\') && stop[0] !== '[' && wordGoesOn && !blockTag && !closer))) { note(m[0]); continue; }
       if (!glued && /^[\t\r\n]+[.@]/u.test(text.slice(end, end + 64))) { note(m[0]); continue; }
-      const authority = glued ? m[1]!.slice(0, stop.index) : m[1]!;
+      // A host written as a regular expression in docs (github\.com): its escaped dots and hyphens are plain ones.
+      const authority = (glued ? m[1]!.slice(0, stop.index) : m[1]!).replace(/\\([.-])/gu, '$1');
       // Punctuation after the site (**https://api.example.com**, a full stop, a closing quote) ends it; an IPv6 literal
       // keeps its ], a template its }.
       let cut = authority.length;
-      while (cut > 0 && PUNCTUATION.has(authority[cut - 1]!) && !(authority[0] === '[' && authority[cut - 1] === ']') && !(authority[cut - 1] === '}' && authority.slice(0, cut).includes('{'))) cut -= 1;
+      while (cut > 0 && PUNCTUATION.has(authority[cut - 1]!) && !(authority[authority.lastIndexOf('@') + 1] === '[' && authority[cut - 1] === ']') && !(authority[cut - 1] === '}' && authority.slice(0, cut).includes('{'))) cut -= 1;
       const core = authority.slice(0, cut);
       // A site ending in . : or - right before code (#{env}, (env), ?, ${…}, a backtick) goes on in that code.
       // (:#{port} is a template port, not code.)
@@ -621,7 +627,12 @@ export function draftDeclaration(input: DraftInput): Draft {
       // A line break right after a trailing . or - in an attribute value: the host goes on on the next line.
       if (!glued && /[.-]$/u.test(authority) && /^[\t\r\n]+[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}]|["'>/])/u.test(text.slice(end, end + 300))) { note(m[0]); continue; }
       // "https://" alone (prose) names no site; before a quote, backtick or paren it may be code that adds one.
-      if (core === '' && !glued && /^\s?$/u.test(text[end] ?? '')) continue;
+      // "https://" alone names no site (prose, or code that adds one: code that builds addresses, never-deny-all).
+      // "https://..." or "https://…" is an address left out on purpose (prose), not a site.
+      if (/^(?:\.{2,}|\u2026)$/u.test(m[1]!)) continue;
+      // `https://` alone in a code span is the scheme, named in prose.
+      if (core === '' && text[end] === '`' && text[m.index - 1] === '`') continue;
+      if (core === '' && !glued && (/^[\s.,;:!?)]?$/u.test(text[end] ?? '') || /^["'][\s.,;:!?)]?$/u.test(text.slice(end, end + 2)))) continue;
       const host = core.slice(core.lastIndexOf('@') + 1);
       const split = host.startsWith('[') ? /^(\[[^\]]*\])(?::(.*))?$/u.exec(host) : /^([^:]*)(?::(.*))?$/u.exec(host);
       let port = split && split[2] !== undefined ? split[2] : null;
@@ -643,8 +654,11 @@ export function draftDeclaration(input: DraftInput): Draft {
       if (!PLAIN.test(site) || mixed || !ends || (port !== null && port !== 'template' && !PORT.test(port)) || (isTag && /[.-]$/u.test(authority))) { note(m[0]); continue; }
       // The scan never lists a site (decision scan-never-lists): a site the profile did not name as written is "*".
       let named = false;
-      try { named = allow.has(normalizeHostEntry(site)); } catch { named = false; }
+      // Compared as the profile writes it: international names in punycode.
+      try { named = allow.has(normalizeHostEntry(domainToASCII(site) || site)); } catch { named = false; }
       // One exception: a site written exactly, with only a template port (http://localhost:{{port}}), is listed.
+      // A numeric site that is not plain dotted IPv4 (1.2.3, 0x7f.1, 2130706433) means another address: "*".
+      if (/^[0-9a-fA-Fx.]+$/u.test(site) && /[0-9]/u.test(site) && !/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$/u.test(site) && !/[g-wyzG-WYZ]/u.test(site) && /^[0-9]|^0x/iu.test(site)) { note(m[0]); continue; }
       // Never a numeric form other than plain dotted IPv4 (2130706433, 0x7f.1, 0177.0.0.1 name other addresses).
       const numericOk = !/^[0-9a-fA-Fx.]+$/u.test(site) || /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$/u.test(site);
       if (!named && numericOk && port !== null && !glued && core === m[1] && !/^[0-9]{0,5}$/u.test(port)) {
@@ -683,8 +697,8 @@ export function draftDeclaration(input: DraftInput): Draft {
     if (SCRIPT_FILES.has(base) || base.endsWith('.mk')) code = true; // recipes run here, but their lines mix make or just syntax: programs not read
     if (MARKDOWN_EXTENSIONS.has(ext) || ext === '.adoc' || ext === '.asciidoc' || ext === '.rst' || ext === '.html' || ext === '.htm') {
       // The frontmatter is data, not Markdown: its indented description lines are not code.
-      const markdown = (text.replace(/^\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u, ''));
-      const blocks: Array<{ language: string; body: string; nested?: boolean }> = [...(MARKDOWN_EXTENSIONS.has(ext) ? fences(markdown) : []), ...otherBlocks(markdown, ext)];
+      const markdown = text.replace(/^\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u, '');
+      const blocks: Array<{ language: string; body: string }> = [...(MARKDOWN_EXTENSIONS.has(ext) ? fences(markdown) : []), ...otherBlocks(markdown, ext)];
       const sampleDocs = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|__fixtures__|testdata|test[-_]data|node_modules|bower_components|jspm_packages|site-packages|dist-packages|Pods|_?vendors?|vendored|third[_-]?party|3rdparty|deps|external|extern)\//iu.test(file.path);
       for (const block of blocks) {
         // Bounded work: past MAX_BLOCKS blocks a file only decides whether it holds code (bounded-work).
@@ -693,7 +707,6 @@ export function draftDeclaration(input: DraftInput): Draft {
         // Pages in example, template, sample or fixture folders show other projects: code, but their programs are not listed.
         if (dialectOfBlock) { code = true; if (!sampleDocs) programsIn(block.body, dialectOfBlock, isSession(block.language, block.body), tasks); continue; }
         if (!DATA_FENCES.has(block.language)) { code = true; continue; }
-        // A data fence that swallowed the fences after it (CommonMark) still holds them: read those too, one level deep.
         // Data blocks (text, json, yaml, …) are examples or output in docs: not read for programs.
       }
     }

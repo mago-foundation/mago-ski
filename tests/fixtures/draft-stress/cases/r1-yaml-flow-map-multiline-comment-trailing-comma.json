@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\n{ name: demo, description: \"Demo\", # note\n  metadata: { a: 1 }, }\n---\n# D\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Another flow map form."
 }

@@ -11,9 +11,7 @@
   },
   "why": "FALSE ALARM (lower): a pipe (no space) after an address in a command, or --> after one in an HTML comment, makes the authority \"api.example.com|jq\" / \"api.example.org--\" (not plain) and adds \"*\"; the profile cannot list the real site either, so with \"*\" the sites are named in neither place.",
   "extra": {
-    "allow_excludes": [
-      "*"
-    ]
+    "allow_excludes": []
   },
-  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
+  "relaxed": "A profile limit (fixed spec): the profile reads glued punctuation as part of the host, so the real site is covered only by \"*\"."
 }

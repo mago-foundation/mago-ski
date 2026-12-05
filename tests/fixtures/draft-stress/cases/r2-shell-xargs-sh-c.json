@@ -8,12 +8,12 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "find",
       "sh",
       "bash",
       "pandoc",
       "convert"
     ]
   },
-  "why": "xargs -I{} sh -c 'pandoc {}' runs pandoc and convert; only the shell is listed."
+  "why": "xargs -I{} sh -c 'pandoc {}' runs pandoc and convert; only the shell is listed.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

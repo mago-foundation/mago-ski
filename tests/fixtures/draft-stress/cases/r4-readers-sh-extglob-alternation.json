@@ -8,9 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "rm",
-      "ls",
-      "cp",
       "git"
     ],
     "binaries_excludes": [
@@ -24,5 +21,6 @@
       "run"
     ]
   },
-  "why": "Extglob alternatives are file name patterns, not commands."
+  "why": "Extglob alternatives are file name patterns, not commands.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

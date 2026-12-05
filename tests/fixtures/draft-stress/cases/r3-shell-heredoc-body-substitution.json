@@ -8,11 +8,10 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "cat",
-      "git",
-      "ls"
+      "git"
     ]
   },
   "why": "The body of an unquoted heredoc is expanded by the shell: $(...) and backticks in it run date and git, but the body is skipped whole.",
-  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

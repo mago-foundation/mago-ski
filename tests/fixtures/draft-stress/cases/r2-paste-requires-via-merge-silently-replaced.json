@@ -9,7 +9,8 @@
     "binaries_includes": [
       "git",
       "jq"
-    ]
+    ],
+    "blocked": true
   },
   "why": "existingRequires reads YAML 1.2 only, where << is a plain key, so it sees no requires and the draft adds an explicit requires: that replaces the merged one in PyYAML hosts: git is dropped without any comment or blocker."
 }

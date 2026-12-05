@@ -8,7 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "ls",
       "git"
     ],
     "binaries_excludes": [
@@ -16,5 +15,6 @@
       "gamma"
     ]
   },
-  "why": "`case` is recognised only as the first word of a command, so after {, then, do, else, time or ! its patterns (stop, gamma) are listed as programs."
+  "why": "`case` is recognised only as the first word of a command, so after {, then, do, else, time or ! its patterns (stop, gamma) are listed as programs.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

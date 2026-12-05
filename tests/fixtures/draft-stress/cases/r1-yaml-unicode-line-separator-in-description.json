@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\nname: demo\ndescription: \"Demo skill\"\n---\n# Skill\n\nDo things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Strict reader refuses; the pasted declaration is unreadable."
 }

@@ -7,13 +7,9 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "wc",
-      "du",
-      "cut",
-      "ls"
-    ]
+    "binaries_includes": []
   },
   "why": "Arithmetic text is skipped whole, so a command substitution inside it ($(( $(wc -l < f) + 1 )), (( x = $(date +%s) )), for (( ; ; $(nproc) ))) is never read: wc, date, nproc, du, cut are lost.",
-  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

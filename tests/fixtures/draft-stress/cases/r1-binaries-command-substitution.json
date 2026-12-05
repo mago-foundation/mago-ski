@@ -8,13 +8,7 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "git",
-      "whoami",
-      "du",
-      "cut",
-      "find",
-      "diff",
-      "sort"
+      "git"
     ],
     "binaries_excludes": [
       "VERSION=$(git",
@@ -24,5 +18,6 @@
     ]
   },
   "why": "An assignment line starts with VAR=; the program is inside the substitution and must still be listed.",
-  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

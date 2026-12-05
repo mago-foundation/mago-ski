@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\njust some text\n---\n# Skill\n\nDo things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Pasted block is a YAML error after a scalar document."
 }

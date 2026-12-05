@@ -7,9 +7,10 @@ import { profileTree, searchableText, type ObservedProfile } from './profile.ts'
 import { draftDeclaration, type Draft } from './usf-draft.ts';
 import { lstat, opendir, readFile } from 'node:fs/promises';
 import { parseCertificate } from './certificate.ts';
-import { CERTIFICATE_FILENAME, collectSkillTree, SKILL_FILENAME } from './tree-digest.ts';
+import { CERTIFICATE_FILENAME, collectSkillTree, isSkillMdName, SKILL_FILENAME } from './tree-digest.ts';
 import { hostAllowed, namesPermissions, readUsf, USF_FORMAT, type UsfManifest } from './usf.ts';
 import { isUtf8 } from 'node:buffer';
+import { KNOWN_PROGRAMS } from './known-programs.ts';
 
 /** SKILL.md as a host that does not read it as UTF-8 might: UTF-16/32 by its BOM, or UTF-8 with invalid bytes dropped. */
 function alternateDecoding(bytes: Buffer): string | null {
@@ -33,7 +34,7 @@ function alternateDecoding(bytes: Buffer): string | null {
 async function ignoredSkillMds(skillDir: string, excluded: readonly string[]): Promise<string[]> {
   const found: string[] = [];
   let entries = 0;
-  const isSkillMd = (name: string) => /^\s*skill\.md[\s.]*$/iu.test(name);
+  const isSkillMd = isSkillMdName;
   const walk = async (relative: string, depth: number): Promise<void> => {
     if (depth > 16 || entries > 20_000 || found.length >= 100) return;
     const dir = await opendir(path.join(skillDir, relative)).catch(() => null);
@@ -139,7 +140,7 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   const nestedPlain: string[] = [];
   for (const file of tree.files) {
     // Any case (skill.md is SKILL.md on macOS and Windows); a file the check cannot search counts when any decoding names permissions.
-    if (file.path === SKILL_FILENAME || !/(?:^|\/)skill\.md\s*$/iu.test(file.path)) continue;
+    if (file.path === SKILL_FILENAME || !isSkillMdName(path.posix.basename(file.path))) continue;
     const bytes = tree.contents!.get(file.path)!;
     const nested = searchableText(bytes);
     // The YAML reader only runs when the file names permissions at all (decoded-word rule): parsing every nested
@@ -169,7 +170,8 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
       result.problems.push(`uses web addresses on sites it does not declare in permissions.network.allow: ${list(result.undeclaredHosts)}`);
     if (manifest.shell !== true && profile.scripts.length > 0)
       result.problems.push(`contains scripts or shell commands, but permissions.shell is ${manifest.shell === false ? 'false' : 'not set'}: ${list(profile.scripts.map((script) => `${script.path} (${script.reason})`), 5)}`);
-    const undeclaredPrograms = profile.programs.filter((program) => !manifest.requires.binaries.includes(program));
+    // Only programs the draft itself would list (known-programs-only): the note never asks for a name the draft leaves out.
+    const undeclaredPrograms = profile.programs.filter((program) => KNOWN_PROGRAMS.has(program) && !manifest.requires.binaries.includes(program));
     if (manifest.requires.binaries.length > 0 && undeclaredPrograms.length > 0)
       result.notes.push(`shell code blocks name programs not in requires.binaries (not checked): ${list(undeclaredPrograms)}`);
     if (manifest.network.allow.includes('*')) result.notes.push('declares that it may contact any website (network.allow: "*")');

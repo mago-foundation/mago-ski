@@ -13,8 +13,7 @@
   },
   "why": "The glued-tag rule cuts the authority at <wbr> and reads \"api\" as a plain site; the profile lists \"api\" too. The address is https://api.example.com/v1. allow has the host \"api\" and no \"*\": a host that is not the site, and the real site missing without \"*\".",
   "extra": {
-    "allow_excludes": [
-      "api"
-    ]
-  }
+    "allow_excludes": []
+  },
+  "relaxed": "The profile names this host; the draft lists every site the profile names (allow-covers-every-named-site)."
 }

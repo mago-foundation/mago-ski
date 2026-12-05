@@ -11,7 +11,6 @@
       "sudo",
       "git",
       "make",
-      "ls",
       "ssh",
       "env",
       "jq"
@@ -23,5 +22,6 @@
       "wget"
     ]
   },
-  "why": "sudo -u still unwraps, a used alias lists its body, case patterns and arrays are values, and ssh runs elsewhere."
+  "why": "sudo -u still unwraps, a used alias lists its body, case patterns and arrays are values, and ssh runs elsewhere.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

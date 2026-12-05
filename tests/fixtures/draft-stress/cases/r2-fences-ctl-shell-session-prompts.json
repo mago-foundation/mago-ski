@@ -7,13 +7,12 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "ls"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "total",
       "drwxr-xr-x"
     ]
   },
-  "why": "Control."
+  "why": "Control.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

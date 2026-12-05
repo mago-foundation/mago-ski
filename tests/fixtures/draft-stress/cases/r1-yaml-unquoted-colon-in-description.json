@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\nname: demo\ndescription: Use when: the user asks for X\n---\n# Skill\n\nDo things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "The reader refuses the frontmatter; pasting the draft does not make it readable, and the draft does not warn."
 }

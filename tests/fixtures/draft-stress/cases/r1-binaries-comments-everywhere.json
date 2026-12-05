@@ -8,8 +8,7 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "git",
-      "ls"
+      "git"
     ],
     "binaries_excludes": [
       "kubectl",
@@ -22,5 +21,6 @@
       "bash"
     ]
   },
-  "why": "Commented-out commands are not run, so not requirements."
+  "why": "Commented-out commands are not run, so not requirements.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

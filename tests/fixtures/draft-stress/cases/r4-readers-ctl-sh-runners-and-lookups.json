@@ -16,7 +16,6 @@
       "sh",
       "jq",
       "xargs",
-      "gzip",
       "watch",
       "kubectl",
       "nohup",
@@ -29,5 +28,6 @@
       "list"
     ]
   },
-  "why": "Must keep passing."
+  "why": "Must keep passing.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

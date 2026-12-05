@@ -9,7 +9,9 @@
       "times": 3682
     }
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "The placeholder branch trims with /[._-]+$/ after splitting at $, with the same quadratic backtracking over the run.",
   "extra": {
     "max_ms": 500

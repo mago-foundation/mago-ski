@@ -7,10 +7,7 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "rm",
-      "mkdir"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "pwd",
       "printf",
@@ -40,5 +37,6 @@
       "fc"
     ]
   },
-  "why": "Bash builtins (even those with a /bin twin such as pwd, printf, kill) are not requirements; rm and mkdir are."
+  "why": "Bash builtins (even those with a /bin twin such as pwd, printf, kill) are not requirements; rm and mkdir are.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

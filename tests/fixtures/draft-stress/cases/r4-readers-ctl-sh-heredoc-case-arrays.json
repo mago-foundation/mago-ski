@@ -9,11 +9,7 @@
     "shell": true,
     "binaries_includes": [
       "git",
-      "make",
-      "rm",
-      "diff",
-      "sort",
-      "wc"
+      "make"
     ],
     "binaries_excludes": [
       "start",
@@ -25,5 +21,6 @@
       "c"
     ]
   },
-  "why": "Must keep passing."
+  "why": "Must keep passing.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

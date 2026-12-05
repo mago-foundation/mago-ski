@@ -5,7 +5,9 @@
   "files": {
     "SKILL.md": "---\nname: x\ndescription: Audits access.\n\n# Audit\n\nSome prose about file permissions: read-only.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "No host loads this frontmatter (no closing line); the rawFrontmatter() fallback reads the whole body and any word permissions counts. Control: passes as undeclared today (no false alarm).",
   "kind": "control"
 }

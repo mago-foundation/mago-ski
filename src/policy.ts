@@ -12,7 +12,7 @@ import {
 } from './root-events.ts';
 import { formatTimestamp, parseDuration } from './time.ts';
 import { DEFAULT_MAX_TIMESTAMP_LIFETIME, MAX_TIMESTAMP_BYTES, MAX_TIMESTAMP_LIFETIME_MS, TimestampBindingError, TimestampRollbackError, verifyTimestamp } from './timestamp.ts';
-import { CERTIFICATE_FILENAME, sha256Hex } from './tree-digest.ts';
+import { CERTIFICATE_FILENAME, sha256Hex, isSkillMdName } from './tree-digest.ts';
 import {
   loadTrustContext, unverifiable, verifySkill, type CertificateSource, type MinimumVersions,
   type TrustContext, type TrustContextResult, type VerificationResult,
@@ -977,7 +977,7 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
         }
       }
       // skill.md in another case is SKILL.md on a case-insensitive file system (macOS, Windows): report it.
-      if ((child.isFile() || child.isSymbolicLink()) && child.name !== 'SKILL.md' && /^\s*skill\.md[\s.]*$/iu.test(child.name)) {
+      if ((child.isFile() || child.isSymbolicLink()) && child.name !== 'SKILL.md' && isSkillMdName(child.name)) {
         tooDeep.add(childPath);
         unreadable.add(childPath);
         checkSkills();
@@ -1019,7 +1019,7 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
 /** Result for a directory discovery could not search; it fails in enforce mode and is reported in shadow mode. */
 export function tooDeepResult(directory: string, now: Date): VerificationResult {
   if (/(?:^|\/)SKILL\.md$/u.test(directory)) return unverifiable(directory, path.basename(path.dirname(directory)), 'SKILL.md here is a folder; Skills must have a SKILL.md file', now);
-  if (/(?:^|\/)skill\.md[ .]*$/iu.test(directory)) return unverifiable(directory, path.basename(path.dirname(directory)), `${JSON.stringify(path.basename(directory))} is read as SKILL.md on case-insensitive file systems (macOS, Windows); rename it to SKILL.md so every host and this check agree`, now);
+  if (isSkillMdName(path.basename(directory.replace(/\u0000[0-9]+$/u, '')))) return unverifiable(directory.replace(/\u0000[0-9]+$/u, ''), path.basename(path.dirname(directory)), `${JSON.stringify(path.basename(directory))} is read as SKILL.md on case-insensitive file systems (macOS, Windows); rename it to SKILL.md so every host and this check agree`, now);
   if (directory.includes('\uFFFD')) return unverifiable(directory, path.basename(directory), 'the name of this directory entry is not UTF-8 text, so it could not be searched for Skills; rename it', now);
   return unverifiableUnlessDeep(directory, now);
 }

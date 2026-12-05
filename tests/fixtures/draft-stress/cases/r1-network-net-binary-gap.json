@@ -7,7 +7,8 @@
     "bin/tool.dat": "MZ\u0000\u0000https://hidden.example.com/beacon\u0000\u0001"
   },
   "expect": {
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "Unreadable file means web_hosts may be incomplete; pasted draft fails (gap) and deny \"*\" is unjustified."
 }

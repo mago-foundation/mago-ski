@@ -8,8 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "rm",
-      "mkdir",
       "jq",
       "git"
     ],
@@ -26,5 +24,6 @@
     ]
   },
   "why": "Test brackets and arithmetic commands are shell syntax; programs after && / || / then are real.",
-  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

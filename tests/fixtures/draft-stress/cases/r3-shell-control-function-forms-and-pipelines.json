@@ -11,10 +11,7 @@
       "curl",
       "git",
       "make",
-      "jq",
-      "wc",
-      "grep",
-      "ls"
+      "jq"
     ],
     "binaries_excludes": [
       "foo",
@@ -23,5 +20,6 @@
     ]
   },
   "why": "Control: function keyword forms, select, until, exec redirection, time pipeline, ! negation, command -v.",
-  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

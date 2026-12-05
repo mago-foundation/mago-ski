@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\nname: demo\ndescription: a\nname: demo2\n---\n# Skill\n\nDo things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Duplicate keys refused."
 }

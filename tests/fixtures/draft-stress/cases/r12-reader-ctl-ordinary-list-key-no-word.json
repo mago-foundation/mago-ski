@@ -6,6 +6,8 @@
   "files": {
     "SKILL.md": "---\nname: x\ndescription: A demo\n[tags]: [a]\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Not a declaration; the reader refuses the key, the word search finds no permissions."
 }

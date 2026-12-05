@@ -8,7 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "cat",
       "python3",
       "git"
     ],
@@ -26,5 +25,6 @@
       "END"
     ]
   },
-  "why": "Heredoc bodies and terminators must not be read as programs."
+  "why": "Heredoc bodies and terminators must not be read as programs.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

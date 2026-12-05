@@ -5,7 +5,9 @@
   "files": {
     "SKILL.md": "---\nname: grep-helper\ndescription: Builds search patterns: use \\x41 or \\d+ in regexes\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Same mechanism: \\x in prose.",
   "kind": "false-alarm"
 }

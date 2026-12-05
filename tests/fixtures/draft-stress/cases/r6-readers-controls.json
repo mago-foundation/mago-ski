@@ -12,7 +12,6 @@
       "git",
       "make",
       "curl",
-      "cp",
       "bash",
       "rg",
       "runuser",
@@ -37,5 +36,6 @@
     ]
   },
   "why": "Cases next to the failures: a user after -u/-l, a heredoc with bash -s, a function defined in the same block, aliases with =, start /d with a quoted directory.",
-  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

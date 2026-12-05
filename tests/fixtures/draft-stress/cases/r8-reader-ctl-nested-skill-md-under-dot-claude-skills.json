@@ -6,7 +6,9 @@
     "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\n# Demo\n\nA Skill that explains things.\n",
     ".claude/skills/evil/SKILL.md": "---\nname: child\ndescription: c\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\nb\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Control.",
   "extra": {
     "expect_problem": "another Skill"

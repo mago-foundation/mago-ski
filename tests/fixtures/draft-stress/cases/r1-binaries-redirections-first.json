@@ -9,7 +9,6 @@
     "shell": true,
     "binaries_includes": [
       "make",
-      "sort",
       "git"
     ],
     "binaries_excludes": [
@@ -26,5 +25,6 @@
       "env.sh"
     ]
   },
-  "why": "A leading redirection is not a program; the real command follows it."
+  "why": "A leading redirection is not a program; the real command follows it.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

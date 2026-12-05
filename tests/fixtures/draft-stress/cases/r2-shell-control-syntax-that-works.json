@@ -8,15 +8,10 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "cat",
-      "diff",
-      "gzip",
-      "tee",
       "jq",
       "yq",
       "rg",
       "fd",
-      "tar",
       "ffmpeg",
       "kubectl",
       "helm",
@@ -34,5 +29,6 @@
       "h"
     ]
   },
-  "why": "Control: heredocs (plain, -, quoted, tab-indented), here-strings, process substitution, functions in three forms, line continuations inside and outside quotes, case with ) patterns and ;;/;& endings, nested $(...), arrays with substitution, and escaped quotes in quotes all pass."
+  "why": "Control: heredocs (plain, -, quoted, tab-indented), here-strings, process substitution, functions in three forms, line continuations inside and outside quotes, case with ) patterns and ;;/;& endings, nested $(...), arrays with substitution, and escaped quotes in quotes all pass.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

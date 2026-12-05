@@ -10,9 +10,9 @@
     "binaries_includes": [
       "watch",
       "kubectl",
-      "xargs",
-      "cp"
+      "xargs"
     ]
   },
-  "why": "watch -d and xargs -i take their argument only when attached (-d, -i{}), but the reader skips the next word for them: kubectl and cp are never listed."
+  "why": "watch -d and xargs -i take their argument only when attached (-d, -i{}), but the reader skips the next word for them: kubectl and cp are never listed.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

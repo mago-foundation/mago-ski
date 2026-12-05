@@ -7,10 +7,7 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "rm",
-      "ls"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "make",
       "rake",
@@ -18,5 +15,6 @@
       "svn"
     ]
   },
-  "why": "rm -rf -- ^(make|rake) deletes everything except those names; nothing runs make, rake, git or svn."
+  "why": "rm -rf -- ^(make|rake) deletes everything except those names; nothing runs make, rake, git or svn.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

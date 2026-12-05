@@ -6,6 +6,8 @@
   "files": {
     "SKILL.md": "---\nname: x\ndescription: Use when: you audit things\nlicense: MIT\nmetadata:\n  tags: [a, b]\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "No word, no declaration."
 }

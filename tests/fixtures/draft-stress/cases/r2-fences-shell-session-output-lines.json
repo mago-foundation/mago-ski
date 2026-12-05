@@ -8,7 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "ls",
       "git"
     ],
     "binaries_excludes": [
@@ -19,5 +18,6 @@
       "nothing"
     ]
   },
-  "why": "SESSION_FENCES holds only the one-word names (console, shellsession, terminal). The common GitHub/Pygments names shell-session, sh-session and bash-session split to shell/sh/bash, so output lines are read as commands and listed as requires.binaries."
+  "why": "SESSION_FENCES holds only the one-word names (console, shellsession, terminal). The common GitHub/Pygments names shell-session, sh-session and bash-session split to shell/sh/bash, so output lines are read as commands and listed as requires.binaries.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

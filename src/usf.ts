@@ -291,7 +291,8 @@ function hermesDeclares(skillMd: string): boolean {
     let j = at + 4;
     let broke = false;
     while (j < skillMd.length && space.test(skillMd[j]!)) { if (skillMd[j] === '\n') { broke = true; break; } j += 1; }
-    if (broke) return namesPermissions(skillMd.slice(lastBreak + 1, at));
+    // The block is read as such a host reads it (keys, not words): prose that mentions permissions declares nothing.
+    if (broke) { const block = skillMd.slice(lastBreak + 1, at); return namesPermissions(block) && mayDeclare(block, pyyamlRefuses(block)); }
   }
   return false;
 }

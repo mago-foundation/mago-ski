@@ -8,12 +8,10 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "tee",
-      "wc",
-      "cat",
       "gh",
       "git"
     ]
   },
-  "why": "Comment removal cuts at any whitespace + # even inside quotes, so the rest of the line (\"run #1\" | tee log) is lost."
+  "why": "Comment removal cuts at any whitespace + # even inside quotes, so the rest of the line (\"run #1\" | tee log) is lost.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

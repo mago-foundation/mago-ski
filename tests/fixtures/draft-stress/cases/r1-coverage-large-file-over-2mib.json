@@ -11,7 +11,8 @@
     }
   },
   "expect": {
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "Files over 2 MiB are not searched; draft fails Skill Check and claims deny \"*\"."
 }

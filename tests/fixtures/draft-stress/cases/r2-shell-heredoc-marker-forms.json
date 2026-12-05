@@ -8,7 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "cat",
       "rg",
       "yq",
       "jq"
@@ -18,5 +17,6 @@
       "EOF"
     ]
   },
-  "why": "<<\\EOF is not recognised (body read as commands); <<'END-OF-FILE' is cut to END so the body never closes and the rest of the script is swallowed; <<\"---\" is not recognised."
+  "why": "<<\\EOF is not recognised (body read as commands); <<'END-OF-FILE' is cut to END so the body never closes and the rest of the script is swallowed; <<\"---\" is not recognised.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

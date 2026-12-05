@@ -8,7 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "cat",
       "npm",
       "jq",
       "git"
@@ -17,5 +16,6 @@
       "rm"
     ]
   },
-  "why": "Control: CRLF heredoc delimiters, <<-, case with CRLF."
+  "why": "Control: CRLF heredoc delimiters, <<-, case with CRLF.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

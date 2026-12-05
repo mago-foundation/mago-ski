@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\nname: demo\ndescription: Demo\nmetadata:\n\tauthor: me\n---\n# Skill\n\nDo things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Tabs are refused by the strict reader."
 }

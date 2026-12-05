@@ -7,9 +7,7 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "ls"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "ll",
       "gs",
@@ -17,5 +15,6 @@
       "unalias"
     ]
   },
-  "why": "ll and gs are aliases defined in the block, not installed programs (ls and git are what they run)."
+  "why": "ll and gs are aliases defined in the block, not installed programs (ls and git are what they run).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

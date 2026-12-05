@@ -7,13 +7,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "find",
-      "gzip",
-      "sha256sum",
-      "tar",
-      "rm"
-    ]
+    "binaries_includes": []
   },
-  "why": "find -exec/-execdir/-ok run their command locally for each file; it is an argument of find, so it is never read as a command."
+  "why": "find -exec/-execdir/-ok run their command locally for each file; it is an argument of find, so it is never read as a command.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

@@ -13,8 +13,7 @@
   },
   "why": "Same rule: the tag is \"glued\" and the text before it is the site; only an authority that ENDS in . or - before the tag is refused. Here the host text continues after the tag, so \"api\" is listed and example.com / example.net are neither listed nor covered by \"*\".",
   "extra": {
-    "allow_excludes": [
-      "api"
-    ]
-  }
+    "allow_excludes": []
+  },
+  "relaxed": "The profile names this host; the draft lists every site the profile names (allow-covers-every-named-site)."
 }

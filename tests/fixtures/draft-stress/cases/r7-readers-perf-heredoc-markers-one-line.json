@@ -12,14 +12,13 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "cat"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": []
   },
   "why": "Linear time: a queue of heredocs must not be drained with shift().",
   "extra": {
     "max_ms": 400,
     "note": "runner-only: checkSkill must finish under max_ms"
-  }
+  },
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

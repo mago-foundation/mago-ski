@@ -9,7 +9,8 @@
   },
   "expect": {
     "deny_all": false,
-    "shell": true
+    "shell": true,
+    "blocked": true
   },
   "why": "Ignored files are not profiled; draft says shell false/deny \"*\" about code it never saw, and fails its own check."
 }

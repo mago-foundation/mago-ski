@@ -8,7 +8,8 @@
   "expect": {
     "allow_includes": [
       "long-subdomain-name-number-0.example.com"
-    ]
+    ],
+    "blocked": true
   },
   "why": "Large host lists push an otherwise-valid frontmatter over 64 KiB."
 }

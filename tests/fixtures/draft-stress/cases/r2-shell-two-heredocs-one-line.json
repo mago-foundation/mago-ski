@@ -8,7 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "cat",
       "rg"
     ],
     "binaries_excludes": [
@@ -17,5 +16,6 @@
       "foo"
     ]
   },
-  "why": "Only the first heredoc marker on a line is tracked; with `<<A <<B` the second body is read as commands."
+  "why": "Only the first heredoc marker on a line is tracked; with `<<A <<B` the second body is read as commands.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

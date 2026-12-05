@@ -5,7 +5,9 @@
   "files": {
     "SKILL.md": "---\nname: d\ndescription: xy\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "The control-character rule stops at U+0085 and excludes U+0080-0084 and U+0086-009F; PyYAML refuses them (\"unacceptable character\") yet the reader accepts, so a declared Skill passes while PyYAML hosts cannot read it.",
   "note": "harness gap"
 }

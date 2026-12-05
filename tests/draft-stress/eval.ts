@@ -41,7 +41,11 @@ export interface DraftCase {
     binaries_excludes?: string[];
     /** true: shell: true must be drafted. false: it must not be (shell: false itself is never drafted, I6). */
     shell?: boolean;
+    /** true: the draft must say pasting cannot pass yet (blockers). Otherwise a blocker is a failure: it would excuse I1 and I2. */
+    blocked?: boolean;
   };
+  /** Checks beyond `expect` (written by the stress rounds): hosts that must not be listed, groups of which allow must hold one, a problem the check must report. */
+  extra?: { allow_excludes?: string[]; allow_groups?: string[][]; expect_problem?: string; [key: string]: unknown };
   why: string;
   /** Set when a case's expectation was changed by a design decision; failure-modes.json says which. */
   note?: string;
@@ -70,12 +74,15 @@ export async function evaluateCase(c: DraftCase): Promise<CaseResult> {
   if (c.raw_bytes_base64) await writeFile(path.join(skill, 'SKILL.md'), Buffer.from(c.raw_bytes_base64, 'base64'));
   try {
     const before = await checkSkill(skill, path.dirname(skill));
+    // extra.expect_problem: a problem Skill Check must report for the Skill as written.
+    const wanted = typeof c.extra?.expect_problem === 'string' ? new RegExp(c.extra.expect_problem, 'iu') : null;
+    if (wanted && !before.problems.some((problem) => wanted.test(problem))) failures.push(`no problem matches /${c.extra!.expect_problem}/ (problems: ${before.problems.join('; ') || 'none'})`);
     if (c.expect.declared === true) {
-      const failures = [];
       if (!before.declared) failures.push('a permissions key another YAML reader sees is not counted as a declaration');
       else if (before.ok && !before.manifest) failures.push('a declaration the reader cannot read passes the check');
       return { id: c.id, ok: failures.length === 0, failures, draft: null };
     }
+    if (before.declared && wanted) return { id: c.id, ok: failures.length === 0, failures, draft: null };
     if (before.declared) return { id: c.id, ok: false, failures: ['the case already declares permissions; drafts are only shown for undeclared Skills'], draft: null };
     if (!before.draft) return { id: c.id, ok: false, failures: ['no draft for an undeclared Skill'], draft: null };
     const draft = before.draft.text;
@@ -113,7 +120,12 @@ export async function evaluateCase(c: DraftCase): Promise<CaseResult> {
     })();
     const e = c.expect;
     // A blocked draft cannot become a declaration, so what it would list is not checked; deny and shell still are.
+    // A blocker only counts when the case expects one: an unexpected blocker would hide I1, I2 and the lists.
     const blocked = blockers.length > 0;
+    if (blocked && c.expect.blocked !== true) failures.push(`unexpected blocker: ${blockers.join('; ')}`);
+    if (!blocked && c.expect.blocked === true) failures.push('expected a blocker, but the draft says pasting will pass');
+    for (const host of c.extra?.allow_excludes ?? []) if (allow.includes(host)) failures.push(`allow wrongly lists ${host}`);
+    for (const group of blocked ? [] : c.extra?.allow_groups ?? []) if (!group.some((host) => allow.includes(host))) failures.push(`allow has none of ${JSON.stringify(group)}`);
     for (const host of blocked ? [] : e.allow_includes ?? []) if (!allow.includes(host)) failures.push(`allow is missing ${host}`);
     // I5: a wildcard grants more than one site, so every wildcard entry is explained in a comment.
     for (const entry of allow.filter((value) => value.includes('*')))

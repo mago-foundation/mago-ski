@@ -10,8 +10,6 @@
     "binaries_includes": [
       "rg",
       "jq",
-      "tar",
-      "ls",
       "ffmpeg"
     ],
     "binaries_excludes": [
@@ -19,5 +17,6 @@
       "f"
     ]
   },
-  "why": "xargs -a FILE takes a value, so the file is listed and the program lost; \\time and \\ls (alias bypass) start with a backslash and are dropped; time -f FORMAT hides the program."
+  "why": "xargs -a FILE takes a value, so the file is listed and the program lost; \\time and \\ls (alias bypass) start with a backslash and are dropped; time -f FORMAT hides the program.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

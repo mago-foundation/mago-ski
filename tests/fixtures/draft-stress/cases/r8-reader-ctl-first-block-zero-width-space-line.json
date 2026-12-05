@@ -5,7 +5,9 @@
   "files": {
     "SKILL.md": "---\n​\n---\nname: x\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Hosts read a first block of non-whitespace text; the second block is body text, so no host sees the key and the Skill is undeclared. Must give a clean draft (false alarm otherwise).",
   "kind": "control"
 }

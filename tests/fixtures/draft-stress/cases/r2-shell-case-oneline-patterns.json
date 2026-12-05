@@ -8,7 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "ls",
       "rg",
       "kubectl",
       "helm"
@@ -18,5 +17,6 @@
       "stop"
     ]
   },
-  "why": "In a one-line case, the pattern after `;;` (b) rg x;;) is not stripped, so b and stop are read as programs."
+  "why": "In a one-line case, the pattern after `;;` (b) rg x;;) is not stripped, so b and stop are read as programs.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

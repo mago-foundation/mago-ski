@@ -8,7 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "ls",
       "git",
       "npm"
     ],
@@ -27,5 +26,6 @@
       "zparseopts"
     ]
   },
-  "why": "Every such shell has them; they are the same kind of word as the builtins already excluded."
+  "why": "Every such shell has them; they are the same kind of word as the builtins already excluded.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

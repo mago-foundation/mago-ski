@@ -8,11 +8,11 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "cat",
       "jq",
       "rg",
       "fd"
     ]
   },
-  "why": "Function and alias names are collected by a regex over the whole text, not by the reader, so a definition written inside a heredoc, a quoted string or a bash -c string marks the name as defined for the whole file: jq, rg and fd are run for real but never listed."
+  "why": "Function and alias names are collected by a regex over the whole text, not by the reader, so a definition written inside a heredoc, a quoted string or a bash -c string marks the name as defined for the whole file: jq, rg and fd are run for real but never listed.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

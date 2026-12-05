@@ -7,13 +7,12 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "cat"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "pnpm",
       "yarn"
     ]
   },
-  "why": "An escaped backtick in an unquoted heredoc does not run anything; pnpm and yarn are only written into a file."
+  "why": "An escaped backtick in an unquoted heredoc does not run anything; pnpm and yarn are only written into a file.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

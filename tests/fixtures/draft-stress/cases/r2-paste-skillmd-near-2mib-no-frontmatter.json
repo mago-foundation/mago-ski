@@ -9,6 +9,8 @@
       "then": ""
     }
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Pasting makes SKILL.md itself unsearchable (\"cannot be checked against ... SKILL.md\"), so the pasted declaration fails; the draft shows no blocker."
 }

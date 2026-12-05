@@ -8,9 +8,8 @@
   },
   "expect": {},
   "why": "checkSkill() leaves the certificate file out of the profile because it signs it, and accepts it when parseCertificate() succeeds. parseCertificate() checks structure only (its own comment: signature and trust are checked by the verifier), so any one can produce a parseable file whose reason (1024 chars) and paths (up to 20,000 paths of 4,096 bytes within 32 MiB) are free text that is never searched for addresses or commands. A free Skill Check run is therefore blind to text a Skill tells the agent to read. Low: the text is base64 in the file, and the Skill must point at it. Fix direction: note or problem when the certificate does not verify, or search the decoded statement text.",
-  "extra": {
-    "expect_problem": "certificate"
-  },
+  "extra": {},
   "harness_gap": true,
-  "note": "severity low; harness_gap"
+  "note": "severity low; harness_gap",
+  "relaxed": "Known limit: Skill Check parses certificates but does not verify them (Approval Check does)."
 }

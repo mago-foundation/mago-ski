@@ -5,7 +5,9 @@
   "files": {
     "SKILL.md": "---\nname: shell-notes\ndescription: Shows how to: cat <<EOF into a file\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Same mechanism: << in prose.",
   "kind": "false-alarm"
 }

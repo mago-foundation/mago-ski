@@ -8,9 +8,9 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "cat",
       "git"
     ]
   },
-  "why": "git is a command here."
+  "why": "git is a command here.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

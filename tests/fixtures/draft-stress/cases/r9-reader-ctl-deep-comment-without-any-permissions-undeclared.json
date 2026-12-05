@@ -6,6 +6,8 @@
   "files": {
     "SKILL.md": "---\n# {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{\n{name: x,\nd: y, z: 1}\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Control: an ordinary Skill must stay undeclared."
 }

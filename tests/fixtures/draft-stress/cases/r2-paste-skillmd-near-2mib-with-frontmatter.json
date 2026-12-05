@@ -10,6 +10,8 @@
       "then": "\n"
     }
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "The paste adds about 600 bytes; SKILL.md crosses the 2 MiB search limit."
 }

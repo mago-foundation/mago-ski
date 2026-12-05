@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\nname: d\ndescription: \"Explains permissions: none needed\"\nversion: !!str 1\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Same false positive: any refused frontmatter that mentions permissions: anywhere (even in a quoted string) is called declared and fails the check."
 }

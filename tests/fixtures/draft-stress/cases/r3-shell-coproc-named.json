@@ -7,15 +7,12 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "grep",
-      "sort",
-      "ls"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "WORKER",
       "MYPROC"
     ]
   },
-  "why": "coproc NAME { ...; } is a prefix keyword followed by a name; the name is read as the program (WORKER, MYPROC listed)."
+  "why": "coproc NAME { ...; } is a prefix keyword followed by a name; the name is read as the program (WORKER, MYPROC listed).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

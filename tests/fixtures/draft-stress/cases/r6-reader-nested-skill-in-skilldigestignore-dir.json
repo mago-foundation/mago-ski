@@ -7,7 +7,9 @@
     ".skilldigestignore": "sub/\n",
     "sub/SKILL.md": "---\nname: child\ndescription: Child.\npermissions:\n  shell: false\n---\nbody\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "An ignored directory is never read, so a nested declaration there is not checked; for an undeclared parent the gap is a note unless the repository requires a manifest.",
   "kind": "disclosed-gap"
 }

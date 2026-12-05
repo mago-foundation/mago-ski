@@ -8,11 +8,11 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "ls",
       "node",
       "env",
       "curl"
     ]
   },
-  "why": "command -p, exec -a NAME/-c/-l and zsh `repeat N` are prefixes whose options/arguments precede the program: the option is read as the program (null) and the real program is lost."
+  "why": "command -p, exec -a NAME/-c/-l and zsh `repeat N` are prefixes whose options/arguments precede the program: the option is read as the program (null) and the real program is lost.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

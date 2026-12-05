@@ -9,12 +9,8 @@
     "shell": true,
     "binaries_includes": [
       "git",
-      "ls",
-      "sort",
-      "cat",
       "rg",
-      "gcc",
-      "diff"
+      "gcc"
     ],
     "binaries_excludes": [
       "set",
@@ -24,5 +20,6 @@
       "a"
     ]
   },
-  "why": "Control: fish/zsh syntax fed to the sh reader."
+  "why": "Control: fish/zsh syntax fed to the sh reader.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

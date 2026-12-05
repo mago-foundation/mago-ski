@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\n{name: demo, description: Demo skill}\n---\n# Skill\n\nDo things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Valid YAML map in flow style; block keys after it make the document invalid, so the pasted file is unreadable."
 }

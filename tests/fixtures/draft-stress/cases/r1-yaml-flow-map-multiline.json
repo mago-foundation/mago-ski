@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\n{\n  name: demo,\n  description: \"Demo\"\n}\n---\n# Skill\n\nDo things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Same as the one-line flow map."
 }

@@ -14,9 +14,9 @@
       "yq",
       "rg",
       "fd",
-      "tee",
       "systemctl"
     ]
   },
-  "why": "bash -c 'cmd | cmd2', sh -c \"...\" , sudo sh -c \"...\" and su -c '...' run the programs in the string; a multi-word quoted string is blanked so they are never read."
+  "why": "bash -c 'cmd | cmd2', sh -c \"...\" , sudo sh -c \"...\" and su -c '...' run the programs in the string; a multi-word quoted string is blanked so they are never read.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

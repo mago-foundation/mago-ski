@@ -10,7 +10,8 @@
     "references/pay&commat;evil&period;example.bin": "\u0000"
   },
   "expect": {
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "markdownCell strips U+200B-U+200F, U+202A-U+202E, U+2060-U+2069 and escapes : and @, but \"&lrm;&ZeroWidthSpace;&colon;&commat;\" survives and a browser decodes it into exactly those characters in the job summary (bidi marks, invisible text, and the \":\" and \"@\" the escapes were meant to prevent).",
   "harness_gap": "the summary is built by hosts/github/check.ts; sum.ts / ent.ts show the text and expect_extra.summary_has_named_entity checks it"

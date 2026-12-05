@@ -12,7 +12,8 @@
       "only.example.org",
       "other.example.org"
     ],
-    "shell": true
+    "shell": true,
+    "blocked": true
   },
   "why": "The parent draft must cover the nested Skill's hosts and shell."
 }

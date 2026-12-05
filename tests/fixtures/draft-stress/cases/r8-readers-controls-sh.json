@@ -8,8 +8,6 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "ls",
-      "rm",
       "runuser",
       "make",
       "jq",
@@ -23,5 +21,6 @@
       "git"
     ]
   },
-  "why": "Globs with a marker before ( , runuser with -u or -l, sudo -u, are read as before."
+  "why": "Globs with a marker before ( , runuser with -u or -l, sudo -u, are read as before.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

@@ -7,12 +7,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "basename",
-      "dirname",
-      "readlink",
-      "ls"
-    ]
+    "binaries_includes": []
   },
-  "why": "${X:-$(...)} is read by a regex that allows one level of parentheses: three nested $( ) lose the outer program (basename)."
+  "why": "${X:-$(...)} is read by a regex that allows one level of parentheses: three nested $( ) lose the outer program (basename).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

@@ -12,9 +12,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "ls"
-    ]
+    "binaries_includes": []
   },
-  "why": "eval eval eval ... re-reads the joined rest at each of 12 depth levels, so a 488 KiB word list is parsed 12 times: about 4.5 s (1.8 s for 244 KiB)."
+  "why": "eval eval eval ... re-reads the joined rest at each of 12 depth levels, so a 488 KiB word list is parsed 12 times: about 4.5 s (1.8 s for 244 KiB).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

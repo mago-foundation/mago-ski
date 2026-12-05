@@ -219,12 +219,9 @@ export function annotationLine(level: 'error' | 'warning', file: string | null, 
   // attach the annotation to whatever file has the printed name.
   // Also a path with a space at the edge of a name: runners may trim it and attach the annotation elsewhere.
   const location = file === null || escapeAnnotation(file) !== file.replace(/%/gu, '%25') || /(?:^|\/) | (?:\/|$)/u.test(file) ? '' : `file=${escapeAnnotationProperty(file)},`;
-  // The runner keeps about 4 KiB of a message: the start is what counts, so long messages are cut with a marker (never
-  // inside a surrogate pair).
-  const kept = message.slice(0, 1000).replace(/[\ud800-\udbff]$/u, '');
-  const text = message.length > 1000 ? `${kept} …` : message;
-  // Escaping can grow the text; the runner keeps about 4 KiB, so the escaped message is cut too (never inside a mark).
-  let escaped = preEscaped ? message : escapeAnnotation(text);
+  // The runner keeps about 4 KiB of a message: the start is what counts. One cut, after escaping (which can grow the
+  // text), at 3,500 characters, never inside an escape or a mark, with a hash of what was cut.
+  let escaped = preEscaped ? message : escapeAnnotation(message);
   if (escaped.length > 3500) escaped = `${escaped.slice(0, 3500).replace(/%[0-9A-F]?$|\u27e8[^\u27e9]*$/u, '')} \u27e8cut, ${shortHash(escaped)}\u27e9`;
   return `::${level} ${location}title=${product}${verdict ? ` ${escapeAnnotationProperty(verdict)}` : ''}::${escaped}\n`;
 }

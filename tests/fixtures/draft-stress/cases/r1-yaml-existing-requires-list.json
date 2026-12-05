@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\nname: demo\ndescription: Demo skill.\nrequires: [gh, jq]\n---\n# Skill\n\nDo things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "requires is not a block of keys; pasted declaration unreadable though the draft is right."
 }

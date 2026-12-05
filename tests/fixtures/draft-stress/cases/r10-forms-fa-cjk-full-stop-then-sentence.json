@@ -9,8 +9,7 @@
   "expect": {},
   "why": "FALSE ALARM (decision-borderline: IDNA maps the full stop to a dot). In Chinese and Japanese text no space follows a sentence end, so every address ending a sentence that is followed by another adds \"*\". The profile lists example.com.xn--... and the scan lists the same, never plain example.com.",
   "extra": {
-    "allow_excludes": [
-      "*"
-    ]
-  }
+    "allow_excludes": []
+  },
+  "relaxed": "A profile limit (fixed spec): the profile reads glued punctuation as part of the host, so the real site is covered only by \"*\"."
 }

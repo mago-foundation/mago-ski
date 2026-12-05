@@ -13,9 +13,7 @@
   },
   "why": "The authority is cut at the tag: \"ap\" and \"docs.example\" are read as plain sites and listed; the real sites are api.example.com and docs.example.org.",
   "extra": {
-    "allow_excludes": [
-      "ap",
-      "docs.example"
-    ]
-  }
+    "allow_excludes": []
+  },
+  "relaxed": "The profile names this host; the draft lists every site the profile names (allow-covers-every-named-site)."
 }

@@ -7,9 +7,7 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "cat"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "prompt_pwd",
       "fish_git_prompt",
@@ -17,5 +15,6 @@
       "fish_mode_prompt"
     ]
   },
-  "why": "Same family as r5 fish builtins and functions: the list of fish functions is incomplete."
+  "why": "Same family as r5 fish builtins and functions: the list of fish functions is incomplete.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

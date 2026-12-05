@@ -1,5 +1,5 @@
 {
-  "about": "Failure modes of the USF declaration Skill Check drafts (src/usf-draft.ts), found by adversarial stress rounds. Every case listed is a regression test (tests/draft-stress.test.ts). status: fixed, or by-design with the decision below.",
+  "about": "Failure modes of the USF declaration Skill Check drafts (src/usf-draft.ts), found by adversarial stress rounds. Every case listed is a regression test (tests/draft-stress.test.ts). status: fixed, or by-design with the decision below. Runnable cases live in cases/ and are run by tests/draft-stress.test.ts with eval.ts (invariants I1-I6, expect, and the extra checks allow_excludes, allow_groups and expect_problem; a blocker counts only when expect.blocked is true). Summary, annotation and discovery findings are kept as records in surface-records/ (they needed each round's own runner); tests/skill-check-surface.test.ts tests each class of those fixes directly.",
   "invariants": [
     "I1 pasted into SKILL.md the draft is a readable USF declaration",
     "I2 with the draft pasted the Skill passes Skill Check",
@@ -92,12 +92,14 @@
     {
       "id": "unreadable-address-means-any-site",
       "decision": "An address whose site is not exactly a plain host name (after credentials, an IPv6 literal, the port and trailing punctuation) adds \"*\" with a comment; the draft never lists a cut part of it. A plain site with a template port or trailing punctuation is listed.",
-      "why": "Round 7 showed that ways to write a template or glue text to an address are unbounded, and every rescue of a partial site listed a site no reader sees. \"*\" can never break the Skill; the comment asks the reviewer to narrow it."
+      "why": "Round 7 showed that ways to write a template or glue text to an address are unbounded, and every rescue of a partial site listed a site no reader sees. \"*\" can never break the Skill; the comment asks the reviewer to narrow it.",
+      "refined_by": "scan-never-lists"
     },
     {
       "id": "commonmark-fences",
-      "decision": "Fences are read as CommonMark (GitHub) renders them: text inside a block, an HTML comment or an indented code block is not re-read for fences, and fences marked as output are data.",
-      "why": "Rescanning swallowed text listed examples as code; the rendered page is what readers and hosts see."
+      "decision": "(Superseded in round 12 by clean-fences-only.) Fences are read as CommonMark (GitHub) renders them: text inside a block, an HTML comment or an indented code block is not re-read for fences, and fences marked as output are data.",
+      "why": "Rescanning swallowed text listed examples as code; the rendered page is what readers and hosts see.",
+      "superseded_by": "clean-fences-only"
     },
     {
       "id": "definitions-count",
@@ -153,13 +155,18 @@
       "id": "no-indented-transcripts",
       "decision": "Indented code (including $-prompted transcripts) in Markdown is not read.",
       "why": "Indented code inside HTML, lists and fences kept being misread; prompted transcripts in fences are still read."
+    },
+    {
+      "id": "ubiquitous-tools-not-listed",
+      "decision": "requires.binaries does not list tools every system has (POSIX utilities and coreutils: cat, ls, cp, rm, mkdir, grep, sed, awk, find, tar, gzip, …). Shells and interpreters, network and privilege tools, runners and tools a host may need to install stay listed.",
+      "why": "Real-Skill validation (869 local Skills) showed drafts full of always-present tools that reviewers would delete; requires.binaries is for programs a host may need to install. The programs note in Skill Check uses the same list."
     }
   ],
   "rounds": [
     {
       "round": 1,
       "agents": 4,
-      "cases": 142,
+      "cases": 157,
       "failing_before_fix": 114,
       "new_modes": 43
     },
@@ -202,42 +209,36 @@
       "round": 7,
       "agents": 4,
       "cases": 123,
-      "failing_before_fix": null,
-      "new_modes": 54
+      "new_modes": 53
     },
     {
       "round": 8,
       "agents": 4,
       "cases": 121,
-      "failing_before_fix": null,
-      "new_modes": 43
+      "new_modes": 42
     },
     {
       "round": 9,
       "agents": 4,
       "cases": 129,
-      "failing_before_fix": null,
       "new_modes": 58
     },
     {
       "round": 10,
       "agents": 4,
       "cases": 127,
-      "failing_before_fix": null,
-      "new_modes": 40
+      "new_modes": 39
     },
     {
       "round": 11,
       "agents": 4,
       "cases": 133,
-      "failing_before_fix": null,
-      "new_modes": 37
+      "new_modes": 34
     },
     {
       "round": 12,
       "agents": 4,
       "cases": 125,
-      "failing_before_fix": null,
       "new_modes": 43
     }
   ],

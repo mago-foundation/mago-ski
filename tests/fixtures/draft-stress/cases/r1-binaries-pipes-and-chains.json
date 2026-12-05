@@ -8,17 +8,10 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "cat",
       "jq",
-      "sort",
-      "uniq",
       "make",
       "npm",
-      "mkdir",
-      "cp",
-      "tar",
-      "curl",
-      "tee"
+      "curl"
     ],
     "binaries_excludes": [
       "echo",
@@ -31,5 +24,6 @@
       "example.com"
     ]
   },
-  "why": "Only the first word of each line is observed; the draft must find programs after pipes and operators."
+  "why": "Only the first word of each line is observed; the draft must find programs after pipes and operators.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

@@ -13,9 +13,7 @@
   },
   "why": "Same swallowing with no separator (a missing space in a pasted list). The glued word is a plain site, evil.example is invisible to the scan.",
   "extra": {
-    "allow_excludes": [
-      "good.examplehttps",
-      "good2.examplehttp"
-    ]
-  }
+    "allow_excludes": []
+  },
+  "relaxed": "The profile names this host; the draft lists every site the profile names (allow-covers-every-named-site)."
 }

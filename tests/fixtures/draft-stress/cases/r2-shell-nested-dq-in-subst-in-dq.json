@@ -8,10 +8,10 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "wc",
       "rg"
     ]
   },
   "why": "Inner double quotes inside \"$(...)\" end the outer string in the quote regex, so the command after the inner string (| wc -c) is lost.",
-  "note": "by-design: builtins-not-listed"
+  "note": "by-design: builtins-not-listed",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

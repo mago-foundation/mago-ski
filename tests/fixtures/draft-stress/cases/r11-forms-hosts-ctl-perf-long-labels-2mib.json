@@ -12,7 +12,8 @@
   "expect": {
     "allow_includes": [
       "*"
-    ]
+    ],
+    "blocked": true
   },
   "why": "Control (time): the plain-host check backtracks over 61-character labels but stays linear.",
   "extra": {

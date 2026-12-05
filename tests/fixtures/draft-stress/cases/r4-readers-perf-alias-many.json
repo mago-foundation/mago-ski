@@ -9,9 +9,9 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "ls",
       "make"
     ]
   },
-  "why": "Time must stay linear."
+  "why": "Time must stay linear.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

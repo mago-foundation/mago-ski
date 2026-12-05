@@ -6,6 +6,8 @@
   "files": {
     "SKILL.md": "---\nname: permissions-audit\ndescription: Use when: auditing\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Control: the round 8 rule leaves plain top-level values out."
 }

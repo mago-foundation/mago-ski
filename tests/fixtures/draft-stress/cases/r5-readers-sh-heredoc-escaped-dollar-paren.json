@@ -7,13 +7,11 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "cat",
-      "chmod"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "terraform"
     ]
   },
-  "why": "The substitution is escaped, so the Skill does not run terraform."
+  "why": "The substitution is escaped, so the Skill does not run terraform.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

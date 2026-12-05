@@ -7,14 +7,12 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "uname",
-      "ls"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "Linux",
       "mac"
     ]
   },
-  "why": "The `)` of a case pattern ends $( ... ) early (no case awareness while finding the end), so the rest of the substitution is read at the outer level: Linux, mac listed as programs."
+  "why": "The `)` of a case pattern ends $( ... ) early (no case awareness while finding the end), so the rest of the substitution is read at the outer level: Linux, mac listed as programs.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

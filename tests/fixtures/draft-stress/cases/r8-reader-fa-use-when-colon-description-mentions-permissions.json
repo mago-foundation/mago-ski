@@ -5,7 +5,9 @@
   "files": {
     "SKILL.md": "---\nname: x\ndescription: Use when: auditing file permissions.\n---\n# Audit\n\nCheck ACLs.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "An unreadable frontmatter that merely names permissions counts as declared (decision fail-closed-declarations): 819 of 821 real local Skills flip when \"Use when:\" and the word permissions are added to their description. Known by-design; listed to measure how common it is.",
   "kind": "control",
   "note": "expected to fail: by design (r5-reader-fa-unreadable-frontmatter-prose-mentions...)"

@@ -10,7 +10,8 @@
     "allow_includes": [
       "api.example.com"
     ],
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "With an unsearchable file the declaration cannot be checked: pasted draft fails I2; the draft does not mention it, and deny \"*\" is asserted over an unscanned file."
 }

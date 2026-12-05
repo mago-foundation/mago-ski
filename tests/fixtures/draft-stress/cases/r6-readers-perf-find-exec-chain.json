@@ -12,9 +12,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "find"
-    ]
+    "binaries_includes": []
   },
-  "why": "Linear time; the terminator search should stop at the first ; or + once and the work item end there."
+  "why": "Linear time; the terminator search should stop at the first ; or + once and the work item end there.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

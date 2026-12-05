@@ -9,14 +9,13 @@
     "shell": true,
     "binaries_includes": [
       "git",
-      "cat",
-      "npm",
-      "ls"
+      "npm"
     ],
     "binaries_excludes": [
       "EOF",
       "done"
     ]
   },
-  "why": "An unbalanced ( or a ) in a heredoc body inside $( ) moves the end of the substitution: the programs after it are lost (npm) or the body is read as commands (EOF, done listed)."
+  "why": "An unbalanced ( or a ) in a heredoc body inside $( ) moves the end of the substitution: the programs after it are lost (npm) or the body is read as commands (EOF, done listed).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

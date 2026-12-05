@@ -6,6 +6,8 @@
     "SKILL.md": "---\nname: r2-fences-summary-bidi-path\ndescription: Stress test skill r2-fences-summary-bidi-path.\n---\n# r2-fences-summary-bidi-path\n\n",
     "references/data‮⁦gnp.exe": "x\u0000"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "markdownCell strips C0 controls and U+2028/2029 only. U+202E (RLO), U+2066, U+200B and U+0085 pass through, so a blocker line that quotes the path can be visually reordered. tools/bidi.mjs shows the characters in the summary."
 }

@@ -7,7 +7,8 @@
     "references/日本語😀.bin": "\u0000"
   },
   "expect": {
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "Control: many3.ts 200 20 (200 Skills, CJK names): summary cut, fence lines even, no U+FFFD. With emoji names (many2.ts) U+FFFD appears, from the cell cut, not the cap.",
   "harness_gap": "many3.ts"

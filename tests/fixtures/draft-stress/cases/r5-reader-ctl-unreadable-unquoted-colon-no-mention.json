@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\nname: humanizer\ndescription: Humanize text: strip AI-isms and add real voice.\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Refused as YAML but must not count as declared."
 }

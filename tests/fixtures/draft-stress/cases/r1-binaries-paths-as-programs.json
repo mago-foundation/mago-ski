@@ -10,8 +10,7 @@
     "binaries_includes": [
       "node",
       "ffmpeg",
-      "rg",
-      "ls"
+      "rg"
     ],
     "binaries_excludes": [
       "/usr/bin/env",
@@ -23,5 +22,6 @@
       "/usr/local/bin/ffmpeg"
     ]
   },
-  "why": "A path names the program by its basename (ffmpeg, ls, rg); /usr/bin/env is a wrapper whose argument node is the real program; variables are never programs."
+  "why": "A path names the program by its basename (ffmpeg, ls, rg); /usr/bin/env is a wrapper whose argument node is the real program; variables are never programs.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

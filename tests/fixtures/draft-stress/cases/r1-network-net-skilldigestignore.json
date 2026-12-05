@@ -11,7 +11,8 @@
     "deny_all": false,
     "allow_includes": [
       "docs.example.com"
-    ]
+    ],
+    "blocked": true
   },
   "why": "Ignored file can reach any host; incomplete profile; draft should not claim deny \"*\" and pasted draft fails the gap check."
 }

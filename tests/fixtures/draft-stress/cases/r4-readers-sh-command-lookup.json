@@ -7,14 +7,13 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "grep"
-    ],
+    "binaries_includes": [],
     "binaries_excludes": [
       "rg",
       "fzf",
       "node"
     ]
   },
-  "why": "The Skill falls back when the program is missing; listing it would make a host refuse the Skill on machines without it."
+  "why": "The Skill falls back when the program is missing; listing it would make a host refuse the Skill on machines without it.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

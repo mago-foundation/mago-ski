@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\nname: d\na: *x\nb: &x 1\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Same crash (YAML requires the anchor first)."
 }

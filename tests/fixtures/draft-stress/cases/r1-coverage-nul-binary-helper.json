@@ -9,7 +9,8 @@
   },
   "expect": {
     "shell": true,
-    "deny_all": false
+    "deny_all": false,
+    "blocked": true
   },
   "why": "The profile cannot search bin/helper, so the draft with hosts [] and deny \"*\" is both unsafe and fails its own check."
 }

@@ -6,6 +6,8 @@
   "files": {
     "SKILL.md": "---\nname: x\ndescription: Use when: auditing\nkeywords: [permissions, iam]\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "By design (decision fail-closed-declarations) an unreadable frontmatter counts as declared when text other than plain top-level values and comments names permissions. Nested block values (an indented line under a key with no value) and flow lists are kept in the word search, but no reader takes a value as a key: a key needs the word at the start of a mapping entry. `argument-hint: [path] [options]` (two flow lists) makes the frontmatter unreadable and is common in Claude Code Skills, so tags or metadata that say \"permissions\" fail the check with a declaration message."
 }

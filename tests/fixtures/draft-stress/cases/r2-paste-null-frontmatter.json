@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "---\n~\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Control: a blocker is right, pasting keys after a null scalar fails."
 }

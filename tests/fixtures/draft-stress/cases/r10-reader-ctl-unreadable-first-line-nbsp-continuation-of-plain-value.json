@@ -6,6 +6,8 @@
   "files": {
     "SKILL.md": "---\nname: x\ndescription: Use when: x\n more words\n---\n# Demo\n\nA Skill that explains things.\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "Control: no word."
 }

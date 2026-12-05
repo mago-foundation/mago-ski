@@ -13,9 +13,9 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "sudo",
-      "ls"
+      "sudo"
     ]
   },
-  "why": "A runner word repeated (sudo sudo sudo ...) is read by recursion that copies the rest of the words at each level: 29 KiB of `sudo ` throws RangeError (call stack) after about 12 s; 14 KiB takes 1.8 s. The check crashes on a small file."
+  "why": "A runner word repeated (sudo sudo sudo ...) is read by recursion that copies the rest of the words at each level: 29 KiB of `sudo ` throws RangeError (call stack) after about 12 s; 14 KiB takes 1.8 s. The check crashes on a small file.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
 }

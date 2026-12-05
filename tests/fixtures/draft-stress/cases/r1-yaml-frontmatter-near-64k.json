@@ -8,7 +8,8 @@
   "expect": {
     "allow_includes": [
       "docs.example.com"
-    ]
+    ],
+    "blocked": true
   },
   "why": "The pasted draft pushes the frontmatter past 64 KiB and the reader refuses it."
 }

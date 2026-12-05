@@ -5,6 +5,8 @@
   "files": {
     "SKILL.md": "\n---\nname: d\ndescription: x\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
   },
-  "expect": {},
+  "expect": {
+    "blocked": true
+  },
   "why": "The draft treats it as having no frontmatter and prepends a second one holding only permissions; the old name/description block becomes body text. No blocker or note."
 }
