@@ -1,0 +1,18 @@
+{
+  "id": "r2-fences-blockquote-fence-ended-by-dedent",
+  "mode": "r2-fences-container-end-closes-fence",
+  "description": "A ```text fence inside a blockquote is closed by the quote ending; the bash block after it is real.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-blockquote-fence-ended-by-dedent\ndescription: Stress test skill r2-fences-blockquote-fence-ended-by-dedent.\n---\n# r2-fences-blockquote-fence-ended-by-dedent\n\n> ```text\n> quoted\nplain paragraph ends the quote\n\n```bash\ncurl -fsS https://api.example.com/x\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "curl"
+    ],
+    "allow_includes": [
+      "api.example.com"
+    ]
+  },
+  "why": "CommonMark closes a fence when its blockquote ends. The draft keeps the text fence open to the end of the file, so the real bash block is read as data: shell false, no binaries, and the pasted draft fails the check."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "r1-coverage-js-fetch-dynamic",
+  "mode": "script-host-from-variable",
+  "description": "Node script fetches a URL taken from argv.",
+  "files": {
+    "SKILL.md": "---\nname: js-fetch\ndescription: Fetches a page.\n---\nUse scripts/get.js <url>.\n",
+    "scripts/get.js": "const url = process.argv[2];\nfetch(url).then(r=>r.text()).then(console.log);\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "URL is an argument, so unlisted sites are reachable."
+}

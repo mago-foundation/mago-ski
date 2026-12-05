@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-toml-triple-string-with-dashes-line",
+  "mode": "r4-reader-near-cut-at-closer-lookalike",
+  "description": "Same with a --- line inside the TOML string.",
+  "files": {
+    "SKILL.md": "+++\ndescription = \"\"\"\n---\n\"\"\"\n[permissions]\nshell = true\n+++\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Same cut at a --- line inside the TOML string."
+}

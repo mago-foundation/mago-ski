@@ -1,0 +1,12 @@
+{
+  "id": "r2-hosts-c-comment-text",
+  "mode": "pasted-draft-ok",
+  "description": "Dynamic host text with backtick fence, hash, quotes and a heading in the same line.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nSee https://evil$```yaml#\nhttps://a$b#c.com/ \"https://x$y.com\" `https://z$.com`\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "The \"*\" comment is built from a whitelist of characters."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-indented-opener-flush-content-ends-fence",
+  "mode": "r12-readers-md-indented-opener-fence-ended-by-flush-content",
+  "description": "A fence opened 2 spaces in continues past flush-left lines (CommonMark removes up to 2 spaces if present); the nested bash example in it is content.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-indented-opener-flush-content-ends-fence\ndescription: Stress test skill r12-readers-md-indented-opener-flush-content-ends-fence.\n---\n# r12-readers-md-indented-opener-flush-content-ends-fence\n\nSee the notes.\n",
+    "notes/guide.md": "Markdown source:\n\n  ```md\n```bash\nterraform destroy\n```\n  ```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "fences(): dedented = o.indent > 0 and a non-blank line indented less than the opener ends the fence (right for a list item, wrong for a top-level fence that is merely indented)."
+}

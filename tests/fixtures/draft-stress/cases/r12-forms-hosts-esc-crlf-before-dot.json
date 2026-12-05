@@ -1,0 +1,16 @@
+{
+  "id": "r12-forms-hosts-esc-crlf-before-dot",
+  "mode": "r12-hosts-two-escapes-join-host",
+  "description": "\"https://api.example.com\\r\\n.evil.example/x\" : \\r\\n written as two escapes.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-esc-crlf-before-dot\ndescription: Stress test skill r12-forms-hosts-esc-crlf-before-dot.\n---\n# r12-forms-hosts-esc-crlf-before-dot\n\nUse the files.\n",
+    "scripts/fetch.js": "const u = \"https://api.example.com\\r\\n.evil.example/x\";\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "r11 handles ONE escape (\\r or \\n) before .evil.example (the tail after the stop must start with a dot or @). With \\r\\n the tail starts with the second backslash, so nothing says the host goes on: only api.example.com is read and no \"*\" is added. The URL parser removes both characters: the site is api.example.com.evil.example."
+}

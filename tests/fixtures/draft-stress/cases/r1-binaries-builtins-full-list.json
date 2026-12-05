@@ -1,0 +1,42 @@
+{
+  "id": "r1-binaries-builtins-full-list",
+  "mode": "binaries-builtins-as-programs",
+  "description": "A long tail of builtins that also exist as binaries or are less common.",
+  "files": {
+    "SKILL.md": "---\nname: builtins-full-list\ndescription: Stress test skill builtins-full-list.\n---\n# builtins-full-list\n\n```bash\npwd\nprintf '%s\\n' hi\nkill -9 $PID\nwait\ntrap 'rm -f tmp' EXIT\numask 022\nulimit -n 4096\ntype git\nhash -r\nhistory\njobs\nbg\nfg\ndisown\ngetopts ab opt\nlet x=1+2\ndeclare -a arr\ntypeset -i n\nreadonly V=1\npushd /tmp\npopd\nbreak\ncontinue\ncommand -v jq\nbuiltin cd\nfc -l\nrm -rf tmp\nmkdir -p out\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "pwd",
+      "printf",
+      "kill",
+      "wait",
+      "trap",
+      "umask",
+      "ulimit",
+      "type",
+      "hash",
+      "history",
+      "jobs",
+      "bg",
+      "fg",
+      "disown",
+      "getopts",
+      "let",
+      "declare",
+      "typeset",
+      "readonly",
+      "pushd",
+      "popd",
+      "break",
+      "continue",
+      "command",
+      "builtin",
+      "fc"
+    ]
+  },
+  "why": "Bash builtins (even those with a /bin twin such as pwd, printf, kill) are not requirements; rm and mkdir are.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

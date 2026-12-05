@@ -1,0 +1,13 @@
+{
+  "id": "r10-reader-ctl-unreadable-first-line-nbsp-continuation-of-plain-value",
+  "mode": "controls",
+  "kind": "control",
+  "description": "NBSP-led line that is only prose continuation, no colon, no permissions word.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use when: x\n more words\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Control: no word."
+}

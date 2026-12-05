@@ -1,0 +1,12 @@
+{
+  "id": "r2-paste-requires-empty-string",
+  "mode": "r2-paste",
+  "description": "requires: \"\"",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nrequires: \"\"\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "requires: \"\""
+}

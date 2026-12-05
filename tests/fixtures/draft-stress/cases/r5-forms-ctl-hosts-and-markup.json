@@ -1,0 +1,19 @@
+{
+  "id": "r5-forms-ctl-hosts-and-markup",
+  "mode": "r5-forms-controls",
+  "description": "Fixed sites followed by lower-case allowed tags, numeric footnotes, punycode and a port placeholder.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-ctl-hosts-and-markup\ndescription: Stress test skill r5-forms-ctl-hosts-and-markup.\n---\n# r5-forms-ctl-hosts-and-markup\n\nUse the files.\n",
+    "a.md": "https://a.example.com<br>x https://b.example.com[1] https://xn--mnchen-3ya.de/ https://localhost:<port>/ <b>https://c.example.com</b>\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com",
+      "xn--mnchen-3ya.de",
+      "localhost",
+      "c.example.com"
+    ]
+  },
+  "why": "Control: no star for a fixed site."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-html-comment-indented-prompt",
+  "mode": "r11-readers-md-indented-transcript-inside-html-block-with-blank-lines",
+  "description": "A $ transcript indented four spaces, after a blank line, inside an HTML comment.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-html-comment-indented-prompt\ndescription: Stress test skill r11-readers-md-html-comment-indented-prompt.\n---\n# r11-readers-md-html-comment-indented-prompt\n\nSee the notes.\n",
+    "notes/old.md": "# Notes\n\n<!--\nOld steps, removed:\n\n    $ terraform destroy\n\n-->\n\nSee the guide.\n"
+  },
+  "why": "An HTML comment block runs to -->, blank lines included, so the indented text is part of the comment. The indented-transcript scan in otherBlocks does not know HTML blocks (fences() does).",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

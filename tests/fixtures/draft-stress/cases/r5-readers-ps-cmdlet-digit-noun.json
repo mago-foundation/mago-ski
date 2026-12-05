@@ -1,0 +1,19 @@
+{
+  "id": "r5-readers-ps-cmdlet-digit-noun",
+  "mode": "ps-cmdlet-noun-with-digit",
+  "description": "`Expand-7Zip` / `Compress-7Zip` (7Zip4PowerShell): the noun starts with a digit, so neither the Verb-Noun check nor the cmdlet-shape guard matches.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-ps-cmdlet-digit-noun\ndescription: Stress test skill r5-readers-ps-cmdlet-digit-noun.\n---\n# r5-readers-ps-cmdlet-digit-noun\n\n```powershell\nInstall-Module 7Zip4PowerShell\nExpand-7Zip -ArchiveFileName a.7z -TargetPath out\nCompress-7Zip -Path src -ArchiveFileName b.7z\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "Expand-7Zip",
+      "Compress-7Zip"
+    ]
+  },
+  "why": "Verb-Noun names are cmdlets, whatever the noun."
+}

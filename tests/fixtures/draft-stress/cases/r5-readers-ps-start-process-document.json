@@ -1,0 +1,20 @@
+{
+  "id": "r5-readers-ps-start-process-document",
+  "mode": "start-opens-file-listed-as-program",
+  "description": "`Start-Process report.html` / `readme.md`.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-ps-start-process-document\ndescription: Stress test skill r5-readers-ps-start-process-document.\n---\n# r5-readers-ps-start-process-document\n\n```powershell\nStart-Process report.html\nStart-Process readme.md\nStart-Process notepad\ndotnet build\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "dotnet"
+    ],
+    "binaries_excludes": [
+      "report.html",
+      "readme.md"
+    ]
+  },
+  "why": "A document is not a program; notepad is.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

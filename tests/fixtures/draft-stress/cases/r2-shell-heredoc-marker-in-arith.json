@@ -1,0 +1,16 @@
+{
+  "id": "r2-shell-heredoc-marker-in-arith",
+  "mode": "r2-heredoc-marker-in-quote-or-arith",
+  "description": "r2-shell-heredoc-marker-in-arith",
+  "files": {
+    "SKILL.md": "---\nname: shell-heredoc-marker-in-arith\ndescription: Stress test skill r2-shell-heredoc-marker-in-arith.\n---\n# r2-shell-heredoc-marker-in-arith\n\n```bash\nx=$((1<<n))\nrg y\njq .\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rg",
+      "jq"
+    ]
+  },
+  "why": "$((1<<n)) (shift by a variable) matches the heredoc pattern and swallows the rest of the script."
+}

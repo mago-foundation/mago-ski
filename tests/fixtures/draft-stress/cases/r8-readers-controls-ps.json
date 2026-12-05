@@ -1,0 +1,20 @@
+{
+  "id": "r8-readers-controls-ps",
+  "mode": "controls",
+  "description": "PowerShell forms next to the failures that work today.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-controls-ps\ndescription: Stress test skill r8-readers-controls-ps.\n---\n# r8-readers-controls-ps\n\n```powershell\nswitch ($t) { git { 1 } docker { 2 } }\n$tools = 'git',\n  'curl'\nGet-Command -Name git, `\n  curl\nnpm test\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm"
+    ],
+    "binaries_excludes": [
+      "git",
+      "docker",
+      "curl"
+    ]
+  },
+  "why": "One-line switch labels, quoted lists and backtick continuation."
+}

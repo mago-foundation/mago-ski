@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-md-html-block-processing-instruction",
+  "mode": "r9-readers-md-html-block-types-3-and-5",
+  "description": "`<?php` on its own line directly above a fence (CommonMark type 3 runs to `?>`).",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-md-html-block-processing-instruction\ndescription: Stress test skill r9-readers-md-html-block-processing-instruction.\n---\n# r9-readers-md-html-block-processing-instruction\n\n<?php\n```bash\nterraform apply\n```\n?>\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "HTML block types 3 (`<?`, to `?>`) and 5 (`<![CDATA[`, to `]]>`) are not recognised, so a fence inside them is read as code."
+}

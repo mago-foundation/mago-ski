@@ -1,0 +1,22 @@
+{
+  "id": "r12-forms-perf-lt-chain-two-byte-2mib",
+  "mode": "r12-perf-address-glue-window-two-byte-text",
+  "description": "One CJK character, then https://a/<<<<<<<<<< repeated: the text is a two-byte string and the windows are full of <.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-perf-lt-chain-two-byte-2mib\ndescription: Stress test skill r12-forms-perf-lt-chain-two-byte-2mib.\n---\n# r12-forms-perf-lt-chain-two-byte-2mib\n\nUse the files.\n",
+    "docs/a.md": {
+      "before": "漢",
+      "repeat": "https://a/<<<<<<<<<<",
+      "times": 99000
+    }
+  },
+  "expect": {
+    "allow_includes": [
+      "a"
+    ]
+  },
+  "why": "For every address (up to the 100,000 cap) the scan builds a window of the address plus up to 512 characters (to the next space) and runs the glue regex (\\p classes, flags i and u) over it. One character outside Latin-1 makes the whole file a two-byte string, and the regex then costs 5-7 times more per character (about 67 ns against 10 ns; U+0130, CJK and combining marks alike); each < also tries every tag name. Check time 1.2-1.5 s at load 3 (0.7 s for the same file without the CJK character). BORDERLINE: confirm on an idle machine. max_ms is for the two checks evaluateCase runs.",
+  "extra": {
+    "max_ms": 2000
+  }
+}

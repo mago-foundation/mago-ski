@@ -1,0 +1,30 @@
+{
+  "id": "r4-forms-truncated-word-at-max-chars",
+  "mode": "r4-shell-truncation-cuts-word",
+  "description": "Shell, PowerShell and batch files over 512 KiB where the cut falls inside the word terraform.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-truncated-word-at-max-chars\ndescription: Stress test skill r4-forms-truncated-word-at-max-chars.\n---\n# r4-forms-truncated-word-at-max-chars\n\nUse the files.\n",
+    "big.sh": {
+      "repeat": ":\n",
+      "times": 262140,
+      "then": "   terraform plan\nls\n"
+    },
+    "big.ps1": {
+      "repeat": "# c\n",
+      "times": 131070,
+      "then": "   terraform plan\nls\n"
+    },
+    "big.bat": {
+      "repeat": "rem\r\n",
+      "times": 104856,
+      "then": "   terraform plan\r\nls\r\n"
+    }
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terra"
+    ],
+    "shell": true
+  },
+  "why": "The code is cut at MAX_CHARS (512 KiB) without regard for words, so the last word is a fragment that is listed as a program."
+}

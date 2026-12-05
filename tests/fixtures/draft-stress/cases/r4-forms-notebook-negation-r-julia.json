@@ -1,0 +1,18 @@
+{
+  "id": "r4-forms-notebook-negation-r-julia",
+  "mode": "r4-notebook-bang-line-not-magic",
+  "description": "An R / Julia notebook: continuation lines starting with the negation `!`.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-notebook-negation-r-julia\ndescription: Stress test skill r4-forms-notebook-negation-r-julia.\n---\n# r4-forms-notebook-negation-r-julia\n\nUse the files.\n",
+    "n.ipynb": "{\n  \"metadata\": {\n    \"kernelspec\": {\n      \"language\": \"R\"\n    }\n  },\n  \"cells\": [\n    {\n      \"cell_type\": \"code\",\n      \"source\": [\n        \"if (\\n\",\n        \"  !is.null(x) && y) {\\n\",\n        \"  1 }\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"source\": [\n        \"x <- c(1,2)\\n\",\n        \"!isempty(x)\\n\"\n      ]\n    }\n  ]\n}"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "is.null",
+      "isempty",
+      "x",
+      "y"
+    ]
+  },
+  "why": "The kernel is not consulted: `!expr` lines in non-Python notebooks are read as shell."
+}

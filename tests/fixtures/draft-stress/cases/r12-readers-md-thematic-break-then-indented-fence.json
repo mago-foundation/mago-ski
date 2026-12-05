@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-thematic-break-then-indented-fence",
+  "mode": "r12-readers-md-indented-code-after-list-lookalike-read-as-fence",
+  "description": "\"* * *\" is a thematic break, not a list item; the 4-space-indented fence after it is indented code.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-thematic-break-then-indented-fence\ndescription: Stress test skill r12-readers-md-thematic-break-then-indented-fence.\n---\n# r12-readers-md-thematic-break-then-indented-fence\n\nSee the notes.\n",
+    "notes/guide.md": "Intro.\n\n* * *\n\n    ```bash\n    terraform destroy\n    ```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "fenceListOpen = /^[ \\t>]*(?:[-*+]|[0-9]{1,9}[.)])[ \\t]/ matches \"* * *\" and \"- - -\" (thematic breaks), which switches the indented-code rule off."
+}

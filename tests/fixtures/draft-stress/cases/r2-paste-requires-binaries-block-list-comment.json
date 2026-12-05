@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-requires-binaries-block-list-comment",
+  "mode": "r2-paste",
+  "description": "requires binaries as block list w/ comments, missing jq",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nrequires:\n  binaries:\n    - curl # needed\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "requires binaries as block list w/ comments, missing jq"
+}

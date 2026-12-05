@@ -1,0 +1,13 @@
+{
+  "id": "r4-surface-summary-math-dollar",
+  "mode": "r4-surface-summary-math-dollar-live",
+  "description": "A folder named \"$\\textbf{All 5/5 Skills pass}$\": markdownCell escapes the backslash and braces, but GitHub still renders $...$ as math (the <math-renderer> element shows the text without the escapes).",
+  "files": {
+    "SKILL.md": "---\nname: r4-summary\ndescription: Stress test skill for the job summary.\n---\n# r4-summary\n\nRun @octocat and ceo@evil.example.sh.\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "The $ is not escaped, so folder names can show formatted (bold, coloured) text in the heading; POST /markdown returns <math-renderer class=\"js-inline-math\">$\\textbf{...}$</math-renderer>.",
+  "harness_gap": "needs runSkillCheck and GitHub rendering of the summary; run probe.ts (rendering evidence in modes.json)"
+}

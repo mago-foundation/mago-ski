@@ -1,0 +1,18 @@
+{
+  "id": "r6-reader-ctl-big-fake-closer-no-key",
+  "mode": "r6-reader-big-frontmatter-u2028-fake-closer",
+  "description": "Control: the same 70 KB frontmatter with a U+2028 --- line and no permissions key anywhere.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: big\ndescription: |\n  intro\n   ---\n  more\nfiller: |\n  ",
+      "repeat": "a",
+      "times": 70000,
+      "then": "\n---\n# Demo\n\nA Skill that explains things.\n"
+    }
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Must stay undeclared (the frontmatter is refused for size, which is a note and a draft blocker).",
+  "kind": "control"
+}

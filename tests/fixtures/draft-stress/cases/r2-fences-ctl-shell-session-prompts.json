@@ -1,0 +1,18 @@
+{
+  "id": "r2-fences-ctl-shell-session-prompts",
+  "mode": "controls",
+  "description": "console block with prompts and output.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-ctl-shell-session-prompts\ndescription: Stress test skill r2-fences-ctl-shell-session-prompts.\n---\n# r2-fences-ctl-shell-session-prompts\n\n```console\n$ ls -la\ntotal 4\ndrwxr-xr-x 2 u u 40 .\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "total",
+      "drwxr-xr-x"
+    ]
+  },
+  "why": "Control.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

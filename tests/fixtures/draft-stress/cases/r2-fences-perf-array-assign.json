@@ -1,0 +1,17 @@
+{
+  "id": "r2-fences-perf-array-assign",
+  "mode": "r2-draft-quadratic-time",
+  "description": "Shell script with a pathological line (array-assign); Skill Check takes seconds on a 24 KB file (harness has no timer: harness_gap).",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-perf-array-assign\ndescription: Stress test skill r2-fences-perf-array-assign.\n---\n# r2-fences-perf-array-assign\n\nRun scripts/run.sh.\n",
+    "scripts/run.sh": {
+      "repeat": "a=(",
+      "times": 8000,
+      "then": "\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "`a=(` repeated: /\\b(\\w+)=\\([^)$`]*\\)/ rescans from each start. The case passes the harness invariants; the failure is time (see modes.json and tools/perf.mjs)."
+}

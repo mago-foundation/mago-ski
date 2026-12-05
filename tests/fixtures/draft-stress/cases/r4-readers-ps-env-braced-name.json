@@ -1,0 +1,18 @@
+{
+  "id": "r4-readers-ps-env-braced-name",
+  "mode": "ps-braced-variable-with-parens",
+  "description": "${env:ProgramFiles(x86)} lists x86 (the ( ) inside the braces splits the statement).",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ps-env-braced-name\ndescription: Stress test skill r4-readers-ps-env-braced-name.\n---\n# r4-readers-ps-env-braced-name\n\n```powershell\n$p = ${env:ProgramFiles(x86)}\n${env:CommonProgramFiles(x86)}\nWrite-Host ${env:ProgramFiles(x86)}\nnode a.js\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node"
+    ],
+    "binaries_excludes": [
+      "x86"
+    ]
+  },
+  "why": "A braced variable name is not a command."
+}

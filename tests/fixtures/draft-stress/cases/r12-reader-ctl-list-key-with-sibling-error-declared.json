@@ -1,0 +1,13 @@
+{
+  "id": "r12-reader-ctl-list-key-with-sibling-error-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "A spaced list key next to a YAML error elsewhere: the lenient reading fails, the word search catches it.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use when: you audit\n[ permissions ]: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "An unreadable frontmatter falls to the word search."
+}

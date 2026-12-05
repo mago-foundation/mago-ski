@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-file-name-invalid-utf8-fails-run",
+  "mode": "r6-surface-discovery-file-name-reported-as-skill-folder",
+  "description": "A repository with one good Skill and docs/caf<0xE9>.md (a Latin-1 file name, valid in git on Linux). findSkillDirs checks child.name for U+FFFD before it asks whether the entry is a directory, so the FILE is added to tooDeep: the run prints \"fail: docs/caf?.md: the name of this folder is not UTF-8 text ... rename it\", counts it as a Skill (1/2 pass) and exits 1.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "A file outside every Skill fails the check and is called a folder; a repository with one legacy file name can never pass. Only directories (and Skill candidates) matter to discovery."
+}

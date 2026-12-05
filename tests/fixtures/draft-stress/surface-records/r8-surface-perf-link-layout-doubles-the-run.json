@@ -1,0 +1,15 @@
+{
+  "id": "r8-surface-perf-link-layout-doubles-the-run",
+  "mode": "r8-surface-perf-linked-layout-doubles-time",
+  "description": "300 Skills under .agents/skills with and without the .claude/skills link: 300 Skills without it, 600 with it, and about twice the time.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "A repository that shares its Skills through a link pays twice for every Skill (and shows twice).",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=perf-link)",
+  "extra": {
+    "kind": "perf-link",
+    "skills": 300
+  }
+}

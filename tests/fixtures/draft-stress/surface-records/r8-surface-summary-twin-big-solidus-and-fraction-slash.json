@@ -1,0 +1,28 @@
+{
+  "id": "r8-surface-summary-twin-big-solidus-and-fraction-slash",
+  "mode": "r8-surface-summary-twin-separator-lookalike",
+  "description": "U+29F8 (big solidus) and U+2044 (fraction slash) in place of / in a folder name.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "same as above",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/x/y",
+        "bad": "skills/x⧸y"
+      },
+      {
+        "good": "skills/p/q",
+        "bad": "skills/p⁄q"
+      }
+    ],
+    "map": {
+      "⧸": "/",
+      "⁄": "/"
+    }
+  }
+}

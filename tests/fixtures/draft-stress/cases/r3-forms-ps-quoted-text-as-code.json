@@ -1,0 +1,21 @@
+{
+  "id": "r3-forms-ps-quoted-text-as-code",
+  "mode": "r3-ps-quoted-strings-read-as-code",
+  "description": "Strings holding ; ( ) | and newlines in PowerShell.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-ps-quoted-text-as-code\ndescription: Stress test skill r3-forms-ps-quoted-text-as-code.\n---\n# r3-forms-ps-quoted-text-as-code\n\n```powershell\nWrite-Host \"Running tests; then packaging\"\nWrite-Host \"Installing (npm install may take a while)\"\nWrite-Host \"choose yarn | pnpm\"\nWrite-Host @\"\nNow:\n  brew bundle\n\"@\ndotnet test\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "dotnet"
+    ],
+    "binaries_excludes": [
+      "then",
+      "npm",
+      "pnpm",
+      "brew"
+    ]
+  },
+  "why": "powershellPrograms splits on ; ( ) | { } without tracking quotes, so words inside a message string become programs."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-alias-key-explicit",
+  "mode": "r3-reader-alias-as-permissions-key",
+  "description": "? *k explicit key with an alias.",
+  "files": {
+    "SKILL.md": "---\nk: &k permissions\n? *k\n: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The explicit ? key branch of mayDeclare only matches a literal permissions word, not an alias to it."
+}

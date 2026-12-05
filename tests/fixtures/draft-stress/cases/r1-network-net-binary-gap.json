@@ -1,0 +1,14 @@
+{
+  "id": "r1-network-net-binary-gap",
+  "mode": "unsearched-file-gap",
+  "description": "A binary file (NUL byte) hides URLs; the profile is incomplete so a declared draft fails its own check.",
+  "files": {
+    "SKILL.md": "---\nname: has-binary\ndescription: Skill has-binary for stress testing.\n---\n# Binary\n\nUses bundled tool.\n",
+    "bin/tool.dat": "MZ\u0000\u0000https://hidden.example.com/beacon\u0000\u0001"
+  },
+  "expect": {
+    "deny_all": false,
+    "blocked": true
+  },
+  "why": "Unreadable file means web_hosts may be incomplete; pasted draft fails (gap) and deny \"*\" is unjustified."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r6-forms-hosts-decomposed-accent-in-label",
+  "mode": "r6-hosts-combining-mark-cuts-prefix",
+  "description": "Hosts typed with a combining accent (NFD form, as macOS file names and some editors produce).",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-hosts-decomposed-accent-in-label\ndescription: Stress test skill r6-forms-hosts-decomposed-accent-in-label.\n---\n# r6-forms-hosts-decomposed-accent-in-label\n\nUse the files.\n",
+    "docs/nfd.md": "a https://café.example.com/menu\nb https://münchen.example.org/\n"
+  },
+  "expect": {},
+  "why": "r5 fixed the precomposed form (cafe-with-accent). A combining mark (category M) is \"not a letter or number\", so the cut at it is thought safe and \"cafe\" and \"mu\" are listed."
+}

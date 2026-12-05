@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-opener-four-dashes",
+  "mode": "r3-reader-lenient-frontmatter-opener",
+  "description": "SKILL.md opens with ---- (python-frontmatter takes any run of 3+ dashes).",
+  "files": {
+    "SKILL.md": "----\nname: x\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "python-frontmatter boundary is ^-{3,}\\s*$; the reader needs exactly --- so it sees no frontmatter and no declaration."
+}

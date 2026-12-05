@@ -1,0 +1,17 @@
+{
+  "id": "r3-shell-heredoc-body-substitution",
+  "mode": "r3-shell-heredoc-body-substitution",
+  "description": "The body of an unquoted heredoc is expanded by the shell: $(...) and backticks in it run date and git, but the body is skipped whole.",
+  "files": {
+    "SKILL.md": "---\nname: heredoc-body-substitution\ndescription: Stress test skill heredoc-body-substitution.\n---\n# heredoc-body-substitution\n\n```bash\ncat > notes.txt <<EOF\nBuilt on $(date -u) from `git rev-parse HEAD`\nEOF\nls\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ]
+  },
+  "why": "The body of an unquoted heredoc is expanded by the shell: $(...) and backticks in it run date and git, but the body is skipped whole.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

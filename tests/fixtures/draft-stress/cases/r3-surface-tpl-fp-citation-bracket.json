@@ -1,0 +1,16 @@
+{
+  "id": "r3-surface-tpl-fp-citation-bracket",
+  "mode": "template-false-star-markup",
+  "description": "https://data.example.com[1] (a citation or footnote marker right after a URL).",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-fp-citation-bracket\ndescription: Stress test skill r3-surface-tpl-fp-citation-bracket.\n---\n# r3-surface-tpl-fp-citation-bracket\n\nData: https://data.example.com[1] and https://docs.example.com[2].\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "data.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "[1] directly after a host matches the [name] alternative.",
+  "harness_gap": "see tpl-fp-closing-tag"
+}

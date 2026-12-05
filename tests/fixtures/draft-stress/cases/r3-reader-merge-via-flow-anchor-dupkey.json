@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-merge-via-flow-anchor-dupkey",
+  "mode": "r3-reader-flow-declaration-hidden-by-refusal",
+  "description": "Same declaration through << with a duplicate name key as the refusal.",
+  "files": {
+    "SKILL.md": "---\nbase: &b {permissions: {shell: true}}\n<<: *b\nname: a\nname: b\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Duplicate key refusal + merged declaration in a flow map."
+}

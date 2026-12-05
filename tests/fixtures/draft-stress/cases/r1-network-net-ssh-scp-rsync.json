@@ -1,0 +1,18 @@
+{
+  "id": "r1-network-net-ssh-scp-rsync",
+  "mode": "non-http-scheme",
+  "description": "ssh/scp/rsync to named hosts.",
+  "files": {
+    "SKILL.md": "---\nname: deploy-ssh\ndescription: Skill deploy-ssh for stress testing.\n---\n# Deploy\n\n```bash\nscp build.tgz deploy@prod-1.internal.example.org:/srv/\nssh deploy@prod-1.internal.example.org \"tar xzf /srv/build.tgz\"\nrsync -av ./dist/ backup.example.net:/backups/\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "scp",
+      "ssh",
+      "rsync"
+    ],
+    "shell": true
+  },
+  "why": "Hosts are user@host in ssh syntax, never a URL."
+}

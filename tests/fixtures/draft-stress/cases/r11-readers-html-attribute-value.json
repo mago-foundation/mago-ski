@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-html-attribute-value",
+  "mode": "r11-readers-html-text-containers-not-blanked",
+  "description": "A <pre> inside a quoted attribute value is attribute text.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-html-attribute-value\ndescription: Stress test skill r11-readers-html-attribute-value.\n---\n# r11-readers-html-attribute-value\n\nSee the notes.\n",
+    "notes/page.html": "<html><body><div data-example='<pre class=\"language-bash\">terraform destroy</pre>'></div></body></html>\n"
+  },
+  "why": "The search finds <pre anywhere in the text, also inside an attribute value.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

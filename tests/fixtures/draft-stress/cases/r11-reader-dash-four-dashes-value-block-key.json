@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-dash-four-dashes-value-block-key",
+  "mode": "r11-reader-hermes-fallback-skipped-when-frontmatter-holds-dashes-inline",
+  "kind": "security",
+  "description": "A value ----, then an indented permissions block.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use when: you audit things\nx: ----\n permissions:\n   shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "readUsf sends a frontmatter that holds --- inside a line to mayDeclare(text, false): the second argument says \"PyYAML does not fail\", so the indented-key rule (an indented `permissions:` line counts when PyYAML fails) is switched off. But the text can be unreadable for PyYAML for the very same reason as any other (a colon in an unquoted value, a control character); and Hermes (yaml.safe_load, then on YAMLError a loop over yc.strip().split(\"\\n\") that takes k.strip() before the first colon as a key) then reads the indented line as a top-level key. In this repository the frontmatter is not even one a Hermes closer cuts (the --- is inside a line, Hermes closes only at \\n---\\s*\\n). Stand-ins hf and hs read permissions. Fix direction: pass pyyamlFails = true here too (the --- inside a line does not make PyYAML succeed); the only reason for false was keeping prose out, and the value strip already does that."
+}

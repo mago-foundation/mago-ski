@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-alias-key-flow-map",
+  "mode": "r3-reader-alias-as-permissions-key",
+  "description": "Alias as key inside a flow map frontmatter.",
+  "files": {
+    "SKILL.md": "---\n{k: &k permissions, *k : {shell: true}}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "As above, in a flow map."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r3-surface-ctl-wild-three",
+  "mode": "controls",
+  "description": "Control: three literal-star hosts are each named in the comment.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-ctl-wild-three\ndescription: Stress test skill r3-surface-ctl-wild-three.\n---\n# r3-surface-ctl-wild-three\n\nMirrors: https://*.a.example/ https://*.b.example/ https://*.c.example/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*.a.example",
+      "*.b.example",
+      "*.c.example"
+    ],
+    "deny_all": false
+  },
+  "why": "Control for the 4-entry I5 failure."
+}

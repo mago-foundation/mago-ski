@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-dashes-in-block-scalar",
+  "mode": "r2-paste",
+  "description": "--- line inside block scalar",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: |\n  line\n---\n  more\nfoo: bar\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "--- line inside block scalar"
+}

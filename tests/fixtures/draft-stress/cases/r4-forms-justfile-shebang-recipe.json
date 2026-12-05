@@ -1,0 +1,20 @@
+{
+  "id": "r4-forms-justfile-shebang-recipe",
+  "mode": "r4-build-file-lines-not-commands",
+  "description": "justfile recipes with a shebang line whose body is Python or Node.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-justfile-shebang-recipe\ndescription: Stress test skill r4-forms-justfile-shebang-recipe.\n---\n# r4-forms-justfile-shebang-recipe\n\nUse the files.\n",
+    "justfile": "test:\n  #!/usr/bin/env python3\n  import sys\n  print(sys.argv)\n\nnode:\n  #!/usr/bin/env node\n  const a = 1;\n  console.log(a);\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "import",
+      "sys.argv",
+      "const",
+      "console.log",
+      "a"
+    ],
+    "shell": true
+  },
+  "why": "The recipe body is run by the shebang interpreter, but every indented line is read as shell."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r10-surface-summary-linked-folders-list-tail-written-by-a-folder-name",
+  "mode": "r10-surface-summary-and-n-more-tail-written-by-a-name",
+  "description": "26 links that lead outside the path, and 15 whose last is named \"m1zzz... and 11 more\": the \"Linked folders ... not followed\" line prints the same text for both (the second hides 11 folders it does not have, the first the reverse).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "listCell appends \" and N more\" outside markdownCell, which does not touch plain words.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=more-forgery)",
+  "extra": {
+    "kind": "more-forgery",
+    "mode": "links"
+  }
+}

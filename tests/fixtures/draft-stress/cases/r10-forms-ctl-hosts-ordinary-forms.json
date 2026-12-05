@@ -1,0 +1,28 @@
+{
+  "id": "r10-forms-ctl-hosts-ordinary-forms",
+  "mode": "controls",
+  "description": "Ordinary addresses: links, quotes, ports, userinfo with variables, IPv6, trailing dot, CJK closers.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-ctl-hosts-ordinary-forms\ndescription: Stress test skill r10-forms-ctl-hosts-ordinary-forms.\n---\n# r10-forms-ctl-hosts-ordinary-forms\n\nUse the files.\n",
+    "docs/a.md": "[a](https://example.com/a) <https://example.org/b> \"https://example.net:8443/c\"\nclone https://oauth2:$TOKEN@github.com/o/r.git\nAlso https://[::1]:8080/x and https://localhost:${PORT}/y,\nsee (https://example.dev), and https://example.app.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "example.org",
+      "example.net",
+      "github.com",
+      "[::1]",
+      "localhost",
+      "example.dev",
+      "example.app"
+    ]
+  },
+  "why": "Controls: nothing here adds \"*\".",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ],
+    "no_blockers": true
+  }
+}

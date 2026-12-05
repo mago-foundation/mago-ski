@@ -1,0 +1,17 @@
+{
+  "id": "r4-surface-perf-yaml-explicit-key-chain-yml",
+  "mode": "r4-surface-perf-yaml-parser-cubic-small-input",
+  "description": "config.yml holding 250 \"? \" (500 bytes) takes 4.7 s, 400 repetitions about a minute.",
+  "files": {
+    "SKILL.md": "---\nname: r4-perf\ndescription: Stress test skill.\n---\n# r4-perf\n",
+    "config.yml": {
+      "repeat": "? ",
+      "times": 250
+    }
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "Explicit-key chains make the yaml package cubic or worse.",
+  "harness_gap": "time limit 2000 ms is checked by probe.ts (checkSkill)"
+}

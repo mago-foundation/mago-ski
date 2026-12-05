@@ -1,0 +1,19 @@
+{
+  "id": "r4-readers-sh-function-defined-in-other-block",
+  "mode": "sh-function-defined-in-other-block-or-file",
+  "description": "A helper function defined in one fence is called in another fence of the same file; each fence is read alone so the call is listed.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-function-defined-in-other-block\ndescription: Stress test skill r4-readers-sh-function-defined-in-other-block.\n---\n# r4-readers-sh-function-defined-in-other-block\n\nDefine the helpers once:\n\n```bash\ndie() { echo \"$*\" >&2; exit 1; }\nmain() { git pull; }\n```\n\n\nThen use them:\n\n```bash\nmain \"$@\"\ndie \"unreachable\"\nmake test\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "make"
+    ],
+    "binaries_excludes": [
+      "main",
+      "die"
+    ]
+  },
+  "why": "main and die are the Skill's own functions."
+}

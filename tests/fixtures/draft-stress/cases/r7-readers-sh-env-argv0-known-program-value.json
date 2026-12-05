@@ -1,0 +1,20 @@
+{
+  "id": "r7-readers-sh-env-argv0-known-program-value",
+  "mode": "sh-env-argv0-value",
+  "description": "env -a and --argv0 take the program name shown to the child.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-sh-env-argv0-known-program-value\ndescription: Stress test skill r7-readers-sh-env-argv0-known-program-value.\n---\n# r7-readers-sh-env-argv0-known-program-value\n\n```bash\nenv -a git node server.js\nenv --argv0 ssh node tunnel.js\nenv -i NAME=1 make test\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "env",
+      "make"
+    ],
+    "binaries_excludes": [
+      "git",
+      "ssh"
+    ]
+  },
+  "why": "git and ssh are argv[0] values handed to node, not programs that run."
+}

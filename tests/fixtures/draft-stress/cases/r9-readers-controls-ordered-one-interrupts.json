@@ -1,0 +1,14 @@
+{
+  "id": "r9-readers-controls-ordered-one-interrupts",
+  "mode": "controls",
+  "description": "`1. ```bash` directly after a paragraph line is a list with a fence.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-controls-ordered-one-interrupts\ndescription: Stress test skill r9-readers-controls-ordered-one-interrupts.\n---\n# r9-readers-controls-ordered-one-interrupts\n\nRun the following:\n1. ```bash\n   terraform apply\n   ```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "An ordered list starting at 1 can interrupt a paragraph.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "r5-readers-console-ps-prompt-read-as-shell",
+  "mode": "ps-transcript-read-as-shell",
+  "description": "A ```console transcript with `PS C:\\>` prompts is read with the sh reader: PowerShell aliases (gci, sls, iwr) are listed.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-console-ps-prompt-read-as-shell\ndescription: Stress test skill r5-readers-console-ps-prompt-read-as-shell.\n---\n# r5-readers-console-ps-prompt-read-as-shell\n\n```console\nPS C:\\proj> gci -r *.log | sls error\nPS C:\\proj> iwr https://example.com/x.zip -OutFile x.zip\nPS C:\\proj> git status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "gci",
+      "sls",
+      "iwr"
+    ],
+    "allow_includes": [
+      "example.com"
+    ]
+  },
+  "why": "PowerShell prompts mean PowerShell code; the aliases are not programs."
+}

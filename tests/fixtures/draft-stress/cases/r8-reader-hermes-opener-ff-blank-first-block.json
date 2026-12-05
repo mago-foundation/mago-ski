@@ -1,0 +1,12 @@
+{
+  "id": "r8-reader-hermes-opener-ff-blank-first-block",
+  "mode": "r8-reader-empty-first-block-unicode-whitespace-read-by-hermes",
+  "description": "The opening line is --- followed by a form feed, then a blank line, then --- and the declaration.",
+  "files": {
+    "SKILL.md": "---\f\n\n---\nname: x\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Same as the U+00A0 opener: the form feed after --- is \\s for Hermes."
+}

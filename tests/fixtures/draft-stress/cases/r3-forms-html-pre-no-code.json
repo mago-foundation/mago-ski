@@ -1,0 +1,16 @@
+{
+  "id": "r3-forms-html-pre-no-code",
+  "mode": "r3-html-pre-forms",
+  "description": "<pre class=\"bash\"> without <code>, upper-case tags.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-html-pre-no-code\ndescription: Stress test skill r3-forms-html-pre-no-code.\n---\n# r3-forms-html-pre-no-code\n\n<pre class=\"language-bash\">\nnpm ci\nnpm run build\n</pre>\n\n<PRE><CODE CLASS=\"language-sh\">\ncargo build --release\n</CODE></PRE>\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm",
+      "cargo"
+    ]
+  },
+  "why": "<pre> without <code> is not read at all."
+}

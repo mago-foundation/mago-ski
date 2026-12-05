@@ -1,0 +1,17 @@
+{
+  "id": "r2-shell-ps-launchers",
+  "mode": "r2-powershell-launchers",
+  "description": "r2-ps-launchers",
+  "files": {
+    "SKILL.md": "---\nname: ps-launchers\ndescription: Stress test skill r2-ps-launchers.\n---\n# r2-ps-launchers\n\n```powershell\nStart-Process node -ArgumentList srv.js\nInvoke-Expression \"gh pr list\"\n& 'C:\\Program Files\\Git\\bin\\git.exe' status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node",
+      "gh",
+      "git"
+    ]
+  },
+  "why": "Start-Process node, Invoke-Expression \"gh ...\", & 'C:\\Program Files\\Git\\bin\\git.exe' and & \"$env:ProgramFiles\\...\\git.exe\" run programs the draft cannot see (cmdlet or quoted path)."
+}

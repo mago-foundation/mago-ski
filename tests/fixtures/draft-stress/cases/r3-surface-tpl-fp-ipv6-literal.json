@@ -1,0 +1,17 @@
+{
+  "id": "r3-surface-tpl-fp-ipv6-literal",
+  "mode": "template-false-star-ipv6",
+  "description": "https://[::1]/ and http://[2001:db8::1]:8080/ are literal IPv6 hosts, not templates.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-fp-ipv6-literal\ndescription: Stress test skill r3-surface-tpl-fp-ipv6-literal.\n---\n# r3-surface-tpl-fp-ipv6-literal\n\nLocal: https://[::1]/health and http://[2001:db8::1]:8080/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "[::1]",
+      "[2001:db8::1]"
+    ],
+    "deny_all": false
+  },
+  "why": "The template pattern includes \\[[^\\]\\s]{0,64}\\], which matches [::1]; every IPv6 host adds \"*\".",
+  "harness_gap": "see tpl-fp-closing-tag"
+}

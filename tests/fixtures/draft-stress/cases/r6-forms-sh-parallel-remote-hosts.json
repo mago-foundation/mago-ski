@@ -1,0 +1,21 @@
+{
+  "id": "r6-forms-sh-parallel-remote-hosts",
+  "mode": "r6-sh-parallel-remote-and-option-values",
+  "description": "GNU parallel with --sshlogin / -S / --slf: the command runs on the remote machines.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-sh-parallel-remote-hosts\ndescription: Stress test skill r6-forms-sh-parallel-remote-hosts.\n---\n# r6-forms-sh-parallel-remote-hosts\n\nUse the files.\n",
+    "docs/remote.md": "```bash\nparallel -S server1,server2 gzip ::: *.log\nparallel --sshloginfile hosts.txt bzip2 ::: *.txt\nparallel --slf hosts.lst xz ::: *.dat\n```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "parallel"
+    ],
+    "binaries_excludes": [
+      "gzip",
+      "bzip2",
+      "xz",
+      "hosts.lst"
+    ]
+  },
+  "why": "ssh, docker exec, kubectl exec are not unwrapped (commands-elsewhere-not-listed), but parallel -S runs its command on the remote hosts and the command is listed; --slf is unknown, so its value is listed too."
+}

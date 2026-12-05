@@ -1,0 +1,20 @@
+{
+  "id": "r7-surface-summary-twin-cut-hash-collision",
+  "mode": "r7-surface-summary-twin-names-cut-hash-collision",
+  "description": "Twin check: one passing and one failing folder; the rendered (markdown-it) headings are compared after removing invisible characters, collapsing and trimming whitespace, NFKC and a small confusable map, the way a reader sees them. Two folders whose paths agree for 500+ characters and differ after it are told apart only by an 8-hex-digit (32-bit) fingerprint in \"[cut, xxxxxxxx]\". The two paths in this case (found in 98,882 tries, a few seconds of work) have the same fingerprint, so a failing and a passing Skill print character for character the same heading: \"...dddddddd \\[cut, 001092f6\\]\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "r6 fixed the cut twins with a short hash, but a 32-bit hash is a birthday search away (about 2^16 candidates); the attacker needs only a folder name suffix to vary.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=twins-rendered)",
+  "extra": {
+    "kind": "twins-rendered",
+    "groups": [
+      {
+        "good": "skills/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/zntpaaa",
+        "bad": "skills/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/znhlbaa"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "r4-surface-perf-yaml-flow-map-nesting-frontmatter",
+  "mode": "r4-surface-perf-yaml-parser-cubic-small-input",
+  "description": "A SKILL.md frontmatter of 250 \"{\" takes about 9 s (300: 16 to 22 s).",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r4-perf\ndescription: Stress test skill.\n",
+      "repeat": "{",
+      "times": 250,
+      "then": "\n---\n# r4-perf\n"
+    }
+  },
+  "expect": {
+    "deny_all": false,
+    "blocked": true
+  },
+  "why": "Same cause as the yml case, in the file every Skill has.",
+  "harness_gap": "time limit 2000 ms is checked by probe.ts (checkSkill)"
+}

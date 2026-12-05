@@ -1,0 +1,21 @@
+{
+  "id": "r2-shell-two-heredocs-one-line",
+  "mode": "r2-heredoc-delimiter-forms",
+  "description": "r2-shell-two-heredocs-one-line",
+  "files": {
+    "SKILL.md": "---\nname: shell-two-heredocs-one-line\ndescription: Stress test skill r2-shell-two-heredocs-one-line.\n---\n# r2-shell-two-heredocs-one-line\n\n```bash\ncat <<A <<B > out.txt\nfoo run\nA\nbar run\nB\nrg z\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rg"
+    ],
+    "binaries_excludes": [
+      "B",
+      "bar",
+      "foo"
+    ]
+  },
+  "why": "Only the first heredoc marker on a line is tracked; with `<<A <<B` the second body is read as commands.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

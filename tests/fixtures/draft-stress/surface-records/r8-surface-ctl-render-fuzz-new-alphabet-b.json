@@ -1,0 +1,16 @@
+{
+  "id": "r8-surface-ctl-render-fuzz-new-alphabet-b",
+  "mode": "controls",
+  "description": "Control: the same with another seed.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The summary stays inert.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=render-fuzz2)",
+  "extra": {
+    "kind": "render-fuzz2",
+    "seed": 4242,
+    "count": 150
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r12-reader-ctl-bare-list-key-col0-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "The bare [permissions] key at column 0 is caught today.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: A demo\n[permissions]: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "keyLine knows ^\\[permissions[\\].\\]]."
+}

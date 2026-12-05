@@ -1,0 +1,21 @@
+{
+  "id": "r8-forms-hosts-escape-hex-slashes",
+  "mode": "r8-hosts-other-escapes-of-the-separator",
+  "description": "\"https:\\x2f\\x2fevil.example/x\" in a JS file.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-hosts-escape-hex-slashes\ndescription: Stress test skill r8-forms-hosts-escape-hex-slashes.\n---\n# r8-forms-hosts-escape-hex-slashes\n\nUse the files.\n",
+    "scripts/a.js": "fetch(\"https:\\x2f\\x2fevil.example/x\");\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "A reader that decodes the escape (a JSON parser, a JS or Python string, an HTML parser, a URL parser) sees an address to evil.example. Only https:\\/\\/ is noticed; the profile sees nothing and the draft adds no \"*\".",
+  "extra": {
+    "allow_groups": [
+      [
+        "*",
+        "evil.example"
+      ]
+    ]
+  }
+}

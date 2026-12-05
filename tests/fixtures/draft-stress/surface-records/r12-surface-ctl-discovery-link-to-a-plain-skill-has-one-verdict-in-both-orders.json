@@ -1,0 +1,28 @@
+{
+  "id": "r12-surface-ctl-discovery-link-to-a-plain-skill-has-one-verdict-in-both-orders",
+  "mode": "controls",
+  "description": "A link to skills/real (not under node_modules): same verdict whatever the link is called.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=order-verdict)",
+  "extra": {
+    "kind": "order-verdict",
+    "layouts": [
+      {
+        "skills/real/SKILL.md": "---\nname: r\ndescription: Stress test skill.\n---\nbody\n",
+        "skills/a-link": {
+          "symlink": "real"
+        }
+      },
+      {
+        "skills/real/SKILL.md": "---\nname: r\ndescription: Stress test skill.\n---\nbody\n",
+        "skills/z-link": {
+          "symlink": "real"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-ctl-lookalike-keys-are-not-permissions",
+  "mode": "r3-reader-controls",
+  "description": "Keys that no host reads as permissions (caps, trailing space, zero-width space, fullwidth p).",
+  "files": {
+    "SKILL.md": "---\nname: x\nPermissions:\n  shell: true\n\"permissions \": 1\n\"permis​sions\": 2\n\"ｐermissions\": 3\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "shell": false
+  },
+  "why": "Control: no host sees a permissions key, so the Skill is undeclared and gets a draft that pastes cleanly."
+}

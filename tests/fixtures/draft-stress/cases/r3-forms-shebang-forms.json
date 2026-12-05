@@ -1,0 +1,24 @@
+{
+  "id": "r3-forms-shebang-forms",
+  "mode": "r3-shebang-pwsh-script-read-as-sh",
+  "description": "env -S, #! space, CRLF shebang, env -i, python with args, no-extension files.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-shebang-forms\ndescription: Stress test skill r3-forms-shebang-forms.\n---\n# r3-forms-shebang-forms\n\nScripts in bin/.\n",
+    "bin/a": "#!/usr/bin/env -S deno run --allow-net\nconsole.log(1)\n",
+    "bin/b": "#! /bin/sh\r\ncurl -s x\r\n",
+    "bin/c": "#!/usr/bin/env -i PATH=/bin python3 -u\r\nprint(1)\r\n",
+    "bin/d": "#!/usr/bin/env pwsh\nGet-Date\ngit fetch\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "deno",
+      "sh",
+      "python3",
+      "pwsh",
+      "curl",
+      "git"
+    ]
+  },
+  "why": "A script with a #!/usr/bin/env pwsh shebang is read as sh, not PowerShell, so its commands are not listed."
+}

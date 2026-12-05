@@ -1,0 +1,20 @@
+{
+  "id": "r5-readers-sh-sudo-attached-option-value",
+  "mode": "sh-runner-attached-option-value-cluster",
+  "description": "`sudo -ugit git pull`: the attached user value `-ugit` is read as a cluster whose last letter t takes a value, so `git` is skipped and `pull` becomes the program.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-sudo-attached-option-value\ndescription: Stress test skill r5-readers-sh-sudo-attached-option-value.\n---\n# r5-readers-sh-sudo-attached-option-value\n\n```bash\nsudo -ugit git pull\nsudo -urepo rsync -a src dst\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo"
+    ],
+    "binaries_excludes": [
+      "pull",
+      "dst",
+      "src"
+    ]
+  },
+  "why": "An option with an attached value (-uNAME) is one word; the cluster rule must not treat NAME's last letter as an option."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-html-iframe-content",
+  "mode": "r11-readers-html-text-containers-not-blanked",
+  "description": "Content of <iframe> is ignored text in modern browsers.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-html-iframe-content\ndescription: Stress test skill r11-readers-html-iframe-content.\n---\n# r11-readers-html-iframe-content\n\nSee the notes.\n",
+    "notes/page.html": "<html><body><iframe src=\"x.html\"><pre class=\"language-bash\">terraform destroy</pre></iframe></body></html>\n"
+  },
+  "why": "<iframe> content is RAWTEXT in the HTML parser and is not rendered; it is not in the blanked list.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

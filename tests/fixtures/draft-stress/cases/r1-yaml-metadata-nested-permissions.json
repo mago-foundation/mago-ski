@@ -1,0 +1,14 @@
+{
+  "id": "r1-yaml-metadata-nested-permissions",
+  "mode": "pasted-draft-ok",
+  "description": "metadata: holds a nested permissions: block (not top-level).",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\nmetadata:\n  permissions:\n    shell: false\n  requires:\n    binaries: [gh]\n---\n# D\nhttps://api.github.com/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.github.com"
+    ]
+  },
+  "why": "Nested permissions is not the USF block; draft is pasted top-level and should read."
+}

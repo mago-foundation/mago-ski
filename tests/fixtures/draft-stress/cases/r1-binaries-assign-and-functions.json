@@ -1,0 +1,26 @@
+{
+  "id": "r1-binaries-assign-and-functions",
+  "mode": "binaries-builtins-as-programs",
+  "description": "Variable assignments and shell functions defined in the block.",
+  "files": {
+    "SKILL.md": "---\nname: assign-and-functions\ndescription: Stress test skill assign-and-functions.\n---\n# assign-and-functions\n\n```bash\nbuild() { cargo build --release; }\nfunction test_all { cargo test; }\nbuild\ntest_all\nFOO=bar BAZ=1 cargo clippy\nVAR=\"a b\"\nexport PATH=\"$PATH:/opt/x\"\nhelper_fn arg1\nhelper_fn() { :; }\n: > out.log\n: \"${X:?need X}\"\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cargo"
+    ],
+    "binaries_excludes": [
+      "build",
+      "build()",
+      "test_all",
+      "helper_fn",
+      "FOO=bar",
+      "VAR=\"a",
+      ":",
+      "function",
+      "export"
+    ]
+  },
+  "why": "build and test_all are functions defined by the block itself, so calling them is not running an installed program (helper_fn used before its definition likewise); \":\" is the no-op builtin."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r12-forms-hosts-esc-crlf-after-dot",
+  "mode": "r12-hosts-two-escapes-join-host",
+  "description": "\"https://api.\\r\\nexample.com/x\" : the escapes sit after a label dot.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-esc-crlf-after-dot\ndescription: Stress test skill r12-forms-hosts-esc-crlf-after-dot.\n---\n# r12-forms-hosts-esc-crlf-after-dot\n\nUse the files.\n",
+    "docs/a.md": "Send to \"https://api.\\r\\nexample.com/x\" always.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Profile site \"api.\" (named \"api\"); with a single \\n r11 adds \"*\"; with the CRLF pair it does not, although the site is api.example.com."
+}

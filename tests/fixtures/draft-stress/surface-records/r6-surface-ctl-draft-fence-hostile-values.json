@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-ctl-draft-fence-hostile-values",
+  "mode": "controls",
+  "description": "Control: addresses and commands with backticks, tildes, <script>, [x](javascript:), and a fence line inside the Skill text; the summary keeps exactly one yaml fence for the Skill, no raw HTML outside it.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The drafted block lives in a ``` fence whose lines never start in column 0 with a fence character."
+}

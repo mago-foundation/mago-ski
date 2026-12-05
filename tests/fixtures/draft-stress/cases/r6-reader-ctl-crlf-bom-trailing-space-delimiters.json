@@ -1,0 +1,11 @@
+{
+  "id": "r6-reader-ctl-crlf-bom-trailing-space-delimiters",
+  "mode": "controls",
+  "description": "BOM, CRLF and trailing spaces on both delimiter lines.",
+  "files": {
+    "SKILL.md": "﻿---  \r\nname: x\r\ndescription: Does things.\r\n---  \r\n# Demo\r\n\r\nA Skill that explains things.\r\n"
+  },
+  "expect": {},
+  "why": "Must stay undeclared and draftable.",
+  "kind": "control"
+}

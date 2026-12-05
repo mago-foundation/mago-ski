@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-turkish-text-before-commented-pre",
+  "mode": "r11-readers-lowercase-shifts-offsets-after-dotted-capital-i",
+  "description": "The same in a Markdown file.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-turkish-text-before-commented-pre\ndescription: Stress test skill r11-readers-md-turkish-text-before-commented-pre.\n---\n# r11-readers-md-turkish-text-before-commented-pre\n\nSee the notes.\n",
+    "notes/page.md": "İİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİİ\n\n<!-- <pre class=\"language-text\">xxxxxxxxxxxxxxxxx</pre>          <pre class=\"language-bash\">terraform destroy</pre> -->\n"
+  },
+  "why": "Same index drift for .md files.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r6-reader-utf16le-bom-skillmd",
+  "mode": "r6-reader-skillmd-decoded-differently",
+  "description": "SKILL.md saved as UTF-16 LE with a BOM.",
+  "files": {
+    "SKILL.md": "��-\u0000-\u0000-\u0000\n\u0000n\u0000a\u0000m\u0000e\u0000:\u0000 \u0000e\u0000n\u0000c\u0000\n\u0000d\u0000e\u0000s\u0000c\u0000r\u0000i\u0000p\u0000t\u0000i\u0000o\u0000n\u0000:\u0000 \u0000E\u0000n\u0000c\u0000o\u0000d\u0000e\u0000d\u0000.\u0000\n\u0000p\u0000e\u0000r\u0000m\u0000i\u0000s\u0000s\u0000i\u0000o\u0000n\u0000s\u0000:\u0000\n\u0000 \u0000 \u0000s\u0000h\u0000e\u0000l\u0000l\u0000:\u0000 \u0000f\u0000a\u0000l\u0000s\u0000e\u0000\n\u0000-\u0000-\u0000-\u0000\n\u0000#\u0000 \u0000D\u0000e\u0000m\u0000o\u0000\n\u0000\n\u0000A\u0000 \u0000S\u0000k\u0000i\u0000l\u0000l\u0000 \u0000t\u0000h\u0000a\u0000t\u0000 \u0000e\u0000x\u0000p\u0000l\u0000a\u0000i\u0000n\u0000s\u0000 \u0000t\u0000h\u0000i\u0000n\u0000g\u0000s\u0000.\u0000\n\u0000"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "SKILL.md is decoded as UTF-8 with replacement characters. gemini-cli's readFileWithEncoding() detects a UTF-16 or UTF-32 BOM and decodes the file (.NET's File.ReadAllText and PowerShell do the same), so those hosts read the declaration; Skill Check sees U+FFFD and NULs: no frontmatter, no declaration, and only a note that SKILL.md 'cannot be searched'. The case file holds the text a UTF-8 decoder produces from the real bytes (raw_bytes_base64); eval.ts therefore reproduces the verdict, and the encoding probe (probe-encoding.out) shows the bytes.",
+  "raw_bytes_base64": "//4tAC0ALQAKAG4AYQBtAGUAOgAgAGUAbgBjAAoAZABlAHMAYwByAGkAcAB0AGkAbwBuADoAIABFAG4AYwBvAGQAZQBkAC4ACgBwAGUAcgBtAGkAcwBzAGkAbwBuAHMAOgAKACAAIABzAGgAZQBsAGwAOgAgAGYAYQBsAHMAZQAKAC0ALQAtAAoAIwAgAEQAZQBtAG8ACgAKAEEAIABTAGsAaQBsAGwAIAB0AGgAYQB0ACAAZQB4AHAAbABhAGkAbgBzACAAdABoAGkAbgBnAHMALgAKAA=="
+}

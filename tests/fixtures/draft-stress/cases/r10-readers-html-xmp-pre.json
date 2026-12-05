@@ -1,0 +1,16 @@
+{
+  "id": "r10-readers-html-xmp-pre",
+  "mode": "r10-readers-html-literal-elements-not-markup",
+  "description": "<xmp> shows its content as text, tags included.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-html-xmp-pre\ndescription: Stress test skill r10-readers-html-xmp-pre.\n---\n# r10-readers-html-xmp-pre\n\nSee the notes.\n",
+    "guide.html": "<html><body><xmp>\n<pre class=\"language-bash\">terraform destroy</pre>\n</xmp></body></html>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "Inside <xmp> a <pre> tag is text for the page; html-context-is-text treats text as unread, but only <script>, <style>, <textarea> and comments are blanked.",
+  "relaxed": "Expectation relaxed by a round-10 decision; see failure-modes.json."
+}

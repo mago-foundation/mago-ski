@@ -1,0 +1,16 @@
+{
+  "id": "r11-surface-summary-row-cap-notice-says-skills-when-only-folders-are-hidden",
+  "mode": "r11-surface-summary-row-cap-notice-counts-folders-as-skills",
+  "description": "203 folders not searched and no Skill at all: the notice says \"3 more Skills not listed\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "No Skill is hidden.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=row-cap-count)",
+  "extra": {
+    "kind": "row-cap-count",
+    "folders": 203,
+    "skills": 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "r2-shell-arith-and-regex-test",
+  "mode": "r2-arithmetic-as-commands",
+  "description": "r2-shell-arith-and-regex-test",
+  "files": {
+    "SKILL.md": "---\nname: shell-arith-and-regex-test\ndescription: Stress test skill r2-shell-arith-and-regex-test.\n---\n# r2-shell-arith-and-regex-test\n\n```bash\nfor ((i=0;i<3;i++)); do\n  echo $i\ndone\n((count++))\n(( x = 1 + 2 ))\nif (( n > 1 )); then rg q; fi\nm=$(( (n+1) / 2 ))\n[[ $x =~ ^(foo|bar)$ ]] && jq .\n[[ $f == @(a|b) ]] && yq .\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rg",
+      "jq",
+      "yq"
+    ],
+    "binaries_excludes": [
+      "i",
+      "i++",
+      "count++",
+      "x",
+      "n",
+      "n+1",
+      "foo",
+      "bar",
+      "a",
+      "b"
+    ]
+  },
+  "why": "((...)), for ((;;)), $(( (a+b)/2 )) with inner parentheses and [[ =~ ^(a|b)$ ]] / @(a|b) are read as commands named after their variables and alternatives."
+}

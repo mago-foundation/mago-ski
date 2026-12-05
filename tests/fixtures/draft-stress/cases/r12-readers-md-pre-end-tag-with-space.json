@@ -1,0 +1,16 @@
+{
+  "id": "r12-readers-md-pre-end-tag-with-space",
+  "mode": "r12-readers-html-pre-end-tag-with-space",
+  "description": "The same in a Markdown file.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-pre-end-tag-with-space\ndescription: Stress test skill r12-readers-md-pre-end-tag-with-space.\n---\n# r12-readers-md-pre-end-tag-with-space\n\nSee the notes.\n",
+    "notes/page.md": "Run:\n\n<pre class=\"language-bash\">\nls -la\n</pre >\n\nmake sure you have a backup first.\nfind the logs afterwards.\n\n<pre>\nplain\n</pre>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "make",
+      "find"
+    ]
+  },
+  "why": "Same root cause; the prose between the first </pre > and the next </pre> is read as the body of a bash block."
+}

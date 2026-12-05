@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-json-frontmatter-without-delimiter",
+  "mode": "r3-reader-non-yaml-frontmatter",
+  "description": "SKILL.md starts with a JSON object (python-frontmatter JSON handler).",
+  "files": {
+    "SKILL.md": "{\n\"name\": \"x\",\n\"permissions\": {\"shell\": true}\n}\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "python-frontmatter has a JSON handler whose boundary is a line holding only { or }; the reader looks only for --- frontmatter."
+}

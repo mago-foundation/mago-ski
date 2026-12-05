@@ -1,0 +1,13 @@
+{
+  "id": "r7-reader-ctl-merge-value-not-last",
+  "mode": "controls",
+  "description": "'<<' followed by another key is refused already.",
+  "files": {
+    "SKILL.md": "---\nname: x\npermissions:\n  tools:\n    - <<\n  shell: false\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The pending-merge test fires when a token follows.",
+  "kind": "control"
+}

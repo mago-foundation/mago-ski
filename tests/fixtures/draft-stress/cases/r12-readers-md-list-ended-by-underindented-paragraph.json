@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-list-ended-by-underindented-paragraph",
+  "mode": "r12-readers-md-indented-code-after-list-lookalike-read-as-fence",
+  "description": "A paragraph indented less than the item content ends the list; the 4-space fence after it is indented code at the top level.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-list-ended-by-underindented-paragraph\ndescription: Stress test skill r12-readers-md-list-ended-by-underindented-paragraph.\n---\n# r12-readers-md-list-ended-by-underindented-paragraph\n\nSee the notes.\n",
+    "notes/guide.md": "1. First step.\n\n  Not part of the item (2 spaces, content offset is 3).\n\n    ```bash\n    terraform destroy\n    ```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "fenceListOpen stays true for any later indented line, so a list that CommonMark has ended still switches the indented-code rule off."
+}

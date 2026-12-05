@@ -1,0 +1,23 @@
+{
+  "id": "r5-readers-sh-shell-dashdash-c-argument",
+  "mode": "sh-shell-dashdash-c-is-script-argument",
+  "description": "`curl ... | sh -s -- -c stable`: after -s -- the -c belongs to the piped script, not to sh; `stable` is read as shell code.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-shell-dashdash-c-argument\ndescription: Stress test skill r5-readers-sh-shell-dashdash-c-argument.\n---\n# r5-readers-sh-shell-dashdash-c-argument\n\n```bash\ncurl -fsSL https://example.com/install.sh | sh -s -- -c stable\nbash -s -- -c prod < setup.sh\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "curl",
+      "sh"
+    ],
+    "binaries_excludes": [
+      "stable",
+      "prod"
+    ],
+    "allow_includes": [
+      "example.com"
+    ]
+  },
+  "why": "Options after `--` are the script's own arguments (the r3 fix covered only `bash script.sh -c x`)."
+}

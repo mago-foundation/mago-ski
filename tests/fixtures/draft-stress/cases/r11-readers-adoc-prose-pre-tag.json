@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-adoc-prose-pre-tag",
+  "mode": "r11-readers-adoc-rst-html-text-read-as-markup",
+  "description": "AsciiDoc prose that names an HTML tag; AsciiDoc shows < literally.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-adoc-prose-pre-tag\ndescription: Stress test skill r11-readers-adoc-prose-pre-tag.\n---\n# r11-readers-adoc-prose-pre-tag\n\nSee the notes.\n",
+    "notes/html-guide.adoc": "= Guide\n\nWrite <pre class=\"language-bash\">terraform destroy</pre> in your HTML page to show a command.\n"
+  },
+  "why": "AsciiDoc escapes < in prose, so this is text. The reader treats any <pre ...>...</pre> in an .adoc file as an HTML code block.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

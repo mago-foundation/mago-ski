@@ -1,0 +1,15 @@
+{
+  "id": "r8-readers-fence-html-pre-example-in-fenced-block",
+  "mode": "fence-html-pre-read-inside-code",
+  "description": "A <pre><code class=\"language-bash\"> element inside a html or text fence is an example of markup.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-fence-html-pre-example-in-fenced-block\ndescription: Stress test skill r8-readers-fence-html-pre-example-in-fenced-block.\n---\n# r8-readers-fence-html-pre-example-in-fenced-block\n\nEmbed code in a page like this:\n\n```html\n<pre><code class=\"language-bash\">git clone https://example.com/repo.git</code></pre>\n```\n\nOr like this:\n\n```text\n<pre class=\"language-sh\">rsync -a src/ dst/</pre>\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "git",
+      "rsync"
+    ]
+  },
+  "why": "otherBlocks searches the whole file text, including inside fenced blocks, so an HTML example is read as a bash block."
+}

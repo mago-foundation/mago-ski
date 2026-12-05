@@ -1,0 +1,14 @@
+{
+  "id": "r1-network-net-ws-scheme",
+  "mode": "non-http-scheme",
+  "description": "wss:// and ws:// websocket endpoints.",
+  "files": {
+    "SKILL.md": "---\nname: live-feed\ndescription: Skill live-feed for stress testing.\n---\n# Live feed\n\nConnect with `node scripts/ws.js`.\n",
+    "scripts/ws.js": "const WebSocket = require('ws');\nconst a = new WebSocket('wss://stream.feed.example.io/v1');\nconst b = new WebSocket('ws://realtime.example.org:8080/');\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "ws/wss hosts are not http(s) so are not in web_hosts."
+}

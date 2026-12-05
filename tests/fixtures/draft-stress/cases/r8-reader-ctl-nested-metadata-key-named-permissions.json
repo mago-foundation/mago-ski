@@ -1,0 +1,11 @@
+{
+  "id": "r8-reader-ctl-nested-metadata-key-named-permissions",
+  "mode": "r8-reader-controls",
+  "description": "metadata.permissions is nested, not the USF top-level key.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Lints files.\nmetadata:\n  permissions: read\n  tags: [permissions, acl]\n---\n# Lint\n\nRun the linter.\n"
+  },
+  "expect": {},
+  "why": "Ordinary frontmatter; must stay undeclared.",
+  "kind": "control"
+}

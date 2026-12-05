@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-crlf-bom-closing-eof",
+  "mode": "r2-paste",
+  "description": "CRLF + BOM, closing --- at EOF without newline",
+  "files": {
+    "SKILL.md": "﻿---\r\nname: d\r\ndescription: x\r\n---"
+  },
+  "expect": {},
+  "why": "CRLF + BOM, closing --- at EOF without newline"
+}

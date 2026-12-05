@@ -1,0 +1,13 @@
+{
+  "id": "r3-surface-summary-truncated-host-spoof",
+  "mode": "summary-cell-cut-shows-fake-host",
+  "description": "Hosts sorted so that markdownCell's 500-character cut lands right after \"github.com\" in github.com.evil.example: the Websites line ends \"..., github.com\".",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-summary-truncated-host-spoof\ndescription: Stress test skill r3-surface-summary-truncated-host-spoof.\n---\n# r3-surface-summary-truncated-host-spoof\n\nhttps://0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaa/\nhttps://1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/\nhttps://github.com.evil.example/\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "markdownCell(...).slice(0, 500) cuts the joined list with no marker; hosts are sorted, so an attacker pads with two long hosts and the last visible host is a prefix that is a well-known site. The same cut applies to the \"uses web addresses on sites it does not declare\" line of failing Skills.",
+  "harness_gap": "sum2.ts (a)"
+}

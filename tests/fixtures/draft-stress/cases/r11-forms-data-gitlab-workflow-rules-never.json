@@ -1,0 +1,16 @@
+{
+  "id": "r11-forms-data-gitlab-workflow-rules-never",
+  "mode": "r11-data-steps-that-cannot-run-listed-more-sources",
+  "description": "GitLab workflow: rules: [{when: never}] : no pipeline runs.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-data-gitlab-workflow-rules-never\ndescription: Stress test skill r11-forms-data-gitlab-workflow-rules-never.\n---\n# r11-forms-data-gitlab-workflow-rules-never\n\nUse the files.\n",
+    ".gitlab-ci.yml": "workflow:\n  rules:\n    - when: never\n\nplan:\n  script:\n    - terraform plan\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "LOWER CONFIDENCE. A job whose rules are all when: never is skipped, but a workflow whose rules are all when: never (no job runs) is not."
+}

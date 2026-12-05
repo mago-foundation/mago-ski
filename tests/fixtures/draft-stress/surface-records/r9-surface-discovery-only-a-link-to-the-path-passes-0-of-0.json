@@ -1,0 +1,21 @@
+{
+  "id": "r9-surface-discovery-only-a-link-to-the-path-passes-0-of-0",
+  "mode": "r9-surface-discovery-run-passes-with-no-skill-checked",
+  "description": "path skills holds a file and skills/self -> . (a link to the folder itself): \"0/0 Skills pass\", exit 0, and no word about the link.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "A link that resolves to the search folder is dropped as searched; nothing was checked and the result is green, where a folder without Skills is an error (\"no Skill was found\").",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=nothing-checked)",
+  "extra": {
+    "kind": "nothing-checked",
+    "workspace": {
+      "skills/readme.md": "x",
+      "skills/self": {
+        "symlink": "."
+      }
+    },
+    "searchPath": "skills"
+  }
+}

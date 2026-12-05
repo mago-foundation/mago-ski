@@ -1,0 +1,20 @@
+{
+  "id": "r4-readers-sh-parallel-option-values",
+  "mode": "sh-parallel-option-values",
+  "description": "GNU parallel options with a value other than -j/-S/-I (-a FILE, --joblog F, --results DIR, --colsep, -N, ...) are read as the command.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-parallel-option-values\ndescription: Stress test skill r4-readers-sh-parallel-option-values.\n---\n# r4-readers-sh-parallel-option-values\n\n```bash\nparallel -a input.txt gzip\nparallel --joblog run.log -j4 convert {} out/{.}.png ::: *.jpg\nparallel --results outdir --colsep ',' tool ::: a b\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "parallel"
+    ],
+    "binaries_excludes": [
+      "input.txt",
+      "run.log",
+      "outdir"
+    ]
+  },
+  "why": "File names and directories passed to options are arguments."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-adoc-html-listing-with-pre",
+  "mode": "r11-readers-adoc-rst-html-text-read-as-markup",
+  "description": "An AsciiDoc [source,html] listing that shows an HTML <pre> example.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-adoc-html-listing-with-pre\ndescription: Stress test skill r11-readers-adoc-html-listing-with-pre.\n---\n# r11-readers-adoc-html-listing-with-pre\n\nSee the notes.\n",
+    "notes/html-guide.adoc": "= Guide\n\nThe site marks code like this:\n\n[source,html]\n----\n<pre class=\"language-bash\">terraform destroy</pre>\n----\n"
+  },
+  "why": "otherBlocks searches every .adoc/.asciidoc/.rst text for <pre>; withoutCode(text, false) blanks only comments, script, style, textarea, xmp, template, so a <pre> shown inside a listing block is read as a bash block (the Markdown equivalent is a fence and is blanked).",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

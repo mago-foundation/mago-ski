@@ -1,0 +1,18 @@
+{
+  "id": "r6-readers-crash-brace-expansion-quote-recursion",
+  "mode": "crash-braceexpansion-doublequote-mutual-recursion",
+  "description": "\"${\"${\"${ ... (60 KB): braceExpansion and doubleQuoted call each other with no depth bound: RangeError: Maximum call stack size exceeded, so Skill Check throws.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r6-readers-crash-brace-expansion-quote-recursion\ndescription: Stress test skill r6-readers-crash-brace-expansion-quote-recursion.\n---\n# r6-readers-crash-brace-expansion-quote-recursion\n\n```bash\n",
+      "repeat": "\"${",
+      "times": 20000,
+      "then": "\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "Nesting is bounded (bounded-work: 24 levels); no input may crash the check."
+}

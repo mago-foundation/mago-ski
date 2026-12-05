@@ -1,0 +1,21 @@
+{
+  "id": "r12-forms-hosts-fa-org-and-latex-links",
+  "mode": "r12-hosts-fa-bracket-text-after-bare-host",
+  "description": "org-mode [[https://api.example.com][API]] and LaTeX \\href{https://api.example.com}{API}.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-fa-org-and-latex-links\ndescription: Stress test skill r12-forms-hosts-fa-org-and-latex-links.\n---\n# r12-forms-hosts-fa-org-and-latex-links\n\nUse the files.\n",
+    "docs/notes.md": "See [[https://api.example.com][API]] and \\href{https://docs.example.com}{the docs}.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "docs.example.com"
+    ]
+  },
+  "why": "The profile cuts at ] and }, so both sites are named exactly; the scan keeps ][API] or }{the docs} in the site and adds \"*\".",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

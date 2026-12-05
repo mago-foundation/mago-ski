@@ -1,0 +1,13 @@
+{
+  "id": "r8-reader-ctl-emdash-triple-dash-in-quoted-description",
+  "mode": "r8-reader-controls",
+  "description": "A quoted description with --- inside the line and prose about permissions.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: \"Audit permissions --- fast and safe.\"\n---\n# Audit\n\nCheck ACLs.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "The check refuses frontmatter with --- inside a line; with no permissions key the result must stay undeclared.",
+  "kind": "control"
+}

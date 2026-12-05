@@ -1,0 +1,19 @@
+{
+  "id": "r4-surface-perf-yaml-explicit-key-chain-frontmatter",
+  "mode": "r4-surface-perf-yaml-parser-cubic-small-input",
+  "description": "A SKILL.md frontmatter of 230 \"? \" (460 bytes, far below the 64 KiB limit) takes 10 to 40 s (250 repetitions: 50 s): mayDeclare, existingRequires and frontmatterBlocker parse it leniently, several times.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r4-perf\ndescription: Stress test skill.\n",
+      "repeat": "? ",
+      "times": 230,
+      "then": "\n---\n# r4-perf\n"
+    }
+  },
+  "expect": {
+    "deny_all": false,
+    "blocked": true
+  },
+  "why": "Frontmatter is read for every Skill; the size limit (64 KiB) does not bound the cost.",
+  "harness_gap": "time limit 2000 ms is checked by probe.ts (checkSkill)"
+}

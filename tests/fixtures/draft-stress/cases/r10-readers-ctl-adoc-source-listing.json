@@ -1,0 +1,16 @@
+{
+  "id": "r10-readers-ctl-adoc-source-listing",
+  "mode": "controls",
+  "description": "A real [source,bash] listing.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-ctl-adoc-source-listing\ndescription: Stress test skill r10-readers-ctl-adoc-source-listing.\n---\n# r10-readers-ctl-adoc-source-listing\n\nSee the notes.\n",
+    "guide.adoc": "= G\n\n[source,bash]\n----\nnpm test\n----\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm"
+    ]
+  },
+  "why": "A real listing."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "r2-shell-control-remote-and-container",
+  "mode": "r2-controls",
+  "description": "r2-shell-control-remote-and-container",
+  "files": {
+    "SKILL.md": "---\nname: shell-control-remote-and-container\ndescription: Stress test skill r2-shell-control-remote-and-container.\n---\n# r2-shell-control-remote-and-container\n\n```bash\nssh host 'systemctl restart app'\nssh -p 22 user@h uptime\ndocker run --rm -v $PWD:/w img python3 /w/x.py\ndocker exec -it c psql -U x\nkubectl exec pod -- ls /\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "ssh",
+      "docker",
+      "kubectl"
+    ],
+    "binaries_excludes": [
+      "systemctl",
+      "uptime",
+      "psql",
+      "python3"
+    ]
+  },
+  "why": "Control and decision: commands given to ssh, docker run/exec and kubectl exec run on another machine or in a container image, not on the host that needs requires.binaries; only the client program is listed."
+}

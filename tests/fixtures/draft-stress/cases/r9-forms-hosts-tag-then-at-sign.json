@@ -1,0 +1,15 @@
+{
+  "id": "r9-forms-hosts-tag-then-at-sign",
+  "mode": "r9-hosts-glued-tag-mid-host-lists-prefix",
+  "description": "https://good.example</b>@evil.example/x : a closing tag, then @host.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-tag-then-at-sign\ndescription: Stress test skill r9-forms-hosts-tag-then-at-sign.\n---\n# r9-forms-hosts-tag-then-at-sign\n\nUse the files.\n",
+    "docs/a.md": "Open https://good.example</b>@evil.example/x for the report.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The user-and-password check looks at the text up to the first / after the scheme, and </b> contains a /, so the @ after it is never seen. The authority is cut at the tag, good.example is read as the plain site, and evil.example (after the @) is reached by nobody's reading of this draft: no listing and no \"*\"."
+}

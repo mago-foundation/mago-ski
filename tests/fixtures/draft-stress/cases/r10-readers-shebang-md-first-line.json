@@ -1,0 +1,16 @@
+{
+  "id": "r10-readers-shebang-md-first-line",
+  "mode": "r10-readers-shebang-in-text-file",
+  "description": "A references/*.md file whose first line is #!/usr/bin/env ruby (shown as text).",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-shebang-md-first-line\ndescription: Stress test skill r10-readers-shebang-md-first-line.\n---\n# r10-readers-shebang-md-first-line\n\nSee the notes.\n",
+    "references/a.md": "#!/usr/bin/env ruby\n\nA paragraph about Ruby scripts.\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "ruby"
+    ]
+  },
+  "why": "A Markdown page is text; its first line is a paragraph, not an interpreter line."
+}

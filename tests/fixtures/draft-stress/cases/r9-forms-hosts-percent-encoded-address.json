@@ -1,0 +1,15 @@
+{
+  "id": "r9-forms-hosts-percent-encoded-address",
+  "mode": "r9-hosts-percent-and-named-entity-separators",
+  "description": "https%3A%2F%2Fevil.example%2Fx, https%3A//evil2.example/, https:%2F%2Fevil3.example/ : percent-encoded separators.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-percent-encoded-address\ndescription: Stress test skill r9-forms-hosts-percent-encoded-address.\n---\n# r9-forms-hosts-percent-encoded-address\n\nUse the files.\n",
+    "docs/a.md": "Open ?go=https%3A%2F%2Fevil.example%2Fx\n\nOr https%3A//evil2.example/y\n\nOr https:%2F%2Fevil3.example/z\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Round 8 added \"*\" for \\/, \\u002f, \\x2f and numeric entities as separators; the percent-encoded separator (%2F, %3A), the form every redirect parameter uses, is missing from the same family. No listing, no \"*\"."
+}

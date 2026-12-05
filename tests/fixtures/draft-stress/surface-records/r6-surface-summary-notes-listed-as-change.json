@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-summary-notes-listed-as-change",
+  "mode": "r6-surface-summary-notes-listed-as-change",
+  "description": "PR mode: skills/a gains a site, a script and a media file. The \"This change:\" paragraph is followed by its bullets and then the \"_note:_\" bullets in the same list (no blank line between), so rendered, notes such as \"images, fonts and media files were not searched\" and \"SKILL.md has no USF permissions block\" sit under \"This change:\" as if the pull request added them.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "check.ts pushes the notes right after the additions list without a blank line or heading. Misleading structure (low)."
+}

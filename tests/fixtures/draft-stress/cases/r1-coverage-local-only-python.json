@@ -1,0 +1,14 @@
+{
+  "id": "r1-coverage-local-only-python",
+  "mode": "pure-prose-clean",
+  "description": "Python script that only does local arithmetic.",
+  "files": {
+    "SKILL.md": "---\nname: calc\ndescription: Computes loan schedules.\n---\nRun scripts/amort.py.\n",
+    "scripts/amort.py": "import sys\nr=float(sys.argv[1])/12\nprint(r)\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "No network code, no URLs; shell true because of the script.",
+  "note": "by-design: draft-never-denies-all"
+}

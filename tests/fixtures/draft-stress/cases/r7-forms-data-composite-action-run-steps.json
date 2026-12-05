@@ -1,0 +1,16 @@
+{
+  "id": "r7-forms-data-composite-action-run-steps",
+  "mode": "r7-data-ci-files-not-code",
+  "description": "action.yml of a composite GitHub action: runs.steps[].run with shell: bash.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-data-composite-action-run-steps\ndescription: Stress test skill r7-forms-data-composite-action-run-steps.\n---\n# r7-forms-data-composite-action-run-steps\n\nUse the files.\n",
+    "action.yml": "name: demo\ndescription: demo\nruns:\n  using: composite\n  steps:\n    - run: git status\n      shell: bash\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ]
+  },
+  "why": "dataKind knows workflow files (jobs and on, or .github/workflows) but a composite action has runs.steps; its run: lines are the same commands, yet no code is found and shell stays unset."
+}

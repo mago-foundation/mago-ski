@@ -1,0 +1,11 @@
+{
+  "id": "r5-surface-summary-huge-draft-empties-summary",
+  "mode": "r5-surface-summary-one-section-over-cap",
+  "description": "One Skill with 100,000 distinct hosts in two files (under 2 MiB each) passes. The drafted allow list (the draft scans every address without the profile's 128-origin cap) is 2 MB, so the Skill's one section is over the 900 KiB cut and is dropped whole: the summary shows only \"1/1 Skills pass\" and the cut notice. The check took 5 s.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The cut drops the only Skill (headline says it passes, nothing is shown, no failure or profile). The draft should be bounded (a blocker saying the list is too long), as the profile bounds its own list.",
+  "harness_gap": "needs runSkillCheck over a whole workspace; run probe.ts in this folder"
+}

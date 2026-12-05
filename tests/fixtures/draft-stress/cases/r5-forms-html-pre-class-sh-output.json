@@ -1,0 +1,17 @@
+{
+  "id": "r5-forms-html-pre-class-sh-output",
+  "mode": "r5-html-pre-class-first-token",
+  "description": "HTML <pre> with class \"sh output\" and one with a data attribute ending in class.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-html-pre-class-sh-output\ndescription: Stress test skill r5-forms-html-pre-class-sh-output.\n---\n# r5-forms-html-pre-class-sh-output\n\nUse the files.\n",
+    "docs/out.html": "<pre class=\"sh output\">hello world\nnode v20</pre>\n<pre data-lineclass=\"sh\">goodbye moon</pre>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "hello",
+      "node",
+      "goodbye"
+    ]
+  },
+  "why": "The language is the first class token (sh) even when a later token says output, and the class regex also matches inside data-lineclass=."
+}

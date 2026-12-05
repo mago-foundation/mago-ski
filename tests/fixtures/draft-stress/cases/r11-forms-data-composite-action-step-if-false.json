@@ -1,0 +1,17 @@
+{
+  "id": "r11-forms-data-composite-action-step-if-false",
+  "mode": "r11-data-steps-that-cannot-run-listed-more-sources",
+  "description": "A composite Action whose steps have if: false and if: ${{ false }}.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-data-composite-action-step-if-false\ndescription: Stress test skill r11-forms-data-composite-action-step-if-false.\n---\n# r11-forms-data-composite-action-step-if-false\n\nUse the files.\n",
+    "action.yml": "name: x\nruns:\n  using: composite\n  steps:\n    - if: false\n      run: terraform apply\n      shell: bash\n    - if: ${{ false }}\n      run: kubectl delete ns x\n      shell: bash\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform",
+      "kubectl"
+    ]
+  },
+  "why": "LOWER CONFIDENCE (same as r10-data-steps-that-never-run-listed). The workflow reader skips a job or step with a literal false; the composite Action reader has no such check."
+}

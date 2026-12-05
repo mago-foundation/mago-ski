@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-list-bullet-indented-code-fence",
+  "mode": "r12-readers-md-indented-code-in-list-item-read-as-fence",
+  "description": "In a bullet item (content offset 2) a fence written 6 spaces in is indented code (4 more than the item), shown literally.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-list-bullet-indented-code-fence\ndescription: Stress test skill r12-readers-md-list-bullet-indented-code-fence.\n---\n# r12-readers-md-list-bullet-indented-code-fence\n\nSee the notes.\n",
+    "notes/guide.md": "- Show the fence like this:\n\n      ```bash\n      terraform destroy\n      ```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "fences(): indentedText is false whenever the last text line was a list item or its continuation (fenceListOpen), whatever the indentation; CommonMark makes it indented code once the line is 4 or more past the content offset."
+}

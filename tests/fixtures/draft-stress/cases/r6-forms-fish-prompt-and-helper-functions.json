@@ -1,0 +1,21 @@
+{
+  "id": "r6-forms-fish-prompt-and-helper-functions",
+  "mode": "r6-sh-fish-prompt-functions-listed",
+  "description": "fish functions shipped with fish: prompt_pwd, fish_git_prompt, fish_greeting, fish_is_root_user.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-fish-prompt-and-helper-functions\ndescription: Stress test skill r6-forms-fish-prompt-and-helper-functions.\n---\n# r6-forms-fish-prompt-and-helper-functions\n\nUse the files.\n",
+    "conf.d/prompt.fish": "function fish_prompt\n  echo (prompt_pwd) (fish_git_prompt) '> '\nend\nfish_greeting\nif fish_is_root_user\n  set -g x 1\nend\ngit status\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "prompt_pwd",
+      "fish_git_prompt",
+      "fish_greeting",
+      "fish_is_root_user"
+    ]
+  },
+  "why": "r5 listed some fish functions; these stock prompt and helper functions are still treated as programs."
+}

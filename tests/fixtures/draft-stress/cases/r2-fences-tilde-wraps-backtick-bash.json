@@ -1,0 +1,12 @@
+{
+  "id": "r2-fences-tilde-wraps-backtick-bash",
+  "mode": "controls",
+  "description": "A ~~~markdown fence that holds a ```bash block.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-tilde-wraps-backtick-bash\ndescription: Stress test skill r2-fences-tilde-wraps-backtick-bash.\n---\n# r2-fences-tilde-wraps-backtick-bash\n\n~~~markdown\n```bash\ngit status\n```\n~~~\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Same disagreement through a tilde wrapper."
+}

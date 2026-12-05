@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-comment-end",
+  "mode": "r2-paste",
+  "description": "Comment at end of frontmatter",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\n# trailing comment\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Comment at end of frontmatter"
+}

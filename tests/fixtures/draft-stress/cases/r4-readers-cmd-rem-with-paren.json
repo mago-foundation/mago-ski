@@ -1,0 +1,20 @@
+{
+  "id": "r4-readers-cmd-rem-with-paren",
+  "mode": "cmd-rem-comment-with-paren",
+  "description": "REM 1) text: the ) flushes the statement and the rest of the comment is read as a command.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-cmd-rem-with-paren\ndescription: Stress test skill r4-readers-cmd-rem-with-paren.\n---\n# r4-readers-cmd-rem-with-paren\n\n```bat\nREM 1) Check the toolchain\n@rem Step 2) install dependencies\nnode --version\nnpm ci\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "Check",
+      "install"
+    ]
+  },
+  "why": "A REM line is a comment."
+}

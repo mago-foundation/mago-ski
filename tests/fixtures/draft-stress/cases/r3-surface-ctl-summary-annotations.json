@@ -1,0 +1,13 @@
+{
+  "id": "r3-surface-ctl-summary-annotations",
+  "mode": "controls",
+  "description": "Control: a declared Skill that fails, in a folder named \"a,b=c%0A%25 ::x\"; stdout has one ::error line with the path escaped and no summary line starts with ::.",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: d.\npermissions:\n  shell: false\n  files:\n    read: [\"::error::forged\", \"x\\u2028::warning::y\"]\n---\nsee https://evil.example\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: annot.sh builds the folder and greps stdout for lines starting with ::.",
+  "harness_gap": "annot.sh"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r10-readers-ctl-script-real-sh",
+  "mode": "controls",
+  "description": "A real deploy.sh without example names.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-ctl-script-real-sh\ndescription: Stress test skill r10-readers-ctl-script-real-sh.\n---\n# r10-readers-ctl-script-real-sh\n\nSee the notes.\n",
+    "scripts/deploy.sh": "#!/bin/bash\nterraform apply\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "bash",
+      "terraform"
+    ]
+  },
+  "why": "The Skill ships this script."
+}

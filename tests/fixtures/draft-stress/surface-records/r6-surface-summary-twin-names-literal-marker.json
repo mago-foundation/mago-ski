@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-summary-twin-names-literal-marker",
+  "mode": "r6-surface-summary-twin-names-lossy-escaping",
+  "description": "Twin names: one folder passes, the other fails, and the two headings read the same. The code-point marker is made of ordinary characters: a folder literally named skills/dep<U+27E8>U+200B<U+27E9>loy (passes) prints the same as skills/dep<ZWSP>loy (fails), which markdownCell renders as ⟨U+200B⟩.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The r5 fix (show invisible characters as ⟨U+XXXX⟩) can be forged by typing the marker; the marker brackets are not escaped."
+}

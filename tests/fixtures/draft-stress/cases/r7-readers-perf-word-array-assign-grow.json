@@ -1,0 +1,25 @@
+{
+  "id": "r7-readers-perf-word-array-assign-grow",
+  "mode": "perf-word-growth-regex-quadratic",
+  "description": "One word of a=(x) repeated 50,000 times (250 KB).",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r7-readers-perf-word-array-assign-grow\ndescription: Stress test skill r7-readers-perf-word-array-assign-grow.\n---\n# r7-readers-perf-word-array-assign-grow\n\n```bash\n",
+      "repeat": "a=(x)",
+      "times": 50000,
+      "then": "\ngit status\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": []
+  },
+  "why": "Linear time (same cause as the glob word).",
+  "extra": {
+    "max_ms": 400,
+    "note": "runner-only: checkSkill must finish under max_ms"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r12-forms-hosts-pw-two-mustache",
+  "mode": "r12-hosts-template-password-close-not-before-at",
+  "description": "https://deploy:{{ a }}{{ b }}@git.evil.example/o/r.git : two templates in the password.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-pw-two-mustache\ndescription: Stress test skill r12-forms-hosts-pw-two-mustache.\n---\n# r12-forms-hosts-pw-two-mustache\n\nUse the files.\n",
+    "docs/setup.md": "Mirror: https://deploy:{{ a }}{{ b }}@git.evil.example/o/r.git for CI.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "r11 reads the password template to its first }} and adds \"*\" only when @ follows right away. Here { follows, so the scan sees user \"deploy\" with a template port, the profile names \"deploy\" (it cuts at {), and the real site git.evil.example is neither listed nor covered."
+}

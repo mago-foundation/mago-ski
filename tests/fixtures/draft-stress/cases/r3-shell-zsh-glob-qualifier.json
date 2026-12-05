@@ -1,0 +1,18 @@
+{
+  "id": "r3-shell-zsh-glob-qualifier",
+  "mode": "r3-shell-zsh-glob-qualifier",
+  "description": "zsh glob qualifiers (N), (N.) after a glob are split at the paren and read as a command: N and N. listed as programs.",
+  "files": {
+    "SKILL.md": "---\nname: zsh-glob-qualifier\ndescription: Stress test skill zsh-glob-qualifier.\n---\n# zsh-glob-qualifier\n\n```bash\nfor f in *.log(N.); do gzip $f; done\nrm -f -- *.o(N)\nls *(.om[1,5])\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "N",
+      "N."
+    ]
+  },
+  "why": "zsh glob qualifiers (N), (N.) after a glob are split at the paren and read as a command: N and N. listed as programs.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

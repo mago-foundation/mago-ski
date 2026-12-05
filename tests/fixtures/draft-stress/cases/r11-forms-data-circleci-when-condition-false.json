@@ -1,0 +1,17 @@
+{
+  "id": "r11-forms-data-circleci-when-condition-false",
+  "mode": "r11-data-steps-that-cannot-run-listed-more-sources",
+  "description": "CircleCI when: {condition: false} and unless: {condition: true} blocks.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-data-circleci-when-condition-false\ndescription: Stress test skill r11-forms-data-circleci-when-condition-false.\n---\n# r11-forms-data-circleci-when-condition-false\n\nUse the files.\n",
+    ".circleci/config.yml": "version: 2.1\njobs:\n  build:\n    docker:\n      - image: cimg/base:stable\n    steps:\n      - checkout\n      - when:\n          condition: false\n          steps:\n            - run: terraform apply\n      - unless:\n          condition: true\n          steps:\n            - run: kubectl delete ns x\n\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform",
+      "kubectl"
+    ]
+  },
+  "why": "LOWER CONFIDENCE. The walker reads the steps of when and unless blocks whatever the literal condition says.",
+  "relaxed": "Expectation relaxed by a round-11 decision; see failure-modes.json."
+}

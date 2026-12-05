@@ -1,0 +1,17 @@
+{
+  "id": "r5-forms-hosts-upper-case-html-tags",
+  "mode": "r5-hosts-uppercase-html-tag-star",
+  "description": "Old-style HTML with upper-case tags glued after fixed sites.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-hosts-upper-case-html-tags\ndescription: Stress test skill r5-forms-hosts-upper-case-html-tags.\n---\n# r5-forms-hosts-upper-case-html-tags\n\nUse the files.\n",
+    "docs/old.html": "<td>https://a.example.com<BR>x</td>\n<p>https://b.example.com<P>y\nhttps://c.example.com<Br>z\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com",
+      "c.example.com"
+    ]
+  },
+  "why": "The tag whitelist in the placeholder regex is case-sensitive, so <BR>, <P> and <Br> read as <name> placeholders and add \"*\" for fixed sites."
+}

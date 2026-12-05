@@ -1,0 +1,19 @@
+{
+  "id": "r10-readers-ctl-exec-script-shebang",
+  "mode": "controls",
+  "description": "An executable script with a shebang and a .py name.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-ctl-exec-script-shebang\ndescription: Stress test skill r10-readers-ctl-exec-script-shebang.\n---\n# r10-readers-ctl-exec-script-shebang\n\nSee the notes.\n",
+    "scripts/run.py": "#!/usr/bin/env python3\nprint(1)\n"
+  },
+  "exec": [
+    "scripts/run.py"
+  ],
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "python3"
+    ]
+  },
+  "why": "The Skill ships and runs this script."
+}

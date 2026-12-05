@@ -1,0 +1,12 @@
+{
+  "id": "r1-yaml-indented-root-map",
+  "mode": "paste-into-non-block-frontmatter",
+  "description": "Every top-level key indented by two spaces (valid YAML).",
+  "files": {
+    "SKILL.md": "---\n  name: demo\n  description: Demo skill.\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Draft at column 0 after an indented root map is a YAML indentation error."
+}

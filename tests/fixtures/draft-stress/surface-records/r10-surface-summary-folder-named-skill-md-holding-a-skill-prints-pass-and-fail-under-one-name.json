@@ -1,0 +1,18 @@
+{
+  "id": "r10-surface-summary-folder-named-skill-md-holding-a-skill-prints-pass-and-fail-under-one-name",
+  "mode": "r10-surface-summary-two-entries-print-under-the-same-heading-with-different-verdicts",
+  "description": "skills/a/SKILL.md is a folder and holds SKILL.md: the run prints \"#### fail: skills/a/SKILL.md\" (the folder is no Skill file) and \"#### pass: skills/a/SKILL.md\" (the Skill inside it). Two verdicts under one heading text.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The not-searched entry takes the path of the folder named SKILL.md; the Skill found inside it has the same path. Nothing tells the reader which line is which.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=headings-unique)",
+  "extra": {
+    "kind": "headings-unique",
+    "workspace": {
+      "skills/a/SKILL.md/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/b/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n"
+    }
+  }
+}

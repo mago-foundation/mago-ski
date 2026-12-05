@@ -1,0 +1,15 @@
+{
+  "id": "r12-forms-hosts-esc-tt-before-dot",
+  "mode": "r12-hosts-two-escapes-join-host",
+  "description": "\"https://api.example.com\\t\\t.evil.example/x\"",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-esc-tt-before-dot\ndescription: Stress test skill r12-forms-hosts-esc-tt-before-dot.\n---\n# r12-forms-hosts-esc-tt-before-dot\n\nUse the files.\n",
+    "docs/a.md": "The string \"https://api.example.com\\t\\t.evil.example/x\" is built in code.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Two tab escapes: the second one hides the dot from the continuation test."
+}

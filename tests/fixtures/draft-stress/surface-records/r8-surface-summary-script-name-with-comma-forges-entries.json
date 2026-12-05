@@ -1,0 +1,18 @@
+{
+  "id": "r8-surface-summary-script-name-with-comma-forges-entries",
+  "mode": "r8-surface-summary-list-entries-forged-by-a-file-name",
+  "description": "scripts/a.sh, b.sh (one file whose name contains \", \") prints in \"Scripts and shell code:\" as two scripts, `a.sh` and `b.sh`.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "listCell joins entries with \", \" and nothing quotes a name, so a name can make one file look like two (or an entry look like a reason).",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=list-forgery)",
+  "extra": {
+    "kind": "list-forgery",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/a/scripts/a.sh, b.sh": "#!/bin/sh\necho hi\n"
+    }
+  }
+}

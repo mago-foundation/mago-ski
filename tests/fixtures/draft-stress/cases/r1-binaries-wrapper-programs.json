@@ -1,0 +1,33 @@
+{
+  "id": "r1-binaries-wrapper-programs",
+  "mode": "binaries-missing-after-operator",
+  "description": "xargs, sudo -u, env -i, nohup, time -p, nice, timeout wrapping a program.",
+  "files": {
+    "SKILL.md": "---\nname: wrapper-programs\ndescription: Stress test skill wrapper-programs.\n---\n# wrapper-programs\n\n```bash\ngit ls-files | xargs rg TODO\nsudo -u deploy terraform apply\nenv -i PATH=/bin node build.js\nnohup python3 server.py &\ntime -p ffmpeg -i in.mp4 out.mp3\ntimeout 30 curl -s localhost:8080\nnice -n 10 make -j4\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "rg",
+      "terraform",
+      "node",
+      "python3",
+      "ffmpeg",
+      "curl",
+      "make"
+    ],
+    "binaries_excludes": [
+      "-u",
+      "deploy",
+      "-i",
+      "-p",
+      "-n",
+      "30",
+      "10",
+      "PATH=/bin",
+      "&"
+    ]
+  },
+  "why": "Flags and their values after wrapper commands (sudo -u deploy, time -p, env -i) are not programs; the wrapped program is."
+}

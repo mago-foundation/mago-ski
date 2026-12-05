@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-inline-code-double-backtick",
+  "mode": "r11-readers-md-inline-code-span-forms-not-blanked",
+  "description": "A double-backtick span that holds single backticks.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-inline-code-double-backtick\ndescription: Stress test skill r11-readers-md-inline-code-double-backtick.\n---\n# r11-readers-md-inline-code-double-backtick\n\nSee the notes.\n",
+    "notes/html.md": "# HTML\n\nTo show a command, use ``<pre class=\"language-bash\">`terraform destroy`</pre>`` in your page.\n"
+  },
+  "why": "The blanking regex (`+)[^`]*?\\1 cannot cross the inner backtick of a longer span, so the span is not blanked.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r3-shell-brace-expansion-quoted-brace",
+  "mode": "r3-shell-brace-expansion-quoted-brace",
+  "description": "braceExpansion counts every { and } including quoted ones, so a } (or {) inside quotes in a default value ends (or never ends) the expansion; the rest of the script is swallowed as a string.",
+  "files": {
+    "SKILL.md": "---\nname: brace-expansion-quoted-brace\ndescription: Stress test skill brace-expansion-quoted-brace.\n---\n# brace-expansion-quoted-brace\n\n```bash\necho \"${x:-\"}\"}\"\ngit push\nnpm test\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "npm"
+    ]
+  },
+  "why": "braceExpansion counts every { and } including quoted ones, so a } (or {) inside quotes in a default value ends (or never ends) the expansion; the rest of the script is swallowed as a string."
+}

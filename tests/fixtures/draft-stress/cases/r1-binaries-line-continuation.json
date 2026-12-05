@@ -1,0 +1,24 @@
+{
+  "id": "r1-binaries-line-continuation",
+  "mode": "binaries-non-commands-as-programs",
+  "description": "Continuation lines with backslash start with flags and arguments.",
+  "files": {
+    "SKILL.md": "---\nname: line-continuation\ndescription: Stress test skill line-continuation.\n---\n# line-continuation\n\n```bash\ndocker run \\\n  --rm \\\n  -v \"$PWD\":/work \\\n  alpine:3 \\\n  sh -c 'echo hi'\naws s3 cp \\\n  ./a s3://bucket/a\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "docker",
+      "aws"
+    ],
+    "binaries_excludes": [
+      "--rm",
+      "-v",
+      "alpine:3",
+      "sh",
+      "./a",
+      "s3://bucket/a"
+    ]
+  },
+  "why": "Continuation lines belong to the previous command; only the first word of a logical command is a program (sh -c args are arguments)."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "r8-readers-controls-fences",
+  "mode": "controls",
+  "description": "Fence forms that already work.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-controls-fences\ndescription: Stress test skill r8-readers-controls-fences.\n---\n# r8-readers-controls-fences\n\n```bash\ngit status\n```\n\n``````markdown\n```bash\nwget x\n```\n``````\n\n<!--\n```bash\ncurl x\n```\n-->\n\n```text\nout\n   ```\n\n<pre><code class=\"language-bash\">\nrsync -a a b\n</code></pre>\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "rsync"
+    ],
+    "binaries_excludes": [
+      "wget",
+      "curl"
+    ]
+  },
+  "why": "A real block is read, an example in a longer fence, a comment and a 3-space closing fence are handled."
+}

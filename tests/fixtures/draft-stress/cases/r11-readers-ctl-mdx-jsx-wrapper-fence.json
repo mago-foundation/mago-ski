@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-ctl-mdx-jsx-wrapper-fence",
+  "mode": "r11-readers-controls",
+  "description": "Control: an MDX component around a fence.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-ctl-mdx-jsx-wrapper-fence\ndescription: Stress test skill r11-readers-ctl-mdx-jsx-wrapper-fence.\n---\n# r11-readers-ctl-mdx-jsx-wrapper-fence\n\nSee the notes.\n",
+    "notes/page.mdx": "<Callout>\n\n```bash\nterraform destroy\n```\n\n</Callout>\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "terraform"
+    ]
+  },
+  "why": "Control: read."
+}

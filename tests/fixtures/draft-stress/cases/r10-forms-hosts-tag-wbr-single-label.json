@@ -1,0 +1,15 @@
+{
+  "id": "r10-forms-hosts-tag-wbr-single-label",
+  "mode": "r10-hosts-glued-tag-single-label-lists-prefix",
+  "description": "https://local<wbr>host:8080/health : a <wbr> inside a one-label host.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-tag-wbr-single-label\ndescription: Stress test skill r10-forms-hosts-tag-wbr-single-label.\n---\n# r10-forms-hosts-tag-wbr-single-label\n\nUse the files.\n",
+    "docs/a.md": "Open https://local<wbr>host:8080/health to check the service.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The round-9 rule ends the address at the tag and refuses it only when host text after the tag leads to a dot or @. A one-label host (localhost, intranet) has no dot, so \"local\" is listed (by the profile) and no \"*\" is added; the rendered address is localhost."
+}

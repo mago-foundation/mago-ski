@@ -1,0 +1,21 @@
+{
+  "id": "r5-readers-mcp-command-own-files",
+  "mode": "mcp-command-path-is-skill-file",
+  "description": "`command` pointing at the Skill's own files (${CLAUDE_PLUGIN_ROOT}/servers/run-server, ./start.sh) lists the last path segment (programFromPath accepts any path).",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-mcp-command-own-files\ndescription: Stress test skill r5-readers-mcp-command-own-files.\n---\n# r5-readers-mcp-command-own-files\n\nSee .mcp.json.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"${CLAUDE_PLUGIN_ROOT}/servers/run-server\"\n    },\n    \"b\": {\n      \"command\": \"./start.sh\"\n    },\n    \"c\": {\n      \"command\": \"scripts/serve.py\"\n    },\n    \"d\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"mcp-server-git\"\n      ]\n    }\n  }\n}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "uvx"
+    ],
+    "binaries_excludes": [
+      "run-server",
+      "start.sh",
+      "serve.py"
+    ]
+  },
+  "why": "Own files are not programs (r4 own-bin rule for shell); the MCP path uses a different rule."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "r9-forms-ctl-hosts-plain-forms",
+  "mode": "controls",
+  "description": "Plain addresses that must stay without \"*\": port, userinfo, IPv6 with port, trailing punctuation, ASCII-closed quotes, numeric template ports, closing tag.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-ctl-hosts-plain-forms\ndescription: Stress test skill r9-forms-ctl-hosts-plain-forms.\n---\n# r9-forms-ctl-hosts-plain-forms\n\nUse the files.\n",
+    "docs/a.md": "See https://api.example.com:8443/x, https://user:pw@db.example.com/y, http://[::1]:8080/z and http://localhost:{{port}}/.\n\n\"https://example.org\", (https://example.net), <https://example.io>, **see** https://example.dev.\n\n<a href=\"https://example.app\">x</a> <b>https://example.xyz</b>\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "db.example.com",
+      "[::1]",
+      "localhost",
+      "example.org",
+      "example.net",
+      "example.io",
+      "example.dev",
+      "example.app",
+      "example.xyz"
+    ]
+  },
+  "why": "Control: these already pass.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

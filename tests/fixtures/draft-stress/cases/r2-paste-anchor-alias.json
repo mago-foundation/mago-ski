@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-anchor-alias",
+  "mode": "r2-paste",
+  "description": "Anchors and aliases in frontmatter",
+  "files": {
+    "SKILL.md": "---\nname: &n d\ndescription: *n\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Anchors and aliases in frontmatter"
+}

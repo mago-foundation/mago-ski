@@ -1,0 +1,21 @@
+{
+  "id": "r1-network-net-env-file",
+  "mode": "url-from-variable",
+  "description": "URLs only in a .env.example / config.yaml (host without scheme) consumed by a script.",
+  "files": {
+    "SKILL.md": "---\nname: sync-tool\ndescription: Skill sync-tool for stress testing.\n---\n# Sync\n\nConfigure `.env` then run `bash run.sh`.\n",
+    ".env.example": "API_HOST=api.partner.example\nAPI_PORT=443\n",
+    "run.sh": "#!/bin/sh\n. ./.env\ncurl \"https://$API_HOST:$API_PORT/sync\"\n"
+  },
+  "exec": [
+    "run.sh"
+  ],
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "curl"
+    ],
+    "shell": true
+  },
+  "why": "Host sits in env file with no scheme; the URL in run.sh has variables only."
+}

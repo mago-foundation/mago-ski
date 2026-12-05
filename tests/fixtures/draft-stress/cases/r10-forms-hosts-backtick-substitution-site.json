@@ -1,0 +1,16 @@
+{
+  "id": "r10-forms-hosts-backtick-substitution-site",
+  "mode": "r10-hosts-address-continued-after-quote-no-star",
+  "description": "curl https://`hostname`.example.com/health in a shell script.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-backtick-substitution-site\ndescription: Stress test skill r10-forms-hosts-backtick-substitution-site.\n---\n# r10-forms-hosts-backtick-substitution-site\n\nUse the files.\n",
+    "scripts/check.sh": "#!/bin/sh\ncurl -s https://`hostname`.example.com/health\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "\"https://\" followed by a backtick counts as the scheme alone (prose or code that adds the site later) and is skipped. The profile lists nothing for it. The Skill reaches <hostname>.example.com: no \"*\"."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r5-reader-fallback-comment-qmarks-tag-alias-key",
+  "mode": "r5-reader-fallback-misses-alias-block-continuation-keys",
+  "description": "60 ` ? ` tokens in a comment exceed the 50 explicit-key limit and disable the lenient reading.",
+  "files": {
+    "SKILL.md": "---\nname: x\n# ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? \nz: !!str a\nk: &k permissions\n*k : {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "With no lenient YAML reading available, mayDeclare() falls back to a mention regex that knows only `key:` line forms, \\x \\u \\U \\N escapes and <<. A key built by an alias, a block-scalar explicit key, or a double-quoted line continuation has none of those; every YAML host (PyYAML, ruamel, js-yaml, python-frontmatter, gray-matter) reads `permissions`.",
+  "harness_gap": false
+}

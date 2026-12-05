@@ -1,0 +1,17 @@
+{
+  "id": "r4-surface-perf-yaml-flow-seq-60k",
+  "mode": "r4-surface-perf-yaml-parser-cubic-small-input",
+  "description": "config.yml holding 60,000 \"[\" (60 KB): about 2 to 3 s here; the same bytes as a frontmatter line take 7 to 9 s. Superlinear in the depth, below the stack limit.",
+  "files": {
+    "SKILL.md": "---\nname: r4-perf\ndescription: Stress test skill.\n---\n# r4-perf\n",
+    "config.yml": {
+      "repeat": "[",
+      "times": 60000
+    }
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "Even the \"gentle\" nesting units pass 2 s well below the 256 KiB gate.",
+  "harness_gap": "time limit 2000 ms is checked by probe.ts (checkSkill)"
+}

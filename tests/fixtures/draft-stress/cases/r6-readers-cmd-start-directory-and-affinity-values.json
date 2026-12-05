@@ -1,0 +1,16 @@
+{
+  "id": "r6-readers-cmd-start-directory-and-affinity-values",
+  "mode": "cmd-start-option-values-listed",
+  "description": "start /d C:\\work notepad and start /affinity FF app.exe: the value of /d (unquoted) or /affinity is read as the program.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-cmd-start-directory-and-affinity-values\ndescription: Stress test skill r6-readers-cmd-start-directory-and-affinity-values.\n---\n# r6-readers-cmd-start-directory-and-affinity-values\n\n```bat\nstart /d C:\\work notepad\nstart /affinity FF app.exe\nstart /node 1 /wait tool.exe\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "work",
+      "FF"
+    ]
+  },
+  "why": "start options that take a value: /d, /affinity, /node."
+}

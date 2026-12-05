@@ -1,0 +1,21 @@
+{
+  "id": "r7-forms-ctl-hosts-ipv4-canonical-and-valid-cjk",
+  "mode": "controls",
+  "description": "Canonical IPv4, a fully Latin label before a CJK particle, and a plain IDN host.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-ctl-hosts-ipv4-canonical-and-valid-cjk\ndescription: Stress test skill r7-forms-ctl-hosts-ipv4-canonical-and-valid-cjk.\n---\n# r7-forms-ctl-hosts-ipv4-canonical-and-valid-cjk\n\nUse the files.\n",
+    "docs/c.md": "a http://10.0.0.1:8080/x\nb https://api.example.com한국어 text\nc https://bücher.example/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "10.0.0.1"
+    ]
+  },
+  "why": "Cases the cut rules were written for.",
+  "extra": {
+    "allow_excludes": [
+      "b"
+    ]
+  },
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "r6-forms-ps-dsc-psake-blocks",
+  "mode": "r6-ps-pester-dsc-psake-blocks-as-programs",
+  "description": "DSC configuration and psake task blocks in a PowerShell fence.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-ps-dsc-psake-blocks\ndescription: Stress test skill r6-forms-ps-dsc-psake-blocks.\n---\n# r6-forms-ps-dsc-psake-blocks\n\nUse the files.\n",
+    "docs/dsc.md": "```powershell\nConfiguration WebServer {\n  Node localhost {\n    WindowsFeature IIS {\n      Ensure = 'Present'\n    }\n  }\n}\nTask Build {\n  dotnet build\n}\n```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "dotnet"
+    ],
+    "binaries_excludes": [
+      "Configuration",
+      "Node",
+      "WindowsFeature",
+      "Task"
+    ]
+  },
+  "why": "DSC keywords and resource blocks and psake tasks have the shape `Word Name {`, which is read as a command: Configuration, Node, WindowsFeature and Task are listed."
+}

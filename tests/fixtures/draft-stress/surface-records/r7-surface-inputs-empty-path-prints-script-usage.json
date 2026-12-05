@@ -1,0 +1,19 @@
+{
+  "id": "r7-surface-inputs-empty-path-prints-script-usage",
+  "mode": "r7-surface-inputs-empty-or-unusual-values-print-script-usage",
+  "description": "The Action passes ${{ inputs.path }} and ${{ inputs.require-manifest }} to check.ts as plain arguments. An empty path (with: path: ${{ vars.SKILLS_PATH }} unset) or require-manifest \"TRUE\"/\"\" ends with \"::error ...::usage: check.ts WORKSPACE PATH true|false [BASE_ROOT]\" and exit 2: an internal script line, no summary, no word about which input is wrong.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The message is not written for a workflow author: it names no input, and an empty path could simply mean the default.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=inputs)",
+  "extra": {
+    "kind": "inputs",
+    "args": [
+      "",
+      "false"
+    ],
+    "mention": "path"
+  }
+}

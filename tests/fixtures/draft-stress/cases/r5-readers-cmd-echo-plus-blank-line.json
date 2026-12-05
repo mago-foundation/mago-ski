@@ -1,0 +1,18 @@
+{
+  "id": "r5-readers-cmd-echo-plus-blank-line",
+  "mode": "cmd-echo-plus-form",
+  "description": "`echo+` and `echo-`-style blank-line forms: only echo[.(:;\\/] are in the guard, `echo+` passes programName because + is allowed.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-cmd-echo-plus-blank-line\ndescription: Stress test skill r5-readers-cmd-echo-plus-blank-line.\n---\n# r5-readers-cmd-echo-plus-blank-line\n\n```bat\necho+\necho+ done\nhugo build\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "hugo"
+    ],
+    "binaries_excludes": [
+      "echo+"
+    ]
+  },
+  "why": "echo+ prints a blank line."
+}

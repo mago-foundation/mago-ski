@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-summary-twin-names-space-lookalikes",
+  "mode": "r6-surface-summary-twin-names-space-lookalikes",
+  "description": "Twin names: one folder passes, the other fails, and the two headings read the same. U+00A0, U+1680, U+2000-200A, U+202F, U+205F and U+3000 are not controls and not in the invisible list, so they are printed as they are and render as spaces: skills/a b, skills/a<NBSP>b, skills/a<EM SPACE>b, skills/a<U+3000>b, skills/a<U+202F>b.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "markdownCell's list stops at zero-width characters; width-only spaces are the same trick with a visible gap."
+}

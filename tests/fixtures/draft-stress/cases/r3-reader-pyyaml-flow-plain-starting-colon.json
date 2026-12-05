@@ -1,0 +1,14 @@
+{
+  "id": "r3-reader-pyyaml-flow-plain-starting-colon",
+  "mode": "r3-reader-pyyaml-cannot-read-accepted",
+  "description": "A frontmatter the reader accepts but PyYAML refuses.",
+  "files": {
+    "SKILL.md": "---\nname: x\nmeta: [:x]\npermissions:\n  shell: false\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "PyYAML cannot start a flow plain scalar with \":\"; yaml accepts it.",
+  "note": "expect.declared:true only asserts the check does not pass the Skill as undeclared; the finding is that the reader returns a manifest (check passes) for text PyYAML cannot load. Run probes/pyyaml-vs-readusf.txt.",
+  "harness_gap": true
+}

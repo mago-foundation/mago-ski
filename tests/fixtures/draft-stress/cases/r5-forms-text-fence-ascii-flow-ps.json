@@ -1,0 +1,17 @@
+{
+  "id": "r5-forms-text-fence-ascii-flow-ps",
+  "mode": "r5-prompt-ps-regex-matches-arrow",
+  "description": "An ASCII data-flow sketch in a text fence with names that start with PS.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-text-fence-ascii-flow-ps\ndescription: Stress test skill r5-forms-text-fence-ascii-flow-ps.\n---\n# r5-forms-text-fence-ascii-flow-ps\n\nUse the files.\n",
+    "references/flow.md": "```text\nPSU -> Board\nPSTN --> Gateway\nPSD -> PNG\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "Board",
+      "Gateway",
+      "PNG"
+    ]
+  },
+  "why": "Same PS-prompt pattern in a data fence: `PSU -> Board` is read as a prompt followed by the command Board."
+}

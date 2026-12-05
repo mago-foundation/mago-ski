@@ -1,0 +1,14 @@
+{
+  "id": "r4-surface-hosts-site-invisible-table-pipes",
+  "mode": "r4-surface-hosts-site-invisible-to-profile-and-draft",
+  "description": "|https://api.example.com| in a compact table: \"|\" is not a host character, the profile sees no host, and the draft has neither an entry nor a comment for the site the Skill names.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-site-invisible-table-pipes\ndescription: Stress test skill r4-surface-hosts-site-invisible-table-pipes.\n---\n# r4-surface-hosts-site-invisible-table-pipes\n\n|Endpoint|\n|---|\n|https://api.example.com|\n\n"
+  },
+  "expect": {
+    "allow_includes": [],
+    "deny_all": false
+  },
+  "why": "The draft claims what the files contain; this site is silently missing and nothing says so.",
+  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
+}

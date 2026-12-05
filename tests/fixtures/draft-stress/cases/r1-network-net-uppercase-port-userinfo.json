@@ -1,0 +1,15 @@
+{
+  "id": "r1-network-net-uppercase-port-userinfo",
+  "mode": "host-normalisation",
+  "description": "Hosts with uppercase, port, userinfo, trailing dot.",
+  "files": {
+    "SKILL.md": "---\nname: odd-urls\ndescription: Skill odd-urls for stress testing.\n---\n# URLs\n\nSee HTTPS://API.Example.COM:8443/x, https://user:pw@files.example.org/a, and https://trailing.example.net./z.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "files.example.org"
+    ]
+  },
+  "why": "Draft must list the normalised hosts the profile lists."
+}

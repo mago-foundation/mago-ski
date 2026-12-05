@@ -1,0 +1,16 @@
+{
+  "id": "r4-forms-notebook-bang-in-strings",
+  "mode": "r4-notebook-bang-line-not-magic",
+  "description": "Code cells where a line starts with `!` inside a Python string, and a %%html cell.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-notebook-bang-in-strings\ndescription: Stress test skill r4-forms-notebook-bang-in-strings.\n---\n# r4-forms-notebook-bang-in-strings\n\nUse the files.\n",
+    "n.ipynb": "{\n  \"cells\": [\n    {\n      \"cell_type\": \"code\",\n      \"source\": [\n        \"css = \\\"\\\"\\\"\\n\",\n        \"!important\\n\",\n        \"\\\"\\\"\\\"\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"source\": [\n        \"%%html\\n\",\n        \"<p>x</p>\\n\",\n        \"!note\"\n      ]\n    }\n  ]\n}"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "important",
+      "note"
+    ]
+  },
+  "why": "notebookPrograms reads any line starting with ! in any code cell as a shell escape."
+}

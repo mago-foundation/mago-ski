@@ -1,0 +1,12 @@
+{
+  "id": "r1-yaml-duplicate-key-existing",
+  "mode": "existing-frontmatter-unreadable",
+  "description": "Existing frontmatter has the same key twice.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: a\nname: demo2\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Duplicate keys refused."
+}

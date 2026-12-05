@@ -1,0 +1,15 @@
+{
+  "id": "r10-surface-summary-unreadable-files-list-tail-written-by-a-file-name",
+  "mode": "r10-surface-summary-and-n-more-tail-written-by-a-name",
+  "description": "A Skill with 11 binary files, and one with 10 whose last is named \"j.bin and 1 more\": both print \"d/a.bin, ..., d/j.bin and 1 more\" in the problem line.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "list() adds \" and N more\" as plain text after the names; a name containing that text is not quoted (no comma or quote), so a long list reads like a short one with an odd name, or the reverse.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=more-forgery)",
+  "extra": {
+    "kind": "more-forgery",
+    "mode": "unreadable"
+  }
+}

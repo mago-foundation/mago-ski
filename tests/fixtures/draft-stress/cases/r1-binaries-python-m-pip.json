@@ -1,0 +1,25 @@
+{
+  "id": "r1-binaries-python-m-pip",
+  "mode": "binaries-missing-after-operator",
+  "description": "python -m pip / venv, versioned interpreters.",
+  "files": {
+    "SKILL.md": "---\nname: python-m-pip\ndescription: Stress test skill python-m-pip.\n---\n# python-m-pip\n\n```bash\npython3 -m pip install --user requests\npython3.12 -m venv .venv\n.venv/bin/python -m pytest\npip3.11 install -r requirements.txt\nuv run --with rich main.py\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "python3",
+      "uv"
+    ],
+    "binaries_excludes": [
+      "-m",
+      "pip",
+      "venv",
+      "pytest",
+      "--user",
+      "run"
+    ]
+  },
+  "why": "python3.12 and pip3.11 are real versioned binaries and must keep their version; module names after -m are not programs.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

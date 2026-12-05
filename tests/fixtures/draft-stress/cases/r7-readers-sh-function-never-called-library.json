@@ -1,0 +1,19 @@
+{
+  "id": "r7-readers-sh-function-never-called-library",
+  "mode": "sh-function-body-never-called",
+  "description": "A helper library of functions that nothing in the Skill calls.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-sh-function-never-called-library\ndescription: Stress test skill r7-readers-sh-function-never-called-library.\n---\n# r7-readers-sh-function-never-called-library\n\nThe file `scripts/lib.sh` is a library the user sources from their own scripts.\n",
+    "scripts/lib.sh": "#!/usr/bin/env bash\n# helpers for the user to source; nothing here runs on its own\nsync_out() { rsync -a build/ out/; }\nrollout() { kubectl rollout status deploy/app; }\nmake build\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "make"
+    ],
+    "binaries_excludes": []
+  },
+  "why": "Functions are only run when called; nothing calls these. (Judgment call: see the mode.)",
+  "note": "judgment call: see failure mode sh-function-body-never-called",
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

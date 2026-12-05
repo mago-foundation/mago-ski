@@ -1,0 +1,12 @@
+{
+  "id": "r1-network-net-mcp-prose",
+  "mode": "tool-call-in-prose",
+  "description": "Prose instructs the agent to use web_fetch / browser tool on a bare domain.",
+  "files": {
+    "SKILL.md": "---\nname: research-helper\ndescription: Skill research-helper for stress testing.\n---\n# Research\n\nUse the web_fetch tool on arxiv.org and example.org to read the latest papers, then use the browser tool to open news.ycombinator.com.\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "Pure prose instructions reach sites with no URL, no script, no shell; draft asserts deny \"*\"."
+}

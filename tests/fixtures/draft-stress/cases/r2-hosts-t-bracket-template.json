@@ -1,0 +1,15 @@
+{
+  "id": "r2-hosts-t-bracket-template",
+  "mode": "template-host-truncated",
+  "description": "https://db.[env].internal.example.com is read as host \"db\".",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nConnect to https://db.[env].internal.example.com/health\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "deny_all": false
+  },
+  "why": "Same truncation at [."
+}

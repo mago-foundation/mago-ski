@@ -1,0 +1,20 @@
+{
+  "id": "r9-readers-controls-example-script-skipped",
+  "mode": "controls",
+  "description": "examples/deploy.sh is not listed, scripts/run.sh is.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-controls-example-script-skipped\ndescription: Stress test skill r9-readers-controls-example-script-skipped.\n---\n# r9-readers-controls-example-script-skipped\n\nScripts and examples.\n",
+    "examples/deploy.sh": "#!/bin/sh\nterraform apply\n",
+    "scripts/run.sh": "#!/bin/sh\ngit status\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "Decision example-files-not-read."
+}

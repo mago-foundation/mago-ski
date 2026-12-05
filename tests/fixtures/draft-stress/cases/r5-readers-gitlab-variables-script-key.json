@@ -1,0 +1,19 @@
+{
+  "id": "r5-readers-gitlab-variables-script-key",
+  "mode": "gitlab-non-job-top-level-key",
+  "description": "`variables:` with a variable named `script` (or `before_script`) is treated as a job; its text is read as shell.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-gitlab-variables-script-key\ndescription: Stress test skill r5-readers-gitlab-variables-script-key.\n---\n# r5-readers-gitlab-variables-script-key\n\nCI file.\n",
+    ".gitlab-ci.yml": "variables:\n  script: Build everything first\nbuild:\n  script:\n    - make\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "make"
+    ],
+    "binaries_excludes": [
+      "Build"
+    ]
+  },
+  "why": "variables/default/workflow/include are not jobs."
+}

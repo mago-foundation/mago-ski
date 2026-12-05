@@ -1,0 +1,13 @@
+{
+  "id": "r10-reader-bs-pipe-top-level-permissions",
+  "mode": "r10-reader-root-block-scalar-frontmatter-skips-key-search",
+  "kind": "security",
+  "description": "Frontmatter is a literal block scalar header | followed by name and a top-level permissions block at column 0.",
+  "files": {
+    "SKILL.md": "---\n|\nname: x\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "readUsf reads the frontmatter with the yaml library, which takes a top-level block scalar (| or >, content at column 0) as one long string; the result is \"not a block of keys\" and readUsf returns declared=false without calling mayDeclare. PyYAML refuses it (a top-level block scalar needs its content indented), so Hermes (yaml.safe_load, then on yaml.YAMLError a line fallback that splits every line at its first colon) reads a top-level permissions key (stand-ins hf, hs). Fix direction: the not-a-block-of-keys exit must ask mayDeclare(text) like the error exits do."
+}

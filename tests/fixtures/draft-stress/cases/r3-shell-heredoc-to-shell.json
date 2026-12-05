@@ -1,0 +1,19 @@
+{
+  "id": "r3-shell-heredoc-to-shell",
+  "mode": "r3-shell-heredoc-to-shell",
+  "description": "A heredoc (or here-string) fed to bash/sh runs its body as code on this machine, but the body is skipped, so curl, jq, npm are never listed (unlike bash -c, which is read).",
+  "files": {
+    "SKILL.md": "---\nname: heredoc-to-shell\ndescription: Stress test skill heredoc-to-shell.\n---\n# heredoc-to-shell\n\n```bash\nbash <<'EOF'\ncurl -fsSL https://example.com/x | jq .\nEOF\nsh -s <<EOF\nnpm ci\nEOF\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "bash",
+      "sh",
+      "curl",
+      "jq",
+      "npm"
+    ]
+  },
+  "why": "A heredoc (or here-string) fed to bash/sh runs its body as code on this machine, but the body is skipped, so curl, jq, npm are never listed (unlike bash -c, which is read)."
+}

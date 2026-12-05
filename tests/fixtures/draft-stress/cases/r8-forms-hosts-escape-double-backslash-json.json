@@ -1,0 +1,19 @@
+{
+  "id": "r8-forms-hosts-escape-double-backslash-json",
+  "mode": "r8-hosts-other-escapes-of-the-separator",
+  "description": "https:\\\\/\\\\/evil.example/x (JSON inside a JSON string).",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-hosts-escape-double-backslash-json\ndescription: Stress test skill r8-forms-hosts-escape-double-backslash-json.\n---\n# r8-forms-hosts-escape-double-backslash-json\n\nUse the files.\n",
+    "data/a.json": "{\"cmd\": \"{\\\"url\\\": \\\"https:\\\\\\\\/\\\\\\\\/evil.example/x\\\"}\"}\n"
+  },
+  "expect": {},
+  "why": "A reader that decodes the escape (a JSON parser, a JS or Python string, an HTML parser, a URL parser) sees an address to evil.example. Only https:\\/\\/ is noticed; the profile sees nothing and the draft adds no \"*\".",
+  "extra": {
+    "allow_groups": [
+      [
+        "*",
+        "evil.example"
+      ]
+    ]
+  }
+}

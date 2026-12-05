@@ -1,0 +1,18 @@
+{
+  "id": "r11-surface-summary-unreadable-skill-md-prints-eacces-and-the-absolute-path",
+  "mode": "r11-surface-summary-unreadable-skill-prints-a-raw-errno-and-the-runner-path",
+  "description": "skills/a/SKILL.md has mode 000: the problem reads \"the Skill folder could not be read: EACCES: permission denied, open '/home/runner/work/...'\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "error.message is printed unchanged.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=raw-errno)",
+  "extra": {
+    "kind": "raw-errno",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n"
+    },
+    "chmod": "skills/a/SKILL.md"
+  }
+}

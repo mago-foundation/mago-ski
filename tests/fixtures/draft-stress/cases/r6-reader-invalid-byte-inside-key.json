@@ -1,0 +1,13 @@
+{
+  "id": "r6-reader-invalid-byte-inside-key",
+  "mode": "r6-reader-skillmd-decoded-differently",
+  "description": "The key is 'perm' + byte 0xFF + 'issions'. A decoder that drops invalid bytes (Python errors='ignore', Go strings.ToValidUTF8(s, \"\"), Ruby scrub('')) reads permissions; a replacing decoder reads a different key.",
+  "files": {
+    "SKILL.md": "---\nname: enc\ndescription: Encoded.\nperm�issions:\n  shell: false\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Skill Check decodes with U+FFFD replacement, so the key is 'perm\\ufffdissions': undeclared. The only note is that SKILL.md 'cannot be searched'. (Probe: the same bytes through bytes.decode('utf-8','ignore') and python-frontmatter give a permissions key.)",
+  "raw_bytes_base64": "LS0tCm5hbWU6IGVuYwpkZXNjcmlwdGlvbjogRW5jb2RlZC4KcGVybf9pc3Npb25zOgogIHNoZWxsOiBmYWxzZQotLS0KIyBEZW1vCgpBIFNraWxsIHRoYXQgZXhwbGFpbnMgdGhpbmdzLgo="
+}

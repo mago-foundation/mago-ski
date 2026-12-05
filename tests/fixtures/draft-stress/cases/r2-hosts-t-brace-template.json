@@ -1,0 +1,15 @@
+{
+  "id": "r2-hosts-t-brace-template",
+  "mode": "template-host-truncated",
+  "description": "https://example.{tld}/ and https://api.{{ region }}.example.com are read as hosts \"example\" and \"api\".",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nOpen https://example.{tld}/docs and https://s3.{{ region }}.amazonaws.com/bucket\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "deny_all": false
+  },
+  "why": "Same truncation at { as at <."
+}

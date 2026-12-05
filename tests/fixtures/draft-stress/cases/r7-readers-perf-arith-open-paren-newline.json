@@ -1,0 +1,25 @@
+{
+  "id": "r7-readers-perf-arith-open-paren-newline",
+  "mode": "perf-arith-newline-unclosed-quadratic",
+  "description": "`((` + newline repeated (510 KB) with no `))` anywhere.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r7-readers-perf-arith-open-paren-newline\ndescription: Stress test skill r7-readers-perf-arith-open-paren-newline.\n---\n# r7-readers-perf-arith-open-paren-newline\n\n```bash\n",
+      "repeat": "((\n",
+      "times": 170000,
+      "then": "git status\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": []
+  },
+  "why": "Linear time: the search for the closing `))` must not run from every `((`.",
+  "extra": {
+    "max_ms": 400,
+    "note": "runner-only: checkSkill must finish under max_ms"
+  }
+}

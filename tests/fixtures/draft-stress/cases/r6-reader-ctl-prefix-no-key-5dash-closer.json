@@ -1,0 +1,13 @@
+{
+  "id": "r6-reader-ctl-prefix-no-key-5dash-closer",
+  "mode": "r6-reader-lenient-readable-prefix-hides-key",
+  "description": "Control: same layout with no permissions key anywhere.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use for A --- B\nnotes: \"wrapped\nline\"\n-----\n# Demo\n\nA Skill that explains things.\n\nBody: text: more\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Must stay undeclared (the frontmatter is refused with a note).",
+  "kind": "control"
+}

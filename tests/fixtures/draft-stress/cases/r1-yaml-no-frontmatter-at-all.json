@@ -1,0 +1,14 @@
+{
+  "id": "r1-yaml-no-frontmatter-at-all",
+  "mode": "pasted-draft-ok",
+  "description": "SKILL.md has no frontmatter; instruction says add to the frontmatter.",
+  "files": {
+    "SKILL.md": "# Demo\n\nSee https://docs.example.com/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "docs.example.com"
+    ]
+  },
+  "why": "Harness creates a frontmatter; note that name/description are then missing."
+}

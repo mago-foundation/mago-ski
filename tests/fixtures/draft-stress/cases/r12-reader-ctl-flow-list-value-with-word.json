@@ -1,0 +1,11 @@
+{
+  "id": "r12-reader-ctl-flow-list-value-with-word",
+  "mode": "controls",
+  "kind": "control",
+  "description": "The word in a list value and a comment.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Audit file permissions\ntags: [permissions, security]\n# [permissions]: true\nlicense: MIT\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "Valid YAML, the word is not a key."
+}

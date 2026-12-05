@@ -1,0 +1,14 @@
+{
+  "id": "r11-readers-mdx-expression-comment-fence",
+  "mode": "r11-readers-mdx-and-liquid-comments-read-as-fences",
+  "description": "A fence inside an MDX {/* ... */} comment.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-mdx-expression-comment-fence\ndescription: Stress test skill r11-readers-mdx-expression-comment-fence.\n---\n# r11-readers-mdx-expression-comment-fence\n\nSee the notes.\n",
+    "notes/page.mdx": "# Page\n\n{/*\n```bash\nterraform destroy\n```\n*/}\n\nText.\n"
+  },
+  "why": "In MDX the expression comment is the only way to comment out content; fences in it are part of the JavaScript comment, not code blocks. .mdx is in MARKDOWN_EXTENSIONS and is read as CommonMark. LOWER CONFIDENCE: a maintainer may decide MDX is out of scope (no parser).",
+  "expect": {
+    "binaries_excludes": []
+  },
+  "relaxed": "Expectation relaxed by a round-11 decision; see failure-modes.json."
+}

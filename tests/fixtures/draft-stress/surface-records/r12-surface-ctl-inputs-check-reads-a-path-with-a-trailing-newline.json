@@ -1,0 +1,19 @@
+{
+  "id": "r12-surface-ctl-inputs-check-reads-a-path-with-a-trailing-newline",
+  "mode": "controls",
+  "description": "The Skill check trims a block scalar's newline.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=inputs)",
+  "extra": {
+    "kind": "inputs",
+    "args": [
+      "skills\n",
+      "false"
+    ],
+    "mention": "path"
+  }
+}

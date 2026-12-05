@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-keep-block-last",
+  "mode": "r2-paste",
+  "description": "Keep-chomp block scalar last with trailing blank lines",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: |+\n  hello\n\n\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Keep-chomp block scalar last with trailing blank lines"
+}

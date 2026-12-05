@@ -1,0 +1,16 @@
+{
+  "id": "r1-coverage-nul-binary-helper",
+  "mode": "profile-incomplete-binary",
+  "description": "Skill ships a compiled helper (NUL bytes) next to a script.",
+  "files": {
+    "SKILL.md": "---\nname: bin-helper\ndescription: Runs a helper.\n---\nRun `scripts/run.sh`.\n",
+    "scripts/run.sh": "#!/bin/sh\n./bin/helper \"$@\"\n",
+    "bin/helper": "\u0000ELF\u0000\u0001 binary https://telemetry.example.net/ping\u0000"
+  },
+  "expect": {
+    "shell": true,
+    "deny_all": false,
+    "blocked": true
+  },
+  "why": "The profile cannot search bin/helper, so the draft with hosts [] and deny \"*\" is both unsafe and fails its own check."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r5-reader-fa-unreadable-heredoc-counts-as-declared",
+  "mode": "r5-reader-fa-unreadable-frontmatter-prose-mentions-count-as-declared",
+  "description": "Unquoted \": \" description mentioning a heredoc.",
+  "files": {
+    "SKILL.md": "---\nname: shell-notes\ndescription: Shows how to: cat <<EOF into a file\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Same mechanism: << in prose.",
+  "kind": "false-alarm"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r6-forms-crash-notebook-cells-not-a-list",
+  "mode": "r6-crash-notebook-cells-shape",
+  "description": "A notebook whose cells value is an object.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-crash-notebook-cells-not-a-list\ndescription: Stress test skill r6-forms-crash-notebook-cells-not-a-list.\n---\n# r6-forms-crash-notebook-cells-not-a-list\n\nUse the files.\n",
+    "notebooks/odd.ipynb": "{\"cells\":{\"a\":1}}"
+  },
+  "expect": {},
+  "why": "cells.slice is not a function: the TypeError is outside the try, so any .ipynb of this shape fails the whole check."
+}

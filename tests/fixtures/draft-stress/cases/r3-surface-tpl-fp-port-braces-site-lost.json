@@ -1,0 +1,17 @@
+{
+  "id": "r3-surface-tpl-fp-port-braces-site-lost",
+  "mode": "template-false-star-port",
+  "description": "https://example.com:${PORT}/ and https://api.example.com:$PORT/: the site is fixed, but the profile loses it.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-fp-port-braces-site-lost\ndescription: Stress test skill r3-surface-tpl-fp-port-braces-site-lost.\n---\n# r3-surface-tpl-fp-port-braces-site-lost\n\nRun against https://example.com:${PORT}/x and https://api.example.com:$PORT/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "api.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "For ${PORT}/$PORT the scan stops at { or $ so web_hosts is empty; the draft lists only \"*\" for sites that are written in the files. (allow_includes fails: a Skill Check that cannot name example.com cannot be told apart from a Skill that names no site.)",
+  "harness_gap": "profile.web_hosts is a fixed spec; the draft could still list the site it can read"
+}

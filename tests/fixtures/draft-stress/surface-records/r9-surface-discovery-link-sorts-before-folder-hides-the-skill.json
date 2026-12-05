@@ -1,0 +1,23 @@
+{
+  "id": "r9-surface-discovery-link-sorts-before-folder-hides-the-skill",
+  "mode": "r9-surface-discovery-link-to-a-skill-verdict-depends-on-name-order",
+  "description": "skills/a is a Skill and skills/0-link -> a is a link to it. The link sorts first: it is the one checked (and fails, \"must be a real directory\"), skills/a is never listed, and the header says \"0/1 Skills pass\" for a repository with one Skill.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "check.ts keeps `seen` by real folder and takes the first path in sorted order, so a link that sorts before its target takes the target's place and the Skill's own result (and its own problems) never appear.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=distinct-real)",
+  "extra": {
+    "kind": "distinct-real",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/0-link": {
+        "symlink": "a"
+      }
+    },
+    "expectDirs": [
+      "skills/a"
+    ]
+  }
+}

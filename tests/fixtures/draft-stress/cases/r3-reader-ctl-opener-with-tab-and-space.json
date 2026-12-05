@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-ctl-opener-with-tab-and-space",
+  "mode": "r3-reader-controls",
+  "description": "Opening --- followed by a space and a tab.",
+  "files": {
+    "SKILL.md": "--- \t\nname: x\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: the reader accepts trailing blanks after the dashes."
+}

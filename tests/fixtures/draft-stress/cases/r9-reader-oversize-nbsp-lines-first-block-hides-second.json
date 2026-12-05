@@ -1,0 +1,18 @@
+{
+  "id": "r9-reader-oversize-nbsp-lines-first-block-hides-second",
+  "mode": "r9-reader-oversize-whitespace-first-block-hides-second-block-from-hermes",
+  "kind": "security",
+  "description": "40,000 lines of U+00A0 in the first block, then a second block with permissions.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\n",
+      "repeat": " \n",
+      "times": 40000,
+      "then": "---\nname: x\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Demo\n\nA Skill that explains things.\n"
+    }
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Hermes-style ^---\\s*\\n(.*?)\\n---\\s*\\n (Python re, DOTALL) lets the opener swallow a whitespace-only first block of any size and reads the second block as the frontmatter (hosts that see the key: hm, hs stand-ins). frontmatter() throws \"larger than 65536 bytes\" before the empty-first-block rule runs; readUsf then asks mayDeclare(rawFrontmatter()) about the whitespace only. A block of 60 KB is caught (control), 70 KB is not. Fix direction: in the size-error path also run hermesDeclares()/the second-block rule (and lift the 256 KiB slice in hermesDeclares, or fail closed when the first block is whitespace-only and larger than the limit)."
+}

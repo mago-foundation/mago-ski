@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-html-title-element",
+  "mode": "r11-readers-html-text-containers-not-blanked",
+  "description": "<title> holds text (RCDATA): tags in it are not markup.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-html-title-element\ndescription: Stress test skill r11-readers-html-title-element.\n---\n# r11-readers-html-title-element\n\nSee the notes.\n",
+    "notes/page.html": "<html><head><title><pre class=\"language-bash\">terraform destroy</pre></title></head><body></body></html>\n"
+  },
+  "why": "withoutCode blanks comments, script, style, textarea, xmp, template; <title> (RCDATA) is not blanked, so the <pre> in it is read.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

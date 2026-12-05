@@ -1,0 +1,17 @@
+{
+  "id": "r7-readers-sh-alias-fish-defined-never-used",
+  "mode": "sh-alias-defined-never-used",
+  "description": "fish aliases defined in a snippet and never called.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-sh-alias-fish-defined-never-used\ndescription: Stress test skill r7-readers-sh-alias-fish-defined-never-used.\n---\n# r7-readers-sh-alias-fish-defined-never-used\n\n```fish\n# ~/.config/fish/config.fish\nalias ll 'eza -l'\nalias gs 'git status'\nset -gx EDITOR vim\nmake build\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "make"
+    ],
+    "binaries_excludes": []
+  },
+  "why": "fish alias NAME 'BODY' defines; nothing calls ll or gs.",
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

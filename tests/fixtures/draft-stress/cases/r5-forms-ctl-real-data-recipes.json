@@ -1,0 +1,39 @@
+{
+  "id": "r5-forms-ctl-real-data-recipes",
+  "mode": "r5-forms-controls",
+  "description": "Real recipes in package.json, MCP config, a Linux workflow, GitLab, Taskfile, notebook, AsciiDoc, rst.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-ctl-real-data-recipes\ndescription: Stress test skill r5-forms-ctl-real-data-recipes.\n---\n# r5-forms-ctl-real-data-recipes\n\nUse the files.\n",
+    "package.json": "{\n  \"name\": \"x\",\n  \"version\": \"1.0.0\",\n  \"scripts\": {\n    \"build\": \"tsc && cp -r src/assets dist/\",\n    \"test\": \"jest --coverage\"\n  }\n}",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"srv\"\n      ]\n    },\n    \"b\": {\n      \"command\": \"docker\",\n      \"args\": [\n        \"run\",\n        \"-i\",\n        \"img\"\n      ]\n    }\n  }\n}",
+    ".github/workflows/w.yml": "on: push\njobs:\n  b:\n    runs-on: ubuntu-latest\n    steps:\n      - run: make test\n",
+    ".gitlab-ci.yml": "job:\n  script:\n    - cargo build\n",
+    "Taskfile.yml": "version: \"3\"\ntasks:\n  a:\n    cmds:\n      - go test ./...\n",
+    "n.ipynb": "{\n  \"cells\": [\n    {\n      \"cell_type\": \"code\",\n      \"source\": [\n        \"%%bash\\n\",\n        \"wget https://example.com/x.tgz\\n\"\n      ]\n    }\n  ]\n}",
+    "docs/a.adoc": "[source,bash]\n----\nterraform apply\n----\n",
+    "docs/b.rst": ".. code-block:: bash\n\n   helm install x y\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "npx",
+      "docker",
+      "make",
+      "cargo",
+      "go",
+      "tsc",
+      "jest",
+      "wget",
+      "terraform",
+      "helm"
+    ],
+    "allow_includes": [
+      "example.com"
+    ],
+    "binaries_excludes": [
+      "srv",
+      "img"
+    ],
+    "shell": true
+  },
+  "why": "Control: every real recipe form is still read."
+}

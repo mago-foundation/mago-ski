@@ -1,0 +1,26 @@
+{
+  "id": "r7-readers-perf-word-glob-groups-grow",
+  "mode": "perf-word-growth-regex-quadratic",
+  "description": "One word of a*(x) repeated 80,000 times (400 KB).",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r7-readers-perf-word-glob-groups-grow\ndescription: Stress test skill r7-readers-perf-word-glob-groups-grow.\n---\n# r7-readers-perf-word-glob-groups-grow\n\n```bash\nls ",
+      "repeat": "a*(x)",
+      "times": 80000,
+      "then": "\ngit status\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": []
+  },
+  "why": "Linear time: the whole word must not be re-tested at every `(`.",
+  "extra": {
+    "max_ms": 400,
+    "note": "runner-only: checkSkill must finish under max_ms"
+  },
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

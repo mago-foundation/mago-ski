@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-ctl-single-quoted-key",
+  "mode": "r3-reader-controls",
+  "description": "'permissions' single-quoted key.",
+  "files": {
+    "SKILL.md": "---\nname: x\n'permissions':\n  shell: false\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: counted as declared."
+}

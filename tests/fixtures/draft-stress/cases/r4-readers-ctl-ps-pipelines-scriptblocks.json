@@ -1,0 +1,24 @@
+{
+  "id": "r4-readers-ctl-ps-pipelines-scriptblocks",
+  "mode": "controls",
+  "description": "Controls: PowerShell pipelines, scriptblocks, splatting, .NET calls, comment help and here-strings that already pass.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ctl-ps-pipelines-scriptblocks\ndescription: Stress test skill r4-readers-ctl-ps-pipelines-scriptblocks.\n---\n# r4-readers-ctl-ps-pipelines-scriptblocks\n\n```powershell\n<#\n.SYNOPSIS\n  Build it.\n.EXAMPLE\n  foo bar\n#>\n$h = @{ 'quoted key' = 1 }\n$args2 = @('--flag','v')\ngit @args2\nGet-Content a.txt | ForEach-Object { $_.ToUpper() } | Set-Content b.txt\n$sb = { param($x) docker ps }\n& $sb\n[System.IO.Path]::Combine('a','b')\n$text = @\"\nrun foo bar\n\"@\nif ($s -match '^a') { npm test }\nWrite-Host \"Version: $(node --version)\"\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "docker",
+      "npm",
+      "node"
+    ],
+    "binaries_excludes": [
+      "foo",
+      "run",
+      "quoted key",
+      "param"
+    ]
+  },
+  "why": "Must keep passing."
+}

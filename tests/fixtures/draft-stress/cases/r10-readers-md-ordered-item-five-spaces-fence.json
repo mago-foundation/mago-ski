@@ -1,0 +1,15 @@
+{
+  "id": "r10-readers-md-ordered-item-five-spaces-fence",
+  "mode": "r10-readers-md-indented-code-in-container-read-as-fence",
+  "description": "The same for an ordered list item.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-md-ordered-item-five-spaces-fence\ndescription: Stress test skill r10-readers-md-ordered-item-five-spaces-fence.\n---\n# r10-readers-md-ordered-item-five-spaces-fence\n\n1.     ```bash\n       docker rm -f web\n       ```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "docker"
+    ]
+  },
+  "why": "Same as the bullet form: indentedText is false because the prefix has a list marker."
+}

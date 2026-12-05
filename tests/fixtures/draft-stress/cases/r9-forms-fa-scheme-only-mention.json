@@ -1,0 +1,18 @@
+{
+  "id": "r9-forms-fa-scheme-only-mention",
+  "mode": "r9-hosts-fa-scheme-only-mention-adds-star",
+  "description": "Prose and a validation check that mention \"https://\" without a host.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-fa-scheme-only-mention\ndescription: Stress test skill r9-forms-fa-scheme-only-mention.\n---\n# r9-forms-fa-scheme-only-mention\n\nUse the files.\n",
+    "docs/a.md": "All links must start with https:// and never with http://.\n\nThe field \"https://\" is the scheme prefix.\n"
+  },
+  "expect": {
+    "allow_includes": []
+  },
+  "why": "FALSE ALARM: \"https://\" followed by a space or quote has an empty site, which the scan notes as an unreadable address (\"(empty site)\"). Prose that names the scheme names no address (and the profile lists nothing). Decision-borderline for code that builds addresses (\"https://\" + host); this case is prose only, no code.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

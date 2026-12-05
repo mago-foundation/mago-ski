@@ -1,0 +1,28 @@
+{
+  "id": "r8-surface-summary-twin-lisu-letters",
+  "mode": "r8-surface-summary-twin-script-not-in-the-lookalike-list",
+  "description": "Lisu letters (U+A4F3 looks like O, U+A4F2 like I) in a name: skills/ꓳpen vs skills/Open.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The list is Cyrillic, Greek, Armenian, Cherokee, number forms, full-width and mathematical letters; Lisu is not in it.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/Open",
+        "bad": "skills/ꓳpen"
+      },
+      {
+        "good": "skills/Ig",
+        "bad": "skills/ꓲg"
+      }
+    ],
+    "map": {
+      "ꓳ": "O",
+      "ꓲ": "I"
+    }
+  }
+}

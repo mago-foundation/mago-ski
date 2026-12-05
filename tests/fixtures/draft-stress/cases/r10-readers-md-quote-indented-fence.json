@@ -1,0 +1,15 @@
+{
+  "id": "r10-readers-md-quote-indented-fence",
+  "mode": "r10-readers-md-indented-code-in-container-read-as-fence",
+  "description": "A blockquote holding an indented code block that shows fence markers.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-md-quote-indented-fence\ndescription: Stress test skill r10-readers-md-quote-indented-fence.\n---\n# r10-readers-md-quote-indented-fence\n\nDo not write it like this:\n\n>     ```bash\n>     git push --force\n>     ```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "git"
+    ]
+  },
+  "why": "In a blockquote, `>` plus five spaces is an indented code block (4 spaces) holding the text \"```bash\"; it is not a fence. r7 fixed this only outside lists and quotes (prefixOf strips any indentation)."
+}

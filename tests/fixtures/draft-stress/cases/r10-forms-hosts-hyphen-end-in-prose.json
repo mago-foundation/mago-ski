@@ -1,0 +1,20 @@
+{
+  "id": "r10-forms-hosts-hyphen-end-in-prose",
+  "mode": "r10-hosts-address-continued-after-quote-no-star",
+  "description": "Host is https://api- and more : a label ending in a hyphen.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-hyphen-end-in-prose\ndescription: Stress test skill r10-forms-hosts-hyphen-end-in-prose.\n---\n# r10-forms-hosts-hyphen-end-in-prose\n\nUse the files.\n",
+    "docs/a.md": "The host is https://api- followed by the region name.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The trailing-punctuation loop strips the hyphen and lists \"api\", which is not the written site (\"api-\" is what the profile lists). A hyphen at the end of a label is not part of any site: the address is unreadable.",
+  "extra": {
+    "allow_excludes": [
+      "api"
+    ]
+  }
+}

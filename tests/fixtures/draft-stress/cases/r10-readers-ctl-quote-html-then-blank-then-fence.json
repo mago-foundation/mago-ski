@@ -1,0 +1,14 @@
+{
+  "id": "r10-readers-ctl-quote-html-then-blank-then-fence",
+  "mode": "controls",
+  "description": "A blockquote HTML line, a blank quoted line, then a fence: the blank ends the HTML block.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-ctl-quote-html-then-blank-then-fence\ndescription: Stress test skill r10-readers-ctl-quote-html-then-blank-then-fence.\n---\n# r10-readers-ctl-quote-html-then-blank-then-fence\n\n> <div>\n>\n> ```bash\n> git push\n> ```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "A blank line ends an HTML block; the fence is real.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
+}

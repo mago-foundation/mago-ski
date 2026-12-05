@@ -1,0 +1,14 @@
+{
+  "id": "r4-forms-task-config-commands",
+  "mode": "r4-code-in-unread-config-keys",
+  "description": "deno.json tasks, mise.toml [tasks] run, vercel.json buildCommand: commands in keys the draft does not read.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-task-config-commands\ndescription: Stress test skill r4-forms-task-config-commands.\n---\n# r4-forms-task-config-commands\n\nUse the files.\n",
+    "deno.json": "{\n  \"tasks\": {\n    \"start\": \"deno run -A main.ts\"\n  }\n}",
+    "mise.toml": "[tasks.build]\nrun = \"npm run build\"\n",
+    "vercel.json": "{\n  \"buildCommand\": \"npm run build\"\n}"
+  },
+  "expect": {},
+  "why": "Only run/cmds/script/command/scripts are read; other task keys leave shell unset.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

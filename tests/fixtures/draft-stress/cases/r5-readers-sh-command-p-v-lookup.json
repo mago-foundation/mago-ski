@@ -1,0 +1,15 @@
+{
+  "id": "r5-readers-sh-command-p-v-lookup",
+  "mode": "sh-command-lookup-other-flags",
+  "description": "`command -p -v NAME`: only the first flag is checked for v, so NAME is run.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-command-p-v-lookup\ndescription: Stress test skill r5-readers-sh-command-p-v-lookup.\n---\n# r5-readers-sh-command-p-v-lookup\n\n```bash\nif command -p -v rg >/dev/null; then echo found; fi\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "rg"
+    ]
+  },
+  "why": "A lookup runs nothing."
+}

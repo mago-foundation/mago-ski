@@ -1,0 +1,13 @@
+{
+  "id": "r9-reader-ctl-unreadable-plain-name-with-word-stays-undeclared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "name: permissions-audit (plain value) in an unreadable frontmatter.",
+  "files": {
+    "SKILL.md": "---\nname: permissions-audit\ndescription: Use when: auditing\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Control: the round 8 rule leaves plain top-level values out."
+}

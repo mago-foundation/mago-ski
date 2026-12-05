@@ -1,0 +1,17 @@
+{
+  "id": "r2-hosts-c-ports-userinfo",
+  "mode": "pasted-draft-ok",
+  "description": "Ports, userinfo with colons, and an @ inside the path.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://user:pa:ss@api.example.net:8443/x https://api.example.org:0443/a@b.com https://a.com:443/ https://a.com/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.net",
+      "api.example.org",
+      "a.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Only hosts are listed."
+}

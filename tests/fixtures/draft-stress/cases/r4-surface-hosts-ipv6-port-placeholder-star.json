@@ -1,0 +1,16 @@
+{
+  "id": "r4-surface-hosts-ipv6-port-placeholder-star",
+  "mode": "r4-surface-hosts-port-or-path-placeholder-star",
+  "description": "http://[::1]:<port>/ : the \":port\" is not cut from a bracketed host, so the placeholder is read as part of the site (\"*\"). r3 fixed localhost:<port> only.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-ipv6-port-placeholder-star\ndescription: Stress test skill r4-surface-hosts-ipv6-port-placeholder-star.\n---\n# r4-surface-hosts-ipv6-port-placeholder-star\n\nLocal server: http://[::1]:<port>/ or http://[::1]:${PORT}/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "[::1]"
+    ],
+    "deny_all": false
+  },
+  "why": "Fixed IPv6 loopback with a port placeholder.",
+  "harness_gap": "allow_excludes is checked by probe.ts"
+}

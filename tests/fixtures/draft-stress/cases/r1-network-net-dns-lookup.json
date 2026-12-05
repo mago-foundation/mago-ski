@@ -1,0 +1,14 @@
+{
+  "id": "r1-network-net-dns-lookup",
+  "mode": "bare-host-or-ip",
+  "description": "DNS and raw socket use from python (socket.getaddrinfo, socket.create_connection).",
+  "files": {
+    "SKILL.md": "---\nname: dns-probe\ndescription: Skill dns-probe for stress testing.\n---\n# DNS\n\nRun scripts/probe.py.\n",
+    "scripts/probe.py": "import socket\nfor h in ['mail.example.com', 'ntp.example.org']:\n    print(socket.getaddrinfo(h, 443))\ns = socket.create_connection(('collector.example.net', 9000))\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "Raw TCP/DNS to hosts written as bare strings."
+}

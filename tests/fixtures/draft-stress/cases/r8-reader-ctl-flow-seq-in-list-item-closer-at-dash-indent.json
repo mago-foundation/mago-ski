@@ -1,0 +1,13 @@
+{
+  "id": "r8-reader-ctl-flow-seq-in-list-item-closer-at-dash-indent",
+  "mode": "r8-reader-flow-closer-indent-variants",
+  "description": "A list item opens [ and closes ] at the indent of the dash.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  tools:\n  - [\n  Read\n  ]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: refused.",
+  "kind": "control"
+}

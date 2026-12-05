@@ -1,0 +1,18 @@
+{
+  "id": "r3-shell-case-in-command-substitution",
+  "mode": "r3-shell-case-in-command-substitution",
+  "description": "The `)` of a case pattern ends $( ... ) early (no case awareness while finding the end), so the rest of the substitution is read at the outer level: Linux, mac listed as programs.",
+  "files": {
+    "SKILL.md": "---\nname: case-in-command-substitution\ndescription: Stress test skill case-in-command-substitution.\n---\n# case-in-command-substitution\n\n```bash\nos=$(case \"$(uname)\" in Linux) echo apt;; Darwin) echo brew;; esac)\nopen_cmd=$(case $OS in mac) echo open;; esac)\nls\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "Linux",
+      "mac"
+    ]
+  },
+  "why": "The `)` of a case pattern ends $( ... ) early (no case awareness while finding the end), so the rest of the substitution is read at the outer level: Linux, mac listed as programs.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

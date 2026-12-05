@@ -1,0 +1,18 @@
+{
+  "id": "r10-readers-example-suffix-sh",
+  "mode": "r10-readers-example-suffix-last-extension",
+  "description": "scripts/deploy.sh.example with a shebang and commands.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-example-suffix-sh\ndescription: Stress test skill r10-readers-example-suffix-sh.\n---\n# r10-readers-example-suffix-sh\n\nSee the notes.\n",
+    "scripts/deploy.sh.example": "#!/bin/bash\nkubectl apply -f x.yaml\nterraform apply\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "bash",
+      "kubectl",
+      "terraform"
+    ]
+  },
+  "why": "example-files-not-read lists *.example.*; the pattern needs a dot after \"example\", so a file whose last extension is .example is read as a script (shebang) and lists its programs."
+}

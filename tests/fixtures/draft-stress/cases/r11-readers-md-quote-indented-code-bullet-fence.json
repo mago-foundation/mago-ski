@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-quote-indented-code-bullet-fence",
+  "mode": "r11-readers-md-indented-code-starting-with-container-marker-read-as-fence",
+  "description": "Inside a blockquote, an indented code block (4 spaces) that starts with \"- ```sh\".",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-quote-indented-code-bullet-fence\ndescription: Stress test skill r11-readers-md-quote-indented-code-bullet-fence.\n---\n# r11-readers-md-quote-indented-code-bullet-fence\n\nSee the notes.\n",
+    "notes/syntax.md": "> Write a fence inside a list like this:\n>\n>     - ```sh\n>       terraform destroy\n>       ```\n"
+  },
+  "why": "r10 fixed \">\" + 5 spaces + fence; with a list marker between the indentation and the fence the line is still indented code (4 spaces after \"> \") but is read as a fence.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

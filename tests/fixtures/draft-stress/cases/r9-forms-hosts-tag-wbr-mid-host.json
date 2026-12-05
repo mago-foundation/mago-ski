@@ -1,0 +1,19 @@
+{
+  "id": "r9-forms-hosts-tag-wbr-mid-host",
+  "mode": "r9-hosts-glued-tag-mid-host-lists-prefix",
+  "description": "https://api<wbr>.example.com/v1 : <wbr> breaks a long address for display; the host goes on after the tag.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-tag-wbr-mid-host\ndescription: Stress test skill r9-forms-hosts-tag-wbr-mid-host.\n---\n# r9-forms-hosts-tag-wbr-mid-host\n\nUse the files.\n",
+    "docs/a.md": "Call https://api<wbr>.example.com/v1/items for the list.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The glued-tag rule cuts the authority at <wbr> and reads \"api\" as a plain site; the profile lists \"api\" too. The address is https://api.example.com/v1. allow has the host \"api\" and no \"*\": a host that is not the site, and the real site missing without \"*\".",
+  "extra": {
+    "allow_excludes": []
+  },
+  "relaxed": "The profile names this host; the draft lists every site the profile names (allow-covers-every-named-site)."
+}

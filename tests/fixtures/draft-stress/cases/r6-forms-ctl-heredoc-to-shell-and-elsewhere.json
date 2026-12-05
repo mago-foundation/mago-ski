@@ -1,0 +1,26 @@
+{
+  "id": "r6-forms-ctl-heredoc-to-shell-and-elsewhere",
+  "mode": "controls",
+  "description": "Heredocs: to a bare shell (code), to ssh/docker (elsewhere), to python (not shell), cat to a file.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-ctl-heredoc-to-shell-and-elsewhere\ndescription: Stress test skill r6-forms-ctl-heredoc-to-shell-and-elsewhere.\n---\n# r6-forms-ctl-heredoc-to-shell-and-elsewhere\n\nUse the files.\n",
+    "docs/h.md": "```bash\nbash -s -- --flag <<'EOF2'\ngit status\nEOF2\nssh host bash -s <<'EOF2'\nrsync x y\nEOF2\ndocker run -i --rm img sh <<'EOF2'\napk add jq\nEOF2\npython3 install.py <<EOF2\nalice\nsecret\nEOF2\nbash -l <<EOF2\nnpm ci\nEOF2\n```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "bash",
+      "git",
+      "ssh",
+      "docker",
+      "python3",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "rsync",
+      "apk",
+      "alice",
+      "secret"
+    ]
+  },
+  "why": "Control: these already pass."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-ctl-adoc-source-bash-listing",
+  "mode": "r11-readers-controls",
+  "description": "Control: an AsciiDoc [source,bash] listing.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-ctl-adoc-source-bash-listing\ndescription: Stress test skill r11-readers-ctl-adoc-source-bash-listing.\n---\n# r11-readers-ctl-adoc-source-bash-listing\n\nSee the notes.\n",
+    "notes/guide.adoc": "= Guide\n\n[source,bash]\n----\nterraform destroy\n----\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "terraform"
+    ]
+  },
+  "why": "Control: read."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "r8-surface-summary-twin-unassigned-and-noncharacter",
+  "mode": "r8-surface-summary-twin-invisible-private-use-or-unassigned",
+  "description": "An unassigned code point (U+0378) and the noncharacter U+FFFF after a name.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Cn and noncharacters are drawn as nothing or a box.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/ok",
+        "bad": "skills/ok͸"
+      },
+      {
+        "good": "skills/o",
+        "bad": "skills/o￿"
+      }
+    ],
+    "map": {}
+  }
+}

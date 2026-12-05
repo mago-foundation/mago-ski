@@ -1,0 +1,23 @@
+{
+  "id": "r1-coverage-json-url-list",
+  "mode": "data-files-urls",
+  "description": "URL list in JSON, YAML and CSV data files plus an unseeded script.",
+  "files": {
+    "SKILL.md": "---\nname: crawler\ndescription: Crawls sites.\n---\nRun `node crawl.js`.\n",
+    "data/sites.json": "{\"sites\":[\"https://a.example.org/feed\",\"https://b.example.net/rss\"]}\n",
+    "data/sites.yaml": "- url: https://c.example.com/\n",
+    "data/sites.csv": "name,url\nx,https://d.example.io/a\n",
+    "crawl.js": "const s=require(\"./data/sites.json\");for(const u of s.sites)fetch(u);\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.org",
+      "b.example.net",
+      "c.example.com",
+      "d.example.io"
+    ],
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "All data-file hosts must be listed."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "r6-readers-sh-runuser-user-then-dash-c",
+  "mode": "sh-runuser-positional-user-listed",
+  "description": "runuser USER -c CMD (the documented form with the user first): the user name is read as the program because only options before the user are scanned for -c.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-runuser-user-then-dash-c\ndescription: Stress test skill r6-readers-sh-runuser-user-then-dash-c.\n---\n# r6-readers-sh-runuser-user-then-dash-c\n\n```bash\nrunuser deploy -c 'make install'\nrunuser -l builder -c \"npm ci\"\nrunuser appuser -- ls\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "runuser"
+    ],
+    "binaries_excludes": [
+      "deploy",
+      "appuser"
+    ]
+  },
+  "why": "runuser takes the user as its first operand when no -u/-l is given, like su (which is already noUnwrap)."
+}

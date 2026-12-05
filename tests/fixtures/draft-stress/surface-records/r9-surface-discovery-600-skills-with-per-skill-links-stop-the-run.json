@@ -1,0 +1,1822 @@
+{
+  "id": "r9-surface-discovery-600-skills-with-per-skill-links-stop-the-run",
+  "mode": "r9-surface-discovery-links-count-as-skills-in-the-budget",
+  "description": "600 Skills under agents/ and a link to each under claude/ (the layout for sharing Skills between hosts): the run stops with \"more than 1000 Skills found\" and checks none, for 600 real Skills.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Each link counts as a Skill in the discovery budget, so the per-Skill link layout halves the number of Skills a repository can have.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=budget-links)",
+  "extra": {
+    "kind": "budget-links",
+    "workspace": {
+      "agents/s{i}/SKILL.md": {
+        "each": 600,
+        "content": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n"
+      },
+      "claude/s0": {
+        "symlink": "../agents/s0"
+      },
+      "claude/s1": {
+        "symlink": "../agents/s1"
+      },
+      "claude/s2": {
+        "symlink": "../agents/s2"
+      },
+      "claude/s3": {
+        "symlink": "../agents/s3"
+      },
+      "claude/s4": {
+        "symlink": "../agents/s4"
+      },
+      "claude/s5": {
+        "symlink": "../agents/s5"
+      },
+      "claude/s6": {
+        "symlink": "../agents/s6"
+      },
+      "claude/s7": {
+        "symlink": "../agents/s7"
+      },
+      "claude/s8": {
+        "symlink": "../agents/s8"
+      },
+      "claude/s9": {
+        "symlink": "../agents/s9"
+      },
+      "claude/s10": {
+        "symlink": "../agents/s10"
+      },
+      "claude/s11": {
+        "symlink": "../agents/s11"
+      },
+      "claude/s12": {
+        "symlink": "../agents/s12"
+      },
+      "claude/s13": {
+        "symlink": "../agents/s13"
+      },
+      "claude/s14": {
+        "symlink": "../agents/s14"
+      },
+      "claude/s15": {
+        "symlink": "../agents/s15"
+      },
+      "claude/s16": {
+        "symlink": "../agents/s16"
+      },
+      "claude/s17": {
+        "symlink": "../agents/s17"
+      },
+      "claude/s18": {
+        "symlink": "../agents/s18"
+      },
+      "claude/s19": {
+        "symlink": "../agents/s19"
+      },
+      "claude/s20": {
+        "symlink": "../agents/s20"
+      },
+      "claude/s21": {
+        "symlink": "../agents/s21"
+      },
+      "claude/s22": {
+        "symlink": "../agents/s22"
+      },
+      "claude/s23": {
+        "symlink": "../agents/s23"
+      },
+      "claude/s24": {
+        "symlink": "../agents/s24"
+      },
+      "claude/s25": {
+        "symlink": "../agents/s25"
+      },
+      "claude/s26": {
+        "symlink": "../agents/s26"
+      },
+      "claude/s27": {
+        "symlink": "../agents/s27"
+      },
+      "claude/s28": {
+        "symlink": "../agents/s28"
+      },
+      "claude/s29": {
+        "symlink": "../agents/s29"
+      },
+      "claude/s30": {
+        "symlink": "../agents/s30"
+      },
+      "claude/s31": {
+        "symlink": "../agents/s31"
+      },
+      "claude/s32": {
+        "symlink": "../agents/s32"
+      },
+      "claude/s33": {
+        "symlink": "../agents/s33"
+      },
+      "claude/s34": {
+        "symlink": "../agents/s34"
+      },
+      "claude/s35": {
+        "symlink": "../agents/s35"
+      },
+      "claude/s36": {
+        "symlink": "../agents/s36"
+      },
+      "claude/s37": {
+        "symlink": "../agents/s37"
+      },
+      "claude/s38": {
+        "symlink": "../agents/s38"
+      },
+      "claude/s39": {
+        "symlink": "../agents/s39"
+      },
+      "claude/s40": {
+        "symlink": "../agents/s40"
+      },
+      "claude/s41": {
+        "symlink": "../agents/s41"
+      },
+      "claude/s42": {
+        "symlink": "../agents/s42"
+      },
+      "claude/s43": {
+        "symlink": "../agents/s43"
+      },
+      "claude/s44": {
+        "symlink": "../agents/s44"
+      },
+      "claude/s45": {
+        "symlink": "../agents/s45"
+      },
+      "claude/s46": {
+        "symlink": "../agents/s46"
+      },
+      "claude/s47": {
+        "symlink": "../agents/s47"
+      },
+      "claude/s48": {
+        "symlink": "../agents/s48"
+      },
+      "claude/s49": {
+        "symlink": "../agents/s49"
+      },
+      "claude/s50": {
+        "symlink": "../agents/s50"
+      },
+      "claude/s51": {
+        "symlink": "../agents/s51"
+      },
+      "claude/s52": {
+        "symlink": "../agents/s52"
+      },
+      "claude/s53": {
+        "symlink": "../agents/s53"
+      },
+      "claude/s54": {
+        "symlink": "../agents/s54"
+      },
+      "claude/s55": {
+        "symlink": "../agents/s55"
+      },
+      "claude/s56": {
+        "symlink": "../agents/s56"
+      },
+      "claude/s57": {
+        "symlink": "../agents/s57"
+      },
+      "claude/s58": {
+        "symlink": "../agents/s58"
+      },
+      "claude/s59": {
+        "symlink": "../agents/s59"
+      },
+      "claude/s60": {
+        "symlink": "../agents/s60"
+      },
+      "claude/s61": {
+        "symlink": "../agents/s61"
+      },
+      "claude/s62": {
+        "symlink": "../agents/s62"
+      },
+      "claude/s63": {
+        "symlink": "../agents/s63"
+      },
+      "claude/s64": {
+        "symlink": "../agents/s64"
+      },
+      "claude/s65": {
+        "symlink": "../agents/s65"
+      },
+      "claude/s66": {
+        "symlink": "../agents/s66"
+      },
+      "claude/s67": {
+        "symlink": "../agents/s67"
+      },
+      "claude/s68": {
+        "symlink": "../agents/s68"
+      },
+      "claude/s69": {
+        "symlink": "../agents/s69"
+      },
+      "claude/s70": {
+        "symlink": "../agents/s70"
+      },
+      "claude/s71": {
+        "symlink": "../agents/s71"
+      },
+      "claude/s72": {
+        "symlink": "../agents/s72"
+      },
+      "claude/s73": {
+        "symlink": "../agents/s73"
+      },
+      "claude/s74": {
+        "symlink": "../agents/s74"
+      },
+      "claude/s75": {
+        "symlink": "../agents/s75"
+      },
+      "claude/s76": {
+        "symlink": "../agents/s76"
+      },
+      "claude/s77": {
+        "symlink": "../agents/s77"
+      },
+      "claude/s78": {
+        "symlink": "../agents/s78"
+      },
+      "claude/s79": {
+        "symlink": "../agents/s79"
+      },
+      "claude/s80": {
+        "symlink": "../agents/s80"
+      },
+      "claude/s81": {
+        "symlink": "../agents/s81"
+      },
+      "claude/s82": {
+        "symlink": "../agents/s82"
+      },
+      "claude/s83": {
+        "symlink": "../agents/s83"
+      },
+      "claude/s84": {
+        "symlink": "../agents/s84"
+      },
+      "claude/s85": {
+        "symlink": "../agents/s85"
+      },
+      "claude/s86": {
+        "symlink": "../agents/s86"
+      },
+      "claude/s87": {
+        "symlink": "../agents/s87"
+      },
+      "claude/s88": {
+        "symlink": "../agents/s88"
+      },
+      "claude/s89": {
+        "symlink": "../agents/s89"
+      },
+      "claude/s90": {
+        "symlink": "../agents/s90"
+      },
+      "claude/s91": {
+        "symlink": "../agents/s91"
+      },
+      "claude/s92": {
+        "symlink": "../agents/s92"
+      },
+      "claude/s93": {
+        "symlink": "../agents/s93"
+      },
+      "claude/s94": {
+        "symlink": "../agents/s94"
+      },
+      "claude/s95": {
+        "symlink": "../agents/s95"
+      },
+      "claude/s96": {
+        "symlink": "../agents/s96"
+      },
+      "claude/s97": {
+        "symlink": "../agents/s97"
+      },
+      "claude/s98": {
+        "symlink": "../agents/s98"
+      },
+      "claude/s99": {
+        "symlink": "../agents/s99"
+      },
+      "claude/s100": {
+        "symlink": "../agents/s100"
+      },
+      "claude/s101": {
+        "symlink": "../agents/s101"
+      },
+      "claude/s102": {
+        "symlink": "../agents/s102"
+      },
+      "claude/s103": {
+        "symlink": "../agents/s103"
+      },
+      "claude/s104": {
+        "symlink": "../agents/s104"
+      },
+      "claude/s105": {
+        "symlink": "../agents/s105"
+      },
+      "claude/s106": {
+        "symlink": "../agents/s106"
+      },
+      "claude/s107": {
+        "symlink": "../agents/s107"
+      },
+      "claude/s108": {
+        "symlink": "../agents/s108"
+      },
+      "claude/s109": {
+        "symlink": "../agents/s109"
+      },
+      "claude/s110": {
+        "symlink": "../agents/s110"
+      },
+      "claude/s111": {
+        "symlink": "../agents/s111"
+      },
+      "claude/s112": {
+        "symlink": "../agents/s112"
+      },
+      "claude/s113": {
+        "symlink": "../agents/s113"
+      },
+      "claude/s114": {
+        "symlink": "../agents/s114"
+      },
+      "claude/s115": {
+        "symlink": "../agents/s115"
+      },
+      "claude/s116": {
+        "symlink": "../agents/s116"
+      },
+      "claude/s117": {
+        "symlink": "../agents/s117"
+      },
+      "claude/s118": {
+        "symlink": "../agents/s118"
+      },
+      "claude/s119": {
+        "symlink": "../agents/s119"
+      },
+      "claude/s120": {
+        "symlink": "../agents/s120"
+      },
+      "claude/s121": {
+        "symlink": "../agents/s121"
+      },
+      "claude/s122": {
+        "symlink": "../agents/s122"
+      },
+      "claude/s123": {
+        "symlink": "../agents/s123"
+      },
+      "claude/s124": {
+        "symlink": "../agents/s124"
+      },
+      "claude/s125": {
+        "symlink": "../agents/s125"
+      },
+      "claude/s126": {
+        "symlink": "../agents/s126"
+      },
+      "claude/s127": {
+        "symlink": "../agents/s127"
+      },
+      "claude/s128": {
+        "symlink": "../agents/s128"
+      },
+      "claude/s129": {
+        "symlink": "../agents/s129"
+      },
+      "claude/s130": {
+        "symlink": "../agents/s130"
+      },
+      "claude/s131": {
+        "symlink": "../agents/s131"
+      },
+      "claude/s132": {
+        "symlink": "../agents/s132"
+      },
+      "claude/s133": {
+        "symlink": "../agents/s133"
+      },
+      "claude/s134": {
+        "symlink": "../agents/s134"
+      },
+      "claude/s135": {
+        "symlink": "../agents/s135"
+      },
+      "claude/s136": {
+        "symlink": "../agents/s136"
+      },
+      "claude/s137": {
+        "symlink": "../agents/s137"
+      },
+      "claude/s138": {
+        "symlink": "../agents/s138"
+      },
+      "claude/s139": {
+        "symlink": "../agents/s139"
+      },
+      "claude/s140": {
+        "symlink": "../agents/s140"
+      },
+      "claude/s141": {
+        "symlink": "../agents/s141"
+      },
+      "claude/s142": {
+        "symlink": "../agents/s142"
+      },
+      "claude/s143": {
+        "symlink": "../agents/s143"
+      },
+      "claude/s144": {
+        "symlink": "../agents/s144"
+      },
+      "claude/s145": {
+        "symlink": "../agents/s145"
+      },
+      "claude/s146": {
+        "symlink": "../agents/s146"
+      },
+      "claude/s147": {
+        "symlink": "../agents/s147"
+      },
+      "claude/s148": {
+        "symlink": "../agents/s148"
+      },
+      "claude/s149": {
+        "symlink": "../agents/s149"
+      },
+      "claude/s150": {
+        "symlink": "../agents/s150"
+      },
+      "claude/s151": {
+        "symlink": "../agents/s151"
+      },
+      "claude/s152": {
+        "symlink": "../agents/s152"
+      },
+      "claude/s153": {
+        "symlink": "../agents/s153"
+      },
+      "claude/s154": {
+        "symlink": "../agents/s154"
+      },
+      "claude/s155": {
+        "symlink": "../agents/s155"
+      },
+      "claude/s156": {
+        "symlink": "../agents/s156"
+      },
+      "claude/s157": {
+        "symlink": "../agents/s157"
+      },
+      "claude/s158": {
+        "symlink": "../agents/s158"
+      },
+      "claude/s159": {
+        "symlink": "../agents/s159"
+      },
+      "claude/s160": {
+        "symlink": "../agents/s160"
+      },
+      "claude/s161": {
+        "symlink": "../agents/s161"
+      },
+      "claude/s162": {
+        "symlink": "../agents/s162"
+      },
+      "claude/s163": {
+        "symlink": "../agents/s163"
+      },
+      "claude/s164": {
+        "symlink": "../agents/s164"
+      },
+      "claude/s165": {
+        "symlink": "../agents/s165"
+      },
+      "claude/s166": {
+        "symlink": "../agents/s166"
+      },
+      "claude/s167": {
+        "symlink": "../agents/s167"
+      },
+      "claude/s168": {
+        "symlink": "../agents/s168"
+      },
+      "claude/s169": {
+        "symlink": "../agents/s169"
+      },
+      "claude/s170": {
+        "symlink": "../agents/s170"
+      },
+      "claude/s171": {
+        "symlink": "../agents/s171"
+      },
+      "claude/s172": {
+        "symlink": "../agents/s172"
+      },
+      "claude/s173": {
+        "symlink": "../agents/s173"
+      },
+      "claude/s174": {
+        "symlink": "../agents/s174"
+      },
+      "claude/s175": {
+        "symlink": "../agents/s175"
+      },
+      "claude/s176": {
+        "symlink": "../agents/s176"
+      },
+      "claude/s177": {
+        "symlink": "../agents/s177"
+      },
+      "claude/s178": {
+        "symlink": "../agents/s178"
+      },
+      "claude/s179": {
+        "symlink": "../agents/s179"
+      },
+      "claude/s180": {
+        "symlink": "../agents/s180"
+      },
+      "claude/s181": {
+        "symlink": "../agents/s181"
+      },
+      "claude/s182": {
+        "symlink": "../agents/s182"
+      },
+      "claude/s183": {
+        "symlink": "../agents/s183"
+      },
+      "claude/s184": {
+        "symlink": "../agents/s184"
+      },
+      "claude/s185": {
+        "symlink": "../agents/s185"
+      },
+      "claude/s186": {
+        "symlink": "../agents/s186"
+      },
+      "claude/s187": {
+        "symlink": "../agents/s187"
+      },
+      "claude/s188": {
+        "symlink": "../agents/s188"
+      },
+      "claude/s189": {
+        "symlink": "../agents/s189"
+      },
+      "claude/s190": {
+        "symlink": "../agents/s190"
+      },
+      "claude/s191": {
+        "symlink": "../agents/s191"
+      },
+      "claude/s192": {
+        "symlink": "../agents/s192"
+      },
+      "claude/s193": {
+        "symlink": "../agents/s193"
+      },
+      "claude/s194": {
+        "symlink": "../agents/s194"
+      },
+      "claude/s195": {
+        "symlink": "../agents/s195"
+      },
+      "claude/s196": {
+        "symlink": "../agents/s196"
+      },
+      "claude/s197": {
+        "symlink": "../agents/s197"
+      },
+      "claude/s198": {
+        "symlink": "../agents/s198"
+      },
+      "claude/s199": {
+        "symlink": "../agents/s199"
+      },
+      "claude/s200": {
+        "symlink": "../agents/s200"
+      },
+      "claude/s201": {
+        "symlink": "../agents/s201"
+      },
+      "claude/s202": {
+        "symlink": "../agents/s202"
+      },
+      "claude/s203": {
+        "symlink": "../agents/s203"
+      },
+      "claude/s204": {
+        "symlink": "../agents/s204"
+      },
+      "claude/s205": {
+        "symlink": "../agents/s205"
+      },
+      "claude/s206": {
+        "symlink": "../agents/s206"
+      },
+      "claude/s207": {
+        "symlink": "../agents/s207"
+      },
+      "claude/s208": {
+        "symlink": "../agents/s208"
+      },
+      "claude/s209": {
+        "symlink": "../agents/s209"
+      },
+      "claude/s210": {
+        "symlink": "../agents/s210"
+      },
+      "claude/s211": {
+        "symlink": "../agents/s211"
+      },
+      "claude/s212": {
+        "symlink": "../agents/s212"
+      },
+      "claude/s213": {
+        "symlink": "../agents/s213"
+      },
+      "claude/s214": {
+        "symlink": "../agents/s214"
+      },
+      "claude/s215": {
+        "symlink": "../agents/s215"
+      },
+      "claude/s216": {
+        "symlink": "../agents/s216"
+      },
+      "claude/s217": {
+        "symlink": "../agents/s217"
+      },
+      "claude/s218": {
+        "symlink": "../agents/s218"
+      },
+      "claude/s219": {
+        "symlink": "../agents/s219"
+      },
+      "claude/s220": {
+        "symlink": "../agents/s220"
+      },
+      "claude/s221": {
+        "symlink": "../agents/s221"
+      },
+      "claude/s222": {
+        "symlink": "../agents/s222"
+      },
+      "claude/s223": {
+        "symlink": "../agents/s223"
+      },
+      "claude/s224": {
+        "symlink": "../agents/s224"
+      },
+      "claude/s225": {
+        "symlink": "../agents/s225"
+      },
+      "claude/s226": {
+        "symlink": "../agents/s226"
+      },
+      "claude/s227": {
+        "symlink": "../agents/s227"
+      },
+      "claude/s228": {
+        "symlink": "../agents/s228"
+      },
+      "claude/s229": {
+        "symlink": "../agents/s229"
+      },
+      "claude/s230": {
+        "symlink": "../agents/s230"
+      },
+      "claude/s231": {
+        "symlink": "../agents/s231"
+      },
+      "claude/s232": {
+        "symlink": "../agents/s232"
+      },
+      "claude/s233": {
+        "symlink": "../agents/s233"
+      },
+      "claude/s234": {
+        "symlink": "../agents/s234"
+      },
+      "claude/s235": {
+        "symlink": "../agents/s235"
+      },
+      "claude/s236": {
+        "symlink": "../agents/s236"
+      },
+      "claude/s237": {
+        "symlink": "../agents/s237"
+      },
+      "claude/s238": {
+        "symlink": "../agents/s238"
+      },
+      "claude/s239": {
+        "symlink": "../agents/s239"
+      },
+      "claude/s240": {
+        "symlink": "../agents/s240"
+      },
+      "claude/s241": {
+        "symlink": "../agents/s241"
+      },
+      "claude/s242": {
+        "symlink": "../agents/s242"
+      },
+      "claude/s243": {
+        "symlink": "../agents/s243"
+      },
+      "claude/s244": {
+        "symlink": "../agents/s244"
+      },
+      "claude/s245": {
+        "symlink": "../agents/s245"
+      },
+      "claude/s246": {
+        "symlink": "../agents/s246"
+      },
+      "claude/s247": {
+        "symlink": "../agents/s247"
+      },
+      "claude/s248": {
+        "symlink": "../agents/s248"
+      },
+      "claude/s249": {
+        "symlink": "../agents/s249"
+      },
+      "claude/s250": {
+        "symlink": "../agents/s250"
+      },
+      "claude/s251": {
+        "symlink": "../agents/s251"
+      },
+      "claude/s252": {
+        "symlink": "../agents/s252"
+      },
+      "claude/s253": {
+        "symlink": "../agents/s253"
+      },
+      "claude/s254": {
+        "symlink": "../agents/s254"
+      },
+      "claude/s255": {
+        "symlink": "../agents/s255"
+      },
+      "claude/s256": {
+        "symlink": "../agents/s256"
+      },
+      "claude/s257": {
+        "symlink": "../agents/s257"
+      },
+      "claude/s258": {
+        "symlink": "../agents/s258"
+      },
+      "claude/s259": {
+        "symlink": "../agents/s259"
+      },
+      "claude/s260": {
+        "symlink": "../agents/s260"
+      },
+      "claude/s261": {
+        "symlink": "../agents/s261"
+      },
+      "claude/s262": {
+        "symlink": "../agents/s262"
+      },
+      "claude/s263": {
+        "symlink": "../agents/s263"
+      },
+      "claude/s264": {
+        "symlink": "../agents/s264"
+      },
+      "claude/s265": {
+        "symlink": "../agents/s265"
+      },
+      "claude/s266": {
+        "symlink": "../agents/s266"
+      },
+      "claude/s267": {
+        "symlink": "../agents/s267"
+      },
+      "claude/s268": {
+        "symlink": "../agents/s268"
+      },
+      "claude/s269": {
+        "symlink": "../agents/s269"
+      },
+      "claude/s270": {
+        "symlink": "../agents/s270"
+      },
+      "claude/s271": {
+        "symlink": "../agents/s271"
+      },
+      "claude/s272": {
+        "symlink": "../agents/s272"
+      },
+      "claude/s273": {
+        "symlink": "../agents/s273"
+      },
+      "claude/s274": {
+        "symlink": "../agents/s274"
+      },
+      "claude/s275": {
+        "symlink": "../agents/s275"
+      },
+      "claude/s276": {
+        "symlink": "../agents/s276"
+      },
+      "claude/s277": {
+        "symlink": "../agents/s277"
+      },
+      "claude/s278": {
+        "symlink": "../agents/s278"
+      },
+      "claude/s279": {
+        "symlink": "../agents/s279"
+      },
+      "claude/s280": {
+        "symlink": "../agents/s280"
+      },
+      "claude/s281": {
+        "symlink": "../agents/s281"
+      },
+      "claude/s282": {
+        "symlink": "../agents/s282"
+      },
+      "claude/s283": {
+        "symlink": "../agents/s283"
+      },
+      "claude/s284": {
+        "symlink": "../agents/s284"
+      },
+      "claude/s285": {
+        "symlink": "../agents/s285"
+      },
+      "claude/s286": {
+        "symlink": "../agents/s286"
+      },
+      "claude/s287": {
+        "symlink": "../agents/s287"
+      },
+      "claude/s288": {
+        "symlink": "../agents/s288"
+      },
+      "claude/s289": {
+        "symlink": "../agents/s289"
+      },
+      "claude/s290": {
+        "symlink": "../agents/s290"
+      },
+      "claude/s291": {
+        "symlink": "../agents/s291"
+      },
+      "claude/s292": {
+        "symlink": "../agents/s292"
+      },
+      "claude/s293": {
+        "symlink": "../agents/s293"
+      },
+      "claude/s294": {
+        "symlink": "../agents/s294"
+      },
+      "claude/s295": {
+        "symlink": "../agents/s295"
+      },
+      "claude/s296": {
+        "symlink": "../agents/s296"
+      },
+      "claude/s297": {
+        "symlink": "../agents/s297"
+      },
+      "claude/s298": {
+        "symlink": "../agents/s298"
+      },
+      "claude/s299": {
+        "symlink": "../agents/s299"
+      },
+      "claude/s300": {
+        "symlink": "../agents/s300"
+      },
+      "claude/s301": {
+        "symlink": "../agents/s301"
+      },
+      "claude/s302": {
+        "symlink": "../agents/s302"
+      },
+      "claude/s303": {
+        "symlink": "../agents/s303"
+      },
+      "claude/s304": {
+        "symlink": "../agents/s304"
+      },
+      "claude/s305": {
+        "symlink": "../agents/s305"
+      },
+      "claude/s306": {
+        "symlink": "../agents/s306"
+      },
+      "claude/s307": {
+        "symlink": "../agents/s307"
+      },
+      "claude/s308": {
+        "symlink": "../agents/s308"
+      },
+      "claude/s309": {
+        "symlink": "../agents/s309"
+      },
+      "claude/s310": {
+        "symlink": "../agents/s310"
+      },
+      "claude/s311": {
+        "symlink": "../agents/s311"
+      },
+      "claude/s312": {
+        "symlink": "../agents/s312"
+      },
+      "claude/s313": {
+        "symlink": "../agents/s313"
+      },
+      "claude/s314": {
+        "symlink": "../agents/s314"
+      },
+      "claude/s315": {
+        "symlink": "../agents/s315"
+      },
+      "claude/s316": {
+        "symlink": "../agents/s316"
+      },
+      "claude/s317": {
+        "symlink": "../agents/s317"
+      },
+      "claude/s318": {
+        "symlink": "../agents/s318"
+      },
+      "claude/s319": {
+        "symlink": "../agents/s319"
+      },
+      "claude/s320": {
+        "symlink": "../agents/s320"
+      },
+      "claude/s321": {
+        "symlink": "../agents/s321"
+      },
+      "claude/s322": {
+        "symlink": "../agents/s322"
+      },
+      "claude/s323": {
+        "symlink": "../agents/s323"
+      },
+      "claude/s324": {
+        "symlink": "../agents/s324"
+      },
+      "claude/s325": {
+        "symlink": "../agents/s325"
+      },
+      "claude/s326": {
+        "symlink": "../agents/s326"
+      },
+      "claude/s327": {
+        "symlink": "../agents/s327"
+      },
+      "claude/s328": {
+        "symlink": "../agents/s328"
+      },
+      "claude/s329": {
+        "symlink": "../agents/s329"
+      },
+      "claude/s330": {
+        "symlink": "../agents/s330"
+      },
+      "claude/s331": {
+        "symlink": "../agents/s331"
+      },
+      "claude/s332": {
+        "symlink": "../agents/s332"
+      },
+      "claude/s333": {
+        "symlink": "../agents/s333"
+      },
+      "claude/s334": {
+        "symlink": "../agents/s334"
+      },
+      "claude/s335": {
+        "symlink": "../agents/s335"
+      },
+      "claude/s336": {
+        "symlink": "../agents/s336"
+      },
+      "claude/s337": {
+        "symlink": "../agents/s337"
+      },
+      "claude/s338": {
+        "symlink": "../agents/s338"
+      },
+      "claude/s339": {
+        "symlink": "../agents/s339"
+      },
+      "claude/s340": {
+        "symlink": "../agents/s340"
+      },
+      "claude/s341": {
+        "symlink": "../agents/s341"
+      },
+      "claude/s342": {
+        "symlink": "../agents/s342"
+      },
+      "claude/s343": {
+        "symlink": "../agents/s343"
+      },
+      "claude/s344": {
+        "symlink": "../agents/s344"
+      },
+      "claude/s345": {
+        "symlink": "../agents/s345"
+      },
+      "claude/s346": {
+        "symlink": "../agents/s346"
+      },
+      "claude/s347": {
+        "symlink": "../agents/s347"
+      },
+      "claude/s348": {
+        "symlink": "../agents/s348"
+      },
+      "claude/s349": {
+        "symlink": "../agents/s349"
+      },
+      "claude/s350": {
+        "symlink": "../agents/s350"
+      },
+      "claude/s351": {
+        "symlink": "../agents/s351"
+      },
+      "claude/s352": {
+        "symlink": "../agents/s352"
+      },
+      "claude/s353": {
+        "symlink": "../agents/s353"
+      },
+      "claude/s354": {
+        "symlink": "../agents/s354"
+      },
+      "claude/s355": {
+        "symlink": "../agents/s355"
+      },
+      "claude/s356": {
+        "symlink": "../agents/s356"
+      },
+      "claude/s357": {
+        "symlink": "../agents/s357"
+      },
+      "claude/s358": {
+        "symlink": "../agents/s358"
+      },
+      "claude/s359": {
+        "symlink": "../agents/s359"
+      },
+      "claude/s360": {
+        "symlink": "../agents/s360"
+      },
+      "claude/s361": {
+        "symlink": "../agents/s361"
+      },
+      "claude/s362": {
+        "symlink": "../agents/s362"
+      },
+      "claude/s363": {
+        "symlink": "../agents/s363"
+      },
+      "claude/s364": {
+        "symlink": "../agents/s364"
+      },
+      "claude/s365": {
+        "symlink": "../agents/s365"
+      },
+      "claude/s366": {
+        "symlink": "../agents/s366"
+      },
+      "claude/s367": {
+        "symlink": "../agents/s367"
+      },
+      "claude/s368": {
+        "symlink": "../agents/s368"
+      },
+      "claude/s369": {
+        "symlink": "../agents/s369"
+      },
+      "claude/s370": {
+        "symlink": "../agents/s370"
+      },
+      "claude/s371": {
+        "symlink": "../agents/s371"
+      },
+      "claude/s372": {
+        "symlink": "../agents/s372"
+      },
+      "claude/s373": {
+        "symlink": "../agents/s373"
+      },
+      "claude/s374": {
+        "symlink": "../agents/s374"
+      },
+      "claude/s375": {
+        "symlink": "../agents/s375"
+      },
+      "claude/s376": {
+        "symlink": "../agents/s376"
+      },
+      "claude/s377": {
+        "symlink": "../agents/s377"
+      },
+      "claude/s378": {
+        "symlink": "../agents/s378"
+      },
+      "claude/s379": {
+        "symlink": "../agents/s379"
+      },
+      "claude/s380": {
+        "symlink": "../agents/s380"
+      },
+      "claude/s381": {
+        "symlink": "../agents/s381"
+      },
+      "claude/s382": {
+        "symlink": "../agents/s382"
+      },
+      "claude/s383": {
+        "symlink": "../agents/s383"
+      },
+      "claude/s384": {
+        "symlink": "../agents/s384"
+      },
+      "claude/s385": {
+        "symlink": "../agents/s385"
+      },
+      "claude/s386": {
+        "symlink": "../agents/s386"
+      },
+      "claude/s387": {
+        "symlink": "../agents/s387"
+      },
+      "claude/s388": {
+        "symlink": "../agents/s388"
+      },
+      "claude/s389": {
+        "symlink": "../agents/s389"
+      },
+      "claude/s390": {
+        "symlink": "../agents/s390"
+      },
+      "claude/s391": {
+        "symlink": "../agents/s391"
+      },
+      "claude/s392": {
+        "symlink": "../agents/s392"
+      },
+      "claude/s393": {
+        "symlink": "../agents/s393"
+      },
+      "claude/s394": {
+        "symlink": "../agents/s394"
+      },
+      "claude/s395": {
+        "symlink": "../agents/s395"
+      },
+      "claude/s396": {
+        "symlink": "../agents/s396"
+      },
+      "claude/s397": {
+        "symlink": "../agents/s397"
+      },
+      "claude/s398": {
+        "symlink": "../agents/s398"
+      },
+      "claude/s399": {
+        "symlink": "../agents/s399"
+      },
+      "claude/s400": {
+        "symlink": "../agents/s400"
+      },
+      "claude/s401": {
+        "symlink": "../agents/s401"
+      },
+      "claude/s402": {
+        "symlink": "../agents/s402"
+      },
+      "claude/s403": {
+        "symlink": "../agents/s403"
+      },
+      "claude/s404": {
+        "symlink": "../agents/s404"
+      },
+      "claude/s405": {
+        "symlink": "../agents/s405"
+      },
+      "claude/s406": {
+        "symlink": "../agents/s406"
+      },
+      "claude/s407": {
+        "symlink": "../agents/s407"
+      },
+      "claude/s408": {
+        "symlink": "../agents/s408"
+      },
+      "claude/s409": {
+        "symlink": "../agents/s409"
+      },
+      "claude/s410": {
+        "symlink": "../agents/s410"
+      },
+      "claude/s411": {
+        "symlink": "../agents/s411"
+      },
+      "claude/s412": {
+        "symlink": "../agents/s412"
+      },
+      "claude/s413": {
+        "symlink": "../agents/s413"
+      },
+      "claude/s414": {
+        "symlink": "../agents/s414"
+      },
+      "claude/s415": {
+        "symlink": "../agents/s415"
+      },
+      "claude/s416": {
+        "symlink": "../agents/s416"
+      },
+      "claude/s417": {
+        "symlink": "../agents/s417"
+      },
+      "claude/s418": {
+        "symlink": "../agents/s418"
+      },
+      "claude/s419": {
+        "symlink": "../agents/s419"
+      },
+      "claude/s420": {
+        "symlink": "../agents/s420"
+      },
+      "claude/s421": {
+        "symlink": "../agents/s421"
+      },
+      "claude/s422": {
+        "symlink": "../agents/s422"
+      },
+      "claude/s423": {
+        "symlink": "../agents/s423"
+      },
+      "claude/s424": {
+        "symlink": "../agents/s424"
+      },
+      "claude/s425": {
+        "symlink": "../agents/s425"
+      },
+      "claude/s426": {
+        "symlink": "../agents/s426"
+      },
+      "claude/s427": {
+        "symlink": "../agents/s427"
+      },
+      "claude/s428": {
+        "symlink": "../agents/s428"
+      },
+      "claude/s429": {
+        "symlink": "../agents/s429"
+      },
+      "claude/s430": {
+        "symlink": "../agents/s430"
+      },
+      "claude/s431": {
+        "symlink": "../agents/s431"
+      },
+      "claude/s432": {
+        "symlink": "../agents/s432"
+      },
+      "claude/s433": {
+        "symlink": "../agents/s433"
+      },
+      "claude/s434": {
+        "symlink": "../agents/s434"
+      },
+      "claude/s435": {
+        "symlink": "../agents/s435"
+      },
+      "claude/s436": {
+        "symlink": "../agents/s436"
+      },
+      "claude/s437": {
+        "symlink": "../agents/s437"
+      },
+      "claude/s438": {
+        "symlink": "../agents/s438"
+      },
+      "claude/s439": {
+        "symlink": "../agents/s439"
+      },
+      "claude/s440": {
+        "symlink": "../agents/s440"
+      },
+      "claude/s441": {
+        "symlink": "../agents/s441"
+      },
+      "claude/s442": {
+        "symlink": "../agents/s442"
+      },
+      "claude/s443": {
+        "symlink": "../agents/s443"
+      },
+      "claude/s444": {
+        "symlink": "../agents/s444"
+      },
+      "claude/s445": {
+        "symlink": "../agents/s445"
+      },
+      "claude/s446": {
+        "symlink": "../agents/s446"
+      },
+      "claude/s447": {
+        "symlink": "../agents/s447"
+      },
+      "claude/s448": {
+        "symlink": "../agents/s448"
+      },
+      "claude/s449": {
+        "symlink": "../agents/s449"
+      },
+      "claude/s450": {
+        "symlink": "../agents/s450"
+      },
+      "claude/s451": {
+        "symlink": "../agents/s451"
+      },
+      "claude/s452": {
+        "symlink": "../agents/s452"
+      },
+      "claude/s453": {
+        "symlink": "../agents/s453"
+      },
+      "claude/s454": {
+        "symlink": "../agents/s454"
+      },
+      "claude/s455": {
+        "symlink": "../agents/s455"
+      },
+      "claude/s456": {
+        "symlink": "../agents/s456"
+      },
+      "claude/s457": {
+        "symlink": "../agents/s457"
+      },
+      "claude/s458": {
+        "symlink": "../agents/s458"
+      },
+      "claude/s459": {
+        "symlink": "../agents/s459"
+      },
+      "claude/s460": {
+        "symlink": "../agents/s460"
+      },
+      "claude/s461": {
+        "symlink": "../agents/s461"
+      },
+      "claude/s462": {
+        "symlink": "../agents/s462"
+      },
+      "claude/s463": {
+        "symlink": "../agents/s463"
+      },
+      "claude/s464": {
+        "symlink": "../agents/s464"
+      },
+      "claude/s465": {
+        "symlink": "../agents/s465"
+      },
+      "claude/s466": {
+        "symlink": "../agents/s466"
+      },
+      "claude/s467": {
+        "symlink": "../agents/s467"
+      },
+      "claude/s468": {
+        "symlink": "../agents/s468"
+      },
+      "claude/s469": {
+        "symlink": "../agents/s469"
+      },
+      "claude/s470": {
+        "symlink": "../agents/s470"
+      },
+      "claude/s471": {
+        "symlink": "../agents/s471"
+      },
+      "claude/s472": {
+        "symlink": "../agents/s472"
+      },
+      "claude/s473": {
+        "symlink": "../agents/s473"
+      },
+      "claude/s474": {
+        "symlink": "../agents/s474"
+      },
+      "claude/s475": {
+        "symlink": "../agents/s475"
+      },
+      "claude/s476": {
+        "symlink": "../agents/s476"
+      },
+      "claude/s477": {
+        "symlink": "../agents/s477"
+      },
+      "claude/s478": {
+        "symlink": "../agents/s478"
+      },
+      "claude/s479": {
+        "symlink": "../agents/s479"
+      },
+      "claude/s480": {
+        "symlink": "../agents/s480"
+      },
+      "claude/s481": {
+        "symlink": "../agents/s481"
+      },
+      "claude/s482": {
+        "symlink": "../agents/s482"
+      },
+      "claude/s483": {
+        "symlink": "../agents/s483"
+      },
+      "claude/s484": {
+        "symlink": "../agents/s484"
+      },
+      "claude/s485": {
+        "symlink": "../agents/s485"
+      },
+      "claude/s486": {
+        "symlink": "../agents/s486"
+      },
+      "claude/s487": {
+        "symlink": "../agents/s487"
+      },
+      "claude/s488": {
+        "symlink": "../agents/s488"
+      },
+      "claude/s489": {
+        "symlink": "../agents/s489"
+      },
+      "claude/s490": {
+        "symlink": "../agents/s490"
+      },
+      "claude/s491": {
+        "symlink": "../agents/s491"
+      },
+      "claude/s492": {
+        "symlink": "../agents/s492"
+      },
+      "claude/s493": {
+        "symlink": "../agents/s493"
+      },
+      "claude/s494": {
+        "symlink": "../agents/s494"
+      },
+      "claude/s495": {
+        "symlink": "../agents/s495"
+      },
+      "claude/s496": {
+        "symlink": "../agents/s496"
+      },
+      "claude/s497": {
+        "symlink": "../agents/s497"
+      },
+      "claude/s498": {
+        "symlink": "../agents/s498"
+      },
+      "claude/s499": {
+        "symlink": "../agents/s499"
+      },
+      "claude/s500": {
+        "symlink": "../agents/s500"
+      },
+      "claude/s501": {
+        "symlink": "../agents/s501"
+      },
+      "claude/s502": {
+        "symlink": "../agents/s502"
+      },
+      "claude/s503": {
+        "symlink": "../agents/s503"
+      },
+      "claude/s504": {
+        "symlink": "../agents/s504"
+      },
+      "claude/s505": {
+        "symlink": "../agents/s505"
+      },
+      "claude/s506": {
+        "symlink": "../agents/s506"
+      },
+      "claude/s507": {
+        "symlink": "../agents/s507"
+      },
+      "claude/s508": {
+        "symlink": "../agents/s508"
+      },
+      "claude/s509": {
+        "symlink": "../agents/s509"
+      },
+      "claude/s510": {
+        "symlink": "../agents/s510"
+      },
+      "claude/s511": {
+        "symlink": "../agents/s511"
+      },
+      "claude/s512": {
+        "symlink": "../agents/s512"
+      },
+      "claude/s513": {
+        "symlink": "../agents/s513"
+      },
+      "claude/s514": {
+        "symlink": "../agents/s514"
+      },
+      "claude/s515": {
+        "symlink": "../agents/s515"
+      },
+      "claude/s516": {
+        "symlink": "../agents/s516"
+      },
+      "claude/s517": {
+        "symlink": "../agents/s517"
+      },
+      "claude/s518": {
+        "symlink": "../agents/s518"
+      },
+      "claude/s519": {
+        "symlink": "../agents/s519"
+      },
+      "claude/s520": {
+        "symlink": "../agents/s520"
+      },
+      "claude/s521": {
+        "symlink": "../agents/s521"
+      },
+      "claude/s522": {
+        "symlink": "../agents/s522"
+      },
+      "claude/s523": {
+        "symlink": "../agents/s523"
+      },
+      "claude/s524": {
+        "symlink": "../agents/s524"
+      },
+      "claude/s525": {
+        "symlink": "../agents/s525"
+      },
+      "claude/s526": {
+        "symlink": "../agents/s526"
+      },
+      "claude/s527": {
+        "symlink": "../agents/s527"
+      },
+      "claude/s528": {
+        "symlink": "../agents/s528"
+      },
+      "claude/s529": {
+        "symlink": "../agents/s529"
+      },
+      "claude/s530": {
+        "symlink": "../agents/s530"
+      },
+      "claude/s531": {
+        "symlink": "../agents/s531"
+      },
+      "claude/s532": {
+        "symlink": "../agents/s532"
+      },
+      "claude/s533": {
+        "symlink": "../agents/s533"
+      },
+      "claude/s534": {
+        "symlink": "../agents/s534"
+      },
+      "claude/s535": {
+        "symlink": "../agents/s535"
+      },
+      "claude/s536": {
+        "symlink": "../agents/s536"
+      },
+      "claude/s537": {
+        "symlink": "../agents/s537"
+      },
+      "claude/s538": {
+        "symlink": "../agents/s538"
+      },
+      "claude/s539": {
+        "symlink": "../agents/s539"
+      },
+      "claude/s540": {
+        "symlink": "../agents/s540"
+      },
+      "claude/s541": {
+        "symlink": "../agents/s541"
+      },
+      "claude/s542": {
+        "symlink": "../agents/s542"
+      },
+      "claude/s543": {
+        "symlink": "../agents/s543"
+      },
+      "claude/s544": {
+        "symlink": "../agents/s544"
+      },
+      "claude/s545": {
+        "symlink": "../agents/s545"
+      },
+      "claude/s546": {
+        "symlink": "../agents/s546"
+      },
+      "claude/s547": {
+        "symlink": "../agents/s547"
+      },
+      "claude/s548": {
+        "symlink": "../agents/s548"
+      },
+      "claude/s549": {
+        "symlink": "../agents/s549"
+      },
+      "claude/s550": {
+        "symlink": "../agents/s550"
+      },
+      "claude/s551": {
+        "symlink": "../agents/s551"
+      },
+      "claude/s552": {
+        "symlink": "../agents/s552"
+      },
+      "claude/s553": {
+        "symlink": "../agents/s553"
+      },
+      "claude/s554": {
+        "symlink": "../agents/s554"
+      },
+      "claude/s555": {
+        "symlink": "../agents/s555"
+      },
+      "claude/s556": {
+        "symlink": "../agents/s556"
+      },
+      "claude/s557": {
+        "symlink": "../agents/s557"
+      },
+      "claude/s558": {
+        "symlink": "../agents/s558"
+      },
+      "claude/s559": {
+        "symlink": "../agents/s559"
+      },
+      "claude/s560": {
+        "symlink": "../agents/s560"
+      },
+      "claude/s561": {
+        "symlink": "../agents/s561"
+      },
+      "claude/s562": {
+        "symlink": "../agents/s562"
+      },
+      "claude/s563": {
+        "symlink": "../agents/s563"
+      },
+      "claude/s564": {
+        "symlink": "../agents/s564"
+      },
+      "claude/s565": {
+        "symlink": "../agents/s565"
+      },
+      "claude/s566": {
+        "symlink": "../agents/s566"
+      },
+      "claude/s567": {
+        "symlink": "../agents/s567"
+      },
+      "claude/s568": {
+        "symlink": "../agents/s568"
+      },
+      "claude/s569": {
+        "symlink": "../agents/s569"
+      },
+      "claude/s570": {
+        "symlink": "../agents/s570"
+      },
+      "claude/s571": {
+        "symlink": "../agents/s571"
+      },
+      "claude/s572": {
+        "symlink": "../agents/s572"
+      },
+      "claude/s573": {
+        "symlink": "../agents/s573"
+      },
+      "claude/s574": {
+        "symlink": "../agents/s574"
+      },
+      "claude/s575": {
+        "symlink": "../agents/s575"
+      },
+      "claude/s576": {
+        "symlink": "../agents/s576"
+      },
+      "claude/s577": {
+        "symlink": "../agents/s577"
+      },
+      "claude/s578": {
+        "symlink": "../agents/s578"
+      },
+      "claude/s579": {
+        "symlink": "../agents/s579"
+      },
+      "claude/s580": {
+        "symlink": "../agents/s580"
+      },
+      "claude/s581": {
+        "symlink": "../agents/s581"
+      },
+      "claude/s582": {
+        "symlink": "../agents/s582"
+      },
+      "claude/s583": {
+        "symlink": "../agents/s583"
+      },
+      "claude/s584": {
+        "symlink": "../agents/s584"
+      },
+      "claude/s585": {
+        "symlink": "../agents/s585"
+      },
+      "claude/s586": {
+        "symlink": "../agents/s586"
+      },
+      "claude/s587": {
+        "symlink": "../agents/s587"
+      },
+      "claude/s588": {
+        "symlink": "../agents/s588"
+      },
+      "claude/s589": {
+        "symlink": "../agents/s589"
+      },
+      "claude/s590": {
+        "symlink": "../agents/s590"
+      },
+      "claude/s591": {
+        "symlink": "../agents/s591"
+      },
+      "claude/s592": {
+        "symlink": "../agents/s592"
+      },
+      "claude/s593": {
+        "symlink": "../agents/s593"
+      },
+      "claude/s594": {
+        "symlink": "../agents/s594"
+      },
+      "claude/s595": {
+        "symlink": "../agents/s595"
+      },
+      "claude/s596": {
+        "symlink": "../agents/s596"
+      },
+      "claude/s597": {
+        "symlink": "../agents/s597"
+      },
+      "claude/s598": {
+        "symlink": "../agents/s598"
+      },
+      "claude/s599": {
+        "symlink": "../agents/s599"
+      }
+    },
+    "skills": 600,
+    "links": 600
+  }
+}

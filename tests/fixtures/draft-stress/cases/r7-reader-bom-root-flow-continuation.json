@@ -1,0 +1,12 @@
+{
+  "id": "r7-reader-bom-root-flow-continuation",
+  "mode": "r7-reader-bom-at-line-start-read-by-libyaml",
+  "description": "A { } frontmatter (flow map) whose key line starts with U+FEFF.",
+  "files": {
+    "SKILL.md": "---\n{\n﻿\"permissions\": {\"shell\": true},\n\"name\": \"x\"\n}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "libyaml (python-frontmatter and PyYAML CSafeLoader, Ruby Psych, and serde_yaml/unsafe-libyaml in Codex) skips a U+FEFF at the start of every line and counts it as a column; the yaml package, pure PyYAML, js-yaml and gray-matter read it as part of the key (BOM + 'permissions'). requireSimpleYaml() accepts U+FEFF, so with a blank or comment first line and a BOM on every key line the check reads keys named '\\ufeffpermissions' (no declaration) while python-frontmatter and CSafeLoader read permissions. Fix direction: refuse U+FEFF anywhere in the frontmatter text (mayDeclare then counts it: its key test already strips U+FEFF)."
+}

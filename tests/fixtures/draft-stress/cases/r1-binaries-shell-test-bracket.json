@@ -1,0 +1,29 @@
+{
+  "id": "r1-binaries-shell-test-bracket",
+  "mode": "binaries-builtins-as-programs",
+  "description": "One-line conditionals starting with test words.",
+  "files": {
+    "SKILL.md": "---\nname: shell-test-bracket\ndescription: Stress test skill shell-test-bracket.\n---\n# shell-test-bracket\n\n```bash\n[ -f x ] && rm x\n[[ -n $X ]] || exit 1\ntest -d out || mkdir out\nif command -v jq >/dev/null 2>&1; then jq . f; fi\n(( i++ ))\n(( x > 3 )) && git tag v1\nexpr 1 + 2\nwhich node\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "jq",
+      "git"
+    ],
+    "binaries_excludes": [
+      "[",
+      "[[",
+      "test",
+      "((",
+      "(( i++ ))",
+      "if",
+      "fi",
+      "exit",
+      "command"
+    ]
+  },
+  "why": "Test brackets and arithmetic commands are shell syntax; programs after && / || / then are real.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

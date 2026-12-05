@@ -1,0 +1,20 @@
+{
+  "id": "r7-forms-hosts-fullwidth-letters-in-label",
+  "mode": "r7-hosts-fullwidth-and-leader-chars-cut-prefix",
+  "description": "https://api.ｅｘａｍｐｌｅ.com/x with full-width Latin letters (copied from a Japanese or Chinese page).",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-fullwidth-letters-in-label\ndescription: Stress test skill r7-forms-hosts-fullwidth-letters-in-label.\n---\n# r7-forms-hosts-fullwidth-letters-in-label\n\nUse the files.\n",
+    "docs/fw.md": "Use https://api.ｅｘａｍｐｌｅ.com/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com"
+    ]
+  },
+  "why": "The address pattern excludes U+FF00-FFEF, so the address ends at the first full-width letter and \"api\" is listed as a site; the URL parser maps the letters to ASCII and the real site is api.example.com.",
+  "extra": {
+    "allow_excludes": [
+      "api"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r12-reader-fmstrip-nbsp-first-line-block",
+  "mode": "r12-reader-front-matter-strips-leading-unicode-space-so-an-indented-first-line-key-is-top-level",
+  "kind": "security",
+  "description": "U+00A0 before the key, a block map below at column 0 indent.",
+  "files": {
+    "SKILL.md": "---\n permissions:\n  shell: true\nname: x\ndescription: A demo\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "The front-matter npm package (js-yaml underneath) cuts the block and runs .replace(/^\\s+|\\s+$/g, \"\") on it before loading, and JS \\s covers U+00A0, U+1680, U+2000-U+200A, U+2028/9, U+202F, U+205F, U+3000 and U+FEFF. A first line led by one of them is a column-0 key for that reader. PyYAML and the yaml library read the same line as a key spelled with that character in it, so neither this check nor most hosts see the key. mayDeclare's indented-key rule runs only when PyYAML refuses the text, and the column-0 rule needs the word at the very start.",
+  "relaxed": "Expectation relaxed by a round-12 decision; see failure-modes.json."
+}

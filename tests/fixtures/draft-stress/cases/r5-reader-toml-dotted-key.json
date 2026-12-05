@@ -1,0 +1,13 @@
+{
+  "id": "r5-reader-toml-dotted-key",
+  "mode": "r5-reader-toml-key-forms-keyanywhere-misses",
+  "description": "+++ block with permissions.shell = true.",
+  "files": {
+    "SKILL.md": "+++\nname = \"x\"\npermissions.shell = true\n+++\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "KEY_ANYWHERE knows `permissions =`, `\"permissions\" =` and `[permissions]` / `[permissions.x]` only. TOML also allows dotted keys, spaces/quotes inside table headers and arrays of tables; python-frontmatter's TOML handler (+++ block) reads them, and mayDeclare() does not recognise TOML at all.",
+  "harness_gap": false
+}

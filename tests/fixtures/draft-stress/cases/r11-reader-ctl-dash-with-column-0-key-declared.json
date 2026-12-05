@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-ctl-dash-with-column-0-key-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "A --- inside a line and a column-0 permissions key: counted.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use when: you audit things\nnote: a --- b\npermissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Column-0 key rule works with pyyamlFails false."
+}

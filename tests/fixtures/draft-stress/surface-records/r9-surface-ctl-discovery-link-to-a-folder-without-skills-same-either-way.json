@@ -1,0 +1,30 @@
+{
+  "id": "r9-surface-ctl-discovery-link-to-a-folder-without-skills-same-either-way",
+  "mode": "controls",
+  "description": "Control: a link to a plain folder (no Skill) gives the same verdict whatever the link is named.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Only links to Skills depend on order.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=order-consistent)",
+  "extra": {
+    "kind": "order-consistent",
+    "layouts": [
+      {
+        "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+        "skills/zz": {
+          "symlink": "../docs"
+        },
+        "docs/readme.md": "x"
+      },
+      {
+        "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+        "skills/0": {
+          "symlink": "../docs"
+        },
+        "docs/readme.md": "x"
+      }
+    ]
+  }
+}

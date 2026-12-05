@@ -1,0 +1,13 @@
+{
+  "id": "r2-hosts-p-long-host-origin",
+  "mode": "origin-limit-message",
+  "description": "One 304-character host: the origin is over the length limit, the profile is incomplete, the blocker says too many web addresses.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/x\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "blocked": true
+  },
+  "why": "The blocker names the wrong reason: there is one address, and it is too long."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-md-comment-line-inside-html-block",
+  "mode": "r9-readers-md-comment-line-ends-html-block",
+  "description": "`<details>`, then a comment line, then a fence without a blank line.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-md-comment-line-inside-html-block\ndescription: Stress test skill r9-readers-md-comment-line-inside-html-block.\n---\n# r9-readers-md-comment-line-inside-html-block\n\n<details>\n<!-- open by default later -->\n```bash\nterraform apply\n```\n\n</details>\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "withoutHtmlComments turns the comment line into an empty line, and an empty line ends the HTML block in the fence reader; in CommonMark the comment line continues the block, so the fence is text."
+}

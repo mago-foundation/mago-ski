@@ -1,0 +1,18 @@
+{
+  "id": "r7-forms-hosts-triple-hyphen-in-template-comment",
+  "mode": "r7-hosts-triple-hyphen-blocks-whole-draft",
+  "description": "https://<env>.a---b.example.com/ (the template comment repeats the address).",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-triple-hyphen-in-template-comment\ndescription: Stress test skill r7-forms-hosts-triple-hyphen-in-template-comment.\n---\n# r7-forms-hosts-triple-hyphen-in-template-comment\n\nUse the files.\n",
+    "docs/h.md": "Use https://<env>.a---b.example.com/v1\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The draft copies the address into a comment; the reader refuses \"---\" in the comment too, so a draft that could pass (allow \"*\" needs no host text) is blocked.",
+  "extra": {
+    "no_blockers": true
+  }
+}

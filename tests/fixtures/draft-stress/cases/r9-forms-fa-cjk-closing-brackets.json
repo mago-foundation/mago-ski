@@ -1,0 +1,17 @@
+{
+  "id": "r9-forms-fa-cjk-closing-brackets",
+  "mode": "r9-hosts-fa-non-ascii-closing-punctuation",
+  "description": "【https://example.org】, 《https://example.net》, 〈https://example.io〉 and 〔https://example.dev〕: fullwidth closers glued to the address.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-fa-cjk-closing-brackets\ndescription: Stress test skill r9-forms-fa-cjk-closing-brackets.\n---\n# r9-forms-fa-cjk-closing-brackets\n\nUse the files.\n",
+    "docs/a.md": "参考【https://example.org】\n\n文档《https://example.net》\n\n见〈https://example.io〉\n\n另见〔https://example.dev〕\n"
+  },
+  "expect": {
+    "allow_includes": []
+  },
+  "why": "FALSE ALARM: 」 and 』 are cut but 】》〉〕 (and the fullwidth ） ， that the profile also cannot write) are not; CJK prose puts the address in these without a space. \"*\" is added for an address whose site is fixed. (The fullwidth ） is left out of this case: the profile lists it as an unwritable host, which only \"*\" covers.)",
+  "extra": {
+    "allow_excludes": []
+  },
+  "relaxed": "A profile limit (fixed spec): the profile reads glued punctuation as part of the host, so the real site is covered only by \"*\"."
+}

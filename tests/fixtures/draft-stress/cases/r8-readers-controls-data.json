@@ -1,0 +1,24 @@
+{
+  "id": "r8-readers-controls-data",
+  "mode": "controls",
+  "description": "MCP and package data that already work.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-controls-data\ndescription: Stress test skill r8-readers-controls-data.\n---\n# r8-readers-controls-data\n\nConfig is in .mcp.json and package.json.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"x\"\n      ]\n    },\n    \"b\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"s.js\"\n      ],\n      \"disabled\": true\n    },\n    \"c\": {\n      \"command\": \"./bin/uvx\"\n    },\n    \"d\": {\n      \"command\": \"sh\",\n      \"args\": [\n        \"-c\",\n        \"jq .\"\n      ]\n    }\n  }\n}\n",
+    "package.json": "{\n  \"scripts\": {\n    \"lint\": \"eslint .\"\n  }\n}\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npx",
+      "sh",
+      "jq",
+      "eslint"
+    ],
+    "binaries_excludes": [
+      "node",
+      "uvx"
+    ]
+  },
+  "why": "disabled servers, bare names, ./ paths and package scripts."
+}

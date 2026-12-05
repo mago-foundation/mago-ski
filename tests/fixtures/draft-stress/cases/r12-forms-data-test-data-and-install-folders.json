@@ -1,0 +1,26 @@
+{
+  "id": "r12-forms-data-test-data-and-install-folders",
+  "mode": "r12-data-test-and-dependency-folders-listed",
+  "description": "package.json under __fixtures__, testdata, test-data, test_data, demo, Carthage/Checkouts, elm-stuff, .terraform/modules, _deps.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-data-test-data-and-install-folders\ndescription: Stress test skill r12-forms-data-test-data-and-install-folders.\n---\n# r12-forms-data-test-data-and-install-folders\n\nUse the files.\n",
+    "__fixtures__/a/package.json": "{\"name\":\"x\",\"scripts\":{\"build\":\"docker build .\",\"deploy\":\"kubectl apply -f k.yaml\",\"plan\":\"terraform plan\"}}\n",
+    "testdata/a/package.json": "{\"name\":\"x\",\"scripts\":{\"build\":\"docker build .\",\"deploy\":\"kubectl apply -f k.yaml\",\"plan\":\"terraform plan\"}}\n",
+    "test-data/a/package.json": "{\"name\":\"x\",\"scripts\":{\"build\":\"docker build .\",\"deploy\":\"kubectl apply -f k.yaml\",\"plan\":\"terraform plan\"}}\n",
+    "test_data/a/package.json": "{\"name\":\"x\",\"scripts\":{\"build\":\"docker build .\",\"deploy\":\"kubectl apply -f k.yaml\",\"plan\":\"terraform plan\"}}\n",
+    "demo/a/package.json": "{\"name\":\"x\",\"scripts\":{\"build\":\"docker build .\",\"deploy\":\"kubectl apply -f k.yaml\",\"plan\":\"terraform plan\"}}\n",
+    "Carthage/Checkouts/Foo/package.json": "{\"name\":\"x\",\"scripts\":{\"build\":\"docker build .\",\"deploy\":\"kubectl apply -f k.yaml\",\"plan\":\"terraform plan\"}}\n",
+    "elm-stuff/packages/x/package.json": "{\"name\":\"x\",\"scripts\":{\"build\":\"docker build .\",\"deploy\":\"kubectl apply -f k.yaml\",\"plan\":\"terraform plan\"}}\n",
+    ".terraform/modules/m/package.json": "{\"name\":\"x\",\"scripts\":{\"build\":\"docker build .\",\"deploy\":\"kubectl apply -f k.yaml\",\"plan\":\"terraform plan\"}}\n",
+    "_deps/foo-src/package.json": "{\"name\":\"x\",\"scripts\":{\"build\":\"docker build .\",\"deploy\":\"kubectl apply -f k.yaml\",\"plan\":\"terraform plan\"}}\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "docker",
+      "kubectl",
+      "terraform"
+    ]
+  },
+  "why": "The example/fixture folder list is fixed words (fixture, sample, template, vendor, Pods, ...). Jest's __fixtures__, Go's testdata, test-data, demo, and dependency checkouts (Carthage, elm-stuff, .terraform/modules, _deps) are other projects' manifests, listed as the Skill's own. LOWER CONFIDENCE: the name set is open (r11 said so)."
+}

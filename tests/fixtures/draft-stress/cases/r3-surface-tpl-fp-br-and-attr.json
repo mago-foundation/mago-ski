@@ -1,0 +1,17 @@
+{
+  "id": "r3-surface-tpl-fp-br-and-attr",
+  "mode": "template-false-star-markup",
+  "description": "https://a.example.com<br/> at the end of a line and an unquoted <a href=https://b.example.com>x</a>.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-fp-br-and-attr\ndescription: Stress test skill r3-surface-tpl-fp-br-and-attr.\n---\n# r3-surface-tpl-fp-br-and-attr\n\nMirror: https://a.example.com<br/>\nSee <a href=https://b.example.com>site</a>\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "A tag directly after the host is read as a placeholder.",
+  "harness_gap": "see tpl-fp-closing-tag"
+}

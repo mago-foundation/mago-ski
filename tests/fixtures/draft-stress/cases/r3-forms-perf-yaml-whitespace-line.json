@@ -1,0 +1,17 @@
+{
+  "id": "r3-forms-perf-yaml-whitespace-line",
+  "mode": "r3-perf-run-regex-whitespace",
+  "description": "A .yml file with one line of 60,000 spaces.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-perf-yaml-whitespace-line\ndescription: Stress test skill r3-forms-perf-yaml-whitespace-line.\n---\n# r3-forms-perf-yaml-whitespace-line\n\nUse the config.\n",
+    "ci.yml": {
+      "repeat": " ",
+      "times": 60000,
+      "then": "x\n"
+    }
+  },
+  "expect": {
+    "shell": false
+  },
+  "why": "commandsInData matches [ \\t]*-?[ \\t]*run: with two adjacent unbounded space runs per line start: quadratic (20 KB 2.3 s, 40 KB 9 s, 2 MiB hours). Same regex runs on every json/yaml fence in Markdown."
+}

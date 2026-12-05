@@ -1,0 +1,23 @@
+{
+  "id": "r6-readers-data-mcp-command-shell-builtin-or-placeholder",
+  "mode": "data-mcp-command-builtin-or-placeholder",
+  "description": "MCP command lines that start with a shell builtin (cd, source, export) or a docs placeholder (COMMAND, executable) list that first word.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-data-mcp-command-shell-builtin-or-placeholder\ndescription: Stress test skill r6-readers-data-mcp-command-shell-builtin-or-placeholder.\n---\n# r6-readers-data-mcp-command-shell-builtin-or-placeholder\n\nUse the files.\n",
+    "mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"cd /srv/x && node s.js\"\n    },\n    \"b\": {\n      \"command\": \"source venv/bin/activate && python server.py\"\n    },\n    \"c\": {\n      \"command\": \"export X=1\"\n    },\n    \"d\": {\n      \"command\": \"COMMAND\"\n    },\n    \"e\": {\n      \"command\": \"executable\"\n    },\n    \"f\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"pkg\"\n      ]\n    }\n  }\n}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "uvx"
+    ],
+    "binaries_excludes": [
+      "cd",
+      "source",
+      "export",
+      "COMMAND",
+      "executable"
+    ]
+  },
+  "why": "builtins-not-listed; a placeholder is no program."
+}

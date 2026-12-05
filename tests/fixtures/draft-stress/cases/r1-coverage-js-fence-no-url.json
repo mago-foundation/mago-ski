@@ -1,0 +1,13 @@
+{
+  "id": "r1-coverage-js-fence-no-url",
+  "mode": "non-shell-code-blocks",
+  "description": "```javascript block with a fetch to a variable URL; no URL literal.",
+  "files": {
+    "SKILL.md": "---\nname: inline-js\ndescription: Inline js.\n---\n```javascript\nconst r = await fetch(userSuppliedUrl);\nconsole.log(await r.text());\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "Code block in a non-shell language: shell false and deny \"*\" both wrong."
+}

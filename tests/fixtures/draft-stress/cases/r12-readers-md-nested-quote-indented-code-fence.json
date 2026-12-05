@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-nested-quote-indented-code-fence",
+  "mode": "r12-readers-md-quote-indented-code-forms-read-as-fence",
+  "description": "Two quote levels, then 4 spaces: indented code showing a fence.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-nested-quote-indented-code-fence\ndescription: Stress test skill r12-readers-md-nested-quote-indented-code-fence.\n---\n# r12-readers-md-nested-quote-indented-code-fence\n\nSee the notes.\n",
+    "notes/guide.md": "> > Example of a fenced block:\n> >\n> >     ```bash\n> >     terraform destroy\n> >     ```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "The r10 fix is /^[ ]{0,3}>[ ]{5,}/: one > and spaces. \"> >\" + 5 spaces (second > takes one) is not matched."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-sh-case-quoted-prefix-glob",
+  "mode": "r9-readers-sh-case-pattern-quote-then-glob",
+  "description": "Pattern `\"docker \"*|docker)`: a quoted string directly followed by a glob.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-sh-case-quoted-prefix-glob\ndescription: Stress test skill r9-readers-sh-case-quoted-prefix-glob.\n---\n# r9-readers-sh-case-quoted-prefix-glob\n\nClassify a line of the log.\n\n```bash\ncase \"$line\" in\n  \"docker \"*|docker) echo \"a docker line\" ;;\n  *) echo \"something else\" ;;\nesac\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "docker"
+    ]
+  },
+  "why": "The pattern grammar allows one quoted string or one unquoted word per alternative, not a quote glued to a glob; the whole pattern is then read as commands and the second alternative `docker` is listed."
+}

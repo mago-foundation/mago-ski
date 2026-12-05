@@ -1,0 +1,23 @@
+{
+  "id": "r2-shell-perf-blank-lines-script",
+  "mode": "r2-quadratic-regex-input",
+  "description": "r2-shell-perf-blank-lines-script",
+  "files": {
+    "SKILL.md": "---\nname: shell-perf-blank-lines-script\ndescription: Stress test skill r2-shell-perf-blank-lines-script.\n---\n# r2-shell-perf-blank-lines-script\n",
+    "scripts/a.sh": {
+      "repeat": "\n",
+      "times": 40000,
+      "then": "jq .\n"
+    }
+  },
+  "exec": [
+    "scripts/a.sh"
+  ],
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "jq"
+    ]
+  },
+  "why": "definedNames runs /^\\s*(...)/gm; at every blank line ^\\s* consumes the whole remaining whitespace run, so n blank lines cost O(n^2): 40000 lines (40 KB) take seconds."
+}

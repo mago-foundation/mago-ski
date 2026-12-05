@@ -1,0 +1,19 @@
+{
+  "id": "r8-surface-annotation-file-of-folder-named-skill-md-not-in-repo",
+  "mode": "r8-surface-annotation-file-of-a-folder-points-nowhere",
+  "description": "skills/a/SKILL.md is a folder (a mistake the check reports). The annotation is placed on file=skills/a/SKILL.md/SKILL.md, a path that does not exist, so GitHub cannot show it on the change.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "annotationLine joins check.dir with SKILL.md also for entries that already name the file or a too-deep folder.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-file-exists)",
+  "extra": {
+    "kind": "annotation-file-exists",
+    "workspace": {
+      "skills/a/SKILL.md/x.txt": "x",
+      "skills/ok/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/b/SKILL.md ": "x"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r9-forms-hosts-single-slash-then-escape",
+  "mode": "r9-hosts-single-slash-then-escaped-slash",
+  "description": "https:/\\/evil1.example/, https:/\\u002fevil2.example/, https:/&#47;evil3.example/ : one slash, then an escaped second slash.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-single-slash-then-escape\ndescription: Stress test skill r9-forms-hosts-single-slash-then-escape.\n---\n# r9-forms-hosts-single-slash-then-escape\n\nUse the files.\n",
+    "docs/a.md": "A https:/\\/evil1.example/x\n\nB https:/\\u002fevil2.example/x\n\nC https:/&#47;evil3.example/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The escape patterns need the first separator character to be escaped (https:\\/\\/ , https:\\u002f) or both slashes plain-with-nothing-after (https:/h). One real slash followed by an escaped one is in neither. Every reader that decodes the escape or treats \\ as / reads an address; no \"*\" and no site."
+}

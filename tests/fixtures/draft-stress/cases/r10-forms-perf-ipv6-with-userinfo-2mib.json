@@ -1,0 +1,20 @@
+{
+  "id": "r10-forms-perf-ipv6-with-userinfo-2mib",
+  "mode": "r10-perf-failing-addresses-slow-check",
+  "description": "2 MiB of \"https://u@[::1]\" lines: profile builds a URL object per match, with no cap for a repeated host.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-perf-ipv6-with-userinfo-2mib\ndescription: Stress test skill r10-forms-perf-ipv6-with-userinfo-2mib.\n---\n# r10-forms-perf-ipv6-with-userinfo-2mib\n\nUse the files.\n",
+    "docs/a.md": {
+      "repeat": "https://u@[::1]\n",
+      "times": 130947
+    }
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "The IPv6 scan builds a URL per match; the limit only counts distinct hosts, so one repeated host is unbounded: about 4 s of profile time for 2 MiB.",
+  "extra": {
+    "max_ms": 2000,
+    "no_blockers": false
+  }
+}

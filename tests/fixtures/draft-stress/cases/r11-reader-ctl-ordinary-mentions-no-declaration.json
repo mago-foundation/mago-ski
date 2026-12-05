@@ -1,0 +1,11 @@
+{
+  "id": "r11-reader-ctl-ordinary-mentions-no-declaration",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Valid YAML, the word in tags and a comment: undeclared, passes with a draft.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Audit file permissions\ntags: [security, permissions]\n# permissions notes\nlicense: MIT\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "Valid YAML with the word is not a declaration."
+}

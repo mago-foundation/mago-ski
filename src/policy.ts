@@ -12,7 +12,7 @@ import {
 } from './root-events.ts';
 import { formatTimestamp, parseDuration } from './time.ts';
 import { DEFAULT_MAX_TIMESTAMP_LIFETIME, MAX_TIMESTAMP_BYTES, MAX_TIMESTAMP_LIFETIME_MS, TimestampBindingError, TimestampRollbackError, verifyTimestamp } from './timestamp.ts';
-import { CERTIFICATE_FILENAME, sha256Hex } from './tree-digest.ts';
+import { CERTIFICATE_FILENAME, sha256Hex, isSkillMdName } from './tree-digest.ts';
 import {
   loadTrustContext, unverifiable, verifySkill, type CertificateSource, type MinimumVersions,
   type TrustContext, type TrustContextResult, type VerificationResult,
@@ -882,6 +882,8 @@ export interface SkillDiscovery {
   /*  * Directories at the depth limit that have subdirectories; 
       * Skills below them were not searched. */
   tooDeep:    string[];
+  /** Entries whose names are not UTF-8 (also in tooDeep): not searched. */
+  unreadable?: string[];
 }
 
 export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DEPTH, limits: DiscoveryLimits = {}): Promise<SkillDiscovery> {
@@ -889,6 +891,7 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
   const maxEntries    = limits.maxEntries ?? MAX_DISCOVERY_ENTRIES;
   const found         = new Set<string>();
   const tooDeep       = new Set<string>();
+  const unreadable    = new Set<string>();
   const excluded      = new Set((limits.exclude ?? []).map((dir) => path.resolve(dir)));
   let entries = 0;
   const checkSkills   = () => {
@@ -903,13 +906,30 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
     if (excluded.has(directory))
       return;
     try {
-      await lstat(path.join(directory, 'SKILL.md'));
-      found.add(directory);
+      const marker = path.join(directory, 'SKILL.md');
+      const info = await lstat(marker);
+      // A linked SKILL.md is a Skill whose file the check reports (a link to /dev/zero is unverifiable, not skipped);
+      // only a folder named SKILL.md is no Skill file.
+      if (!info.isDirectory()) {
+        found.add(directory);
+        checkSkills();
+        return;
+      }
+      // A SKILL.md that is a folder or a dangling link is no Skill file: reported, and the folder is still searched.
+      tooDeep.add(marker);
+      unreadable.add(marker);
       checkSkills();
-      return;
     } 
     catch (error) {
-      if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') 
+      const code = (error as NodeJS.ErrnoException)?.code;
+      // A folder whose SKILL.md cannot be looked at is reported as not searched, not the end of the run.
+      if (code === 'EACCES' || code === 'EPERM') {
+        tooDeep.add(directory);
+        unreadable.add(directory);
+        checkSkills();
+        return;
+      }
+      if (code !== 'ENOENT') 
         throw error;
     }
     
@@ -918,17 +938,51 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
       dir = await opendir(directory);
     } 
     catch (error) {
-      if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') 
+      const code = (error as NodeJS.ErrnoException)?.code;
+      if (code === 'ENOENT') 
         return;
+      // A folder that cannot be opened is reported as not searched (fails in enforce mode), not the end of the run.
+      if (code === 'EACCES' || code === 'EPERM' || code === 'ENOTDIR') {
+        tooDeep.add(directory);
+        unreadable.add(directory);
+        checkSkills();
+        return;
+      }
       throw error;
     }
     
+    const decodedNames = new Map<string, number>();
     for await (const child of dir) {
       entries += 1;
       if (entries > maxEntries) 
         throw new DiscoveryBudgetError(`more than ${maxEntries} directory entries under skill_dirs; narrow skill_dirs or split the repository`);
 
       const childPath = path.join(directory, child.name);
+      // A name that is not UTF-8 decodes with U+FFFD and cannot be opened by that path: a directory (or link) with such a
+      // name is not searched, and never silently (an unapproved Skill could hide there); it is reported like a directory
+      // past the depth limit. A real U+FFFD in a valid name is fine: the path is checked before it counts.
+      if (child.name.includes('\uFFFD') && (child.isDirectory() || child.isSymbolicLink() || !child.isFile())) {
+        // Two entries decoding to the same name (a real U+FFFD and invalid bytes, or two invalid names): the repeat is
+        // reported on its own, keyed with a NUL (never in a real name), so neither hides behind the other.
+        const seenCount = (decodedNames.get(child.name) ?? 0) + 1;
+        decodedNames.set(child.name, seenCount);
+        if (seenCount > 1) { tooDeep.add(`${childPath}\u0000${seenCount}`); unreadable.add(`${childPath}\u0000${seenCount}`); checkSkills(); continue; }
+        let opens = false;
+        try { await lstat(childPath); opens = true; } catch { /* the decoded name is not the real one */ }
+        if (!opens) {
+          tooDeep.add(childPath);
+          unreadable.add(childPath);
+          checkSkills();
+          continue;
+        }
+      }
+      // skill.md in another case is SKILL.md on a case-insensitive file system (macOS, Windows): report it.
+      if ((child.isFile() || child.isSymbolicLink()) && child.name !== 'SKILL.md' && isSkillMdName(child.name)) {
+        tooDeep.add(childPath);
+        unreadable.add(childPath);
+        checkSkills();
+        continue;
+      }
       if (child.isSymbolicLink()) {
         try {
           if ((await stat(childPath)).isDirectory()) 
@@ -940,9 +994,15 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
         continue;
       }
       
-      if (!child.isDirectory() || child.name === '.git' || child.name === 'node_modules') 
+      if (!child.isDirectory()) 
         continue;
+      // node_modules and .git are not searched, but such a folder that is itself a Skill is (never hide one).
+      if (child.name === 'node_modules' || child.name === '.git') {
+        try { if ((await lstat(path.join(childPath, 'SKILL.md'))).isFile()) { found.add(childPath); checkSkills(); } } catch { /* not a Skill */ }
+        continue;
+      }
       // Hosts such as Pi search without a depth limit, so never skip deeper directories silently.
+      // Every folder past the limit is reported, even an empty one (decision too-deep-fails-closed).
       if (depth + 1 > maxDepth) {
         tooDeep.add(childPath);
         checkSkills();
@@ -953,13 +1013,20 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
   }
   for (const root of roots) 
     await walk(path.resolve(root), 0);
-  return { skillDirs: [...found].sort(), tooDeep: [...tooDeep].sort() };
+  return { skillDirs: [...found].sort(), tooDeep: [...tooDeep].sort(), unreadable: [...unreadable].sort() };
 }
 
 /** Result for a directory discovery could not search; it fails in enforce mode and is reported in shadow mode. */
 export function tooDeepResult(directory: string, now: Date): VerificationResult {
+  if (/(?:^|\/)SKILL\.md$/u.test(directory)) return unverifiable(directory, path.basename(path.dirname(directory)), 'SKILL.md here is a folder; Skills must have a SKILL.md file', now);
+  if (isSkillMdName(path.basename(directory.replace(/\u0000[0-9]+$/u, '')))) return unverifiable(directory.replace(/\u0000[0-9]+$/u, ''), path.basename(path.dirname(directory)), `${JSON.stringify(path.basename(directory))} is read as SKILL.md on case-insensitive file systems (macOS, Windows); rename it to SKILL.md so every host and this check agree`, now);
+  if (directory.includes('\uFFFD')) return unverifiable(directory, path.basename(directory), 'the name of this directory entry is not UTF-8 text, so it could not be searched for Skills; rename it', now);
+  return unverifiableUnlessDeep(directory, now);
+}
+
+function unverifiableUnlessDeep(directory: string, now: Date): VerificationResult {
   return unverifiable(directory, path.basename(directory),
-    `directory is deeper than the discovery limit (${MAX_DISCOVERY_DEPTH} levels below skill_dirs); Skills below it were not checked. Point skill_dirs closer to the Skills`, now);
+    `directory was not searched: it is deeper than the discovery limit (${MAX_DISCOVERY_DEPTH} levels below skill_dirs) or could not be opened; Skills below it were not checked`, now);
 }
 
 export interface DecisionRecord {

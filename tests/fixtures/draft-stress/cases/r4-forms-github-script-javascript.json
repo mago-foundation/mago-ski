@@ -1,0 +1,18 @@
+{
+  "id": "r4-forms-github-script-javascript",
+  "mode": "r4-data-script-key-is-javascript",
+  "description": "actions/github-script puts JavaScript under `with: script:`.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-github-script-javascript\ndescription: Stress test skill r4-forms-github-script-javascript.\n---\n# r4-forms-github-script-javascript\n\nUse the files.\n",
+    ".github/workflows/w.yml": "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/github-script@v7\n        with:\n          script: |\n            const issue = await github.rest.issues.get({ owner, repo, issue_number: 1 });\n            core.setOutput(\"title\", issue.data.title)\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "const",
+      "core.setOutput",
+      "await"
+    ]
+  },
+  "why": "Any `script` key, at any depth, is read as shell; JavaScript statements list `const` and `core.setOutput`.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

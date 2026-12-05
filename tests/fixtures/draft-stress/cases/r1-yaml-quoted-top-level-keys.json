@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-quoted-top-level-keys",
+  "mode": "reader-refuses-quoted-keys",
+  "description": "Top-level keys quoted: \"name\": demo, 'description': x.",
+  "files": {
+    "SKILL.md": "---\n\"name\": demo\n'description': \"Demo\"\n---\n# D\n"
+  },
+  "expect": {},
+  "why": "Quoted keys are valid YAML; the strict reader reports a \":\" without a key, so the pasted declaration is unreadable."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-deep-quote-html-fence-with-pre",
+  "mode": "r11-readers-withoutcode-fence-prefix-limit",
+  "description": "A fenced html block 21 quote levels deep (prefix 42 characters) that shows a <pre> example.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-deep-quote-html-fence-with-pre\ndescription: Stress test skill r11-readers-md-deep-quote-html-fence-with-pre.\n---\n# r11-readers-md-deep-quote-html-fence-with-pre\n\nSee the notes.\n",
+    "notes/deep.md": "> > > > > > > > > > > > > > > > > > > > > ```html\n> > > > > > > > > > > > > > > > > > > > > <pre class=\"language-bash\">terraform destroy</pre>\n> > > > > > > > > > > > > > > > > > > > > ```\n"
+  },
+  "why": "fences() reads the fence (any prefix length); withoutCode only blanks a fence whose prefix is under 40 characters, so the <pre> search reads the example. Extreme depth; same cause with a list nested 10 levels deep (40 spaces).",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

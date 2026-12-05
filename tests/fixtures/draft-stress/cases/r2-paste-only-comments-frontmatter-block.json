@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-only-comments-frontmatter-block",
+  "mode": "r2-paste",
+  "description": "Frontmatter holds only comments",
+  "files": {
+    "SKILL.md": "---\n# name: later\n# description: later\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Pasting works (comments then keys) but the draft says the frontmatter is not a block of keys: an I4 false alarm."
+}

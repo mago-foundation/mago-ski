@@ -1,0 +1,20 @@
+{
+  "id": "r9-surface-summary-problem-script-name-with-comma-prints-as-two",
+  "mode": "r9-surface-summary-list-entries-forged-in-problems-and-notes",
+  "description": "A declared Skill (shell: false) holds one script \"x.sh, ok.sh\": the failing line reads \"permissions.shell is false: x.sh, ok.sh (starts with #!)\": two scripts, the first with no reason.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause (list() of script paths and reasons).",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=list-forgery-problem)",
+  "extra": {
+    "kind": "list-forgery-problem",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  shell: false\n  network:\n    allow: []\n---\nbody\n",
+      "skills/a/x.sh, ok.sh": "#!/bin/sh\necho hi\n"
+    },
+    "regex": "permissions\\.shell is false: ([^\\n]*)",
+    "realCount": 1
+  }
+}

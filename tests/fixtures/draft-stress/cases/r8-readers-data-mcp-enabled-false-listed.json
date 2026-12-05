@@ -1,0 +1,19 @@
+{
+  "id": "r8-readers-data-mcp-enabled-false-listed",
+  "mode": "data-mcp-enabled-false-listed",
+  "description": "An MCP server with \"enabled\": false (opencode, others) is not started.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-data-mcp-enabled-false-listed\ndescription: Stress test skill r8-readers-data-mcp-enabled-false-listed.\n---\n# r8-readers-data-mcp-enabled-false-listed\n\nThe MCP servers are in .mcp.json.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"live\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"live-server\"\n      ]\n    },\n    \"off\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"old-server\"\n      ],\n      \"enabled\": false\n    }\n  }\n}\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npx"
+    ],
+    "binaries_excludes": [
+      "uvx"
+    ]
+  },
+  "why": "Only \"disabled\": true is honoured; enabled: false still lists the program."
+}

@@ -1,0 +1,24 @@
+{
+  "id": "r6-readers-sh-bare-file-names-as-commands",
+  "mode": "sh-bare-file-name-listed",
+  "description": "A bash/powershell/bat fence that lists file names (SKILL.md, README.md, package.json, config.yaml, notes.txt, image.png) lists them as programs.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-bare-file-names-as-commands\ndescription: Stress test skill r6-readers-sh-bare-file-names-as-commands.\n---\n# r6-readers-sh-bare-file-names-as-commands\n\nLayout:\n\n```bash\nSKILL.md\nREADME.md\nconfig.yaml\npackage.json\n```\n\n```powershell\nnotes.txt\nimage.png\n```\n\n```bat\nreport.pdf\nnotes.txt\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "SKILL.md",
+      "README.md",
+      "config.yaml",
+      "package.json",
+      "notes.txt",
+      "image.png",
+      "report.pdf"
+    ]
+  },
+  "why": "A document or data file name opens in a viewer, it is not a program (Start-Process already says so for documents)."
+}

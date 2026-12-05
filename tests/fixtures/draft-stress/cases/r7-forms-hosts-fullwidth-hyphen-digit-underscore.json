@@ -1,0 +1,20 @@
+{
+  "id": "r7-forms-hosts-fullwidth-hyphen-digit-underscore",
+  "mode": "r7-hosts-fullwidth-and-leader-chars-cut-prefix",
+  "description": "https://my－app.example.com/ with U+FF0D (full-width hyphen-minus).",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-fullwidth-hyphen-digit-underscore\ndescription: Stress test skill r7-forms-hosts-fullwidth-hyphen-digit-underscore.\n---\n# r7-forms-hosts-fullwidth-hyphen-digit-underscore\n\nUse the files.\n",
+    "docs/fw.md": "a https://my－app.example.com/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "my-app.example.com"
+    ]
+  },
+  "why": "U+FF0D maps to \"-\" in the URL parser; the draft ends the address at it and lists \"my\".",
+  "extra": {
+    "allow_excludes": [
+      "my"
+    ]
+  }
+}

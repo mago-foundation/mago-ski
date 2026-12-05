@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-closing-with-tab",
+  "mode": "r2-paste",
+  "description": "closing --- followed by tab",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\n---\t\n\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "closing --- followed by tab"
+}

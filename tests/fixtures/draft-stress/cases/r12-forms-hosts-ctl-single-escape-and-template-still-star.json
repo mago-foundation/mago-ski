@@ -1,0 +1,15 @@
+{
+  "id": "r12-forms-hosts-ctl-single-escape-and-template-still-star",
+  "mode": "controls",
+  "description": "One escape, a template password right before @, and a two-line address still add \"*\".",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-ctl-single-escape-and-template-still-star\ndescription: Stress test skill r12-forms-hosts-ctl-single-escape-and-template-still-star.\n---\n# r12-forms-hosts-ctl-single-escape-and-template-still-star\n\nUse the files.\n",
+    "docs/a.md": "\"https://api.example.com\\n.evil.example/x\"\nhttps://deploy:{{ token }}@git.evil.example/o\nhttps://deploy:{{ token }}@git.other.example/o\nhttps://api.\nexample.com/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Control: the r11 forms keep their \"*\"."
+}

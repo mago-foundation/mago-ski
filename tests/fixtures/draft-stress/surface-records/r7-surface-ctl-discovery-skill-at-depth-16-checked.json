@@ -1,0 +1,18 @@
+{
+  "id": "r7-surface-ctl-discovery-skill-at-depth-16-checked",
+  "mode": "controls",
+  "description": "Control: a Skill 16 levels below the path is found and checked.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The depth limit is 16.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=dir-checked)",
+  "extra": {
+    "kind": "dir-checked",
+    "workspace": {
+      "d0/d1/d2/d3/d4/d5/d6/d7/d8/d9/d10/d11/d12/d13/d14/d15/SKILL.md": "---\nname: deep\ndescription: Stress test skill.\n---\nbody\n"
+    },
+    "dir": "d0/d1/d2/d3/d4/d5/d6/d7/d8/d9/d10/d11/d12/d13/d14/d15"
+  }
+}

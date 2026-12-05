@@ -1,0 +1,15 @@
+{
+  "id": "r3-surface-tpl-miss-upper-scheme",
+  "mode": "template-miss-uppercase-scheme",
+  "description": "HTTPS://api.<env>.example.com/v1: the profile scan ignores case, the template scan does not.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-miss-upper-scheme\ndescription: Stress test skill r3-surface-tpl-miss-upper-scheme.\n---\n# r3-surface-tpl-miss-upper-scheme\n\nCall HTTPS://api.<env>.example.com/v1/items\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "deny_all": false
+  },
+  "why": "r2-hosts-t-angle-template again with an upper-case scheme: the draft lists the real-looking site \"api\" and no \"*\"."
+}

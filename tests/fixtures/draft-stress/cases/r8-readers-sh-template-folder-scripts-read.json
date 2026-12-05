@@ -1,0 +1,26 @@
+{
+  "id": "r8-readers-sh-template-folder-scripts-read",
+  "mode": "sh-template-folder-scripts-read",
+  "description": "Shell and PowerShell scripts in templates/, examples/ and assets/ folders are files the Skill copies, not scripts it runs.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-sh-template-folder-scripts-read\ndescription: Stress test skill r8-readers-sh-template-folder-scripts-read.\n---\n# r8-readers-sh-template-folder-scripts-read\n\nCopy templates/pre-commit.sh into the user repository. Run scripts/sync.sh.\n",
+    "templates/pre-commit.sh": "#!/bin/sh\ngit diff --cached --name-only | xargs npx lint-staged\n",
+    "examples/deploy.sh": "#!/usr/bin/env bash\nkubectl apply -f app.yaml\nhelm upgrade app ./chart\n",
+    "assets/install.ps1": "winget install Docker.DockerDesktop\n",
+    "scripts/sync.sh": "rsync -a src/ dst/\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rsync"
+    ],
+    "binaries_excludes": [
+      "git",
+      "npx",
+      "kubectl",
+      "helm",
+      "winget"
+    ]
+  },
+  "why": "r7 stopped reading data files (package.json, workflows) there; scripts in the same folders still list their programs."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "r11-surface-summary-folder-named-skill-md-and-a-folder-named-like-its-label-print-one-heading",
+  "mode": "r11-surface-summary-skill-md-folder-heading-equals-a-folder-name",
+  "description": "Folder skills/a/SKILL.md (fails, not searched) and folder \"skills/a (SKILL.md folder)\" with a passing Skill: both print \"#### ...: skills/a (SKILL.md folder)\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The label is built from the parent path, and a real folder name can spell it.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=headings-unique)",
+  "extra": {
+    "kind": "headings-unique",
+    "workspace": {
+      "skills/a (SKILL.md folder)/SKILL.md": "---\nname: ok\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/a/SKILL.md/x.md": "x"
+    }
+  }
+}

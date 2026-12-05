@@ -1,0 +1,16 @@
+{
+  "id": "r4-forms-json-schema-scripts",
+  "mode": "r4-data-scripts-key-not-package-json",
+  "description": "A JSON Schema for package.json: `scripts` is a schema object whose values are keywords and descriptions.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-json-schema-scripts\ndescription: Stress test skill r4-forms-json-schema-scripts.\n---\n# r4-forms-json-schema-scripts\n\nUse the files.\n",
+    "schemas/package.schema.json": "{\n  \"properties\": {\n    \"scripts\": {\n      \"type\": \"object\",\n      \"description\": \"Run scripts at lifecycle events\"\n    }\n  }\n}"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "object",
+      "Run"
+    ]
+  },
+  "why": "Any object under a key named scripts has its string values read as shell commands."
+}

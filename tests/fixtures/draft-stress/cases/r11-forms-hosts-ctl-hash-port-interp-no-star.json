@@ -1,0 +1,22 @@
+{
+  "id": "r11-forms-hosts-ctl-hash-port-interp-no-star",
+  "mode": "controls",
+  "description": "\"https://example.com:#{port}/\" : only the port is interpolated.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-ctl-hash-port-interp-no-star\ndescription: Stress test skill r11-forms-hosts-ctl-hash-port-interp-no-star.\n---\n# r11-forms-hosts-ctl-hash-port-interp-no-star\n\nUse the files.\n",
+    "scripts/client.rb": "BASE = \"https://example.com:#{port}/v1\"\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com"
+    ],
+    "shell": true
+  },
+  "why": "Control: the site is example.com whatever the port is. No \"*\".",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ],
+    "no_blockers": true
+  }
+}

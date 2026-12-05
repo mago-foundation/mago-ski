@@ -1,0 +1,18 @@
+{
+  "id": "r6-forms-hosts-zero-width-and-variation-in-label",
+  "mode": "r6-hosts-ignored-char-cuts-prefix",
+  "description": "Zero-width space (U+200B), variation selector 16, combining grapheme joiner and Mongolian vowel separator inside labels.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-hosts-zero-width-and-variation-in-label\ndescription: Stress test skill r6-forms-hosts-zero-width-and-variation-in-label.\n---\n# r6-forms-hosts-zero-width-and-variation-in-label\n\nUse the files.\n",
+    "docs/links.md": "a https://api.exa​mple.com/v1\nb https://svc.exa️mple.net/\nc https://cdn.exa͏mple.org/\nd https://img.exa᠎mple.io/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "svc.example.net",
+      "cdn.example.org"
+    ]
+  },
+  "why": "Each character is ignored by the URL parser (IDNA mapping) but cuts the draft's scan: \"api.exa\", \"svc.exa\", \"cdn.exa\" and \"img.exa\" are listed as sites.",
+  "relaxed": "Node 22 and 24 URL parsers map zero-width and variation characters in a host differently (IDNA), so the site the profile names depends on the Node version; \"*\" covers it either way."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "r4-readers-sh-function-defined-in-sourced-file",
+  "mode": "sh-function-defined-in-other-block-or-file",
+  "description": "scripts/lib.sh defines log(); scripts/run.sh sources it and calls log; the call is listed because files are read alone.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-function-defined-in-sourced-file\ndescription: Stress test skill r4-readers-sh-function-defined-in-sourced-file.\n---\n# r4-readers-sh-function-defined-in-sourced-file\n\nRun `scripts/run.sh`.\n",
+    "scripts/lib.sh": "#!/usr/bin/env bash\nlog() { echo \"[$(date)] $*\"; }\nwarn() { echo \"WARN $*\" >&2; }\n",
+    "scripts/run.sh": "#!/usr/bin/env bash\nset -e\nsource \"$(dirname \"$0\")/lib.sh\"\nlog \"starting\"\nwarn \"careful\"\ngit status\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "log",
+      "warn"
+    ]
+  },
+  "why": "log and warn come from a file the Skill ships.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "r12-readers-ctl-md-nested-quote-fence-real",
+  "mode": "controls",
+  "description": "A fence in a nested quote is a real fence.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-ctl-md-nested-quote-fence-real\ndescription: Stress test skill r12-readers-ctl-md-nested-quote-fence-real.\n---\n# r12-readers-ctl-md-nested-quote-fence-real\n\nSee the notes.\n",
+    "notes/guide.md": "> > ```bash\n> > terraform destroy\n> > ```\n"
+  },
+  "expect": {
+    "binaries_includes": []
+  },
+  "why": "Control.",
+  "relaxed": "Expectation relaxed by a round-12 decision; see failure-modes.json."
+}

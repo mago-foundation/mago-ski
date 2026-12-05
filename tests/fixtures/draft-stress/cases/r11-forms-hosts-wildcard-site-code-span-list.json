@@ -1,0 +1,21 @@
+{
+  "id": "r11-forms-hosts-wildcard-site-code-span-list",
+  "mode": "r11-hosts-wildcard-address-adds-star-too",
+  "description": "Two wildcard sites in code spans of a list.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-wildcard-site-code-span-list\ndescription: Stress test skill r11-forms-hosts-wildcard-site-code-span-list.\n---\n# r11-forms-hosts-wildcard-site-code-span-list\n\nUse the files.\n",
+    "docs/a.md": "- `https://*.example.com`\n- `https://*.example.org:8443`\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*.example.com",
+      "*.example.org"
+    ]
+  },
+  "why": "Same as the prose case with a port and code spans; both sites are named by the profile as wildcard entries.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

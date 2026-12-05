@@ -1,0 +1,26 @@
+{
+  "id": "r7-surface-summary-notes-cap-hides-gap-note",
+  "mode": "r7-surface-summary-notes-cap-hides-gap-note",
+  "description": "A Skill without a USF block (passes) holds a 2 MiB+1 file that cannot be searched and 25 nested skill.md files. Notes are listed in the order they were added: one note per nested skill.md comes first, then \"has no USF permissions block\", then the gap (\"files that cannot be searched ...\"). The list is cut at 20, so the gap note is under \"and N more notes\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The one note that says part of the Skill was not read is the last to be added and the first to be cut. (The \"Pasting it will not pass yet\" list may still name the file; the Notes list is where the check says what it did not search.)",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=notes-gap)",
+  "extra": {
+    "kind": "notes-gap",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/a/big.txt": {
+        "repeat": "x",
+        "times": 2097153
+      },
+      "skills/a/ex{i}/skill.md": {
+        "each": 25,
+        "content": "nested\n"
+      }
+    },
+    "mustContain": "cannot be searched"
+  }
+}

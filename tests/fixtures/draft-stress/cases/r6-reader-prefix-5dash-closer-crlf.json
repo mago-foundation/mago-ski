@@ -1,0 +1,12 @@
+{
+  "id": "r6-reader-prefix-5dash-closer-crlf",
+  "mode": "r6-reader-lenient-readable-prefix-hides-key",
+  "description": "CRLF variant of the ----- closer.",
+  "files": {
+    "SKILL.md": "---\r\nname: x\r\ndescription: Use for A --- B\r\nnotes: \"wrapped\r\nline\"\r\n\"permi\\x73sions\": {shell: true}\r\n-----\r\n# Demo\r\n\r\nBody: text: more\r\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "mayDeclare() reads the whole text and the part before the first --- and ORs their readability: if the whole text cannot be read (error, >64 brackets or >50 '? ' even inside a comment, or a host closer such as ----- or ---foo that this reader does not end the block at) but the short prefix can, 'readable' is true and the namesPermissions() fallback is skipped. One inline --- (\"A --- B\") in an earlier value is enough. Hosts end the block between the two readings (python-frontmatter at ^-{3,}\\s*$, gray-matter and Pi at \\n---, Claude Code at the first ---) and read the key."
+}

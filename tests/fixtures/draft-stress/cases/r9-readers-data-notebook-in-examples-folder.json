@@ -1,0 +1,17 @@
+{
+  "id": "r9-readers-data-notebook-in-examples-folder",
+  "mode": "r9-readers-data-notebook-in-example-folders-listed",
+  "description": "examples/demo.ipynb with a %%bash cell and a %pip line.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-data-notebook-in-examples-folder\ndescription: Stress test skill r9-readers-data-notebook-in-examples-folder.\n---\n# r9-readers-data-notebook-in-examples-folder\n\nA sample notebook is in examples/.\n",
+    "examples/demo.ipynb": "{\"cells\": [{\"cell_type\": \"markdown\", \"source\": \"Demo\"}, {\"cell_type\": \"code\", \"source\": \"%%bash\\nterraform apply\"}, {\"cell_type\": \"code\", \"source\": \"%pip install requests\"}], \"metadata\": {}, \"nbformat\": 4, \"nbformat_minor\": 5}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform",
+      "pip"
+    ]
+  },
+  "why": "Decision example-files-not-read: programs of files in example folders are not listed. The notebook reader writes into `programs`, not `into`, so terraform and pip are listed."
+}

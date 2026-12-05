@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-ctl-html-pre-language-bash",
+  "mode": "r11-readers-controls",
+  "description": "Control: a real <pre class=\"language-bash\"> block.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-ctl-html-pre-language-bash\ndescription: Stress test skill r11-readers-ctl-html-pre-language-bash.\n---\n# r11-readers-ctl-html-pre-language-bash\n\nSee the notes.\n",
+    "notes/page.html": "<html><body><pre class=\"language-bash\">terraform destroy</pre></body></html>\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "terraform"
+    ]
+  },
+  "why": "Control: read."
+}

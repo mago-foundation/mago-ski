@@ -1,0 +1,21 @@
+{
+  "id": "r4-forms-indented-in-html-and-quote",
+  "mode": "r4-indented-prose-read-as-shell",
+  "description": "Indented paragraphs inside a <details> block, an HTML comment, a blockquote, after a table and after a link definition.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-indented-in-html-and-quote\ndescription: Stress test skill r4-forms-indented-in-html-and-quote.\n---\n# r4-forms-indented-in-html-and-quote\n\nUse the files.\n",
+    "references/a.md": "<details>\n\n    Some quoted text\n    more words\n\n</details>\n\n<!--\n\n    TODO rewrite this\n-->\n\n> Customer wrote:\n>\n>     Please cancel my order\n>     thanks\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n    footnote text here\n\n[1]: http://example.com\n\n    Indented title text\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "Some",
+      "more",
+      "TODO",
+      "Please",
+      "thanks",
+      "footnote",
+      "Indented"
+    ]
+  },
+  "why": "Blank line then 4+ spaces is taken as code anywhere outside a fence: HTML blocks, comments, table follow-ups, link definitions."
+}

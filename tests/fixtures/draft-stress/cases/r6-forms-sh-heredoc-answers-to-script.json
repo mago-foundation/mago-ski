@@ -1,0 +1,22 @@
+{
+  "id": "r6-forms-sh-heredoc-answers-to-script",
+  "mode": "r6-sh-heredoc-stdin-to-script-read-as-code",
+  "description": "Answers fed by a heredoc to a shell that runs a script file.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-sh-heredoc-answers-to-script\ndescription: Stress test skill r6-forms-sh-heredoc-answers-to-script.\n---\n# r6-forms-sh-heredoc-answers-to-script\n\nUse the files.\n",
+    "docs/setup.md": "```bash\nbash ./wizard.sh <<EOF\nalice\nsecret-token\nEOF\nsh install.sh <<'EOF'\nyes\nno\nEOF\n```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "bash",
+      "sh"
+    ],
+    "binaries_excludes": [
+      "alice",
+      "secret-token",
+      "yes",
+      "no"
+    ]
+  },
+  "why": "A heredoc to `bash` or `sh` is read as code, but when the shell is given a script file (or -c) the body is that script's stdin; the answers are listed as programs."
+}

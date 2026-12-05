@@ -1,0 +1,18 @@
+{
+  "id": "r3-forms-perf-many-small-blocks",
+  "mode": "r3-perf-many-blocks-linear-but-slow",
+  "description": "70,000 tiny ```sh blocks (0.9 MB).",
+  "files": {
+    "SKILL.md": {
+      "repeat": "```sh\nls\n```\n",
+      "times": 70000,
+      "before": "---\nname: r3-forms-perf-many-small-blocks\ndescription: Stress test skill r3-forms-perf-many-small-blocks.\n---\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "Linear, but about 30 us per block: 60,000 blocks (0.8 MB) take 1.8 s and a 2 MiB Skill about 5 s per draft (twice per check run in the harness).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

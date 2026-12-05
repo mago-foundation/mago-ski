@@ -1,0 +1,18 @@
+{
+  "id": "r7-readers-sh-output-lines-brew-list",
+  "mode": "sh-output-lines-without-prompts",
+  "description": "A command and what it prints, in one fence without prompts.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-sh-output-lines-brew-list\ndescription: Stress test skill r7-readers-sh-output-lines-brew-list.\n---\n# r7-readers-sh-output-lines-brew-list\n\nList what is installed:\n\n```bash\nbrew list --formula\nwget\njq\nffmpeg\nrsync\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "brew"
+    ],
+    "binaries_excludes": []
+  },
+  "why": "Four bare names printed by brew list are output, not commands.",
+  "note": "precision-over-recall question: output without prompts cannot be told from commands in general",
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

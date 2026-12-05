@@ -1,0 +1,20 @@
+{
+  "id": "r1-coverage-literal-complete-curl",
+  "mode": "pure-prose-clean",
+  "description": "A bash script with one literal host and no variable URLs.",
+  "files": {
+    "SKILL.md": "---\nname: weather\ndescription: Gets a forecast.\n---\n# Weather\n```bash\nbash scripts/forecast.sh\n```\n",
+    "scripts/forecast.sh": "#!/bin/sh\ncurl -sf \"https://api.open-meteo.com/v1/forecast?latitude=52.5&longitude=13.4&current_weather=true\"\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.open-meteo.com"
+    ],
+    "shell": true,
+    "binaries_includes": [
+      "bash"
+    ]
+  },
+  "why": "Everything literal: deny \"*\" is right; draft should still list the program bash.",
+  "note": "by-design: draft-never-denies-all"
+}

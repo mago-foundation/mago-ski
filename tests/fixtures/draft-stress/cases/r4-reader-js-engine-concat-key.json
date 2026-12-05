@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-js-engine-concat-key",
+  "mode": "r4-reader-gray-matter-js-engine",
+  "description": "---js block building the key by concatenation.",
+  "files": {
+    "SKILL.md": "---js\n({[\"perm\" + \"issions\"]: {shell: true}})\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "gray-matter enables a JavaScript engine for ---js and ---javascript front matter (it evals the block). The key can be computed, so the near-frontmatter fallback (the word permissions, or an escape) finds nothing. gray-matter 4.0.3 returns data.permissions = {shell: true}."
+}

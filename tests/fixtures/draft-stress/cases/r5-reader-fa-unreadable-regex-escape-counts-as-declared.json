@@ -1,0 +1,13 @@
+{
+  "id": "r5-reader-fa-unreadable-regex-escape-counts-as-declared",
+  "mode": "r5-reader-fa-unreadable-frontmatter-prose-mentions-count-as-declared",
+  "description": "Unquoted \": \" description mentioning a \\x41 regex.",
+  "files": {
+    "SKILL.md": "---\nname: grep-helper\ndescription: Builds search patterns: use \\x41 or \\d+ in regexes\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Same mechanism: \\x in prose.",
+  "kind": "false-alarm"
+}

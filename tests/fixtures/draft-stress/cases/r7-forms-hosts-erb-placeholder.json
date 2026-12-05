@@ -1,0 +1,15 @@
+{
+  "id": "r7-forms-hosts-erb-placeholder",
+  "mode": "r7-hosts-template-form-lists-nothing-no-star",
+  "description": "https://<%= host %>/x (ERB, EJS, JSP).",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-erb-placeholder\ndescription: Stress test skill r7-forms-hosts-erb-placeholder.\n---\n# r7-forms-hosts-erb-placeholder\n\nUse the files.\n",
+    "docs/ph.md": "url: https://<%= host %>/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "No placeholder alternative matches <%= ... %>, and the space ends the authority at \"<%=\"; the draft lists nothing."
+}

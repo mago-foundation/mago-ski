@@ -1,0 +1,15 @@
+{
+  "id": "r2-fences-unclosed-data-fence-swallows-code",
+  "mode": "r2-fences-container-end-closes-fence",
+  "description": "An unclosed ```json fence early in the file, real bash blocks after it.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-unclosed-data-fence-swallows-code\ndescription: Stress test skill r2-fences-unclosed-data-fence-swallows-code.\n---\n# r2-fences-unclosed-data-fence-swallows-code\n\nConfig:\n\n```json\n{\"mode\": \"fast\"}\n\nThen run:\n\n```bash\npython3 build.py\n```\n",
+    "build.py": "print(1)\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "The draft treats everything after an unclosed data fence as data. Here build.py makes shell true by itself, so the case also expects the programs: an unclosed fence hides requires.binaries.",
+  "relaxed": "Expectation relaxed in round 7 (unreadable-address-means-any-site, commonmark-fences); see failure-modes.json."
+}

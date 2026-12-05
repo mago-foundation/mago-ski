@@ -1,0 +1,15 @@
+{
+  "id": "r12-forms-hosts-pw-hash-two-spaced",
+  "mode": "r12-hosts-template-password-close-not-before-at",
+  "description": "url = \"https://deploy:#{ a }#{ b }@git.evil.example/o/r.git\" (Ruby, two interpolations with spaces).",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-pw-hash-two-spaced\ndescription: Stress test skill r12-forms-hosts-pw-hash-two-spaced.\n---\n# r12-forms-hosts-pw-hash-two-spaced\n\nUse the files.\n",
+    "docs/app.md": "url = \"https://deploy:#{ a }#{ b }@git.evil.example/o/r.git\"\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The #{port} exception only asks that @ does not follow the first }; a second #{ } follows, so \"deploy\" is read as the site and git.evil.example is not covered."
+}

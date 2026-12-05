@@ -1,0 +1,13 @@
+{
+  "id": "r8-reader-ctl-first-block-zero-width-space-line",
+  "mode": "r8-reader-empty-first-block-unicode-whitespace-read-by-hermes",
+  "description": "Control: the first block is one line holding U+200B (not whitespace for Python or JS \\s) followed by a second block that declares. No stand-in host reads the second block.",
+  "files": {
+    "SKILL.md": "---\n​\n---\nname: x\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Hosts read a first block of non-whitespace text; the second block is body text, so no host sees the key and the Skill is undeclared. Must give a clean draft (false alarm otherwise).",
+  "kind": "control"
+}

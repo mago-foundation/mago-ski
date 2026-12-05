@@ -1,0 +1,15 @@
+{
+  "id": "r4-surface-ctl-hosts-wildcard-star-port",
+  "mode": "controls",
+  "description": "https://*.example.com:<port>/ : the profile sees the wildcard too, so the comment exists.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-ctl-hosts-wildcard-star-port\ndescription: Stress test skill r4-surface-ctl-hosts-wildcard-star-port.\n---\n# r4-surface-ctl-hosts-wildcard-star-port\n\nUse https://*.example.com:<port>/ for any tenant.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Control for I5."
+}

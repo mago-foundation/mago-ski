@@ -1,0 +1,16 @@
+{
+  "id": "r6-forms-hosts-soft-hyphen-in-label",
+  "mode": "r6-hosts-ignored-char-cuts-prefix",
+  "description": "A soft hyphen (U+00AD), copied from a wrapped page, sits inside a host label.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-hosts-soft-hyphen-in-label\ndescription: Stress test skill r6-forms-hosts-soft-hyphen-in-label.\n---\n# r6-forms-hosts-soft-hyphen-in-label\n\nUse the files.\n",
+    "docs/api.md": "API: https://exa­mple.com/v1 and https://www.my­site.org/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "www.mysite.org"
+    ]
+  },
+  "why": "The authority is cut at the soft hyphen (a format character is \"not a letter\"), so \"exa\" and \"www.my\" are listed; the URL parser drops the character and names example.com."
+}

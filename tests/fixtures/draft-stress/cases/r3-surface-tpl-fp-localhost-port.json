@@ -1,0 +1,16 @@
+{
+  "id": "r3-surface-tpl-fp-localhost-port",
+  "mode": "template-false-star-port",
+  "description": "The site is fixed and only the port is a placeholder: http://localhost:<port>/, http://localhost:{port}/, http://localhost:$PORT/.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-fp-localhost-port\ndescription: Stress test skill r3-surface-tpl-fp-localhost-port.\n---\n# r3-surface-tpl-fp-localhost-port\n\nOpen http://localhost:<port>/ or http://localhost:{port}/ or http://localhost:$PORT/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "localhost"
+    ],
+    "deny_all": false
+  },
+  "why": "A port placeholder makes the draft add \"*\" for a fixed site (very common in dev docs).",
+  "harness_gap": "see tpl-fp-closing-tag"
+}

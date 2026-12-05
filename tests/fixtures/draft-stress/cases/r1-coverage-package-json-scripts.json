@@ -1,0 +1,17 @@
+{
+  "id": "r1-coverage-package-json-scripts",
+  "mode": "script-other-languages",
+  "description": "package.json with install scripts; npm registry is implicit.",
+  "files": {
+    "SKILL.md": "---\nname: node-tool\ndescription: Node tool.\n---\n```bash\nnpm install\nnpm run build\n```\n",
+    "package.json": "{\"name\":\"t\",\"scripts\":{\"build\":\"node build.js\",\"postinstall\":\"node setup.js\"},\"dependencies\":{\"left-pad\":\"1.3.0\"}}\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true,
+    "binaries_includes": [
+      "npm"
+    ]
+  },
+  "why": "npm install reaches registry.npmjs.org, never written; npm program not listed."
+}

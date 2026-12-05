@@ -1,0 +1,48 @@
+{
+  "id": "r11-surface-discovery-error-lists-three-of-seven-linked-folders-with-no-more",
+  "mode": "r11-surface-discovery-error-for-links-only-misreports",
+  "description": "Seven links to folders outside the path and no Skill: the error lists skills/a, skills/b, skills/c.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "slice(0, 3) without a tail.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=error-list)",
+  "extra": {
+    "kind": "error-list",
+    "workspace": {
+      "skills/keep.txt": "x",
+      "out/a/readme.md": "x",
+      "skills/a": {
+        "symlink": "../out/a"
+      },
+      "out/b/readme.md": "x",
+      "skills/b": {
+        "symlink": "../out/b"
+      },
+      "out/c/readme.md": "x",
+      "skills/c": {
+        "symlink": "../out/c"
+      },
+      "out/d/readme.md": "x",
+      "skills/d": {
+        "symlink": "../out/d"
+      },
+      "out/e/readme.md": "x",
+      "skills/e": {
+        "symlink": "../out/e"
+      },
+      "out/f/readme.md": "x",
+      "skills/f": {
+        "symlink": "../out/f"
+      },
+      "out/g/readme.md": "x",
+      "skills/g": {
+        "symlink": "../out/g"
+      }
+    },
+    "searchPath": "skills",
+    "mode": "count",
+    "total": 7
+  }
+}

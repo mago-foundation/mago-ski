@@ -1,0 +1,16 @@
+{
+  "id": "r1-binaries-versioned-names",
+  "mode": "binaries-missing-after-operator",
+  "description": "Names with digits, dots, plus and dashes.",
+  "files": {
+    "SKILL.md": "---\nname: versioned-names\ndescription: Stress test skill versioned-names.\n---\n# versioned-names\n\n```bash\npython3.12 app.py\ng++-13 -std=c++20 a.cpp\nclang-17 a.c\ngcc-12 b.c\nnode20 x.js\nx86_64-linux-gnu-gcc c.c\nc++filt _Z1fv\nopenssl3 version\nsqlite3 db.sqlite .tables\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sqlite3"
+    ]
+  },
+  "why": "Versioned and punctuated program names must be listed exactly as run.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

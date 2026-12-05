@@ -1,0 +1,13 @@
+{
+  "id": "r9-reader-ctl-root-flow-col0-key-lenient-read-still-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Root flow map with a col-0 key line, no deep comment: the lenient reading finds permissions.",
+  "files": {
+    "SKILL.md": "---\n{name: x,\nd: y, permissions: {shell: true, network: {allow: [a.com]}}}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: caught by mayDeclare lenient reading."
+}

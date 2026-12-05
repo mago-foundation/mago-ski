@@ -1,0 +1,26 @@
+{
+  "id": "r1-binaries-console-output-lines",
+  "mode": "binaries-non-commands-as-programs",
+  "description": "console blocks mixing commands and their output.",
+  "files": {
+    "SKILL.md": "---\nname: console-output-lines\ndescription: Stress test skill console-output-lines.\n---\n# console-output-lines\n\n```console\n$ git log --oneline -3\na1b2c3d fix flaky test\n9f8e7d6 add retries\nCloning into 'repo'...\nremote: Counting objects: 5, done.\nOn branch main\nEverything up-to-date\n$ npm test\n> demo@1.0.0 test\n> jest\nPASS src/a.test.js\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "a1b2c3d",
+      "9f8e7d6",
+      "Cloning",
+      "remote:",
+      "On",
+      "Everything",
+      ">",
+      "PASS"
+    ]
+  },
+  "why": "Only lines that follow a prompt are commands in a transcript; output lines are not."
+}

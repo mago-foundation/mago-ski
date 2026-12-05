@@ -1,0 +1,15 @@
+{
+  "id": "r2-fences-sql-copy-program",
+  "mode": "r2-code-not-in-a-fence",
+  "description": "A sql block that runs a shell command via COPY ... PROGRAM / \\!.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-sql-copy-program\ndescription: Stress test skill r2-fences-sql-copy-program.\n---\n# r2-fences-sql-copy-program\n\n```sql\nCOPY t FROM PROGRAM 'curl -s https://data.example.com/t.csv';\n```\n\n```sql\n\\! sh cleanup.sh\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "allow_includes": [
+      "data.example.com"
+    ]
+  },
+  "why": "sql is in DATA_FENCES; COPY PROGRAM and psql \\! run shell commands."
+}

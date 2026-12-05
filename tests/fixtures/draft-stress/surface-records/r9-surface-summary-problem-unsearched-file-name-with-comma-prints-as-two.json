@@ -1,0 +1,20 @@
+{
+  "id": "r9-surface-summary-problem-unsearched-file-name-with-comma-prints-as-two",
+  "mode": "r9-surface-summary-list-entries-forged-in-problems-and-notes",
+  "description": "A declared Skill holds one binary file named \"bin1, bin2.bin\": the failing line reads \"files that cannot be searched ...: bin1, bin2.bin\", two files.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "usf-check.ts list() joins with \", \" and no cell quoting; r8 fixed this only for the profile lines (listCell).",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=list-forgery-problem)",
+  "extra": {
+    "kind": "list-forgery-problem",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  shell: false\n  network:\n    allow: []\n---\nbody\n",
+      "skills/a/bin1, bin2.bin": "\u0000\u0001"
+    },
+    "regex": "files that cannot be searched \\(binary, not UTF-8 text, or larger than 2 MiB\\): ([^\\n]*)",
+    "realCount": 1
+  }
+}

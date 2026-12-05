@@ -1,0 +1,15 @@
+{
+  "id": "r4-surface-hosts-fullwidth-comma-star",
+  "mode": "r4-surface-hosts-cjk-glued",
+  "description": "Chinese full-width comma and parenthesis after a URL (\"https://api.example.com，然后\", \"https://b.example.com）\") give hosts with \",\" and \")\" and the draft adds \"*\".",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-fullwidth-comma-star\ndescription: Stress test skill r4-surface-hosts-fullwidth-comma-star.\n---\n# r4-surface-hosts-fullwidth-comma-star\n\nhttps://api.example.com，然后访问（https://b.example.com）。\n"
+  },
+  "expect": {
+    "allow_includes": [],
+    "deny_all": false
+  },
+  "why": "A fixed site must not become \"*\" because of full-width punctuation.",
+  "harness_gap": "allow_excludes is checked by probe.ts",
+  "relaxed": "Expectation relaxed in round 7 (unreadable-address-means-any-site, commonmark-fences); see failure-modes.json."
+}

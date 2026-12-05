@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-nel-before-plain-permissions",
+  "mode": "r4-reader-nel-and-lone-cr-line-breaks",
+  "description": "U+0085 (NEL) separates name from a plain permissions key.",
+  "files": {
+    "SKILL.md": "---\nname: demopermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "PyYAML (YAML 1.1) treats U+0085 as a line break, so permissions is a top-level key for python-frontmatter, the skills-ref split and the regex hosts. The reader refuses the control character; mayDeclare() key-line regex (JS ^ with the m flag) does not start a line after U+0085, and the lenient yaml-library reading sees one long plain scalar. Passes as undeclared."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r2-paste-doc-end-dots",
+  "mode": "r2-paste",
+  "description": "trailing ... before closing ---",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\n...\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "trailing ... before closing ---"
+}

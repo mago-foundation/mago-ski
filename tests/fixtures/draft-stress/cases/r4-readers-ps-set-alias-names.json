@@ -1,0 +1,17 @@
+{
+  "id": "r4-readers-ps-set-alias-names",
+  "mode": "ps-defined-alias-names-as-programs",
+  "description": "Names defined with Set-Alias / New-Alias are listed when called.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ps-set-alias-names\ndescription: Stress test skill r4-readers-ps-set-alias-names.\n---\n# r4-readers-ps-set-alias-names\n\n```powershell\nSet-Alias gs git\nNew-Alias -Name ll -Value Get-ChildItem\nSet-Alias -Name k -Value kubectl\ngs status\nll\nk get pods\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "gs",
+      "ll",
+      "k"
+    ]
+  },
+  "why": "An alias defined in the same code is not a program (bash alias is already handled)."
+}

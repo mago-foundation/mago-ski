@@ -1,0 +1,12 @@
+{
+  "id": "r1-yaml-frontmatter-is-a-list",
+  "mode": "paste-into-non-block-frontmatter",
+  "description": "Frontmatter is a YAML list.",
+  "files": {
+    "SKILL.md": "---\n- name: demo\n- description: x\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Not a map: no valid paste exists; the instruction should detect and say so."
+}

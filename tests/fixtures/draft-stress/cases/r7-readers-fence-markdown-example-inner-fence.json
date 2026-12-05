@@ -1,0 +1,19 @@
+{
+  "id": "r7-readers-fence-markdown-example-inner-fence",
+  "mode": "fence-example-markdown-inner-fence",
+  "description": "An example SKILL.md shown inside a four-backtick markdown fence.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-fence-markdown-example-inner-fence\ndescription: Stress test skill r7-readers-fence-markdown-example-inner-fence.\n---\n# r7-readers-fence-markdown-example-inner-fence\n\nWhen the user asks for a new Skill, write a file like this:\n\n````markdown\n---\nname: my-skill\n---\n# Steps\n\n```bash\nrsync -a build/ out/\nkubectl apply -f deploy.yaml\n```\n````\n\nThen run:\n\n```bash\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "rsync",
+      "kubectl"
+    ]
+  },
+  "why": "The inner bash fence is part of the example the Skill writes for the user; it is not run."
+}

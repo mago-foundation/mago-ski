@@ -1,0 +1,16 @@
+{
+  "id": "r5-readers-text-fence-dollar-math",
+  "mode": "data-fence-dollar-math-is-prompt",
+  "description": "A ```text fence with LaTeX / pricing lines starting `$ ` is a transcript for hasPrompts, so `E` is read as the program.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-text-fence-dollar-math\ndescription: Stress test skill r5-readers-text-fence-dollar-math.\n---\n# r5-readers-text-fence-dollar-math\n\n```text\n$ E = mc^2 $\n$ x + y = z $\n$ USD 20 per seat $\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "E",
+      "x",
+      "USD"
+    ]
+  },
+  "why": "Formulas and prices are not commands; a lone $ followed by a space is also math delimiter style."
+}

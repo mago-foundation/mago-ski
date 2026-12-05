@@ -1,0 +1,17 @@
+{
+  "id": "r3-forms-adoc-no-lang-literal-blocks",
+  "mode": "r3-adoc-rst-block-forms",
+  "description": "AsciiDoc [source] without language, ...., [,bash] and [listing].",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-adoc-no-lang-literal-blocks\ndescription: Stress test skill r3-forms-adoc-no-lang-literal-blocks.\n---\n# r3-forms-adoc-no-lang-literal-blocks\n\nSee references/setup.adoc.\n",
+    "references/setup.adoc": "= Setup\n\n[source]\n----\nnpm ci\n----\n\n[,bash]\n----\ncargo build\n----\n\n....\n$ make test\n....\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cargo"
+    ]
+  },
+  "why": "Only [source,lang] followed by ---- is read; [source] alone, [,bash] and ....-literal blocks are not.",
+  "note": "by-design: unlabeled-code-no-programs; by-design: precision-over-recall"
+}

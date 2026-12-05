@@ -1,0 +1,14 @@
+{
+  "id": "r11-readers-ctl-md-quote-fence-real",
+  "mode": "r11-readers-controls",
+  "description": "Control: a real fence in a blockquote.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-ctl-md-quote-fence-real\ndescription: Stress test skill r11-readers-ctl-md-quote-fence-real.\n---\n# r11-readers-ctl-md-quote-fence-real\n\nSee the notes.\n",
+    "notes/syntax.md": "> Run:\n>\n> ```sh\n> terraform destroy\n> ```\n"
+  },
+  "expect": {
+    "binaries_includes": []
+  },
+  "why": "Control: read.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
+}

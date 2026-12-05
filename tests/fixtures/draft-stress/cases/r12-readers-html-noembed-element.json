@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-html-noembed-element",
+  "mode": "r12-readers-html-noembed-not-blanked",
+  "description": "<noembed> holds raw text (like <noframes>): a <pre> in it is not markup.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-html-noembed-element\ndescription: Stress test skill r12-readers-html-noembed-element.\n---\n# r12-readers-html-noembed-element\n\nSee the notes.\n",
+    "notes/page.html": "<html><body>\n<noembed>\n<pre class=\"language-bash\">\nterraform destroy\n</pre>\n</noembed>\n</body></html>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "blankHtml blanks comments, script, style, textarea, xmp, template, title, iframe, noframes, noscript, plaintext; noembed (RAWTEXT in the HTML parser, named in the r11 mode title) is not in its list, so its <pre> is read."
+}

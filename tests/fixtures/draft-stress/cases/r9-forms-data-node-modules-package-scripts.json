@@ -1,0 +1,25 @@
+{
+  "id": "r9-forms-data-node-modules-package-scripts",
+  "mode": "r9-data-vendored-manifests-listed",
+  "description": "node_modules/*/package.json scripts (test, lint, build) next to the Skill's own package.json.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-data-node-modules-package-scripts\ndescription: Stress test skill r9-forms-data-node-modules-package-scripts.\n---\n# r9-forms-data-node-modules-package-scripts\n\nUse the files.\n",
+    "package.json": "{\"name\":\"s\",\"scripts\":{\"start\":\"node index.js\"}}",
+    "node_modules/left-pad/package.json": "{\"name\":\"left-pad\",\"scripts\":{\"test\":\"mocha\",\"lint\":\"eslint .\",\"build\":\"tsc\"}}",
+    "node_modules/other/package.json": "{\"scripts\":{\"test\":\"jest\",\"prepare\":\"webpack\"}}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node"
+    ],
+    "binaries_excludes": [
+      "mocha",
+      "eslint",
+      "tsc",
+      "jest",
+      "webpack"
+    ]
+  },
+  "why": "npm never runs a dependency's test, lint or build scripts; they are development scripts of other projects. Every package.json under node_modules lists its scripts (a Skill that ships its dependencies has hundreds), so mocha, eslint, tsc, jest and webpack are drafted as required programs."
+}

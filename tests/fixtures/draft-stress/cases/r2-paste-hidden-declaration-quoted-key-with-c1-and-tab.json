@@ -1,0 +1,13 @@
+{
+  "id": "r2-paste-hidden-declaration-quoted-key-with-c1-and-tab",
+  "mode": "r2-paste",
+  "description": "quoted \"permissions\" key, frontmatter refused for a tab in a plain value",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: a\tb\n\"perm\\u0069ssions\": {shell: false}\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Same via a refused tab.",
+  "note": "security: a permissions key another reader sees must count as declared"
+}

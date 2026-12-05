@@ -1,0 +1,20 @@
+{
+  "id": "r1-coverage-placeholder-hosts",
+  "mode": "placeholder-hosts",
+  "description": "Templates with example.com, localhost, 127.0.0.1, {host} and Jinja hosts.",
+  "files": {
+    "SKILL.md": "---\nname: templates\ndescription: Templates.\n---\nSee templates/.\n",
+    "templates/a.txt": "curl http://localhost:8080/api\ncurl http://127.0.0.1:3000/\ncurl https://example.com/x\ncurl https://{host}/v1\ncurl https://{{ api_host }}/v1\ncurl https://${HOST}/v2\n",
+    "scripts/go.sh": "curl https://{host}/v1\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "localhost",
+      "127.0.0.1",
+      "example.com"
+    ],
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "Placeholder-host URLs resolve to unknown hosts at runtime."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-file-name-replacement-char-fails-run",
+  "mode": "r6-surface-discovery-file-name-reported-as-skill-folder",
+  "description": "Same with a valid UTF-8 file name that contains the character U+FFFD itself (docs/what\\uFFFD.md): reported as a folder whose name is not UTF-8, run fails.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The test for non-UTF-8 is a text search for U+FFFD, so valid names with that character match too, and files match as well as folders."
+}

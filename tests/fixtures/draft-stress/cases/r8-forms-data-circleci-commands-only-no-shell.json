@@ -1,0 +1,13 @@
+{
+  "id": "r8-forms-data-circleci-commands-only-no-shell",
+  "mode": "r8-data-circleci-steps-outside-jobs-not-code",
+  "description": "CircleCI config whose run steps are in commands: and jobs only call them (- build).",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-data-circleci-commands-only-no-shell\ndescription: Stress test skill r8-forms-data-circleci-commands-only-no-shell.\n---\n# r8-forms-data-circleci-commands-only-no-shell\n\nUse the files.\n",
+    ".circleci/config.yml": "version: 2.1\ncommands:\n  build:\n    steps:\n      - run: npm ci\njobs:\n  a:\n    docker:\n      - image: x\n    steps:\n      - checkout\n      - build\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Only jobs.*.steps run: entries count, so a config whose commands live in commands: (the usual shape) or inside when:/unless:/parallel steps finds no code: the draft says \"no code was found\" and omits shell: true."
+}

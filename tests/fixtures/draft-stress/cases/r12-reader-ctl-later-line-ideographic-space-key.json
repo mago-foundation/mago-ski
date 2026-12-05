@@ -1,0 +1,11 @@
+{
+  "id": "r12-reader-ctl-later-line-ideographic-space-key",
+  "mode": "controls",
+  "kind": "control",
+  "description": "The U+3000-led key is not the first line: front-matter does not strip it.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: A demo\n　permissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "For every reader here the key is spelled with U+3000 in it (front-matter strips only the block's ends); readers agree it is no declaration."
+}

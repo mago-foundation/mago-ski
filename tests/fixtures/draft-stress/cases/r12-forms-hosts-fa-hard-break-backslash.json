@@ -1,0 +1,21 @@
+{
+  "id": "r12-forms-hosts-fa-hard-break-backslash",
+  "mode": "r12-hosts-fa-trailing-backslash-after-address",
+  "description": "An address at the end of a line with a Markdown hard break (a final backslash).",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-fa-hard-break-backslash\ndescription: Stress test skill r12-forms-hosts-fa-hard-break-backslash.\n---\n# r12-forms-hosts-fa-hard-break-backslash\n\nUse the files.\n",
+    "docs/a.md": "Docs: https://api.example.com\\\nSupport: https://help.example.com\\\nStatus page follows.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "help.example.com"
+    ]
+  },
+  "why": "A backslash at the end of a line is a CommonMark hard line break (and a shell line continuation). The profile names both sites; the scan keeps the backslash in the site and adds \"*\". Mid-line escapes (\\n) are handled, the line-final one is not.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

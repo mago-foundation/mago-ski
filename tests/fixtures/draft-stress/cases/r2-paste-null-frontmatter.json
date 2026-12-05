@@ -1,0 +1,12 @@
+{
+  "id": "r2-paste-null-frontmatter",
+  "mode": "r2-paste",
+  "description": "Frontmatter is only ~",
+  "files": {
+    "SKILL.md": "---\n~\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Control: a blocker is right, pasting keys after a null scalar fails."
+}

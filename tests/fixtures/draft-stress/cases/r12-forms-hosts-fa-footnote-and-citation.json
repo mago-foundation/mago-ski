@@ -1,0 +1,21 @@
+{
+  "id": "r12-forms-hosts-fa-footnote-and-citation",
+  "mode": "r12-hosts-fa-bracket-text-after-bare-host",
+  "description": "https://api.example.com[^1] and https://docs.example.com[1] : a footnote or citation mark glued to the site.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-fa-footnote-and-citation\ndescription: Stress test skill r12-forms-hosts-fa-footnote-and-citation.\n---\n# r12-forms-hosts-fa-footnote-and-citation\n\nUse the files.\n",
+    "docs/notes.md": "Data is at https://api.example.com[^1] and https://docs.example.com[1].\n\n[^1]: the primary source\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "docs.example.com"
+    ]
+  },
+  "why": "r3 \"fixed\" these (the case only checks that the site is listed); a \"*\" is still added. The citation mark is not part of the site and the profile names it exactly.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

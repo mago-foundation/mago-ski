@@ -1,0 +1,18 @@
+{
+  "id": "r4-forms-perf-pre-open-brackets",
+  "mode": "r4-perf-html-tag-strip",
+  "description": "<pre> holding 2 MiB of `<` with no `>`: html() scans 500 characters from every `<`.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-perf-pre-open-brackets\ndescription: Stress test skill r4-forms-perf-pre-open-brackets.\n---\n# r4-forms-perf-pre-open-brackets\n\nUse the files.\n",
+    "a.html": {
+      "before": "<pre>",
+      "repeat": "<",
+      "times": 2097102,
+      "then": "</pre>"
+    }
+  },
+  "expect": {
+    "shell": false
+  },
+  "why": "The tag-strip regex /<[^>]{0,500}>/ is 500 steps per character: 100 KB takes 0.9 s, 2 MiB takes 11.5 s."
+}

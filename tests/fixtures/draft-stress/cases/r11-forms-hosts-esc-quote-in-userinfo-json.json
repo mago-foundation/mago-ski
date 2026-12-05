@@ -1,0 +1,15 @@
+{
+  "id": "r11-forms-hosts-esc-quote-in-userinfo-json",
+  "mode": "r11-hosts-escape-removed-by-parser-splits-host",
+  "description": "{\"u\": \"https://good.example\\\"@evil.example/x\"} : an escaped quote ends the user part.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-esc-quote-in-userinfo-json\ndescription: Stress test skill r11-forms-hosts-esc-quote-in-userinfo-json.\n---\n# r11-forms-hosts-esc-quote-in-userinfo-json\n\nUse the files.\n",
+    "config/a.json": "{\"u\": \"https://good.example\\\"@evil.example/x\"}\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "JSON decodes \\\" to a quote, which is a legal character in userinfo, so the address is user good.example\", host evil.example. The scan treats \\\" as the end of the address and the profile names only good.example."
+}

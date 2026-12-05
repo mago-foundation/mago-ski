@@ -1,0 +1,11 @@
+{
+  "id": "r9-reader-ctl-wrapped-valid-yaml-description-mentions-permissions",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Wrapped plain description without a colon that mentions permissions; valid YAML.",
+  "files": {
+    "SKILL.md": "---\nname: iam-review\ndescription: Review IAM roles and policies for audit requests about\n  permissions, access and least privilege\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "Control: readable YAML stays undeclared."
+}

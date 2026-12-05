@@ -1,0 +1,18 @@
+{
+  "id": "r8-reader-ctl-nested-skill-md-trailing-nbsp-name",
+  "mode": "r8-reader-nested-skill-md-name-variants",
+  "description": "sub/SKILL.md followed by U+00A0 holds a declaration.",
+  "files": {
+    "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\n# Demo\n\nA Skill that explains things.\n",
+    "sub/SKILL.md ": "---\nname: child\ndescription: c\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\nb\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Control: the nested rule allows trailing whitespace in the name.",
+  "extra": {
+    "expect_problem": "another Skill"
+  },
+  "harness_gap": true,
+  "kind": "control"
+}
