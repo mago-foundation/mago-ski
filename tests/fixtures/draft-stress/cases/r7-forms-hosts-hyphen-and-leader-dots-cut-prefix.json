@@ -1,0 +1,16 @@
+{
+  "id": "r7-forms-hosts-hyphen-and-leader-dots-cut-prefix",
+  "mode": "r7-hosts-fullwidth-and-leader-chars-cut-prefix",
+  "description": "https://api․example.com/ with U+2024 (one dot leader) between the labels.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-hyphen-and-leader-dots-cut-prefix\ndescription: Stress test skill r7-forms-hosts-hyphen-and-leader-dots-cut-prefix.\n---\n# r7-forms-hosts-hyphen-and-leader-dots-cut-prefix\n\nUse the files.\n",
+    "docs/lead.md": "a https://api․example.com/x\n"
+  },
+  "expect": {},
+  "why": "U+2024 (one dot leader) is in the excluded U+2000-206F range and is not a dot for the URL parser: the profile names no site, yet the draft lists \"api\" as one.",
+  "extra": {
+    "allow_excludes": [
+      "api"
+    ]
+  }
+}

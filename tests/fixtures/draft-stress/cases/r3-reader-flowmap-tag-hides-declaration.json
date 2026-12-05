@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-flowmap-tag-hides-declaration",
+  "mode": "r3-reader-flow-declaration-hidden-by-refusal",
+  "description": "Whole frontmatter is a { } flow map written on one line with a !!str tag.",
+  "files": {
+    "SKILL.md": "---\n{name: x, permissions: {shell: true}, d: !!str foo}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The reader refuses the tag; mayDeclare() only looks for a permissions key at the start of a line, so the flow-map key on a shared line is not found and the Skill passes as undeclared while PyYAML reads shell: true."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r5-forms-hosts-wildcard-glued-label",
+  "mode": "r5-hosts-star-cut-lists-prefix",
+  "description": "Wildcards that are not a whole leading label: a*.example.com, api-*.example.com.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-hosts-wildcard-glued-label\ndescription: Stress test skill r5-forms-hosts-wildcard-glued-label.\n---\n# r5-forms-hosts-wildcard-glued-label\n\nUse the files.\n",
+    "docs/w.md": "Allow https://a*.example.com/ and https://api-*.example.com/ only.\n"
+  },
+  "expect": {},
+  "why": "The cleaned authority is cut at *, so `a` and `api-` are listed as single-label sites."
+}

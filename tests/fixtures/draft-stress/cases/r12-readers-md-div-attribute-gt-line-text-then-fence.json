@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-div-attribute-gt-line-text-then-fence",
+  "mode": "r12-readers-md-html-block-ended-by-gt-only-line",
+  "description": "<div class=\"note\"\\n>\\nRun this:\\n```bash ...: the same html block, fence right after a text line.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-div-attribute-gt-line-text-then-fence\ndescription: Stress test skill r12-readers-md-div-attribute-gt-line-text-then-fence.\n---\n# r12-readers-md-div-attribute-gt-line-text-then-fence\n\nSee the notes.\n",
+    "notes/guide.md": "<div class=\"note\"\n>\nRun this:\n```bash\nterraform destroy\n```\n</div>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "Same root cause."
+}

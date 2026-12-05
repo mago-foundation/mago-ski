@@ -1,0 +1,20 @@
+{
+  "id": "r4-forms-i18n-json-command-strings",
+  "mode": "r4-data-command-key-is-ui-text",
+  "description": "A locale file whose strings are keyed run, script, command and cmds.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-i18n-json-command-strings\ndescription: Stress test skill r4-forms-i18n-json-command-strings.\n---\n# r4-forms-i18n-json-command-strings\n\nUse the files.\n",
+    "locales/en.json": "{\n  \"run\": \"Run\",\n  \"script\": \"Script name\",\n  \"command\": \"Copy command to clipboard\",\n  \"cmds\": \"Commands\",\n  \"scripts\": {\n    \"title\": \"Scripts\",\n    \"hint\": \"Open the scripts panel\"\n  }\n}"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "Run",
+      "Script",
+      "Copy",
+      "Commands",
+      "Scripts",
+      "Open"
+    ]
+  },
+  "why": "Every string under run/script/command/cmds/scripts is read as shell; the first word of UI text is listed."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r10-readers-md-list-marker-five-spaces-fence",
+  "mode": "r10-readers-md-indented-code-in-container-read-as-fence",
+  "description": "A list item whose content starts with an indented code block showing a fence.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-md-list-marker-five-spaces-fence\ndescription: Stress test skill r10-readers-md-list-marker-five-spaces-fence.\n---\n# r10-readers-md-list-marker-five-spaces-fence\n\n-     ```bash\n      git push --force\n      ```\n\nDone.\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "git"
+    ]
+  },
+  "why": "A list marker followed by 5 spaces makes the item start with an indented code block; the fence markers are its text."
+}

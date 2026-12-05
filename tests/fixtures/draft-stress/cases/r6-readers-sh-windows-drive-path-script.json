@@ -1,0 +1,19 @@
+{
+  "id": "r6-readers-sh-windows-drive-path-script",
+  "mode": "sh-script-file-by-absolute-windows-path-listed",
+  "description": "A script named by a Windows path in sh/Git Bash code (C:/work/setup.sh, C:\\x\\y.ps1) is listed by file name.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-windows-drive-path-script\ndescription: Stress test skill r6-readers-sh-windows-drive-path-script.\n---\n# r6-readers-sh-windows-drive-path-script\n\n```bash\nC:/work/setup.sh --yes\n\"C:/Program Files/Git/bin/git.exe\" status\n/c/work/run.sh\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "setup.sh",
+      "run.sh"
+    ]
+  },
+  "why": "A path to a script is not a program on PATH."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r5-forms-perf-adoc-attribute-line-spaces",
+  "mode": "r5-perf-adoc-head-regex-quadratic",
+  "description": "An AsciiDoc line \"[,\" followed by 40,000 spaces and x.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-perf-adoc-attribute-line-spaces\ndescription: Stress test skill r5-forms-perf-adoc-attribute-line-spaces.\n---\n# r5-forms-perf-adoc-attribute-line-spaces\n\nUse the files.\n",
+    "docs/a.adoc": {
+      "before": "[,",
+      "repeat": " ",
+      "times": 40000,
+      "then": "x\n"
+    }
+  },
+  "expect": {},
+  "why": "The [source,lang] head regex has \\s*, [\\w+-]* and [^\\]]* over the same characters and no closing ]: quadratic (40 KB about 3.5 s, 80 KB 14 s)."
+}

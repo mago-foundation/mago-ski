@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-metadata-permissions",
+  "mode": "r2-paste",
+  "description": "metadata: {permissions: ...}",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nmetadata: {permissions: {shell: true}}\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "metadata: {permissions: ...}"
+}

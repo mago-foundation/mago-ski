@@ -1,0 +1,23 @@
+{
+  "id": "r12-forms-hosts-fa-html-tags-not-listed",
+  "mode": "r12-hosts-fa-html-tag-outside-whitelist-glued",
+  "description": "HTML: <dd>https://a.example.com<dt>, <li>https://b.example.com<ul>, <p>https://c.example.com<h2>, <td>https://d.example.com<table>.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-fa-html-tags-not-listed\ndescription: Stress test skill r12-forms-hosts-fa-html-tags-not-listed.\n---\n# r12-forms-hosts-fa-html-tags-not-listed\n\nUse the files.\n",
+    "docs/page.html": "<dl><dd>https://a.example.com<dt>x</dt></dd></dl>\n<li>https://b.example.com<ul><li>y</li></ul></li>\n<p>https://c.example.com<h2>z</h2></p>\n<td>https://d.example.com<table></table></td>\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com",
+      "c.example.com",
+      "d.example.com"
+    ]
+  },
+  "why": "r5 fixed this (\"<ul>, <ol>, <h2>, <pre>, <tt>, <font>\") but the case only checks the sites are listed. The glue pattern knows 24 tag names; any other opening tag (dt, ul, h2, table, option, ...) glued to the site is read as part of it and \"*\" is added although the profile names each site exactly.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

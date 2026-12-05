@@ -1,0 +1,26 @@
+{
+  "id": "r8-readers-controls-sh",
+  "mode": "controls",
+  "description": "Shell forms next to the failures that work today.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-controls-sh\ndescription: Stress test skill r8-readers-controls-sh.\n---\n# r8-readers-controls-sh\n\n```zsh\nls *(.)\nrm -f !(keep|other)\nls @(make|rake).txt\nrunuser -u git -- make\nrunuser -l git -c 'jq .'\nsudo -u git rsync -a a b\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "runuser",
+      "make",
+      "jq",
+      "sudo",
+      "rsync"
+    ],
+    "binaries_excludes": [
+      "keep",
+      "other",
+      "rake",
+      "git"
+    ]
+  },
+  "why": "Globs with a marker before ( , runuser with -u or -l, sudo -u, are read as before.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

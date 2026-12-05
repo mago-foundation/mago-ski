@@ -1,0 +1,19 @@
+{
+  "id": "r5-readers-sh-case-pattern-line-continuation",
+  "mode": "sh-case-pattern-continuation-or-escaped-space",
+  "description": "A long alternation continued with `|\\` newline: the pattern regex does not accept the continuation, so `start` and `begin` are read as commands.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-case-pattern-line-continuation\ndescription: Stress test skill r5-readers-sh-case-pattern-line-continuation.\n---\n# r5-readers-sh-case-pattern-line-continuation\n\n```bash\ncase \"$1\" in\n  start|\\\n  begin) systemctl start app ;;\n  stop) systemctl stop app ;;\nesac\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "systemctl"
+    ],
+    "binaries_excludes": [
+      "start",
+      "begin"
+    ]
+  },
+  "why": "A pattern is not a command."
+}

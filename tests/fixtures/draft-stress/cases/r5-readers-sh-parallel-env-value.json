@@ -1,0 +1,18 @@
+{
+  "id": "r5-readers-sh-parallel-env-value",
+  "mode": "sh-parallel-more-option-values",
+  "description": "`parallel --env VAR cmd`: the variable name is read as the command.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-parallel-env-value\ndescription: Stress test skill r5-readers-sh-parallel-env-value.\n---\n# r5-readers-sh-parallel-env-value\n\n```bash\nparallel --env MYVAR convert {} {.}.png ::: *.jpg\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "parallel"
+    ],
+    "binaries_excludes": [
+      "MYVAR"
+    ]
+  },
+  "why": "--env takes a variable name."
+}

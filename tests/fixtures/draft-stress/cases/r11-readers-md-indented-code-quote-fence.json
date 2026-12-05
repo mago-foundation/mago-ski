@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-indented-code-quote-fence",
+  "mode": "r11-readers-md-indented-code-starting-with-container-marker-read-as-fence",
+  "description": "An indented code block (4 spaces after a blank line) whose first characters look like a quote with a fence.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-indented-code-quote-fence\ndescription: Stress test skill r11-readers-md-indented-code-quote-fence.\n---\n# r11-readers-md-indented-code-quote-fence\n\nSee the notes.\n",
+    "notes/syntax.md": "# Syntax\n\nWrite a fence inside a quote like this:\n\n    > ```sh\n    > terraform destroy\n    > ```\n"
+  },
+  "why": "indentedText is false when the prefix holds a list or quote marker, which is meant for markers that are part of a container, but at top level four spaces make the line an indented code block (text).",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

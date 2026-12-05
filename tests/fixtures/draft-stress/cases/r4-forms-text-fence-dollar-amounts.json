@@ -1,0 +1,16 @@
+{
+  "id": "r4-forms-text-fence-dollar-amounts",
+  "mode": "r4-data-prompt-like-output",
+  "description": "A text fence with `$ 5.00 total` pricing lines.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-text-fence-dollar-amounts\ndescription: Stress test skill r4-forms-text-fence-dollar-amounts.\n---\n# r4-forms-text-fence-dollar-amounts\n\nUse the files.\n",
+    "references/pricing.md": "```text\n$ 5.00 total\n$ 6.00 tax\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "5.00",
+      "6.00"
+    ]
+  },
+  "why": "hasPrompts treats `$ ` plus anything as a prompt, so amounts in text/output fences become programs."
+}

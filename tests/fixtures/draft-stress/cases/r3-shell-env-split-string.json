@@ -1,0 +1,21 @@
+{
+  "id": "r3-shell-env-split-string",
+  "mode": "r3-shell-env-split-string",
+  "description": "`env -S \"...\"` is parsed as option -S with a value that is skipped, so the program inside the split string is never listed, and the script that follows is taken as the program.",
+  "files": {
+    "SKILL.md": "---\nname: env-split-string\ndescription: Stress test skill env-split-string.\n---\n# env-split-string\n\n```bash\nenv -S 'FOO=1 node --max-old-space-size=4096' build.js\nenv --split-string='python3 -u' run.py\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "env",
+      "node",
+      "python3"
+    ],
+    "binaries_excludes": [
+      "build.js",
+      "run.py"
+    ]
+  },
+  "why": "`env -S \"...\"` is parsed as option -S with a value that is skipped, so the program inside the split string is never listed, and the script that follows is taken as the program."
+}

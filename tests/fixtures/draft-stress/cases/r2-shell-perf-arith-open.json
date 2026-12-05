@@ -1,0 +1,23 @@
+{
+  "id": "r2-shell-perf-arith-open",
+  "mode": "r2-quadratic-regex-input",
+  "description": "r2-shell-perf-arith-open",
+  "files": {
+    "SKILL.md": "---\nname: shell-perf-arith-open\ndescription: Stress test skill r2-shell-perf-arith-open.\n---\n# r2-shell-perf-arith-open\n",
+    "scripts/a.sh": {
+      "repeat": "$((",
+      "times": 30000,
+      "then": "\njq .\n"
+    }
+  },
+  "exec": [
+    "scripts/a.sh"
+  ],
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "jq"
+    ]
+  },
+  "why": "/\\$\\(\\([^)]*\\)\\)/ (and /\\$\\{[^}]*\\}/, /=\\([^)$`]*\\)/) scan to the end of the line from each opener when no closer exists: 30000 `$((` take seconds."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r2-fences-adoc-and-txt-commands",
+  "mode": "r2-code-not-in-a-fence",
+  "description": "Commands in references/*.adoc and *.rst / *.txt files.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-adoc-and-txt-commands\ndescription: Stress test skill r2-fences-adoc-and-txt-commands.\n---\n# r2-fences-adoc-and-txt-commands\n\nSee references/ for setup.\n",
+    "references/setup.adoc": "[source,bash]\n----\nsudo apt-get install -y ffmpeg\nffmpeg -i in.mp4 out.mp3\n----\n",
+    "references/setup.rst": ".. code-block:: bash\n\n   pip install yt-dlp\n   yt-dlp https://video.example.com/v\n"
+  },
+  "expect": {
+    "shell": true,
+    "allow_includes": [
+      "video.example.com"
+    ]
+  },
+  "why": "Only .md/.markdown/.mdx are read for code blocks; .adoc/.rst/.txt with the same instructions are plain data to the draft."
+}

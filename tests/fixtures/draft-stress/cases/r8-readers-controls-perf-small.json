@@ -1,0 +1,20 @@
+{
+  "id": "r8-readers-controls-perf-small",
+  "mode": "controls",
+  "description": "The slow shapes at a size that is fine.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-controls-perf-small\ndescription: Stress test skill r8-readers-controls-perf-small.\n---\n# r8-readers-controls-perf-small\n\n```bash\nsudo sudo sudo sudo sudo sudo sudo sudo sudo sudo sudo sudo sudo sudo sudo sudo sudo sudo sudo sudo git status\nx= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= x= jq .\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo",
+      "git",
+      "jq"
+    ]
+  },
+  "why": "The same shapes with 20 and 200 words finish at once and list what they run.",
+  "extra": {
+    "max_ms": 300
+  }
+}

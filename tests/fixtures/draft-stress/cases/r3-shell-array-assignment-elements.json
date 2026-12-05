@@ -1,0 +1,21 @@
+{
+  "id": "r3-shell-array-assignment-elements",
+  "mode": "r3-shell-array-assignment-elements",
+  "description": "name=(a b c) is an array assignment, not a subshell; the `(` flushes the assignment and the elements are read as a command (foo, lint, build, alpha listed). Multi-line arrays list each first word on a line that has no / in it.",
+  "files": {
+    "SKILL.md": "---\nname: array-assignment-elements\ndescription: Stress test skill array-assignment-elements.\n---\n# array-assignment-elements\n\n```bash\nfiles=(foo bar baz)\nSTEPS=(\n  lint\n  build\n)\ndeclare -a hosts=(alpha beta)\nnpm test\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm"
+    ],
+    "binaries_excludes": [
+      "foo",
+      "lint",
+      "build",
+      "alpha"
+    ]
+  },
+  "why": "name=(a b c) is an array assignment, not a subshell; the `(` flushes the assignment and the elements are read as a command (foo, lint, build, alpha listed). Multi-line arrays list each first word on a line that has no / in it."
+}

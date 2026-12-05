@@ -1,0 +1,20 @@
+{
+  "id": "r1-yaml-yaml11-surprising-hosts",
+  "mode": "pasted-draft-ok",
+  "description": "Hosts that YAML 1.1 reads as bool/null/number: yes.no, on, 1.2.3.4, null, y, off.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://yes.no/a https://on/ https://null/ https://off/ https://y/ https://n/ http://1.2.3.4/ https://true.example.com/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "yes.no",
+      "on",
+      "null",
+      "off",
+      "y",
+      "n",
+      "1.2.3.4"
+    ]
+  },
+  "why": "All must be quoted in the draft."
+}

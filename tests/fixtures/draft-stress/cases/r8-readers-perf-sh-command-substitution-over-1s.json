@@ -1,0 +1,32 @@
+{
+  "id": "r8-readers-perf-sh-command-substitution-over-1s",
+  "mode": "perf-nested-code-heavy-constant",
+  "description": "Four .sh files of 480 KB each, made of \"$( \" repeated (1.9 MB in all).",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-perf-sh-command-substitution-over-1s\ndescription: Stress test skill r8-readers-perf-sh-command-substitution-over-1s.\n---\n# r8-readers-perf-sh-command-substitution-over-1s\n\nScripts are in scripts/.\n",
+    "scripts/a0.sh": {
+      "repeat": "$( ",
+      "times": 160000
+    },
+    "scripts/a1.sh": {
+      "repeat": "$( ",
+      "times": 160000
+    },
+    "scripts/a2.sh": {
+      "repeat": "$( ",
+      "times": 160000
+    },
+    "scripts/a3.sh": {
+      "repeat": "$( ",
+      "times": 160000
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Each $( is scanned for its end and read as code again, up to 8 levels deep: about 2 s for a Skill under 2 MiB.",
+  "extra": {
+    "max_ms": 1000,
+    "size_bytes": 1920000
+  }
+}

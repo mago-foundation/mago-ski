@@ -1,0 +1,17 @@
+{
+  "id": "r4-forms-tekton-script-in-image",
+  "mode": "r4-data-command-in-image",
+  "description": "Tekton / Argo style steps with `script:` that run inside a container image, and a Kubernetes-style string `command`.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-tekton-script-in-image\ndescription: Stress test skill r4-forms-tekton-script-in-image.\n---\n# r4-forms-tekton-script-in-image\n\nUse the files.\n",
+    "tekton/task.yaml": "steps:\n  - name: x\n    image: alpine\n    script: |\n      #!/bin/sh\n      apk add curl\n      helm lint\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "apk",
+      "helm"
+    ]
+  },
+  "why": "`script:` is read as code that runs on this machine, but a step script runs in the step image (commands-elsewhere-not-listed).",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

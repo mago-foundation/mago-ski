@@ -1,0 +1,15 @@
+{
+  "id": "r1-yaml-existing-requires-valid-merge",
+  "mode": "requires-binaries-not-drafted",
+  "description": "requires: with binaries list already present, plus a gh shell block.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\nrequires:\n  binaries: [gh]\n---\n# D\n```bash\ngh api repos/x/y\n```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "gh"
+    ],
+    "shell": true
+  },
+  "why": "When the draft starts to write requires: it would duplicate this key (uniqueKeys) and fail I1; today it only passes because requires is not drafted."
+}

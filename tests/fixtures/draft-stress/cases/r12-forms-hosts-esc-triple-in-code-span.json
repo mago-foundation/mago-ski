@@ -1,0 +1,16 @@
+{
+  "id": "r12-forms-hosts-esc-triple-in-code-span",
+  "mode": "r12-hosts-two-escapes-join-host",
+  "description": "curl \"https://api.example.com\\r\\n\\t.evil.example/x\" in a shell block.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-esc-triple-in-code-span\ndescription: Stress test skill r12-forms-hosts-esc-triple-in-code-span.\n---\n# r12-forms-hosts-esc-triple-in-code-span\n\nUse the files.\n",
+    "docs/a.md": "```bash\ncurl \"https://api.example.com\\r\\n\\t.evil.example/x\"\n```\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "Three escapes in a row: the same hole, in a Markdown shell block."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-fence-closed-by-list-prefixed-fence",
+  "mode": "r12-readers-md-fence-closed-by-prefixed-line",
+  "description": "Inside a ```md fence, the line \"1. ```\" closes it early.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-fence-closed-by-list-prefixed-fence\ndescription: Stress test skill r12-readers-md-fence-closed-by-list-prefixed-fence.\n---\n# r12-readers-md-fence-closed-by-list-prefixed-fence\n\nSee the notes.\n",
+    "notes/guide.md": "```md\n1. ```\n   text\n\n```bash\nterraform destroy\n```\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "Same root cause with an ordered-list prefix."
+}

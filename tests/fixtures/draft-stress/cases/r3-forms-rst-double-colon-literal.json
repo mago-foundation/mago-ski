@@ -1,0 +1,15 @@
+{
+  "id": "r3-forms-rst-double-colon-literal",
+  "mode": "r3-adoc-rst-block-forms",
+  "description": "rst paragraph ending in :: followed by an indented literal block.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-rst-double-colon-literal\ndescription: Stress test skill r3-forms-rst-double-colon-literal.\n---\n# r3-forms-rst-double-colon-literal\n\nSee references/setup.rst.\n",
+    "references/setup.rst": "Setup\n=====\n\nRun the build::\n\n    make clean\n    make all\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "Only `.. code-block::` is read; the plain `::` literal block is not, so shell stays false.",
+  "note": "by-design: unlabeled-code-no-programs"
+}

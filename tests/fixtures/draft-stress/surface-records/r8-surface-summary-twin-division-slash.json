@@ -1,0 +1,23 @@
+{
+  "id": "r8-surface-summary-twin-division-slash",
+  "mode": "r8-surface-summary-twin-separator-lookalike",
+  "description": "skills/a/b (a nested folder, passes) and one folder named a∕b with U+2215 DIVISION SLASH (fails) print the same heading.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "markdownCell marks lookalike letters, not lookalike separators; a path made of one name reads as two.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/a/b",
+        "bad": "skills/a∕b"
+      }
+    ],
+    "map": {
+      "∕": "/"
+    }
+  }
+}

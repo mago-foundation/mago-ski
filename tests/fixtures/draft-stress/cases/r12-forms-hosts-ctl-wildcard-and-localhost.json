@@ -1,0 +1,22 @@
+{
+  "id": "r12-forms-hosts-ctl-wildcard-and-localhost",
+  "mode": "controls",
+  "description": "A wildcard site and localhost with a template port are listed, no \"*\".",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-ctl-wildcard-and-localhost\ndescription: Stress test skill r12-forms-hosts-ctl-wildcard-and-localhost.\n---\n# r12-forms-hosts-ctl-wildcard-and-localhost\n\nUse the files.\n",
+    "docs/a.md": "Allowed: https://*.example.com/x and http://localhost:{{port}}/health and http://[::1]:8080/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*.example.com",
+      "localhost",
+      "[::1]"
+    ]
+  },
+  "why": "Control.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

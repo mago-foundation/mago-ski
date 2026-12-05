@@ -1,0 +1,13 @@
+{
+  "id": "r7-reader-ctl-bom-first-line-key",
+  "mode": "controls",
+  "description": "U+FEFF at the very start of the frontmatter text (every reader drops it): counted.",
+  "files": {
+    "SKILL.md": "---\n﻿permissions:\n  shell: false\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "All stand-ins read the key; the check does too.",
+  "kind": "control"
+}

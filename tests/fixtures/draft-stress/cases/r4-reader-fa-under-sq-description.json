@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-fa-under-sq-description",
+  "mode": "r4-reader-fa-underindented-quoted-description",
+  "description": "Single-quoted description wrapped at column 0, last key.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: 'Use when the user wants a report\nwith charts and tables'\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "An ordinary undeclared Skill: a quoted description wrapped onto a line at column 0 (PyYAML, ruamel and js-yaml all read it). The reader refuses it with the misleading message \"key longer than 1024 characters or spanning lines\" (or \"Missing closing quote\"), and the draft is blocked until the publisher re-indents. Harness gap: a blocked draft whose paste fails is excused by I4, so the harness cannot call it a false alarm; see probes/fa-underindented.mjs."
+}

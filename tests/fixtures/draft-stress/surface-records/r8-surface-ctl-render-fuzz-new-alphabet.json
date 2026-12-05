@@ -1,0 +1,16 @@
+{
+  "id": "r8-surface-ctl-render-fuzz-new-alphabet",
+  "mode": "controls",
+  "description": "Control: 150 random folder names from an alphabet with issue references, setext markers, task boxes, entities, line separators and lookalike punctuation render as 150 plain h4 headings (no links, lists, emphasis, tables, math, code).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The summary stays inert.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=render-fuzz2)",
+  "extra": {
+    "kind": "render-fuzz2",
+    "seed": 8081,
+    "count": 150
+  }
+}

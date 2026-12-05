@@ -1,0 +1,16 @@
+{
+  "id": "r1-network-net-docker-pull",
+  "mode": "cli-default-endpoint",
+  "description": "docker pull/run fetches from registry-1.docker.io and ghcr.io, never as URLs.",
+  "files": {
+    "SKILL.md": "---\nname: container-run\ndescription: Skill container-run for stress testing.\n---\n# Run\n\n```bash\ndocker pull ghcr.io/acme/tool:latest\ndocker run --rm ghcr.io/acme/tool:latest scan .\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "docker"
+    ],
+    "shell": true
+  },
+  "why": "Registry host ghcr.io appears only as an image reference."
+}

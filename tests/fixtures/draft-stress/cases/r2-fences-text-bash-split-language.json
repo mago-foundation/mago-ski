@@ -1,0 +1,15 @@
+{
+  "id": "r2-fences-text-bash-split-language",
+  "mode": "r2-session-fence-alias-reads-output-as-commands",
+  "description": "A fence info string text+bash / json.bash that splits to a data language.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-text-bash-split-language\ndescription: Stress test skill r2-fences-text-bash-split-language.\n---\n# r2-fences-text-bash-split-language\n\n```bash+jinja\nnode {{ file }}\n```\n\n```yaml.shell\nrun: x\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node"
+    ]
+  },
+  "why": "Control for splitting on + and .: bash+jinja is bash. yaml.shell splits to yaml (data) - acceptable."
+}

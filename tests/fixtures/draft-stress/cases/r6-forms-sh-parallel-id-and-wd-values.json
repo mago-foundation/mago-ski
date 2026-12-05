@@ -1,0 +1,19 @@
+{
+  "id": "r6-forms-sh-parallel-id-and-wd-values",
+  "mode": "r6-sh-parallel-remote-and-option-values",
+  "description": "GNU parallel --semaphore --id NAME and --wd DIR.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-sh-parallel-id-and-wd-values\ndescription: Stress test skill r6-forms-sh-parallel-id-and-wd-values.\n---\n# r6-forms-sh-parallel-id-and-wd-values\n\nUse the files.\n",
+    "docs/sem.md": "```bash\nparallel --semaphore --id mylock sleep 10\nparallel --wd mydir ls ::: a b\nparallel --argsep ,, echo ,, x y\n```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "parallel"
+    ],
+    "binaries_excludes": [
+      "mylock",
+      "mydir"
+    ]
+  },
+  "why": "r4/r5 added option values; --id and --wd (and --argsep) are missing, so their values are read as the command."
+}

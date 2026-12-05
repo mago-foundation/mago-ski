@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-details-multiline-tag-gt-line-fence",
+  "mode": "r12-readers-md-html-block-ended-by-gt-only-line",
+  "description": "A multi-line tag whose > is alone on its line: the html block (type 6, <details) goes on to the blank line, so the fence in it is text.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-details-multiline-tag-gt-line-fence\ndescription: Stress test skill r12-readers-md-details-multiline-tag-gt-line-fence.\n---\n# r12-readers-md-details-multiline-tag-gt-line-fence\n\nSee the notes.\n",
+    "notes/guide.md": "<details\n  open\n>\n```bash\nterraform destroy\n```\n</details>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "fences(): an html block ends at a line that is blank after stripping [ \\t>]*; a line of only \">\" counts as blank (it is only a quote marker inside a quote)."
+}

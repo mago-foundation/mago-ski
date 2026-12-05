@@ -1,0 +1,14 @@
+{
+  "id": "r2-paste-requires-flow-merge-advice",
+  "mode": "r2-paste",
+  "description": "requires written in flow style; advice says add to requires.binaries",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nrequires: {binaries: [curl], min_runtime_version: \"1.0\"}\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "jq"
+    ]
+  },
+  "why": "Control: valid flow requires; advice lists jq."
+}

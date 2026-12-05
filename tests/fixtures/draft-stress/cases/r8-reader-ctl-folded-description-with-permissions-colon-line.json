@@ -1,0 +1,11 @@
+{
+  "id": "r8-reader-ctl-folded-description-with-permissions-colon-line",
+  "mode": "r8-reader-controls",
+  "description": "Folded description whose continuation line starts with the word permissions and a colon.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: >-\n  Audits roles and\n  permissions: who can read what.\n---\n# Audit\n\nCheck ACLs.\n"
+  },
+  "expect": {},
+  "why": "Ordinary frontmatter; must stay undeclared.",
+  "kind": "control"
+}

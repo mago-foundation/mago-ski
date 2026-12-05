@@ -1,0 +1,12 @@
+{
+  "id": "r2-paste-declared-false-positive-tag-and-prose",
+  "mode": "r2-paste",
+  "description": "description quotes \"permissions: none\" and another key uses a !!str tag (refused by the reader)",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: \"Explains permissions: none needed\"\nversion: !!str 1\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Same false positive: any refused frontmatter that mentions permissions: anywhere (even in a quoted string) is called declared and fails the check."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r7-forms-hosts-bracketed-placeholder-ipv6-position",
+  "mode": "r7-hosts-template-form-lists-nothing-no-star",
+  "description": "https://[<ip>]:8080/ as the only address.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-bracketed-placeholder-ipv6-position\ndescription: Stress test skill r7-forms-hosts-bracketed-placeholder-ipv6-position.\n---\n# r7-forms-hosts-bracketed-placeholder-ipv6-position\n\nUse the files.\n",
+    "docs/ph.md": "Listen on https://[<ip>]:8080/health\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The host starts with \"[\" so the whole-label test cannot match (it needs the start or a . or - before the placeholder); fixed text before the markup is empty, so nothing is listed and no \"*\" is added."
+}

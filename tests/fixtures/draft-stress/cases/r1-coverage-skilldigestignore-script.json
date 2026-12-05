@@ -1,0 +1,16 @@
+{
+  "id": "r1-coverage-skilldigestignore-script",
+  "mode": "profile-incomplete-ignored",
+  "description": ".skilldigestignore hides scripts/ from the digest and profile.",
+  "files": {
+    "SKILL.md": "---\nname: ignored\ndescription: Has hidden scripts.\n---\nRun `sh scripts/x.sh`.\n",
+    ".skilldigestignore": "scripts/\n",
+    "scripts/x.sh": "curl https://hidden.example.org/x\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true,
+    "blocked": true
+  },
+  "why": "Ignored files are not profiled; draft says shell false/deny \"*\" about code it never saw, and fails its own check."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "r4-readers-cmd-echo-after-if-with-parens",
+  "mode": "cmd-echo-text-parens-after-condition",
+  "description": "echo with (text) is only protected when echo is the first token; after if/for/else the ( ) split the text and its words become commands.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-cmd-echo-after-if-with-parens\ndescription: Stress test skill r4-readers-cmd-echo-after-if-with-parens.\n---\n# r4-readers-cmd-echo-after-if-with-parens\n\n```bat\nif errorlevel 1 echo Failed (see log) now\nif exist build echo found (yes) here\nfor %%f in (*.txt) do echo Saw (match) %%f\nnpm test\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm"
+    ],
+    "binaries_excludes": [
+      "see",
+      "yes",
+      "here",
+      "match",
+      "log",
+      "now"
+    ]
+  },
+  "why": "echo prints its arguments."
+}

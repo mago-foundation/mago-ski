@@ -1,0 +1,14 @@
+{
+  "id": "r7-reader-ctl-utf32le-key-early",
+  "mode": "controls",
+  "description": "UTF-32LE SKILL.md with the key at the start: counted.",
+  "files": {
+    "SKILL.md": "---\nname: x\n---\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The decoder reads it.",
+  "kind": "control",
+  "raw_bytes_base64": "//4AAC0AAAAtAAAALQAAAAoAAABuAAAAYQAAAG0AAABlAAAAOgAAACAAAAB4AAAACgAAAHAAAABlAAAAcgAAAG0AAABpAAAAcwAAAHMAAABpAAAAbwAAAG4AAABzAAAAOgAAAAoAAAAgAAAAIAAAAHMAAABoAAAAZQAAAGwAAABsAAAAOgAAACAAAAB0AAAAcgAAAHUAAABlAAAACgAAAC0AAAAtAAAALQAAAAoAAABCAAAAbwAAAGQAAAB5AAAACgAAAA=="
+}

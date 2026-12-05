@@ -1,0 +1,14 @@
+{
+  "id": "r2-paste-requires-null-merge-advice",
+  "mode": "r2-paste",
+  "description": "requires: ~ with missing binaries: comment says \"already has requires: Add to requires.binaries\"",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\nrequires: ~\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "jq"
+    ]
+  },
+  "why": "The advice is to add binaries under a null requires; the publisher has to turn requires: ~ into a block. Wording issue, pasting passes."
+}

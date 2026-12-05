@@ -1,0 +1,14 @@
+{
+  "id": "r3-shell-brace-default-nested-substitution",
+  "mode": "r3-shell-brace-default-nested-subst",
+  "description": "${X:-$(...)} is read by a regex that allows one level of parentheses: three nested $( ) lose the outer program (basename).",
+  "files": {
+    "SKILL.md": "---\nname: brace-default-nested-substitution\ndescription: Stress test skill brace-default-nested-substitution.\n---\n# brace-default-nested-substitution\n\n```bash\necho \"${X:-$(basename $(dirname $(readlink -f $0)))}\"\nls\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "${X:-$(...)} is read by a regex that allows one level of parentheses: three nested $( ) lose the outer program (basename).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

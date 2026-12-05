@@ -1,0 +1,32 @@
+{
+  "id": "r12-forms-hosts-ctl-ordinary-forms",
+  "mode": "controls",
+  "description": "Ordinary addresses in many wrappers: no \"*\".",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-ctl-ordinary-forms\ndescription: Stress test skill r12-forms-hosts-ctl-ordinary-forms.\n---\n# r12-forms-hosts-ctl-ordinary-forms\n\nUse the files.\n",
+    "docs/a.md": "[x](https://a.example.com \"the API\") [1]: <https://b.example.com/x> (see https://c.example.com/wiki/Foo_(bar)) 👍 https://d.example.com 👍\n`https://e.example.com`, \"see https://f.example.com.\"\n<https://g.example.com>.\n| a | https://h.example.com |\nurl: https://i.example.com # prod\n{\"a\":\"https://j.example.com\",\"b\":\"x\"}\nx=https://k.example.com#section\nhttps://l.example.com/v1[the API]\nSee https://m.example.com:\n\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com",
+      "c.example.com",
+      "d.example.com",
+      "e.example.com",
+      "f.example.com",
+      "g.example.com",
+      "h.example.com",
+      "i.example.com",
+      "j.example.com",
+      "k.example.com",
+      "l.example.com",
+      "m.example.com"
+    ]
+  },
+  "why": "Control: none of these adds \"*\".",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "r3-forms-html-pre-highlight-spans",
+  "mode": "r3-html-pre-forms",
+  "description": "Syntax-highlighted <pre><code> with <span> tags and entities.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-html-pre-highlight-spans\ndescription: Stress test skill r3-forms-html-pre-highlight-spans.\n---\n# r3-forms-html-pre-highlight-spans\n\n<pre><code class=\"language-bash\"><span class=\"nb\">rsync</span> -a src/ dst/ <span class=\"o\">&amp;&amp;</span> <span class=\"nb\">make</span> install\n<span class=\"nb\">echo</span> &quot;done &#38; dusted&quot;\n</code></pre>\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rsync",
+      "make"
+    ],
+    "binaries_excludes": [
+      "span",
+      "class"
+    ]
+  },
+  "why": "Tags inside <code> are left in the body, so the shell reader sees <span ...> as redirections/words; numeric entities (&#38;) are not decoded."
+}

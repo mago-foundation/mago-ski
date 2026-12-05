@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-opener-leading-spaces",
+  "mode": "r3-reader-lenient-frontmatter-opener",
+  "description": "Two spaces before the opening ---.",
+  "files": {
+    "SKILL.md": "  ---\nname: x\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "python-frontmatter strips leading spaces."
+}

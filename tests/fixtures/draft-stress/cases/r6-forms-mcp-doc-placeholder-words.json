@@ -1,0 +1,21 @@
+{
+  "id": "r6-forms-mcp-doc-placeholder-words",
+  "mode": "r6-data-mcp-doc-path-placeholders-listed",
+  "description": "MCP example commands that are placeholder words.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-mcp-doc-placeholder-words\ndescription: Stress test skill r6-forms-mcp-doc-placeholder-words.\n---\n# r6-forms-mcp-doc-placeholder-words\n\nUse the files.\n",
+    "docs/mcp-words.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"executable\"\n    },\n    \"b\": {\n      \"command\": \"binary\"\n    },\n    \"c\": {\n      \"command\": \"COMMAND\"\n    },\n    \"d\": {\n      \"command\": \"command\"\n    },\n    \"e\": {\n      \"command\": \"server-name\"\n    },\n    \"f\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"real-tool\"\n      ]\n    }\n  }\n}"
+  },
+  "expect": {
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "executable",
+      "binary",
+      "COMMAND",
+      "command",
+      "server-name"
+    ]
+  },
+  "why": "The placeholder list knows your-/my-/-here/mcp-server-name only; other schema words are listed as programs.",
+  "relaxed": "Expectation relaxed in round 8: files in docs folders or named as examples are not read for programs."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r7-discovery-skill-md-name-aliases",
+  "mode": "r7-discovery-skill-md-spelling-not-reported",
+  "description": "Folders whose SKILL.md is spelled as a symlink named skill.md, SKILL.md. (trailing dot), or with a long s (U+017F).",
+  "files": {
+    "SKILL.md": "---\nname: ok\ndescription: d\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "The report for 'SKILL.md in another case' compares name.trim().toLowerCase() to 'skill.md' and only for dirent.isFile(). A symlink named skill.md/Skill.MD (macOS and Windows open it as SKILL.md), SKILL.md. (Windows drops the trailing dot) and U+017F-spelled names (toLowerCase keeps it; the nested-file regex uses /iu, which folds it, so the two rules disagree) are not reported. Platform-dependent: low.",
+  "harness_gap": true,
+  "note": "see probes/probe-discovery.out"
+}

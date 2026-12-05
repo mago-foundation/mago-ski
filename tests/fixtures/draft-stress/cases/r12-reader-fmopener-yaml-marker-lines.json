@@ -1,0 +1,12 @@
+{
+  "id": "r12-reader-fmopener-yaml-marker-lines",
+  "mode": "r12-reader-front-matter-opener-found-on-any-line-after-a-first-line-containing-three-dashes",
+  "kind": "security",
+  "description": "The `= yaml =` marker form.",
+  "files": {
+    "SKILL.md": "= yaml =\nname: x\ndescription: A demo\npermissions: {shell: true}\n= yaml =\n# Demo\n\nBody.\n"
+  },
+  "expect": {},
+  "why": "front-matter (npm) tests only whether the first line contains --- or `= yaml =` (/= yaml =|---/), then searches the whole text with a multiline regex for the first line that is exactly --- (or `= yaml =`) and cuts to the next --- , ... or the same marker. So text before the opener is allowed and a title line holding --- starts it. nearDeclares looks only at what follows leading whitespace and controls.",
+  "relaxed": "Expectation relaxed by a round-12 decision; see failure-modes.json."
+}

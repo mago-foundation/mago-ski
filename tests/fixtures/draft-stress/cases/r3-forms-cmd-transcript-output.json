@@ -1,0 +1,22 @@
+{
+  "id": "r3-forms-cmd-transcript-output",
+  "mode": "r3-cmd-transcript-output-as-programs",
+  "description": "cmd transcript with C:\\> prompts and output lines.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-cmd-transcript-output\ndescription: Stress test skill r3-forms-cmd-transcript-output.\n---\n# r3-forms-cmd-transcript-output\n\n```bat\nC:\\work> node -v\nv20.1.0\nC:\\work> dir\n Volume in drive C is OS\n Directory of C:\\work\nC:\\work>git status\nOn branch main\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node",
+      "git"
+    ],
+    "binaries_excludes": [
+      "v20.1.0",
+      "Volume",
+      "Directory",
+      "On"
+    ]
+  },
+  "why": "hasPrompts does not know the C:\\> prompt and cmdPrograms has no session mode, so output lines are read as commands."
+}

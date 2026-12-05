@@ -1,0 +1,15 @@
+{
+  "id": "r10-readers-md-list-div-then-fence",
+  "mode": "r10-readers-md-html-block-in-container-fence-is-text",
+  "description": "A list item with <div> then a fence on the next line.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-md-list-div-then-fence\ndescription: Stress test skill r10-readers-md-list-div-then-fence.\n---\n# r10-readers-md-list-div-then-fence\n\n- <div>\n  ```bash\n  git push --force\n  ```\n  </div>\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "git"
+    ]
+  },
+  "why": "Same for a list item."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "r5-readers-sh-chroot-command-elsewhere",
+  "mode": "sh-chroot-runs-in-other-root",
+  "description": "`chroot /mnt/rootfs apt-get update`: the command runs in the other root (like docker run IMG cmd), not in this system.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-chroot-command-elsewhere\ndescription: Stress test skill r5-readers-sh-chroot-command-elsewhere.\n---\n# r5-readers-sh-chroot-command-elsewhere\n\n```bash\nsudo chroot /mnt/rootfs apt-get update\nchroot /mnt/rootfs /usr/bin/env python3 setup.py\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo"
+    ],
+    "binaries_excludes": [
+      "apt-get",
+      "python3"
+    ]
+  },
+  "why": "commands-elsewhere-not-listed: the program runs inside the new root; only chroot is needed here.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

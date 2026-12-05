@@ -1,0 +1,17 @@
+{
+  "id": "r3-forms-package-json-scripts-after-config",
+  "mode": "controls",
+  "description": "package.json with a nested object before scripts and lint-staged with braces.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-package-json-scripts-after-config\ndescription: Stress test skill r3-forms-package-json-scripts-after-config.\n---\n# r3-forms-package-json-scripts-after-config\n\nRun npm scripts.\n",
+    "package.json": "{\n  \"name\": \"x\",\n  \"config\": {\"a\": 1},\n  \"scripts\": {\n    \"test\": \"vitest run\",\n    \"prepare\": \"husky install\"\n  },\n  \"lint-staged\": {\"*.{js,ts}\": \"prettier --write\"}\n}\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "vitest"
+    ]
+  },
+  "why": "Control-ish: scripts found after an earlier object.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

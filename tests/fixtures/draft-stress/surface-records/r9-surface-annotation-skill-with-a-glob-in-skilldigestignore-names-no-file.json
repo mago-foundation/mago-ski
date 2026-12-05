@@ -1,0 +1,18 @@
+{
+  "id": "r9-surface-annotation-skill-with-a-glob-in-skilldigestignore-names-no-file",
+  "mode": "r9-surface-annotation-skill-folder-that-cannot-be-read-names-no-file",
+  "description": "skills/b/.skilldigestignore holds a glob: \"the Skill folder could not be read\" and no file= on the annotation.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause: a common mistake in a Skill's own files is reported with no file.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-no-file)",
+  "extra": {
+    "kind": "annotation-no-file",
+    "workspace": {
+      "skills/b/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/b/.skilldigestignore": "*.md\n"
+    }
+  }
+}

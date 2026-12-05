@@ -1,0 +1,23 @@
+{
+  "id": "r6-readers-ps-pester-dsl-keywords",
+  "mode": "ps-dsl-keywords-listed",
+  "description": "Pester (Describe, Context, It, Mock, Should) in a powershell fence: the DSL keywords are read as programs.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-ps-pester-dsl-keywords\ndescription: Stress test skill r6-readers-ps-pester-dsl-keywords.\n---\n# r6-readers-ps-pester-dsl-keywords\n\n```powershell\nDescribe \"Build\" {\n  BeforeAll { Import-Module ./build.psm1 }\n  Context \"when run\" {\n    It \"works\" { dotnet test }\n    Mock Get-Item { return 1 }\n    It \"checks\" { Get-Thing | Should -Be 1 }\n  }\n}\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "dotnet"
+    ],
+    "binaries_excludes": [
+      "Describe",
+      "Context",
+      "It",
+      "Mock",
+      "Should",
+      "BeforeAll"
+    ]
+  },
+  "why": "Not commands run on the machine; Pester keywords are functions of the Pester module."
+}

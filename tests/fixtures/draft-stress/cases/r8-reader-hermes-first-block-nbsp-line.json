@@ -1,0 +1,13 @@
+{
+  "id": "r8-reader-hermes-first-block-nbsp-line",
+  "mode": "r8-reader-empty-first-block-unicode-whitespace-read-by-hermes",
+  "description": "The first frontmatter block is one line of Unicode whitespace that Python's \\s matches (U+00A0), then a second --- block holds the permissions key. The check treats the first block as non-empty text; the Hermes-style regex ^---\\s*\\n(.*?)\\n---\\s*\\n lets its opener swallow that line and its newline, so the closer is the one after the second block and the second block is the frontmatter.",
+  "files": {
+    "SKILL.md": "---\n \n---\nname: x\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "readUsf() only looks for a second block when the first block is empty AND the text after it matches /^---[ \\t]*\\r?\\n(?:[ \\t]*\\r?\\n)*---[ \\t]*\\r?\\n/ : lines of only [ \\t]. A line of U+00A0, U+3000, U+2003, U+202F, U+1680, FF, VT, FS-US, U+0085 or U+2028 (all matched by Python \\s and JS \\s) is not skipped, so 'after === skillMd' and the second-block rule is not applied. text.trim() is empty, so YAML reading yields a scalar and the result is 'not a block of keys' with declared=false, and a Skill with a real declaration passes as undeclared. Hermes's loader regex (python re, DOTALL) reads permissions from the second block (probes: hm). Fix direction: after the first block use [\\s\\u0000-\\u001f\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]* and mayDeclare the second block (or refuse any whitespace-only first block).",
+  "note": "hosts that see the key: hm (Hermes regex), probes in work/p6 output"
+}

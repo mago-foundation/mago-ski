@@ -1,0 +1,11 @@
+{
+  "id": "r5-surface-discovery-invalid-utf8-folder-skipped",
+  "mode": "r5-surface-discovery-silent-skip",
+  "description": "A Skill folder whose name holds the byte 0xFF (valid on Linux and in git) is not found: findSkillDirs lstat()s the U+FFFD-mangled name, gets ENOENT and treats it as no Skill. The run says 1/1 pass.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "A Skill the repository contains is neither checked nor reported (pass by omission). The check should report folders whose names it cannot read.",
+  "harness_gap": "needs runSkillCheck over a whole workspace; run probe.ts in this folder"
+}

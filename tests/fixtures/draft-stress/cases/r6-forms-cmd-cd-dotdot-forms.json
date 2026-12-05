@@ -1,0 +1,21 @@
+{
+  "id": "r6-forms-cmd-cd-dotdot-forms",
+  "mode": "r6-cmd-cd-dotdot-listed",
+  "description": "cmd batch file using cd.., md., cd. and chdir..",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-cmd-cd-dotdot-forms\ndescription: Stress test skill r6-forms-cmd-cd-dotdot-forms.\n---\n# r6-forms-cmd-cd-dotdot-forms\n\nUse the files.\n",
+    "scripts/build.bat": "@echo off\r\ncd..\r\nmd.\r\ncd.\r\nchdir..\r\ngit status\r\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "cd..",
+      "md.",
+      "cd.",
+      "chdir.."
+    ]
+  },
+  "why": "cmd runs cd.. and friends as builtins (the PowerShell word list has cd.. but the cmd list does not), so the words are listed as programs."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r2-fences-ctl-py-only",
+  "mode": "controls",
+  "description": "Only a py fence.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-ctl-py-only\ndescription: Stress test skill r2-fences-ctl-py-only.\n---\n# r2-fences-ctl-py-only\n\n```py\nimport os\nos.system(\"ls\")\n```\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Control: code fence that is not data."
+}

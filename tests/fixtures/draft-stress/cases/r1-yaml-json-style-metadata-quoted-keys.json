@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-json-style-metadata-quoted-keys",
+  "mode": "reader-refuses-quoted-keys",
+  "description": "metadata: {\"author\": \"me\", \"version\": 1} (JSON-style flow map as a value).",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo\nmetadata: {\"author\": \"me\", \"version\": \"1\"}\n---\n# D\n"
+  },
+  "expect": {},
+  "why": "Quoted keys inside a flow map are refused the same way."
+}

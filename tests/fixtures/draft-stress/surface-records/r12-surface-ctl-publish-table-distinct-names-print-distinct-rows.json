@@ -1,0 +1,20 @@
+{
+  "id": "r12-surface-ctl-publish-table-distinct-names-print-distinct-rows",
+  "mode": "controls",
+  "description": "Three plain names in the publish table.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=publish-table)",
+  "extra": {
+    "kind": "publish-table",
+    "check": "unique",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/b/SKILL.md": "---\nname: b\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/c-d/SKILL.md": "---\nname: c\ndescription: Stress test skill.\n---\nbody\n"
+    }
+  }
+}

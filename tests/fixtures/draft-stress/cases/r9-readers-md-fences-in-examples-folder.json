@@ -1,0 +1,17 @@
+{
+  "id": "r9-readers-md-fences-in-examples-folder",
+  "mode": "r9-readers-md-example-folder-fences-listed",
+  "description": "examples/walkthrough.md with a ```bash block, in an examples folder.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-md-fences-in-examples-folder\ndescription: Stress test skill r9-readers-md-fences-in-examples-folder.\n---\n# r9-readers-md-fences-in-examples-folder\n\nWorked examples are in examples/.\n",
+    "examples/walkthrough.md": "# Walkthrough of another project\n\n```bash\nterraform init\nterraform apply\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "Decision example-files-not-read names scripts and data files; Markdown fences in examples/ and docs/ folders are still read and list terraform. Decision-gap, kept apart from the clear bugs.",
+  "note": "Whether Markdown in example folders is meant to be skipped is not stated in decision example-files-not-read."
+}

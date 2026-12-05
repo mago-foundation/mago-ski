@@ -1,0 +1,15 @@
+{
+  "id": "r10-surface-ctl-annotation-cap-exactly-50-failing-skills-has-no-notice",
+  "mode": "controls",
+  "description": "Control: 50 failing Skills give 50 annotations and no notice.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The cap boundary.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-cap)",
+  "extra": {
+    "kind": "annotation-cap",
+    "failing": 50
+  }
+}

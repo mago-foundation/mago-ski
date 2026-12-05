@@ -1,0 +1,30 @@
+{
+  "id": "r1-binaries-redirections-first",
+  "mode": "binaries-non-commands-as-programs",
+  "description": "Redirections, fd manipulation and source as dot.",
+  "files": {
+    "SKILL.md": "---\nname: redirections-first\ndescription: Stress test skill redirections-first.\n---\n# redirections-first\n\n```bash\n>out.txt cmdnotthere\n2>&1 make\n<in.txt sort\nexec 3>&1\n. ./env.sh\nsource venv/bin/activate\n> log.txt\n&> all.log git fetch\n>> notes.md echo hi\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "make",
+      "git"
+    ],
+    "binaries_excludes": [
+      ".",
+      "source",
+      "activate",
+      "exec",
+      "2>&1",
+      "<in.txt",
+      ">out.txt",
+      ">",
+      "&>",
+      ">>",
+      "env.sh"
+    ]
+  },
+  "why": "A leading redirection is not a program; the real command follows it.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

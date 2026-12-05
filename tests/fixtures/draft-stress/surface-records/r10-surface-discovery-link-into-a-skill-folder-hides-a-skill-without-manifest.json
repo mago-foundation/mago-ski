@@ -1,0 +1,21 @@
+{
+  "id": "r10-surface-discovery-link-into-a-skill-folder-hides-a-skill-without-manifest",
+  "mode": "r10-surface-discovery-link-to-a-skill-inside-a-skill-not-mentioned",
+  "description": "skills/a is a Skill with a manifest and holds sub/SKILL.md (no manifest); skills/lnk -> a/sub. A host that follows links loads lnk as a Skill. With require-manifest the run passes: the link is dropped as searched there already and sub is only \"checked as part of\" a. (Low; by-design risk.)",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "A link whose target is inside the path is dropped, but the walk never entered the Skill that holds the target.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=nested-link)",
+  "extra": {
+    "kind": "nested-link",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  shell: false\n  network:\n    allow: []\n---\nbody\n",
+      "skills/a/sub/SKILL.md": "---\nname: sub\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/lnk": {
+        "symlink": "a/sub"
+      }
+    }
+  }
+}

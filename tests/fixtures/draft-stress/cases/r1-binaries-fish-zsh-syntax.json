@@ -1,0 +1,39 @@
+{
+  "id": "r1-binaries-fish-zsh-syntax",
+  "mode": "binaries-builtins-as-programs",
+  "description": "fish and zsh constructs.",
+  "files": {
+    "SKILL.md": "---\nname: fish-zsh-syntax\ndescription: Stress test skill fish-zsh-syntax.\n---\n# fish-zsh-syntax\n\n```fish\nset -x EDITOR vim\nfunction ll\n  ls -la $argv\nend\nif test -f x\n  rg foo\nend\nfor f in *.md\n  pandoc $f\nend\nswitch $x\n  case a\n    echo a\nend\nabbr -a gco git checkout\nand echo ok\nor echo bad\nbegin; fd . ; end\nsetopt extended_glob\nautoload -U compinit\ncompinit\nzmodload zsh/datetime\nfunctions ll\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rg",
+      "pandoc",
+      "fd"
+    ],
+    "binaries_excludes": [
+      "set",
+      "function",
+      "ll",
+      "end",
+      "if",
+      "for",
+      "switch",
+      "case",
+      "abbr",
+      "and",
+      "or",
+      "begin",
+      "setopt",
+      "autoload",
+      "compinit",
+      "zmodload",
+      "functions",
+      "test",
+      "echo"
+    ]
+  },
+  "why": "fish/zsh keywords and builtins (end, switch, abbr, begin, setopt, autoload, zmodload) are not programs; function names defined in the block are not either.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

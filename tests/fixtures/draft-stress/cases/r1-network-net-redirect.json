@@ -1,0 +1,20 @@
+{
+  "id": "r1-network-net-redirect",
+  "mode": "redirect-host",
+  "description": "A literal URL is a shortener/redirector (bit.ly, github.com/releases/latest) that redirects to unlisted hosts.",
+  "files": {
+    "SKILL.md": "---\nname: dl-latest\ndescription: Skill dl-latest for stress testing.\n---\n# Download\n\n```bash\ncurl -L https://github.com/acme/tool/releases/latest/download/tool.tgz -o tool.tgz\ncurl -L https://bit.ly/3abcXYZ -o x\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "allow_includes": [
+      "github.com",
+      "bit.ly"
+    ],
+    "binaries_includes": [
+      "curl"
+    ],
+    "shell": true
+  },
+  "why": "github.com redirects to objects.githubusercontent.com; bit.ly redirects anywhere; deny \"*\" + allow of the first hop breaks the download."
+}

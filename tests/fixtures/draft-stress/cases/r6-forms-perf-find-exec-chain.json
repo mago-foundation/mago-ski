@@ -1,0 +1,15 @@
+{
+  "id": "r6-forms-perf-find-exec-chain",
+  "mode": "r6-perf-find-exec-chain",
+  "description": "One command line of \"find . -exec\" repeated 12,000 times (156 KB).",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-perf-find-exec-chain\ndescription: Stress test skill r6-forms-perf-find-exec-chain.\n---\n# r6-forms-perf-find-exec-chain\n\nUse the files.\n",
+    "scripts/x.sh": {
+      "repeat": "find . -exec ",
+      "times": 12000,
+      "then": "\n"
+    }
+  },
+  "expect": {},
+  "why": "Each find scans the rest of the line for its ; or + terminator: quadratic (25 KB 0.1 s, 100 KB 1.3 s, 200 KB 5.3 s here)."
+}

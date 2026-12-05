@@ -1,0 +1,11 @@
+{
+  "id": "r8-reader-ctl-opener-with-comment-is-not-frontmatter",
+  "mode": "r8-reader-controls",
+  "description": "The first line is \"--- # my skill\": gemini, Claude and python-frontmatter do not read it as frontmatter.",
+  "files": {
+    "SKILL.md": "---  # my skill\nname: x\ndescription: d\n---\n# Lint\n\nPermissions: none needed.\n"
+  },
+  "expect": {},
+  "why": "The text names permissions in prose after an opener no stand-in host reads as frontmatter; must stay undeclared (a false alarm if it fails).",
+  "kind": "control"
+}

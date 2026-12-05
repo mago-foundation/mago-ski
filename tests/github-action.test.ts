@@ -111,7 +111,7 @@ test('the base checkout inside the workspace is not the pull request: a path tha
 
 test('an annotation cannot be rewritten by a Skill path: property separators are escaped', () => {
   const line = annotationLine('error', 'skills/x,title=Spoofed::fake message/SKILL.md', 'UNVERIFIABLE', 'x: 100% wrong\nsecond line');
-  assert.equal(line, '::error file=skills/x%2Ctitle=Spoofed%3A%3Afake message/SKILL.md,title=mago-ski UNVERIFIABLE::x: 100%25 wrong%0Asecond line\n');
+  assert.equal(line, '::error file=skills/x%2Ctitle=Spoofed%3A%3Afake message/SKILL.md,title=Mago SKI Approval Check UNVERIFIABLE::x: 100%25 wrong%0Asecond line\n');
   assert.equal(line.split('::').length, 3); // the command, and one separator before the message
-  assert.equal(annotationLine('warning', null, 'REVOKED', 'm'), '::warning title=mago-ski REVOKED::m\n');
+  assert.equal(annotationLine('warning', null, 'REVOKED', 'm'), '::warning title=Mago SKI Approval Check REVOKED::m\n');
 });

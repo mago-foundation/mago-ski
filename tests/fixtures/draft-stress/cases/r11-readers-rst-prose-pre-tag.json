@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-rst-prose-pre-tag",
+  "mode": "r11-readers-adoc-rst-html-text-read-as-markup",
+  "description": "reStructuredText prose that names an HTML tag.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-rst-prose-pre-tag\ndescription: Stress test skill r11-readers-rst-prose-pre-tag.\n---\n# r11-readers-rst-prose-pre-tag\n\nSee the notes.\n",
+    "notes/html-guide.rst": "Guide\n=====\n\nUse the tag <pre class=\"language-bash\">terraform destroy</pre> to show code in HTML.\n"
+  },
+  "why": "reST does not interpret HTML outside .. raw:: html, so this is text.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

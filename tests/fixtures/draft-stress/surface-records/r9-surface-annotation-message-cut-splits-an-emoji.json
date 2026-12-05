@@ -1,0 +1,16 @@
+{
+  "id": "r9-surface-annotation-message-cut-splits-an-emoji",
+  "mode": "r9-surface-annotation-message-cut-splits-a-surrogate-pair",
+  "description": "A failing Skill whose problem line names long emoji file names: the annotation message is cut at 1,000 UTF-16 units, in the middle of an emoji half the time, and a lone surrogate is written (U+FFFD).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "annotationLine uses message.slice(0, 1000); markdownCell has the surrogate guard, this does not.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-surrogate)",
+  "extra": {
+    "kind": "annotation-surrogate",
+    "emoji": "😀",
+    "perName": 45
+  }
+}

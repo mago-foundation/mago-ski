@@ -1,0 +1,20 @@
+{
+  "id": "r3-shell-sudo-combined-short-options",
+  "mode": "r3-shell-runner-combined-short-options",
+  "description": "sudo -nu USER cmd, -Eu and -iu are the usual spellings: the option letters are clustered, so the value pattern ^-[ugC...]$ does not match, the user name is read as the program (deploy listed) and git/make are lost.",
+  "files": {
+    "SKILL.md": "---\nname: sudo-combined-short-options\ndescription: Stress test skill sudo-combined-short-options.\n---\n# sudo-combined-short-options\n\n```bash\nsudo -nu deploy git pull\nsudo -Eu deploy make install\nsudo -iu deploy\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo",
+      "git",
+      "make"
+    ],
+    "binaries_excludes": [
+      "deploy"
+    ]
+  },
+  "why": "sudo -nu USER cmd, -Eu and -iu are the usual spellings: the option letters are clustered, so the value pattern ^-[ugC...]$ does not match, the user name is read as the program (deploy listed) and git/make are lost."
+}

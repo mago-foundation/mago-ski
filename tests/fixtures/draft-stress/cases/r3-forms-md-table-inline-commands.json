@@ -1,0 +1,11 @@
+{
+  "id": "r3-forms-md-table-inline-commands",
+  "mode": "r3-inline-code-commands",
+  "description": "Commands only as inline code in a table and a list.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-md-table-inline-commands\ndescription: Stress test skill r3-forms-md-table-inline-commands.\n---\n# r3-forms-md-table-inline-commands\n\n| Step | Command |\n|------|---------|\n| Install | `npm install -g acme` |\n| Login | `acme login --token $T` |\n\n- Run `docker compose up -d` first.\n"
+  },
+  "expect": {},
+  "why": "Inline code is an instruction to run a command; the draft says shell: false and lists no program (design question: prose commands are not code under binaries-from-code-only).",
+  "note": "by-design: inline-code-not-code"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "r10-readers-ctl-list-three-space-fence",
+  "mode": "controls",
+  "description": "A list item whose fence sits 3 spaces after the marker.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-ctl-list-three-space-fence\ndescription: Stress test skill r10-readers-ctl-list-three-space-fence.\n---\n# r10-readers-ctl-list-three-space-fence\n\n-   ```bash\n    git status\n    ```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "A real fence in a list item.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
+}

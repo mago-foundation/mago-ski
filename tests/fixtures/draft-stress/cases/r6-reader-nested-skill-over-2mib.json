@@ -1,0 +1,17 @@
+{
+  "id": "r6-reader-nested-skill-over-2mib",
+  "mode": "r6-reader-nested-skill-md-not-searchable-skips-rule",
+  "description": "sub/SKILL.md has a declaration and 2.5 MB of Markdown after it.",
+  "files": {
+    "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\nUse sub/ for details.\n",
+    "sub/SKILL.md": {
+      "before": "---\nname: child\ndescription: Child.\npermissions:\n  shell: false\n---\n",
+      "repeat": "padding line\n",
+      "times": 200000
+    }
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "The nested-SKILL.md rule in checkSkill() runs readUsf() only when searchableText() returns text: a nested file with a NUL byte, invalid UTF-8 or more than 2 MiB is skipped and gets the plain note 'checked as part of this Skill' (plus an 'unreadable' gap that is only a note for an undeclared parent). A host that loads sub/SKILL.md as its own Skill reads the declaration (a NUL or a late invalid byte in the body does not stop python-frontmatter or gray-matter). eval.ts cannot see problems of nested files; nested-probe.out shows the verdict."
+}

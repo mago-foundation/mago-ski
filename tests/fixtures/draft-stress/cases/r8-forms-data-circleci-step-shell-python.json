@@ -1,0 +1,18 @@
+{
+  "id": "r8-forms-data-circleci-step-shell-python",
+  "mode": "r8-data-circleci-shell-key-ignored",
+  "description": "CircleCI run step with shell: /usr/bin/python3 whose command is Python.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-data-circleci-step-shell-python\ndescription: Stress test skill r8-forms-data-circleci-step-shell-python.\n---\n# r8-forms-data-circleci-step-shell-python\n\nUse the files.\n",
+    ".circleci/config.yml": "{\"version\":2.1,\"jobs\":{\"a\":{\"docker\":[{\"image\":\"cimg/python:3.12\"}],\"steps\":[{\"run\":{\"shell\":\"/usr/bin/python3\",\"command\":\"open('f').write('x')\\nsort = 1\\nfind(3)\\n\"}}]}}}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "open",
+      "sort",
+      "find"
+    ]
+  },
+  "why": "The step's shell: key is ignored: Python code is read as shell and open, sort and find are listed, programs the step does not run."
+}

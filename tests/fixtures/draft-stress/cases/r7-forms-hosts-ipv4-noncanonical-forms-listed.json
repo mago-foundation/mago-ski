@@ -1,0 +1,23 @@
+{
+  "id": "r7-forms-hosts-ipv4-noncanonical-forms-listed",
+  "mode": "r7-hosts-noncanonical-ipv4-listed-as-sites",
+  "description": "http://0x7f.1/, http://2130706433/ and http://1.2.3/ (the URL parser reads 127.0.0.1 and 1.2.0.3).",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-ipv4-noncanonical-forms-listed\ndescription: Stress test skill r7-forms-hosts-ipv4-noncanonical-forms-listed.\n---\n# r7-forms-hosts-ipv4-noncanonical-forms-listed\n\nUse the files.\n",
+    "docs/ip.md": "a http://0x7f.1/ b http://2130706433/ c http://1.2.3/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "127.0.0.1",
+      "1.2.0.3"
+    ]
+  },
+  "why": "The draft lists the written forms \"0x7f.1\", \"2130706433\" and \"1.2.3\" next to the real addresses: sites no reader sees.",
+  "extra": {
+    "allow_excludes": [
+      "0x7f.1",
+      "2130706433",
+      "1.2.3"
+    ]
+  }
+}

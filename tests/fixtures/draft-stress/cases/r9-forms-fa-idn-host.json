@@ -1,0 +1,20 @@
+{
+  "id": "r9-forms-fa-idn-host",
+  "mode": "r9-hosts-fa-idn-host-adds-star",
+  "description": "https://bücher.de/ and https://한글.kr/ : internationalised host names.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-fa-idn-host\ndescription: Stress test skill r9-forms-fa-idn-host.\n---\n# r9-forms-fa-idn-host\n\nUse the files.\n",
+    "docs/a.md": "Shop at https://bücher.de/katalog and docs at https://한글.kr/도움말.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "xn--bcher-kva.de"
+    ]
+  },
+  "why": "An IDN address is well formed, the profile lists its punycode form (xn--bcher-kva.de), but the plain-site pattern is ASCII-only so \"*\" is added. (Decision-borderline: \"not exactly a plain host name\". Reporting it because the draft could list the punycode site, which it already lists from the profile, and say nothing more.)",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

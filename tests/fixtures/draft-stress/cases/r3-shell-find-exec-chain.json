@@ -1,0 +1,20 @@
+{
+  "id": "r3-shell-find-exec-chain",
+  "mode": "r3-shell-runner-chain-recursion",
+  "description": "find . -exec -exec -exec ... recurses through command(rest.slice(j + 1)) once per -exec: 8000 repeats (46 KiB) takes about 5 s (quadratic).",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: find-exec-chain\ndescription: Stress test skill find-exec-chain.\n---\n# find-exec-chain\n\n```bash\nfind . ",
+      "repeat": "-exec ",
+      "times": 8000,
+      "then": "ls\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "find . -exec -exec -exec ... recurses through command(rest.slice(j + 1)) once per -exec: 8000 repeats (46 KiB) takes about 5 s (quadratic).",
+  "note": "by-design: bounded-work (recall limit)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

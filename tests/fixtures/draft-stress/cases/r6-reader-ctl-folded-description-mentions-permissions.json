@@ -1,0 +1,11 @@
+{
+  "id": "r6-reader-ctl-folded-description-mentions-permissions",
+  "mode": "controls",
+  "description": "Folded (>-) description that mentions file permissions on a wrapped line, readable frontmatter.",
+  "files": {
+    "SKILL.md": "---\nname: unix-admin\ndescription: >-\n  Explains Unix file\n  permissions: chmod and chown.\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "Readable frontmatter: a mention is not a declaration.",
+  "kind": "control"
+}

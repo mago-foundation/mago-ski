@@ -1,0 +1,18 @@
+{
+  "id": "r7-forms-ctl-data-workflow-and-gitlab-yml",
+  "mode": "controls",
+  "description": "A GitHub workflow and .gitlab-ci.yml are read as code.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-ctl-data-workflow-and-gitlab-yml\ndescription: Stress test skill r7-forms-ctl-data-workflow-and-gitlab-yml.\n---\n# r7-forms-ctl-data-workflow-and-gitlab-yml\n\nUse the files.\n",
+    ".github/workflows/ci.yml": "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: git status\n",
+    ".gitlab-ci.yml": "b:\n  script:\n    - npm ci\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "npm"
+    ]
+  },
+  "why": "Known structures keep working."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r6-reader-ctl-brackets-comment-no-inline-dashes",
+  "mode": "r6-reader-lenient-readable-prefix-hides-key",
+  "description": "Control: the bracket comment without an inline --- (the r5 fix): the escaped key is found.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use for A\n\"permi\\x73sions\": {shell: true}\n# [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Must stay declared (r5-reader-fallback-comment-brackets-*).",
+  "kind": "control"
+}

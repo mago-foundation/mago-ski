@@ -1,0 +1,19 @@
+{
+  "id": "r9-surface-summary-header-counts-a-too-deep-folder-as-a-skill",
+  "mode": "r9-surface-summary-header-counts-folders-that-are-not-skills",
+  "description": "A repository with one Skill and a folder 17 levels deep: the header says \"1/2 Skills pass\" and the run fails; there is one Skill.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Entries for folders that were not searched are counted in the same \"Skills\" total as real Skills.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=header-count)",
+  "extra": {
+    "kind": "header-count",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "docs/d0/d1/d2/d3/d4/d5/d6/d7/d8/d9/d10/d11/d12/d13/d14/d15/d16/f.txt": "x"
+    },
+    "skills": 1
+  }
+}

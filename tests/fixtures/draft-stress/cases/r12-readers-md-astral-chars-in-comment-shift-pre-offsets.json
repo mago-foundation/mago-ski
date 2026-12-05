@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-astral-chars-in-comment-shift-pre-offsets",
+  "mode": "r12-readers-html-offsets-drift-after-astral-in-blanked-region",
+  "description": "blankHtml replaces each code point with one space, so an emoji (2 UTF-16 units) shrinks the \"same length\" text; later offsets point k characters too early into the original text.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-astral-chars-in-comment-shift-pre-offsets\ndescription: Stress test skill r12-readers-md-astral-chars-in-comment-shift-pre-offsets.\n---\n# r12-readers-md-astral-chars-in-comment-shift-pre-offsets\n\nSee the notes.\n",
+    "notes/guide.md": "<!-- 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 -->\n<!-- <pre class=\"language-bash\">terraform destroy</pre> -->\n<pre>\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n</pre>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "shown (blanked) and text must have equal length; blank() uses /[^\\n]/gu, which matches a surrogate pair as one character. The case puts a commented-out <pre class=\"language-bash\"> exactly k characters before a visible <pre>, k = the emoji count."
+}

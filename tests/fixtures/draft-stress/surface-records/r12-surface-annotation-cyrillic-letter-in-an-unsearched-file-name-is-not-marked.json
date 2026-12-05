@@ -1,0 +1,21 @@
+{
+  "id": "r12-surface-annotation-cyrillic-letter-in-an-unsearched-file-name-is-not-marked",
+  "mode": "r12-surface-annotation-look-alike-letters-in-problem-names-are-not-marked",
+  "description": "Skill with a declaration and a binary file pаypal.bin: the problem names the file; the annotation shows the Cyrillic letter with no mark, the summary adds \"non-ASCII letters\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Only the dir is marked in the annotation.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-marks-problem-names)",
+  "extra": {
+    "kind": "annotation-marks-problem-names",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  shell: false\n---\nbody\n",
+      "skills/a/pаypal.bin": {
+        "repeat": "\u0000",
+        "times": 20
+      }
+    }
+  }
+}

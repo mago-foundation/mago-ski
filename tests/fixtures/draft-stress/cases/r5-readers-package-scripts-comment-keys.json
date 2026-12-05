@@ -1,0 +1,21 @@
+{
+  "id": "r5-readers-package-scripts-comment-keys",
+  "mode": "package-scripts-comment-entries",
+  "description": "A package.json scripts map with `\"//\": \"Run tests with jest\"` comment entries is read as shell: Run and Build are listed.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-package-scripts-comment-keys\ndescription: Stress test skill r5-readers-package-scripts-comment-keys.\n---\n# r5-readers-package-scripts-comment-keys\n\nUse the scripts in package.json.\n",
+    "package.json": "{\n  \"name\": \"demo\",\n  \"version\": \"1.0.0\",\n  \"scripts\": {\n    \"//\": \"Run tests with jest\",\n    \"test\": \"jest\",\n    \"//build\": \"Build the bundle first\",\n    \"build\": \"tsc -p .\"\n  }\n}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "jest",
+      "tsc"
+    ],
+    "binaries_excludes": [
+      "Run",
+      "Build"
+    ]
+  },
+  "why": "The `//` convention is a comment, not a script."
+}

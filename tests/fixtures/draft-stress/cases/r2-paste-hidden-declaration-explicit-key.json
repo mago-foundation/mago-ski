@@ -1,0 +1,13 @@
+{
+  "id": "r2-paste-hidden-declaration-explicit-key",
+  "mode": "r2-paste",
+  "description": "permissions written as an explicit \"? permissions\" key",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\n? permissions\n: {shell: false, network: {allow: [a.com]}}\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The reader refuses \"?\" keys and the declared fallback regex does not match \"? permissions\\n:\", so declared=false and the check passes; PyYAML reads the declaration.",
+  "note": "security: a permissions key another reader sees must count as declared"
+}

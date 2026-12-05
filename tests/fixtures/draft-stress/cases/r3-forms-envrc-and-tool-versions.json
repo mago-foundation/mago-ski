@@ -1,0 +1,16 @@
+{
+  "id": "r3-forms-envrc-and-tool-versions",
+  "mode": "r3-extensionless-config-code",
+  "description": ".envrc (direnv) with commands and .tool-versions.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-envrc-and-tool-versions\ndescription: Stress test skill r3-forms-envrc-and-tool-versions.\n---\n# r3-forms-envrc-and-tool-versions\n\nUse direnv.\n",
+    ".envrc": "use asdf\nlayout python3\nexport PATH=\"$PWD/bin:$PATH\"\nsource_env_if_exists .envrc.local\neval \"$(op inject -i .env.tpl)\"\n",
+    ".tool-versions": "nodejs 20.11.0\npython 3.12.1\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": ".envrc is shell code that direnv sources, but it has no extension the draft knows, so shell is false.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

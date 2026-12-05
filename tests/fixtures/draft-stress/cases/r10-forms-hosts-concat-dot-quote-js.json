@@ -1,0 +1,15 @@
+{
+  "id": "r10-forms-hosts-concat-dot-quote-js",
+  "mode": "r10-hosts-address-continued-after-quote-no-star",
+  "description": "const base = \"https://api.\" + env + \".example.com\"; in a script.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-concat-dot-quote-js\ndescription: Stress test skill r10-forms-hosts-concat-dot-quote-js.\n---\n# r10-forms-hosts-concat-dot-quote-js\n\nUse the files.\n",
+    "scripts/client.js": "const base = \"https://api.\" + env + \".example.com\";\nfetch(base + \"/v1/ping\");\n"
+  },
+  "expect": {
+    "allow_includes": [],
+    "shell": true
+  },
+  "why": "The address ends in a dot followed by a closing quote: the trailing-punctuation loop reads it as a sentence end and lists \"api\". The site is api.<env>.example.com, which no file names, and no \"*\" is added.",
+  "relaxed": "Expectation relaxed by a round-10 decision; see failure-modes.json."
+}

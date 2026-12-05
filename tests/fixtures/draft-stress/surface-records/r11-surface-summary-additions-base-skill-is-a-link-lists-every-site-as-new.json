@@ -1,0 +1,23 @@
+{
+  "id": "r11-surface-summary-additions-base-skill-is-a-link-lists-every-site-as-new",
+  "mode": "r11-surface-summary-additions-base-that-cannot-be-read-lists-every-site-as-new",
+  "description": "The base checkout holds skills/a as a link to a folder with the same Skill; head has it as a folder. \"This change\" says: uses new websites.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "checkSkill refuses a linked root, so the base has no profile.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=base-additions)",
+  "extra": {
+    "kind": "base-additions",
+    "head": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nSee https://docs.example.com/x and https://api.example.org/\n"
+    },
+    "base": {
+      "real/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nSee https://docs.example.com/x and https://api.example.org/\n",
+      "skills/a": {
+        "symlink": "../real"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "r3-shell-watch-differences-optional-arg",
+  "mode": "r3-shell-runner-optional-arg-options",
+  "description": "watch -d and xargs -i take their argument only when attached (-d, -i{}), but the reader skips the next word for them: kubectl and cp are never listed.",
+  "files": {
+    "SKILL.md": "---\nname: watch-differences-optional-arg\ndescription: Stress test skill watch-differences-optional-arg.\n---\n# watch-differences-optional-arg\n\n```bash\nwatch -n 5 -d kubectl get pods\nls | xargs -i cp {} /backup\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "watch",
+      "kubectl",
+      "xargs"
+    ]
+  },
+  "why": "watch -d and xargs -i take their argument only when attached (-d, -i{}), but the reader skips the next word for them: kubectl and cp are never listed.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

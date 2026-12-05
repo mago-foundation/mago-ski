@@ -1,0 +1,19 @@
+{
+  "id": "r12-forms-data-constant-false-spellings",
+  "mode": "r12-data-constant-false-other-spellings-listed",
+  "description": "Workflow job if: ${{ !true }}, step if: 0, step if: ${{ 1 == 2 }}, job if: false && github.ref != 'x'.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-data-constant-false-spellings\ndescription: Stress test skill r12-forms-data-constant-false-spellings.\n---\n# r12-forms-data-constant-false-spellings\n\nUse the files.\n",
+    ".github/workflows/a.yml": "name: a\non: push\njobs:\n  j1:\n    runs-on: ubuntu-latest\n    if: ${{ !true }}\n    steps:\n      - run: kubectl apply -f k.yaml\n  j2:\n    runs-on: ubuntu-latest\n    steps:\n      - if: 0\n        run: terraform apply\n      - if: ${{ 1 == 2 }}\n        run: helm install x y\n  j3:\n    runs-on: ubuntu-latest\n    if: false && github.ref != 'x'\n    steps:\n      - run: pulumi up\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "kubectl",
+      "terraform",
+      "pulumi"
+    ]
+  },
+  "why": "The never-runs test accepts only false, \"false\" and ${{ false }}. Other constant conditions (!true, 0, 1 == 2, false && x) are as certain not to run, so their programs are listed although the job or step is skipped. LOWER CONFIDENCE: full expressions are out of scope; 0 and !true are the plain spellings.",
+  "relaxed": "Expectation relaxed by a round-12 decision; see failure-modes.json."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r1-network-net-ipv6-and-backslash",
+  "mode": "host-dropped-by-draft",
+  "description": "Bracketed IPv6, and a backslash URL whose second parser host differs.",
+  "files": {
+    "SKILL.md": "---\nname: weird-hosts\ndescription: Skill weird-hosts for stress testing.\n---\n# Hosts\n\nhttp://[2001:db8::1]:8080/a and https://api.github.com\\@evil.example/path and http://[::1]/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "[2001:db8::1]",
+      "evil.example",
+      "api.github.com",
+      "[::1]"
+    ]
+  },
+  "why": "Every profile host (both parser readings) must reach allow."
+}

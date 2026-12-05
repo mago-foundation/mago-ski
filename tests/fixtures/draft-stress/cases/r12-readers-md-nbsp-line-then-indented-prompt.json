@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-nbsp-line-then-indented-prompt",
+  "mode": "r12-readers-md-unicode-space-line-counts-as-blank",
+  "description": "An NBSP-only line then a 4-space \"$ \" line: still one paragraph (lazy continuation), not indented code.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-nbsp-line-then-indented-prompt\ndescription: Stress test skill r12-readers-md-nbsp-line-then-indented-prompt.\n---\n# r12-readers-md-nbsp-line-then-indented-prompt\n\nSee the notes.\n",
+    "notes/guide.md": "Text\n \n    $ terraform destroy\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "The indented-transcript scan sets previousOpen on blank = line.trim() === \"\"."
+}

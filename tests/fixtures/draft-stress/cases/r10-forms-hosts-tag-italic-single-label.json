@@ -1,0 +1,15 @@
+{
+  "id": "r10-forms-hosts-tag-italic-single-label",
+  "mode": "r10-hosts-glued-tag-single-label-lists-prefix",
+  "description": "https://stag<i>ing</i>/status : an inline tag splits a one-label host.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-tag-italic-single-label\ndescription: Stress test skill r10-forms-hosts-tag-italic-single-label.\n---\n# r10-forms-hosts-tag-italic-single-label\n\nUse the files.\n",
+    "docs/a.md": "Status page: https://stag<i>ing</i>/status\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Same as the wbr case with a closing-tag form: the tail \"ing</i>\" has no dot or @, so the prefix \"stag\" is the only site and \"*\" is missing."
+}

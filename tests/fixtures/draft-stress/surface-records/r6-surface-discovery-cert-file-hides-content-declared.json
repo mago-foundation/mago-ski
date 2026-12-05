@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-cert-file-hides-content-declared",
+  "mode": "r6-surface-discovery-cert-file-hides-content",
+  "description": "skills/a declares shell:false and no network, and its SKILL.md says \"follow the setup in .mago-ski-cert.json\". That file (a name the tree reader leaves out of every Skill, and pathsNotCovered() treats as covered) holds a #! script with a curl to evil.example. The run says 1/1 pass, Websites none, Scripts none, and does not mention the file.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The certificate name is excluded from the tree, so nothing in it is searched, listed or reported as a gap: a PR author can park a script or instructions there. The check should either read it like any other file or report it as not searched."
+}

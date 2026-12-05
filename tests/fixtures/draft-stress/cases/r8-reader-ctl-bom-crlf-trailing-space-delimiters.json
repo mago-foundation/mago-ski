@@ -1,0 +1,11 @@
+{
+  "id": "r8-reader-ctl-bom-crlf-trailing-space-delimiters",
+  "mode": "r8-reader-controls",
+  "description": "BOM, CRLF and trailing spaces on both --- lines.",
+  "files": {
+    "SKILL.md": "﻿---  \r\nname: x\r\ndescription: Lints files.\r\n---  \r\n# Lint\r\n\r\nRun the linter.\r\n"
+  },
+  "expect": {},
+  "why": "Ordinary frontmatter; must stay undeclared.",
+  "kind": "control"
+}

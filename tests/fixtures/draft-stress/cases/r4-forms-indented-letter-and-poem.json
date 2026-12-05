@@ -1,0 +1,20 @@
+{
+  "id": "r4-forms-indented-letter-and-poem",
+  "mode": "r4-indented-prose-read-as-shell",
+  "description": "A quoted customer letter and a poem set as indented (4-space) paragraphs in a Markdown reference.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-indented-letter-and-poem\ndescription: Stress test skill r4-forms-indented-letter-and-poem.\n---\n# r4-forms-indented-letter-and-poem\n\nUse the files.\n",
+    "references/tone.md": "A customer wrote:\n\n    Dear Sir, kindly review\n    the attached memo soon.\n    Thanks again\n\nAnd the house poem:\n\n    Roses are red\n    Violets are blue\n    Sugar is sweet\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "Dear",
+      "the",
+      "Thanks",
+      "Roses",
+      "Violets",
+      "Sugar"
+    ]
+  },
+  "why": "Indented code defaults to language sh, unlike an unlabelled fence (unlabeled-code-no-programs); the first word of every line is listed."
+}

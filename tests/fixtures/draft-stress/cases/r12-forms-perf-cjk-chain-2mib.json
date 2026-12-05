@@ -1,0 +1,21 @@
+{
+  "id": "r12-forms-perf-cjk-chain-2mib",
+  "mode": "r12-perf-address-glue-window-two-byte-text",
+  "description": "https://a/漢漢漢 repeated 100,000 times: no space, so every window is 513 characters of two-byte text.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-perf-cjk-chain-2mib\ndescription: Stress test skill r12-forms-perf-cjk-chain-2mib.\n---\n# r12-forms-perf-cjk-chain-2mib\n\nUse the files.\n",
+    "docs/a.md": {
+      "repeat": "https://a/漢漢漢",
+      "times": 100000
+    }
+  },
+  "expect": {
+    "allow_includes": [
+      "a"
+    ]
+  },
+  "why": "Same cost with the CJK text inside the windows; the cap of 100,000 addresses bounds the work at about 1.1 s per check here. BORDERLINE.",
+  "extra": {
+    "max_ms": 2000
+  }
+}

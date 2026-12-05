@@ -1,0 +1,28 @@
+{
+  "id": "r9-readers-perf-ps-icm-lines-indexof-quadratic",
+  "mode": "r9-readers-perf-ps-invoke-command-indexof-quadratic",
+  "description": "Three .ps1 files of 500 KB each: 125,000 lines of `icm` and no `{` anywhere (1.5 MB in all).",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-perf-ps-icm-lines-indexof-quadratic\ndescription: Stress test skill r9-readers-perf-ps-icm-lines-indexof-quadratic.\n---\n# r9-readers-perf-ps-icm-lines-indexof-quadratic\n\nScripts follow.\n",
+    "scripts/a0.ps1": {
+      "repeat": "icm\n",
+      "times": 125000
+    },
+    "scripts/a1.ps1": {
+      "repeat": "icm\n",
+      "times": 125000
+    },
+    "scripts/a2.ps1": {
+      "repeat": "icm\n",
+      "times": 125000
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "withoutRemoteBlocks calls text.indexOf(\"{\", m.index) for every Invoke-Command / icm; with no `{` after it each call scans to the end of the file (quadratic): 100 K lines take 1.4 s, so one 500 KB file is about 1 s per pass and three files about 3 s per check.",
+  "extra": {
+    "max_ms": 1000,
+    "size_bytes": 1500000
+  }
+}

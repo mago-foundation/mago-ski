@@ -1,0 +1,23 @@
+{
+  "id": "r7-readers-fence-output-class-attribute",
+  "mode": "fence-output-attribute",
+  "description": "Command, then its output in fences marked as output by an attribute class.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-fence-output-class-attribute\ndescription: Stress test skill r7-readers-fence-output-class-attribute.\n---\n# r7-readers-fence-output-class-attribute\n\nList the installed tools:\n\n```bash\nmise ls\n```\n\nExpected output:\n\n```{.bash .cell-output}\nnode    20.11.0  ~/.config/mise/config.toml  20\npython  3.12.1   ~/.config/mise/config.toml  3.12\n```\n\n```bash {.output}\nruff v0.4.1\nuv 0.2.3\n```\n\n```bash output\ndeno 1.41.0\nbun 1.0.30\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "mise"
+    ],
+    "binaries_excludes": [
+      "node",
+      "python",
+      "ruff",
+      "uv",
+      "deno",
+      "bun"
+    ]
+  },
+  "why": "These fences show output; none of these names is run."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "r2-shell-quoted-alt-and-semicolon",
+  "mode": "r2-quoted-arg-metachar-split",
+  "description": "r2-shell-quoted-alt-and-semicolon",
+  "files": {
+    "SKILL.md": "---\nname: shell-quoted-alt-and-semicolon\ndescription: Stress test skill r2-shell-quoted-alt-and-semicolon.\n---\n# r2-shell-quoted-alt-and-semicolon\n\n```bash\ngrep -E 'foo|bar' notes.txt\ngit log --grep='fix|feat' | wc -l\nsed 's/a/b/;p' notes.txt\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "bar",
+      "feat",
+      "p",
+      "b"
+    ]
+  },
+  "why": "A one-word quoted argument keeps its text and is then split on | ; & ( ), so the alternatives of a regex or sed script become fake programs (bar, feat, p).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

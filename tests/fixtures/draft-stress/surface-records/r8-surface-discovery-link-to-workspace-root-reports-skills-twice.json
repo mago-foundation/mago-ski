@@ -1,0 +1,23 @@
+{
+  "id": "r8-surface-discovery-link-to-workspace-root-reports-skills-twice",
+  "mode": "r8-surface-discovery-linked-folder-reports-skills-twice",
+  "description": "A link `loop -> .` next to skills/a: skills/a is reported again as loop/skills/a (the loop is cut after one lap, but the lap repeats every Skill).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause: the real root is not in `seen` before the link is searched.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=distinct-real)",
+  "extra": {
+    "kind": "distinct-real",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "loop": {
+        "symlink": "."
+      }
+    },
+    "expectDirs": [
+      "skills/a"
+    ]
+  }
+}

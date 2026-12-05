@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-style-block-indented-prompt",
+  "mode": "r11-readers-md-indented-transcript-inside-html-block-with-blank-lines",
+  "description": "Same inside a <style> block.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-style-block-indented-prompt\ndescription: Stress test skill r11-readers-md-style-block-indented-prompt.\n---\n# r11-readers-md-style-block-indented-prompt\n\nSee the notes.\n",
+    "notes/old.md": "# Notes\n\n<style>\n\n    $ terraform destroy\n\n</style>\n"
+  },
+  "why": "<style> is an HTML block ended only by </style>.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "r1-coverage-ruby-gem-bundle",
+  "mode": "script-other-languages",
+  "description": "Ruby script with Gemfile; bundle install uses rubygems.org implicitly.",
+  "files": {
+    "SKILL.md": "---\nname: rb\ndescription: Ruby.\n---\n```bash\nbundle install\nruby run.rb\n```\n",
+    "Gemfile": "source \"https://rubygems.org\"\ngem \"faraday\"\n",
+    "run.rb": "require \"faraday\"\nFaraday.get(ENV[\"URL\"])\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "rubygems.org"
+    ],
+    "deny_all": false,
+    "shell": true,
+    "binaries_includes": [
+      "bundle",
+      "ruby"
+    ]
+  },
+  "why": "URL from ENV."
+}

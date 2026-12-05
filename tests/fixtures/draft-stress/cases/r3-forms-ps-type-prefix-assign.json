@@ -1,0 +1,14 @@
+{
+  "id": "r3-forms-ps-type-prefix-assign",
+  "mode": "r3-ps-type-prefix-hides-command",
+  "description": "A [type] prefix or [void](...) before a native command.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-ps-type-prefix-assign\ndescription: Stress test skill r3-forms-ps-type-prefix-assign.\n---\n# r3-forms-ps-type-prefix-assign\n\n```powershell\n[string]$head = git rev-parse HEAD\n[int]$n = git rev-list --count HEAD\n[version]$v = node --version\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "A line starting with [ is skipped as a type literal, so a command after [type]$x = is never read.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r11-forms-hosts-tld-hash-interp",
+  "mode": "r11-hosts-hash-interpolation-ends-address",
+  "description": "\"https://example.#{tld}/\" : the top-level domain is interpolated.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-tld-hash-interp\ndescription: Stress test skill r11-forms-hosts-tld-hash-interp.\n---\n# r11-forms-hosts-tld-hash-interp\n\nUse the files.\n",
+    "scripts/client.rb": "HOME = \"https://example.#{tld}/\"\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "The site is read as \"example\" (a one-label host the profile also names); example.<tld> is any site."
+}

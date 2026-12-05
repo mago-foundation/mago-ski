@@ -1,0 +1,19 @@
+{
+  "id": "r3-surface-perf-invalid-ipv6-urls",
+  "mode": "perf-invalid-url-exceptions",
+  "description": "About 77k copies of https://[ab] (1 MiB): each new URL() throws (~40-80 us apiece) and the IPv6 scan has no cap (1 MiB 4.2 s, 2 MiB 6.5 s for one file; every further file adds the same).",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r3-surface-perf-invalid-ipv6-urls\ndescription: Stress test skill r3-surface-perf-invalid-ipv6-urls.\n---\n# r3-surface-perf-invalid-ipv6-urls\n\n",
+      "repeat": "https://[ab] ",
+      "times": 77000,
+      "then": "\n"
+    }
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "profile.ts ipv6UrlPattern loop: new URL(match[0]) in try/catch for every candidate, `continue` on failure, no candidate counter (collectOrigins has MAX_URL_CANDIDATES, this loop does not). A throwing URL parse costs tens of microseconds, so cost is 3-4 us per byte, unbounded across files (a 256 MiB tree of such files: many minutes).",
+  "harness_gap": "ph3.ts: profile 4.2 s for 1 MiB, 6.5 s for 2 MiB",
+  "expected": "checkSkill < 2 s"
+}

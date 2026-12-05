@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-comment-last-line-no-newline-body",
+  "mode": "pasted-draft-ok",
+  "description": "Last frontmatter line is a comment.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n# permissions: none yet\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {},
+  "why": "A comment mentioning permissions must not hide the pasted block."
+}

@@ -1,0 +1,24 @@
+{
+  "id": "r4-readers-ctl-cmd-blocks-labels",
+  "mode": "controls",
+  "description": "Controls: cmd labels, goto :eof, nested blocks, for /f commands, echo text and redirections.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ctl-cmd-blocks-labels\ndescription: Stress test skill r4-readers-ctl-cmd-blocks-labels.\n---\n# r4-readers-ctl-cmd-blocks-labels\n\n```bat\n@echo off\nsetlocal enabledelayedexpansion\nif \"%1\"==\"\" goto :usage\nfor /f \"tokens=*\" %%a in ('git rev-parse HEAD') do set H=%%a\nif exist build (\n  rmdir /s /q build\n) else (\n  mkdir build\n)\necho Installing (this may take a while)...\nnpm ci 2>&1\ngoto :eof\n:usage\necho usage: run.cmd NAME\nexit /b 1\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "this",
+      "usage",
+      "goto",
+      "setlocal",
+      "rmdir",
+      "mkdir"
+    ]
+  },
+  "why": "Must keep passing."
+}

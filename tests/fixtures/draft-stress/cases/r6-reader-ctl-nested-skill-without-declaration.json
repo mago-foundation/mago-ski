@@ -1,0 +1,13 @@
+{
+  "id": "r6-reader-ctl-nested-skill-without-declaration",
+  "mode": "r6-reader-nested-skill-md-not-searchable-skips-rule",
+  "description": "Control (zoom-plugin style): nested SKILL.md files without a permissions block are only a note.",
+  "files": {
+    "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\nUse sub/ for details.\n",
+    "sub/SKILL.md": "---\nname: child\ndescription: Child.\n---\nbody\n",
+    "sub/deeper/SKILL.md": "---\nname: deeper\ndescription: Deeper.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Must pass with notes.",
+  "kind": "control"
+}

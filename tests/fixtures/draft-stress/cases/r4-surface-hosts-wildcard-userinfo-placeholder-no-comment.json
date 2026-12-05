@@ -1,0 +1,12 @@
+{
+  "id": "r4-surface-hosts-wildcard-userinfo-placeholder-no-comment",
+  "mode": "r4-surface-hosts-wildcard-from-template-path-uncommented",
+  "description": "https://<user>@*.example.com/ : the profile cannot read the address (it stops at \"<\"), the draft adds \"*.example.com\" from its own template scan, and no comment names it.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-wildcard-userinfo-placeholder-no-comment\ndescription: Stress test skill r4-surface-hosts-wildcard-userinfo-placeholder-no-comment.\n---\n# r4-surface-hosts-wildcard-userinfo-placeholder-no-comment\n\nFetch from https://<user>@*.example.com/data\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "I5: every wildcard entry in allow is explained by a comment; the template path never records its wildcards."
+}

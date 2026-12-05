@@ -1,0 +1,13 @@
+{
+  "id": "r7-reader-ctl-flow-closer-indented-deeper",
+  "mode": "controls",
+  "description": "Closing bracket indented deeper than the key: every reader loads it.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  network:\n    allow: [\n      \"a.com\"\n      ]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "All stand-ins read this.",
+  "kind": "control"
+}

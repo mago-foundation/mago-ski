@@ -1,0 +1,11 @@
+{
+  "id": "r5-forms-hosts-percent-s-glued-text",
+  "mode": "r5-hosts-star-cut-lists-prefix",
+  "description": "An address with a %s that has letters after it.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-hosts-percent-s-glued-text\ndescription: Stress test skill r5-forms-hosts-percent-s-glued-text.\n---\n# r5-forms-hosts-percent-s-glued-text\n\nUse the files.\n",
+    "docs/f.md": "Format: https://x%sy.example.com/\n"
+  },
+  "expect": {},
+  "why": "%s followed by a letter is not read as a placeholder, and the clean step lists the part before % as a site."
+}

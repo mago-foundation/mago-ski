@@ -1,0 +1,16 @@
+{
+  "id": "r2-hosts-c-unwritable-literal-hosts",
+  "mode": "host-cannot-be-declared",
+  "description": "Literal hosts the reader pattern refuses: a..b, a$b.com, a;b.com, a,b.com, .com, a.com..",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://a..b/ https://a$b.com/ https://a;b.com/ https://a,b.com/ https://.com/ https://a.com../ https://-a.com/ https://a_b.com/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "-a.com",
+      "a_b.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Writable ones are listed, the rest becomes \"*\" with a comment."
+}

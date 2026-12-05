@@ -1,0 +1,14 @@
+{
+  "id": "r2-paste-requires-key-quoted-and-draft-duplicate",
+  "mode": "r2-paste",
+  "description": "requires present under a single-quoted key plus empty binaries",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\n'requires':\n  'binaries': []\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "jq"
+    ]
+  },
+  "why": "Control: quoted requires counted as present, no duplicate key."
+}

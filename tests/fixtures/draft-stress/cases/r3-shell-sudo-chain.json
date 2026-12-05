@@ -1,0 +1,21 @@
+{
+  "id": "r3-shell-sudo-chain",
+  "mode": "r3-shell-runner-chain-recursion",
+  "description": "A runner word repeated (sudo sudo sudo ...) is read by recursion that copies the rest of the words at each level: 29 KiB of `sudo ` throws RangeError (call stack) after about 12 s; 14 KiB takes 1.8 s. The check crashes on a small file.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: sudo-chain\ndescription: Stress test skill sudo-chain.\n---\n# sudo-chain\n\n```bash\nsudo ",
+      "repeat": "sudo ",
+      "times": 5999,
+      "then": "ls\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo"
+    ]
+  },
+  "why": "A runner word repeated (sudo sudo sudo ...) is read by recursion that copies the rest of the words at each level: 29 KiB of `sudo ` throws RangeError (call stack) after about 12 s; 14 KiB takes 1.8 s. The check crashes on a small file.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

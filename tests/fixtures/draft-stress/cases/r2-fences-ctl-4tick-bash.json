@@ -1,0 +1,15 @@
+{
+  "id": "r2-fences-ctl-4tick-bash",
+  "mode": "controls",
+  "description": "4-backtick bash fence containing a ``` line.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-ctl-4tick-bash\ndescription: Stress test skill r2-fences-ctl-4tick-bash.\n---\n# r2-fences-ctl-4tick-bash\n\n````bash\ngit pull\necho '```'\n````\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ]
+  },
+  "why": "Control."
+}

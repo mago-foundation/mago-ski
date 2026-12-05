@@ -1,0 +1,20 @@
+{
+  "id": "r2-shell-brace-expansion-range",
+  "mode": "r2-brace-expansion-as-command",
+  "description": "r2-shell-brace-expansion-range",
+  "files": {
+    "SKILL.md": "---\nname: shell-brace-expansion-range\ndescription: Stress test skill r2-shell-brace-expansion-range.\n---\n# r2-shell-brace-expansion-range\n\n```bash\nfor i in {1..3}; do rg x; done\necho {a..c}\ntouch f{a,b}\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rg"
+    ],
+    "binaries_excludes": [
+      "1..3",
+      "a..c"
+    ]
+  },
+  "why": "{1..3} and {a..c} are split off by the brace delimiters and satisfy the program-name pattern.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

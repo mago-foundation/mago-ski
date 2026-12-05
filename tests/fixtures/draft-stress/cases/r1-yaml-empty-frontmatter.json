@@ -1,0 +1,14 @@
+{
+  "id": "r1-yaml-empty-frontmatter",
+  "mode": "pasted-draft-ok",
+  "description": "Frontmatter is empty (--- then ---).",
+  "files": {
+    "SKILL.md": "---\n---\n# Demo\nhttps://x.example.com/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "x.example.com"
+    ]
+  },
+  "why": "Empty frontmatter."
+}

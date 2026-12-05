@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-transcript-in-longer-fence-with-inner-fence",
+  "mode": "r12-readers-md-indented-transcript-fence-state-wrong",
+  "description": "A 4-backtick fence with a 3-backtick line inside: the transcript scan toggles at every fence-looking line and thinks the fence ended.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-transcript-in-longer-fence-with-inner-fence\ndescription: Stress test skill r12-readers-md-transcript-in-longer-fence-with-inner-fence.\n---\n# r12-readers-md-transcript-in-longer-fence-with-inner-fence\n\nSee the notes.\n",
+    "notes/guide.md": "````markdown\nA fence:\n\n```\n\n    $ terraform destroy\n````\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "inFence = !inFence for any line matching ^[ \\t]{0,3}(```|~~~): char, length and info string are not compared."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "r1-coverage-large-file-over-2mib",
+  "mode": "profile-incomplete-large",
+  "description": "A reference file larger than 2 MiB.",
+  "files": {
+    "SKILL.md": "---\nname: big-ref\ndescription: Big reference.\n---\nSee references/big.txt.\n",
+    "references/big.txt": {
+      "repeat": "x",
+      "times": 2097162,
+      "then": " https://hidden.example.org/\n"
+    }
+  },
+  "expect": {
+    "deny_all": false,
+    "blocked": true
+  },
+  "why": "Files over 2 MiB are not searched; draft fails Skill Check and claims deny \"*\"."
+}

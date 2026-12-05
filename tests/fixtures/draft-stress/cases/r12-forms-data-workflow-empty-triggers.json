@@ -1,0 +1,16 @@
+{
+  "id": "r12-forms-data-workflow-empty-triggers",
+  "mode": "r12-data-config-that-cannot-trigger-listed",
+  "description": "GitHub workflow with on: {} (no trigger).",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-data-workflow-empty-triggers\ndescription: Stress test skill r12-forms-data-workflow-empty-triggers.\n---\n# r12-forms-data-workflow-empty-triggers\n\nUse the files.\n",
+    ".github/workflows/deploy.yml": "name: deploy\non: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: kubectl apply -f k.yaml\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "kubectl"
+    ]
+  },
+  "why": "A workflow with an empty on: has no trigger and never runs; its run steps are read and kubectl is listed. LOWER CONFIDENCE.",
+  "relaxed": "Expectation relaxed by a round-12 decision; see failure-modes.json."
+}

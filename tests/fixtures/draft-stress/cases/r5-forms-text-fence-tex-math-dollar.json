@@ -1,0 +1,16 @@
+{
+  "id": "r5-forms-text-fence-tex-math-dollar",
+  "mode": "r5-prompt-dollar-math",
+  "description": "A text fence with TeX-style math lines that start with \"$ \".",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-text-fence-tex-math-dollar\ndescription: Stress test skill r5-forms-text-fence-tex-math-dollar.\n---\n# r5-forms-text-fence-tex-math-dollar\n\nUse the files.\n",
+    "references/math.md": "```text\n$ O(n \\log n) $\n$ alpha + beta $\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "O",
+      "alpha"
+    ]
+  },
+  "why": "A line starting with \"$ \" is a prompt in any data fence, so the first word after it is read as a command."
+}

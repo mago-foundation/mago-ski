@@ -1,0 +1,14 @@
+{
+  "id": "r1-yaml-bom-crlf-trailing-space-delims",
+  "mode": "pasted-draft-ok",
+  "description": "BOM, CRLF, trailing spaces after both --- lines.",
+  "files": {
+    "SKILL.md": "﻿--- \t\r\nname: demo\r\ndescription: Demo.\r\n---  \r\n# Demo\r\nhttps://a.example.org/x\r\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.org"
+    ]
+  },
+  "why": "BOM plus delimiter whitespace."
+}

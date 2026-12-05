@@ -1,0 +1,21 @@
+{
+  "id": "r6-forms-sh-heredoc-stdin-with-dash-c-script",
+  "mode": "r6-sh-heredoc-stdin-to-script-read-as-code",
+  "description": "Heredoc as stdin of `bash -c ...`, `sh -c ...` and `bash -x ./setup`, in a .sh file.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-sh-heredoc-stdin-with-dash-c-script\ndescription: Stress test skill r6-forms-sh-heredoc-stdin-with-dash-c-script.\n---\n# r6-forms-sh-heredoc-stdin-with-dash-c-script\n\nUse the files.\n",
+    "scripts/feed.sh": "#!/bin/bash\nbash -c 'read answer; echo \"$answer\"' <<EOF\nfredo\nEOF\nsh -c 'cat > out.txt' <<EOF\nwilma\nEOF\nbash -x ./setup <<EOF\njane\nEOF\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "bash",
+      "sh"
+    ],
+    "binaries_excludes": [
+      "fredo",
+      "wilma",
+      "jane"
+    ]
+  },
+  "why": "The same rule for -c strings and script operands: the body is data, not shell code."
+}

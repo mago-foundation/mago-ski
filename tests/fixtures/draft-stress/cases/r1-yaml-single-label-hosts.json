@@ -1,0 +1,15 @@
+{
+  "id": "r1-yaml-single-label-hosts",
+  "mode": "pasted-draft-ok",
+  "description": "localhost, internal single-label hosts and a trailing-dot IPv4.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: d\n---\n# D\nhttp://localhost:3000/ http://intranet/ http://10.0.0.1./x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "localhost",
+      "intranet"
+    ]
+  },
+  "why": "Single-label hosts."
+}

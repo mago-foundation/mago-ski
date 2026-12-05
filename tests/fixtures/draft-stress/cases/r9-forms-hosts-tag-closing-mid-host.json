@@ -1,0 +1,19 @@
+{
+  "id": "r9-forms-hosts-tag-closing-mid-host",
+  "mode": "r9-hosts-glued-tag-mid-host-lists-prefix",
+  "description": "https://api</b>.example.com/v1 and https://api<b>.</b>example.net/ : a closing or bold tag inside the host.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-tag-closing-mid-host\ndescription: Stress test skill r9-forms-hosts-tag-closing-mid-host.\n---\n# r9-forms-hosts-tag-closing-mid-host\n\nUse the files.\n",
+    "docs/a.md": "Call https://api</b>.example.com/v1 or https://api<b>.</b>example.net/v2.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Same rule: the tag is \"glued\" and the text before it is the site; only an authority that ENDS in . or - before the tag is refused. Here the host text continues after the tag, so \"api\" is listed and example.com / example.net are neither listed nor covered by \"*\".",
+  "extra": {
+    "allow_excludes": []
+  },
+  "relaxed": "The profile names this host; the draft lists every site the profile names (allow-covers-every-named-site)."
+}

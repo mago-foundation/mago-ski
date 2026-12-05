@@ -1,0 +1,20 @@
+{
+  "id": "r10-forms-hosts-numeric-dword-listed-raw",
+  "mode": "r10-hosts-numeric-site-listed-raw",
+  "description": "https://2130706433. : a decimal IPv4 address with a trailing dot.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-numeric-dword-listed-raw\ndescription: Stress test skill r10-forms-hosts-numeric-dword-listed-raw.\n---\n# r10-forms-hosts-numeric-dword-listed-raw\n\nUse the files.\n",
+    "docs/a.md": "Try https://2130706433.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "127.0.0.1"
+    ]
+  },
+  "why": "The profile lists 127.0.0.1 (the URL parser's reading); the scan lists the written text 2130706433, which is not a site name anyone resolves. The scan must not list a form the profile normalised.",
+  "extra": {
+    "allow_excludes": [
+      "2130706433"
+    ]
+  }
+}

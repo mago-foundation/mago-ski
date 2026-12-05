@@ -1,0 +1,18 @@
+{
+  "id": "r9-readers-controls-case-real-command",
+  "mode": "controls",
+  "description": "A case branch whose pattern is a program name and whose body runs another program.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-controls-case-real-command\ndescription: Stress test skill r9-readers-controls-case-real-command.\n---\n# r9-readers-controls-case-real-command\n\nDispatch.\n\n```bash\ncase \"$1\" in\n  kubectl) docker ps ;;\n  *) echo other ;;\nesac\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "docker"
+    ],
+    "binaries_excludes": [
+      "kubectl"
+    ]
+  },
+  "why": "The pattern is not a command; the body is."
+}

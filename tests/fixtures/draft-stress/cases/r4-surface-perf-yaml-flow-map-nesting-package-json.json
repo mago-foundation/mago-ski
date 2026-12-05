@@ -1,0 +1,17 @@
+{
+  "id": "r4-surface-perf-yaml-flow-map-nesting-package-json",
+  "mode": "r4-surface-perf-yaml-parser-cubic-small-input",
+  "description": "package.json holding 300 \"{\": JSON.parse fails, then the YAML fallback hangs (11 s).",
+  "files": {
+    "SKILL.md": "---\nname: r4-perf\ndescription: Stress test skill.\n---\n# r4-perf\n",
+    "package.json": {
+      "repeat": "{",
+      "times": 300
+    }
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "Same cause; package.json is common in Skills.",
+  "harness_gap": "time limit 2000 ms is checked by probe.ts (checkSkill)"
+}

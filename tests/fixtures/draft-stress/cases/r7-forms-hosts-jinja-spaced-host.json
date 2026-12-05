@@ -1,0 +1,15 @@
+{
+  "id": "r7-forms-hosts-jinja-spaced-host",
+  "mode": "r7-hosts-template-form-lists-nothing-no-star",
+  "description": "https://{{ api_host }}/v1 as the only address (Jinja, Ansible, Helm and Go templates put spaces inside the braces).",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-jinja-spaced-host\ndescription: Stress test skill r7-forms-hosts-jinja-spaced-host.\n---\n# r7-forms-hosts-jinja-spaced-host\n\nUse the files.\n",
+    "docs/tmpl.md": "Call https://{{ api_host }}/v1/items with the token.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The address pattern ends at the space, so the authority is \"{{\" and no placeholder is seen; the profile sees nothing either. allow is [] and no \"*\": a closed list for a site no file names."
+}

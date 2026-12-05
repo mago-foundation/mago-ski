@@ -1,0 +1,29 @@
+{
+  "id": "r5-readers-controls",
+  "mode": "controls",
+  "description": "Controls: things next to the failures that already work.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-controls\ndescription: Stress test skill r5-readers-controls.\n---\n# r5-readers-controls\n\n```bash\ncase \"$1\" in\n  build) make ;;\n  test) pytest ;;\nesac\nsudo -u deploy git pull\nbash -c \"ls -l\"\ncommand -v rg >/dev/null\ncat > x <<'EOF'\nRun `npm install` and $(date)\nEOF\n```\n```bat\nset \"PATH=%PATH%;C:\\Program Files (x86)\\Git\\bin\"\nstart notepad\n```\n```powershell\nGet-ChildItem | Select-String foo\nStart-Process notepad\n& \"C:\\tools\\hugo.exe\" build\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "make",
+      "pytest",
+      "sudo",
+      "git",
+      "bash",
+      "hugo"
+    ],
+    "binaries_excludes": [
+      "build",
+      "test",
+      "deploy",
+      "npm",
+      "date",
+      "x86",
+      "Get-ChildItem"
+    ]
+  },
+  "why": "These already pass."
+}

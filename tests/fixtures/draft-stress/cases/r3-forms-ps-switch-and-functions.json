@@ -1,0 +1,21 @@
+{
+  "id": "r3-forms-ps-switch-and-functions",
+  "mode": "r3-ps-keywords-labels-functions-as-programs",
+  "description": "switch labels, default, and a function defined in the same block.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-ps-switch-and-functions\ndescription: Stress test skill r3-forms-ps-switch-and-functions.\n---\n# r3-forms-ps-switch-and-functions\n\n```powershell\nfunction deploy { git push origin main }\nswitch ($env:MODE) {\n  'fast' { deploy }\n  default { npm ci }\n}\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "default",
+      "fast",
+      "deploy"
+    ]
+  },
+  "why": "default, quoted switch labels and calls of functions defined in the block are listed as programs (the sh reader tracks defined functions; the PowerShell one does not)."
+}

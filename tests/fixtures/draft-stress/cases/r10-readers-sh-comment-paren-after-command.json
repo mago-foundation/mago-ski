@@ -1,0 +1,15 @@
+{
+  "id": "r10-readers-sh-comment-paren-after-command",
+  "mode": "r10-readers-sh-comment-paren-ends-substitution",
+  "description": "A trailing comment inside a multi-line $( ) holds an unbalanced ) followed by a program name.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-sh-comment-paren-after-command\ndescription: Stress test skill r10-readers-sh-comment-paren-after-command.\n---\n# r10-readers-sh-comment-paren-after-command\n\n```bash\nVERSION=$(cat VERSION # fallback 2) git describe\n)\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "git"
+    ]
+  },
+  "why": "sub() looks for the closing ) without knowing # starts a comment, so it ends at the ) inside the comment; the rest of the comment line is then read as a command (git). The shell reads the comment to the end of the line."
+}

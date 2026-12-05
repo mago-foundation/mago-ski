@@ -1,0 +1,15 @@
+{
+  "id": "r6-forms-hosts-label-prefixed-placeholder-nothing-listed",
+  "mode": "r6-hosts-partial-label-template-no-star",
+  "description": "A placeholder at the start of a label, then fixed text: <region>-api.example.com, {stage}-db.example.org, %s-cache.example.net.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-hosts-label-prefixed-placeholder-nothing-listed\ndescription: Stress test skill r6-forms-hosts-label-prefixed-placeholder-nothing-listed.\n---\n# r6-forms-hosts-label-prefixed-placeholder-nothing-listed\n\nUse the files.\n",
+    "docs/tmpl2.md": "Endpoints:\n- https://<region>-api.example.com/v1\n- https://{stage}-db.example.org/\n- https://%s-cache.example.net/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The profile names none of these (the parser rejects them) and the draft sees no whole-label placeholder, so it lists nothing and adds no \"*\": the draft claims a closed list for a Skill that reaches sites no file names."
+}

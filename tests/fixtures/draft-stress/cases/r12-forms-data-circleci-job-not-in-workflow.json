@@ -1,0 +1,16 @@
+{
+  "id": "r12-forms-data-circleci-job-not-in-workflow",
+  "mode": "r12-data-config-that-cannot-trigger-listed",
+  "description": "CircleCI job that no workflow runs.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-data-circleci-job-not-in-workflow\ndescription: Stress test skill r12-forms-data-circleci-job-not-in-workflow.\n---\n# r12-forms-data-circleci-job-not-in-workflow\n\nUse the files.\n",
+    ".circleci/config.yml": "version: 2.1\njobs:\n  deploy:\n    docker:\n      - image: cimg/base:stable\n    steps:\n      - run: kubectl apply -f k.yaml\n  build:\n    docker:\n      - image: cimg/base:stable\n    steps:\n      - run: echo hi\nworkflows:\n  main:\n    jobs:\n      - build\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "kubectl"
+    ]
+  },
+  "why": "In a config with a workflows: section, a job it does not list is never run. Its commands are read and kubectl is listed. LOWER CONFIDENCE (dynamic configuration can run any job)."
+}

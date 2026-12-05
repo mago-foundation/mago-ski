@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import {
   commitRevocations, commitTrustRoot, DocumentChangedError, prepareRevocationsChange, prepareTrustRootChange,
-  removeApprover, renewTrustRoot, signPreparedRevocations, signPreparedTrustRoot, StaleDocumentError, updateRevocations,
+  removeApprover, renewTrustRoot, signPreparedRevocations, StaleDocumentError, updateRevocations,
 } from '../src/admin.ts';
 import { FileChangedError, writeFileAtomic } from '../src/fs-safe.ts';
 import { loadPrivateKey, loadPublicKey } from '../src/keys.ts';

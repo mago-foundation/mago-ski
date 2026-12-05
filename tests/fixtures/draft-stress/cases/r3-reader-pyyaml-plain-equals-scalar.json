@@ -1,0 +1,14 @@
+{
+  "id": "r3-reader-pyyaml-plain-equals-scalar",
+  "mode": "r3-reader-pyyaml-cannot-read-accepted",
+  "description": "A frontmatter the reader accepts but PyYAML refuses.",
+  "files": {
+    "SKILL.md": "---\nname: x\ntools_note: =\npermissions:\n  shell: false\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "A plain = is YAML 1.1 tag:yaml.org,2002:value; PyYAML safe_load has no constructor (ConstructorError).",
+  "note": "expect.declared:true only asserts the check does not pass the Skill as undeclared; the finding is that the reader returns a manifest (check passes) for text PyYAML cannot load. Run probes/pyyaml-vs-readusf.txt.",
+  "harness_gap": true
+}

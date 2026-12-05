@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-leading-ideographic-space-crlf",
+  "mode": "r4-reader-leading-unicode-whitespace",
+  "description": "U+3000 before the opener, CRLF file.",
+  "files": {
+    "SKILL.md": "　---\r\npermissions:\r\n  shell: true\r\n---\r\n# Demo\r\n\r\nA Skill that explains things.\r\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "python-frontmatter calls str.strip() on the whole text, which removes any Unicode whitespace (form feed, vertical tab, NBSP, U+3000, U+0085, U+001C-U+001F, U+2028 ...), then reads the --- block. nearFrontmatter() only skips spaces, tabs and blank lines before the opener, so the Skill is not seen as near-frontmatter and passes as undeclared."
+}

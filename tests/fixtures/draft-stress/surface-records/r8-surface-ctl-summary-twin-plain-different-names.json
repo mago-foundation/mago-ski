@@ -1,0 +1,33 @@
+{
+  "id": "r8-surface-ctl-summary-twin-plain-different-names",
+  "mode": "controls",
+  "description": "Control: names that really differ (with ASCII-only variation, and differently marked lookalikes such as Cyrillic) keep different headings.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The twin check is not satisfied by everything.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/ok",
+        "bad": "skills/ok2"
+      },
+      {
+        "good": "skills/a-b",
+        "bad": "skills/a_b"
+      },
+      {
+        "good": "skills/ok",
+        "bad": "skills/оk"
+      },
+      {
+        "good": "skills/a/b",
+        "bad": "skills/a／b"
+      }
+    ],
+    "map": {}
+  }
+}

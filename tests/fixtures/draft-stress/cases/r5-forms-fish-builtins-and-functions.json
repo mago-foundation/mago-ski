@@ -1,0 +1,23 @@
+{
+  "id": "r5-forms-fish-builtins-and-functions",
+  "mode": "r5-shell-fish-builtins-missing",
+  "description": "A ```fish block using fish builtins and stock functions.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-fish-builtins-and-functions\ndescription: Stress test skill r5-forms-fish-builtins-and-functions.\n---\n# r5-forms-fish-builtins-and-functions\n\nUse the files.\n",
+    "references/fish.md": "```fish\nset n (random 1 10)\nrandom\nprevd\nnextd\ndirh\ncdh\nemit my_event\nbreakpoint\nblock -l\necho x | psub\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "random",
+      "prevd",
+      "nextd",
+      "dirh",
+      "cdh",
+      "emit",
+      "breakpoint",
+      "block",
+      "psub"
+    ]
+  },
+  "why": "SHELL_BUILTINS has no entry for these fish builtins/functions, so every call is listed as a required program."
+}

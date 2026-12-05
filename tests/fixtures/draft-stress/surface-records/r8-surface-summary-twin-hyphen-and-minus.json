@@ -1,0 +1,28 @@
+{
+  "id": "r8-surface-summary-twin-hyphen-and-minus",
+  "mode": "r8-surface-summary-twin-separator-lookalike",
+  "description": "U+2010 hyphen and U+2212 minus where a name has -.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Dash punctuation is not in the lookalike list.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/a-b",
+        "bad": "skills/a‐b"
+      },
+      {
+        "good": "skills/c-d",
+        "bad": "skills/c−d"
+      }
+    ],
+    "map": {
+      "‐": "-",
+      "−": "-"
+    }
+  }
+}

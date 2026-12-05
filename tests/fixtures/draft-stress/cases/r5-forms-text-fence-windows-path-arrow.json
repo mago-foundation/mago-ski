@@ -1,0 +1,15 @@
+{
+  "id": "r5-forms-text-fence-windows-path-arrow",
+  "mode": "r5-prompt-drive-path-regex-matches-arrow",
+  "description": "A fence mapping a Windows folder to another with ->.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-text-fence-windows-path-arrow\ndescription: Stress test skill r5-forms-text-fence-windows-path-arrow.\n---\n# r5-forms-text-fence-windows-path-arrow\n\nUse the files.\n",
+    "references/map.md": "```\nC:\\Users\\me\\src -> D:\\backup\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "backup"
+    ]
+  },
+  "why": "The C:\\...> prompt pattern accepts any text up to a > (here the arrow), so the destination path is read as a cmd command and its file name is listed."
+}

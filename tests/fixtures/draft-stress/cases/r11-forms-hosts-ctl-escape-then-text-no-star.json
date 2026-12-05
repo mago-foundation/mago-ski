@@ -1,0 +1,22 @@
+{
+  "id": "r11-forms-hosts-ctl-escape-then-text-no-star",
+  "mode": "controls",
+  "description": "echo \"see https://good.example\\nnext line\" : an escape then ordinary text.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-ctl-escape-then-text-no-star\ndescription: Stress test skill r11-forms-hosts-ctl-escape-then-text-no-star.\n---\n# r11-forms-hosts-ctl-escape-then-text-no-star\n\nUse the files.\n",
+    "scripts/say.sh": "#!/bin/sh\necho \"see https://good.example\\nnext line\"\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "good.example"
+    ],
+    "shell": true
+  },
+  "why": "Control: \\n ends the address; the next word is the next line. No \"*\" (decision: FA of r9).",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ],
+    "no_blockers": true
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r4-forms-fm-block-scalar-indent",
+  "mode": "r4-skillmd-frontmatter-read-as-indented-code",
+  "description": "SKILL.md frontmatter with a multi-paragraph block scalar indented four spaces: the line after the blank line is read as an indented code block.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-fm-block-scalar-indent\ndescription: |\n    First paragraph here.\n\n    Second paragraph continues.\n---\n# r4-forms-fm-block-scalar-indent\n\nUse the files.\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "Second",
+      "First",
+      "Use"
+    ]
+  },
+  "why": "otherBlocks starts previousOpen=true and never skips the frontmatter, so a 4-space line after a blank line inside `description: |` is shell code and its first word is listed."
+}

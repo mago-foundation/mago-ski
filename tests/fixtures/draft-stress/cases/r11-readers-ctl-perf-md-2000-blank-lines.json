@@ -1,0 +1,18 @@
+{
+  "id": "r11-readers-ctl-perf-md-2000-blank-lines",
+  "mode": "r11-readers-controls",
+  "description": "Control: a small Markdown file.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-ctl-perf-md-2000-blank-lines\ndescription: Stress test skill r11-readers-ctl-perf-md-2000-blank-lines.\n---\n# r11-readers-ctl-perf-md-2000-blank-lines\n\nSee the notes.\n",
+    "notes/pad.md": {
+      "repeat": "\n",
+      "times": 2000
+    }
+  },
+  "expect": {},
+  "why": "Control.",
+  "extra": {
+    "max_ms": 1000,
+    "size_bytes": 2000
+  }
+}

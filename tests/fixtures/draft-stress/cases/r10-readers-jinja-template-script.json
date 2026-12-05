@@ -1,0 +1,19 @@
+{
+  "id": "r10-readers-jinja-template-script",
+  "mode": "r10-readers-example-suffix-last-extension",
+  "description": "run.py.j2 and run.sh.tmpl, templates of scripts.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-jinja-template-script\ndescription: Stress test skill r10-readers-jinja-template-script.\n---\n# r10-readers-jinja-template-script\n\nSee the notes.\n",
+    "scripts/run.py.j2": "#!/usr/bin/env python3\nprint({{ value }})\n",
+    "scripts/run.sh.tmpl": "#!/bin/bash\nterraform apply {{ .Args }}\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "python3",
+      "bash",
+      "terraform"
+    ]
+  },
+  "why": "Template engines files (.j2, .tmpl) generate scripts; they are not run as they are."
+}

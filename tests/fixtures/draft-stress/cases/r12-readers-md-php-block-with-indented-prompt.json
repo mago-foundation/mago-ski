@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-php-block-with-indented-prompt",
+  "mode": "r12-readers-md-indented-transcript-in-html-blocks-not-blanked",
+  "description": "A <?php ... ?> block (HTML block type 3) with a blank line and an indented \"$ \" line.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-php-block-with-indented-prompt\ndescription: Stress test skill r12-readers-md-php-block-with-indented-prompt.\n---\n# r12-readers-md-php-block-with-indented-prompt\n\nSee the notes.\n",
+    "notes/guide.md": "<?php\n\n    $ terraform destroy\n?>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "Same root cause."
+}

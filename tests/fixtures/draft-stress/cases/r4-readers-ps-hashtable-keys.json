@@ -1,0 +1,23 @@
+{
+  "id": "r4-readers-ps-hashtable-keys",
+  "mode": "ps-hashtable-keys-as-programs",
+  "description": "Unquoted keys of @{ } hashtables (multi-line, inline in an argument, calculated properties) are read as commands.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ps-hashtable-keys\ndescription: Stress test skill r4-readers-ps-hashtable-keys.\n---\n# r4-readers-ps-hashtable-keys\n\n```powershell\n$cfg = @{\n  Name = 'x'\n  Path = 'y'\n  Count = 3\n}\nInvoke-RestMethod -Uri $u -Headers @{ Authorization = 'Bearer x' }\nGet-ChildItem | Select-Object Name, @{ Name = 'Size'; Expression = { $_.Length } }\n$o = [PSCustomObject]@{\n  Value = 1\n}\nnode build.js\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node"
+    ],
+    "binaries_excludes": [
+      "Name",
+      "Path",
+      "Count",
+      "Authorization",
+      "Expression",
+      "Value"
+    ]
+  },
+  "why": "Hashtable keys are data, not commands run by the Skill."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "r12-surface-ctl-annotation-different-names-not-searched-read-differently",
+  "mode": "controls",
+  "description": "skills/a/skill.md and skills/b/skill.md: two annotations, two texts.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-twins)",
+  "extra": {
+    "kind": "annotation-twins",
+    "workspace": {
+      "skills/a/skill.md": "x",
+      "skills/b/skill.md": "x"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-noembed-block",
+  "mode": "r12-readers-html-noembed-not-blanked",
+  "description": "The same <noembed> element in a Markdown file.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-noembed-block\ndescription: Stress test skill r12-readers-md-noembed-block.\n---\n# r12-readers-md-noembed-block\n\nSee the notes.\n",
+    "notes/page.md": "Notes.\n\n<noembed>\n<pre class=\"language-bash\">\nterraform destroy\n</pre>\n</noembed>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "withoutCode (Markdown path) calls blankHtml too, which has no <noembed> entry."
+}

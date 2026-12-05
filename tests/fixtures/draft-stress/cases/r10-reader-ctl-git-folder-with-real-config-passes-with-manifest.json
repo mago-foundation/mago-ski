@@ -1,0 +1,14 @@
+{
+  "id": "r10-reader-ctl-git-folder-with-real-config-passes-with-manifest",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Manifest and a normal Skill with no .git folder and a script covered by shell: true.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\nRun run.sh for the report.\n",
+    "run.sh": "#!/bin/sh\necho hi\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: declared and covered."
+}

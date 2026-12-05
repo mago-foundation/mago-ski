@@ -1,0 +1,17 @@
+{
+  "id": "r2-fences-perf-blank-lines",
+  "mode": "r2-draft-quadratic-time",
+  "description": "Shell script with a pathological line (blank-lines); Skill Check takes seconds on a 24 KB file (harness has no timer: harness_gap).",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-perf-blank-lines\ndescription: Stress test skill r2-fences-perf-blank-lines.\n---\n# r2-fences-perf-blank-lines\n\nRun scripts/run.sh.\n",
+    "scripts/run.sh": {
+      "repeat": "\n",
+      "times": 24000,
+      "then": "\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "24,000 blank lines: definedNames /^\\s*(?:...)/gmu lets \\s* run over every following newline from every line start (quadratic). The case passes the harness invariants; the failure is time (see modes.json and tools/perf.mjs)."
+}

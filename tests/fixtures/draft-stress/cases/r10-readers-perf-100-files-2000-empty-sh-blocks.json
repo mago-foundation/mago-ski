@@ -1,0 +1,416 @@
+{
+  "id": "r10-readers-perf-100-files-2000-empty-sh-blocks",
+  "mode": "r10-readers-perf-block-cap-per-file-only",
+  "description": "100 reference pages of 2,000 empty sh blocks each (2.0 MB in all).",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-perf-100-files-2000-empty-sh-blocks\ndescription: Stress test skill r10-readers-perf-100-files-2000-empty-sh-blocks.\n---\n# r10-readers-perf-100-files-2000-empty-sh-blocks\n\nSee the notes.\n",
+    "refs/r0.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r1.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r2.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r3.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r4.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r5.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r6.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r7.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r8.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r9.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r10.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r11.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r12.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r13.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r14.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r15.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r16.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r17.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r18.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r19.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r20.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r21.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r22.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r23.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r24.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r25.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r26.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r27.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r28.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r29.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r30.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r31.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r32.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r33.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r34.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r35.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r36.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r37.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r38.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r39.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r40.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r41.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r42.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r43.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r44.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r45.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r46.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r47.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r48.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r49.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r50.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r51.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r52.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r53.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r54.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r55.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r56.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r57.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r58.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r59.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r60.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r61.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r62.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r63.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r64.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r65.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r66.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r67.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r68.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r69.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r70.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r71.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r72.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r73.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r74.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r75.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r76.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r77.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r78.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r79.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r80.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r81.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r82.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r83.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r84.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r85.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r86.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r87.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r88.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r89.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r90.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r91.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r92.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r93.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r94.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r95.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r96.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r97.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r98.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    },
+    "refs/r99.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "MAX_BLOCKS (2,000) applies per file, not per Skill: 100 files give 200,000 tasks, about 20 to 40 us each (fences, two readers, Set and regexes per task). About 1.1 s per evaluateCase (0.6 s per check) unloaded, 4 to 8 s when the machine is busy; a Skill under 2 MiB.",
+  "extra": {
+    "max_ms": 1000,
+    "size_bytes": 2000000
+  }
+}

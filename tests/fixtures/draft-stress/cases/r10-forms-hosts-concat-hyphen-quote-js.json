@@ -1,0 +1,21 @@
+{
+  "id": "r10-forms-hosts-concat-hyphen-quote-js",
+  "mode": "r10-hosts-address-continued-after-quote-no-star",
+  "description": "const base = 'https://api-' + region + '.example.com'; : the label cannot end in a hyphen.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-concat-hyphen-quote-js\ndescription: Stress test skill r10-forms-hosts-concat-hyphen-quote-js.\n---\n# r10-forms-hosts-concat-hyphen-quote-js\n\nUse the files.\n",
+    "scripts/client.js": "const base = 'https://api-' + region + '.example.com';\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "A host label never ends in a hyphen, so the address obviously continues. The scan strips the hyphen and lists \"api\" (the profile lists \"api-\"), adds no \"*\", and the real site is unnamed.",
+  "extra": {
+    "allow_excludes": [
+      "api"
+    ]
+  }
+}

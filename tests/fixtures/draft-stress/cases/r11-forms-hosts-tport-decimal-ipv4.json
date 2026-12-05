@@ -1,0 +1,21 @@
+{
+  "id": "r11-forms-hosts-tport-decimal-ipv4",
+  "mode": "r11-hosts-template-port-lists-numeric-form",
+  "description": "http://2130706433:$PORT/health : a decimal IPv4 address with a template port.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-tport-decimal-ipv4\ndescription: Stress test skill r11-forms-hosts-tport-decimal-ipv4.\n---\n# r11-forms-hosts-tport-decimal-ipv4\n\nUse the files.\n",
+    "scripts/check.sh": "#!/bin/sh\ncurl -s http://2130706433:$PORT/health\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "The exception lists the text 2130706433, which is not a host any reader resolves (the URL parser reads 127.0.0.1). The site it means, 127.0.0.1, is neither listed nor covered.",
+  "extra": {
+    "allow_excludes": [
+      "2130706433"
+    ]
+  }
+}

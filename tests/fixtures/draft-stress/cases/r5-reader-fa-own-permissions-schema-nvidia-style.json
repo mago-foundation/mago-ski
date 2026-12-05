@@ -1,0 +1,14 @@
+{
+  "id": "r5-reader-fa-own-permissions-schema-nvidia-style",
+  "mode": "r5-reader-fa-non-usf-permissions-block-fails-check",
+  "description": "A real Skill (NVIDIA aiq-research) with its own permissions: {env: [...], network: [...]} schema.",
+  "files": {
+    "SKILL.md": "---\nname: aiq-research\ndescription: Deep research through a backend.\npermissions:\n  env:\n    - AIQ_SERVER_URL\n  network:\n    - http://localhost:8000\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Found in the wild. permissions.network is a list, not USF; the check fails with \"cannot be read reliably\". Key collision with other Skill schemas; arguably by design, but the failure message gives no hint that another schema is the cause.",
+  "kind": "false-alarm",
+  "note": "by-design: fail-closed-declarations (a frontmatter that cannot be read reliably and names permissions, or a permissions key in its own schema, counts as declared; the check says how to fix it)"
+}

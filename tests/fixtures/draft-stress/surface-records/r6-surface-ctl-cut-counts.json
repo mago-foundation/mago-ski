@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-ctl-cut-counts",
+  "mode": "controls",
+  "description": "Control: 150 failing Skills with 120 long hosts each (requireManifest) and 30 passing Skills; the summary is cut at 900 KiB: listed headings + the number in the notice equal the number of Skills, only failing Skills are listed, every fence is closed.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Counts in the cut notice (r5 fix) hold."
+}

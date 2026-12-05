@@ -1,0 +1,25 @@
+{
+  "id": "r3-shell-control-fish-zsh-in-sh",
+  "mode": "controls",
+  "description": "Control: fish/zsh syntax fed to the sh reader.",
+  "files": {
+    "SKILL.md": "---\nname: control-fish-zsh-in-sh\ndescription: Stress test skill control-fish-zsh-in-sh.\n---\n# control-fish-zsh-in-sh\n\n```bash\nset v (git rev-parse HEAD)\nfor f in (ls | sort)\n  cat $f\nend\nif not command -q jq\n  echo no\nend\nswitch $x\n  case a\n    rg x\nend\nforeach f (*.c)\n  gcc $f\nend\ndiff =(git show a) =(git show b)\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "rg",
+      "gcc"
+    ],
+    "binaries_excludes": [
+      "set",
+      "switch",
+      "end",
+      "not",
+      "a"
+    ]
+  },
+  "why": "Control: fish/zsh syntax fed to the sh reader.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

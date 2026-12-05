@@ -1,4 +1,4 @@
-# Publish Action: keyless published-by attestations
+# Skill Publish Action: keyless published-by attestations
 
 A Skill author's release workflow can state, with the repository's own GitHub identity, which exact Skill bytes it published. Nobody has to create or keep a key. On public repositories the statement is recorded in the public Sigstore transparency log, which nobody, including the Mago Foundation, can edit. The statement is verified against public Sigstore infrastructure, not against a Mago server.
 
@@ -23,16 +23,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.5.0
+      - uses: mago-foundation/skill-publish@v0.5.1
 ```
 
 `mago-foundation/skill-publish` is the GitHub Marketplace listing; it runs `mago-foundation/mago-ski/publish` at the same release, which you can also use directly.
 
-Inputs: `path` and `require-manifest`, as in the [Skill check Action](skill-check.md). Outputs: `bundle-path` (the Sigstore bundle) and `attestation-url`.
+Inputs: `path` and `require-manifest`, as in the [Skill Check Action](skill-check.md). Outputs: `bundle-path` (the Sigstore bundle) and `attestation-url`.
 
 What it does:
 
-1. It runs the Skill check on every Skill. If any Skill fails, nothing is signed.
+1. It runs the Skill Check on every Skill. If any Skill fails, nothing is signed.
 2. It writes one in-toto statement. Its subjects are the Skills' tree digests ([skill-tree v2](../spec/skill-tree-v2.md)), and its predicate (`https://magofoundation.dev/attestation/published-by/v1`) records each Skill's path, the SHA-256 of its `SKILL.md`, its USF declaration as read (or why there is none), and its [observed profile](../spec/observed-profile-v1.md).
 3. It signs the statement with GitHub's [`actions/attest`](https://github.com/actions/attest) (pinned by commit). On public repositories this uses the public-good Sigstore instance; on private repositories it uses GitHub's own instance (GitHub Enterprise Cloud).
 

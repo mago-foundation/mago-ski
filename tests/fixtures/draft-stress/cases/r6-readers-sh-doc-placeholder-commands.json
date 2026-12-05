@@ -1,0 +1,21 @@
+{
+  "id": "r6-readers-sh-doc-placeholder-commands",
+  "mode": "sh-docs-placeholder-command-listed",
+  "description": "Placeholder commands in documentation fences (your-command, your-tool, COMMAND, PROGRAM) are listed.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-doc-placeholder-commands\ndescription: Stress test skill r6-readers-sh-doc-placeholder-commands.\n---\n# r6-readers-sh-doc-placeholder-commands\n\n```bash\nyour-command --help\nyour-tool run --verbose\nCOMMAND --flag\nPROGRAM arg\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "your-command",
+      "your-tool",
+      "COMMAND",
+      "PROGRAM"
+    ]
+  },
+  "why": "The MCP reader already skips your-*/placeholder names (r5); shell fences do not."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "r3-forms-package-json-brace-in-script",
+  "mode": "r3-package-json-scripts-regex",
+  "description": "package.json whose scripts contain a { } glob.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-package-json-brace-in-script\ndescription: Stress test skill r3-forms-package-json-brace-in-script.\n---\n# r3-forms-package-json-brace-in-script\n\nRun npm scripts.\n",
+    "package.json": "{\n  \"name\": \"x\",\n  \"scripts\": {\n    \"lint\": \"eslint \\\"src/**/*.{ts,tsx}\\\"\",\n    \"build\": \"tsc -p . && rollup -c\"\n  }\n}\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "eslint",
+      "tsc",
+      "rollup"
+    ]
+  },
+  "why": "The scripts object is matched with [^{}]*, so a { or } inside a command string makes the whole scripts block unread: shell false and no programs."
+}

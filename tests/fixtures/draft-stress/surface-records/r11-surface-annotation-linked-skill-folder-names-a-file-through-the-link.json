@@ -1,0 +1,23 @@
+{
+  "id": "r11-surface-annotation-linked-skill-folder-names-a-file-through-the-link",
+  "mode": "r11-surface-annotation-file-property-leads-through-a-link",
+  "description": "skills/lnk links to a Skill outside the path; the failure (\"Skill root must be a real directory\") is annotated on skills/lnk/SKILL.md.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Annotated file does not exist as a tracked path.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-through-link)",
+  "extra": {
+    "kind": "annotation-through-link",
+    "workspace": {
+      "other/lnkskill/SKILL.md": "---\nname: x\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/ok/SKILL.md": "---\nname: ok\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/lnk": {
+        "symlink": "../other/lnkskill"
+      }
+    },
+    "searchPath": "skills",
+    "mustHaveFile": true
+  }
+}

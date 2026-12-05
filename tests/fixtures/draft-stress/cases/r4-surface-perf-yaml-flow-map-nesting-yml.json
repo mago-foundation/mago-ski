@@ -1,0 +1,17 @@
+{
+  "id": "r4-surface-perf-yaml-flow-map-nesting-yml",
+  "mode": "r4-surface-perf-yaml-parser-cubic-small-input",
+  "description": "a.yml holding 300 \"{\" (300 bytes): commandsInData parses it with the yaml package (the size gate is 256 KiB) and the nested flow maps take about 8 s (400 bytes: 17 s; 800 bytes would take minutes).",
+  "files": {
+    "SKILL.md": "---\nname: r4-perf\ndescription: Stress test skill.\n---\n# r4-perf\n",
+    "config.yml": {
+      "repeat": "{",
+      "times": 300
+    }
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "The 256 KiB gate does not bound the cost: it is cubic in nesting depth, so a few hundred bytes hang the check.",
+  "harness_gap": "time limit 2000 ms is checked by probe.ts (checkSkill)"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "r7-surface-inputs-require-manifest-uppercase-prints-script-usage",
+  "mode": "r7-surface-inputs-empty-or-unusual-values-print-script-usage",
+  "description": "require-manifest: \"TRUE\" (or an empty variable) gives the same internal usage line.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause: strict argument test in main() with a message meant for people who run the script by hand.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=inputs)",
+  "extra": {
+    "kind": "inputs",
+    "args": [
+      ".",
+      "TRUE"
+    ],
+    "mention": "require-manifest"
+  }
+}

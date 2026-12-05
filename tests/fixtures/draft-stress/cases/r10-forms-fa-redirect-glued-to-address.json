@@ -1,0 +1,22 @@
+{
+  "id": "r10-forms-fa-redirect-glued-to-address",
+  "mode": "r10-hosts-fa-shell-redirect-file-adds-star",
+  "description": "curl -s https://api.example.com>out.json : a shell redirect with no space.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-fa-redirect-glued-to-address\ndescription: Stress test skill r10-forms-fa-redirect-glued-to-address.\n---\n# r10-forms-fa-redirect-glued-to-address\n\nUse the files.\n",
+    "scripts/fetch.sh": "#!/bin/sh\ncurl -s https://api.example.com>out.json\ncurl -s https://api.example.org>result.txt\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "api.example.org"
+    ],
+    "shell": true
+  },
+  "why": "FALSE ALARM: \">\" ends the address, but the tail \"out.json\" is read as host text leading to a dot, so \"*\" is added. A redirect target with an extension (out.json, result.txt, err.log) is the ordinary case.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

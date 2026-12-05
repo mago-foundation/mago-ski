@@ -1,0 +1,14 @@
+{
+  "id": "r1-network-net-script-concat-py",
+  "mode": "url-built-in-code",
+  "description": "Python script builds the URL by concatenation and f-strings.",
+  "files": {
+    "SKILL.md": "---\nname: py-fetch\ndescription: Skill py-fetch for stress testing.\n---\n# Fetch\n\nRun `python scripts/fetch.py` to pull data.\n",
+    "scripts/fetch.py": "import os, requests\nhost = \"api.\" + os.environ[\"DOMAIN\"]\nscheme = \"ht\" + \"tps\"\nr = requests.get(f\"{scheme}://{host}/v2/data\")\nprint(r.text)\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "The URL is assembled at runtime; the profile sees no host so the draft lists none yet asserts deny \"*\"."
+}

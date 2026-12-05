@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-ctl-dash-line-start-with-text-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "A line starting with --- and text, then an indented key.",
+  "files": {
+    "SKILL.md": "---\nname: x\n--- b\n permissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Counted today."
+}

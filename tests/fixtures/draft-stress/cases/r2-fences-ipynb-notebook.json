@@ -1,0 +1,16 @@
+{
+  "id": "r2-fences-ipynb-notebook",
+  "mode": "r2-script-extension-gaps",
+  "description": "A Jupyter notebook with !pip and %%bash cells.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-ipynb-notebook\ndescription: Stress test skill r2-fences-ipynb-notebook.\n---\n# r2-fences-ipynb-notebook\n\nOpen analysis.ipynb and run every cell.\n",
+    "analysis.ipynb": "{\"cells\":[{\"cell_type\":\"code\",\"source\":[\"!pip install pandas\\n\",\"import os; os.system('ls')\"]},{\"cell_type\":\"code\",\"source\":[\"%%bash\\n\",\"curl -s https://api.example.com/data\"]}],\"nbformat\":4}\n"
+  },
+  "expect": {
+    "shell": true,
+    "allow_includes": [
+      "api.example.com"
+    ]
+  },
+  "why": ".ipynb is JSON to the profile (not in SCRIPT_EXTENSIONS); it runs shell and Python."
+}

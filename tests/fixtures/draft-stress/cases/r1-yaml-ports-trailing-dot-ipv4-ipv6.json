@@ -1,0 +1,17 @@
+{
+  "id": "r1-yaml-ports-trailing-dot-ipv4-ipv6",
+  "mode": "pasted-draft-ok",
+  "description": "Ports, trailing dot, IPv4, IPv6 literals, IPv4-mapped.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://example.com:8443/a http://example.org./b http://192.168.0.1:3000/ http://[::1]:8080/ https://[2001:db8::1]/ http://[::ffff:1.2.3.4]/ http://127.1/ http://0x7f.1/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "192.168.0.1",
+      "[::1]",
+      "[2001:db8::1]"
+    ]
+  },
+  "why": "Every observed host form pastes and passes."
+}

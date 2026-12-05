@@ -1,0 +1,21 @@
+{
+  "id": "r8-surface-summary-twin-private-use-character",
+  "mode": "r8-surface-summary-twin-invisible-private-use-or-unassigned",
+  "description": "skills/ok and skills/ok (private use): the character has no glyph on GitHub, so the two headings look the same.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Private use (Co) is not in the list of characters shown as code points.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/ok",
+        "bad": "skills/ok"
+      }
+    ],
+    "map": {}
+  }
+}

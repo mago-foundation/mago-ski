@@ -1,0 +1,22 @@
+{
+  "id": "r4-readers-sh-csh-fence",
+  "mode": "sh-csh-fence-keywords-and-builtins",
+  "description": "csh/tcsh fences are read as sh: foreach lists, setenv, endif, breaksw, endsw are listed.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-csh-fence\ndescription: Stress test skill r4-readers-sh-csh-fence.\n---\n# r4-readers-sh-csh-fence\n\n```csh\nsetenv FOO bar\nforeach d (alpha beta)\n  make -C $d\nend\nif ($?X) then\n  echo yes\nendif\nswitch ($y)\ncase a:\n  breaksw\nendsw\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "setenv",
+      "alpha",
+      "endif",
+      "breaksw",
+      "endsw",
+      "foreach"
+    ]
+  },
+  "why": "csh keywords and builtins are not programs.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

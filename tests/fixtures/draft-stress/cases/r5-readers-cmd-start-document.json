@@ -1,0 +1,19 @@
+{
+  "id": "r5-readers-cmd-start-document",
+  "mode": "start-opens-file-listed-as-program",
+  "description": "`start report.html` / `start docs.pdf` open a document; the file name is listed as a program.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-cmd-start-document\ndescription: Stress test skill r5-readers-cmd-start-document.\n---\n# r5-readers-cmd-start-document\n\n```bat\nstart report.html\nstart docs.pdf\nnode build.js\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node"
+    ],
+    "binaries_excludes": [
+      "report.html",
+      "docs.pdf"
+    ]
+  },
+  "why": "start with a document runs the associated app; the file is not a program."
+}

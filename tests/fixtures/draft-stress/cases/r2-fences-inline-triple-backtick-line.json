@@ -1,0 +1,12 @@
+{
+  "id": "r2-fences-inline-triple-backtick-line",
+  "mode": "controls",
+  "description": "A line that starts with ```bash and closes on the same line (inline code, not a fence).",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-inline-triple-backtick-line\ndescription: Stress test skill r2-fences-inline-triple-backtick-line.\n---\n# r2-fences-inline-triple-backtick-line\n\n```bash rm -rf /tmp/x``` is the cleanup command; run it first.\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "The check counts the line as a shell block (shellFenceCount skips the backtick-in-info-string rule that fences() and shellPrograms apply), so shell: true is required; the draft says false."
+}

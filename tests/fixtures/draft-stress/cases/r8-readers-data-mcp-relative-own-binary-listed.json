@@ -1,0 +1,21 @@
+{
+  "id": "r8-readers-data-mcp-relative-own-binary-listed",
+  "mode": "data-mcp-relative-own-binary-listed",
+  "description": "MCP command given as a relative path with folders (venv/bin/python, bin/node, node_modules/.bin/tsx) is a file of the Skill.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-data-mcp-relative-own-binary-listed\ndescription: Stress test skill r8-readers-data-mcp-relative-own-binary-listed.\n---\n# r8-readers-data-mcp-relative-own-binary-listed\n\nServers are in .mcp.json.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"venv/bin/python\",\n      \"args\": [\n        \"server.py\"\n      ]\n    },\n    \"b\": {\n      \"command\": \"bin/node\",\n      \"args\": [\n        \"s.js\"\n      ]\n    },\n    \"c\": {\n      \"command\": \"node_modules/.bin/tsx\",\n      \"args\": [\n        \"s.ts\"\n      ]\n    },\n    \"d\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"pkg\"\n      ]\n    }\n  }\n}\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "uvx"
+    ],
+    "binaries_excludes": [
+      "python",
+      "node",
+      "tsx"
+    ]
+  },
+  "why": "Only ./x, ../x, /x, ${VAR}/x and script extensions are treated as the Skill's own; the file name of other relative paths is listed."
+}

@@ -1,0 +1,34 @@
+{
+  "id": "r1-binaries-sh-script-programs",
+  "mode": "binaries-from-script-files-and-prose",
+  "description": "Programs run by a .sh file, not Markdown.",
+  "files": {
+    "SKILL.md": "---\nname: sh-script-programs\ndescription: Stress test skill sh-script-programs.\n---\n# sh-script-programs\n\nRun `scripts/sync.sh` to sync.\n",
+    "scripts/sync.sh": "#!/usr/bin/env bash\nset -euo pipefail\nlog() { echo \"$@\" >&2; }\nmain() {\n  cd \"$(dirname \"$0\")/..\"\n  if ! command -v jq >/dev/null; then\n    log need jq\n    exit 1\n  fi\n  curl -sf \"$URL\" | jq -r .url | xargs yq -i\n  rsync -a out/ dst/\n}\ncat <<EOF\nusage text\nEOF\nmain \"$@\"\n"
+  },
+  "exec": [
+    "scripts/sync.sh"
+  ],
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "jq",
+      "curl",
+      "rsync",
+      "yq"
+    ],
+    "binaries_excludes": [
+      "cd",
+      "echo",
+      "set",
+      "sync.sh",
+      "main",
+      "if",
+      "then",
+      "fi",
+      "log",
+      "EOF"
+    ]
+  },
+  "why": "The profile only reads Markdown blocks; the draft must read scripts/sync.sh itself, otherwise requires.binaries misses everything the Skill really runs."
+}

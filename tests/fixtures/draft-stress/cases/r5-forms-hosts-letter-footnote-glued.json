@@ -1,0 +1,17 @@
+{
+  "id": "r5-forms-hosts-letter-footnote-glued",
+  "mode": "r5-hosts-bracket-word-star",
+  "description": "Fixed sites followed by a lettered footnote or editorial marker: [a], [sic], [edit].",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-hosts-letter-footnote-glued\ndescription: Stress test skill r5-forms-hosts-letter-footnote-glued.\n---\n# r5-forms-hosts-letter-footnote-glued\n\nUse the files.\n",
+    "docs/notes.md": "See https://a.example.com[a] and https://b.example.com[sic] and https://c.example.com[edit].\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com",
+      "b.example.com",
+      "c.example.com"
+    ]
+  },
+  "why": "`[name]` counts as a placeholder; r3 fixed [1] but a letter or word in brackets still adds \"*\"."
+}

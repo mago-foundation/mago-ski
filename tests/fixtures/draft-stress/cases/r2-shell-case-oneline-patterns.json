@@ -1,0 +1,22 @@
+{
+  "id": "r2-shell-case-oneline-patterns",
+  "mode": "r2-case-oneline-patterns",
+  "description": "r2-shell-case-oneline-patterns",
+  "files": {
+    "SKILL.md": "---\nname: shell-case-oneline-patterns\ndescription: Stress test skill r2-shell-case-oneline-patterns.\n---\n# r2-shell-case-oneline-patterns\n\n```bash\ncase $1 in a) ls;; b) rg x;; esac\ncase \"$x\" in start) kubectl get;; stop) helm ls;; esac\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rg",
+      "kubectl",
+      "helm"
+    ],
+    "binaries_excludes": [
+      "b",
+      "stop"
+    ]
+  },
+  "why": "In a one-line case, the pattern after `;;` (b) rg x;;) is not stripped, so b and stop are read as programs.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

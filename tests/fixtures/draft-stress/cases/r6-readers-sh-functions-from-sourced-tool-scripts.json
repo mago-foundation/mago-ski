@@ -1,0 +1,24 @@
+{
+  "id": "r6-readers-sh-functions-from-sourced-tool-scripts",
+  "mode": "sh-tool-defined-shell-functions-listed",
+  "description": "deactivate, nvm, rvm, sdk, workon and module are shell functions that sourcing a script defines; they are not files on PATH.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-functions-from-sourced-tool-scripts\ndescription: Stress test skill r6-readers-sh-functions-from-sourced-tool-scripts.\n---\n# r6-readers-sh-functions-from-sourced-tool-scripts\n\n```bash\npython3 -m venv .venv\nsource .venv/bin/activate\npip install -r requirements.txt\ndeactivate\n\nsource ~/.nvm/nvm.sh\nnvm install 20\nnvm use 20\nsource ~/.rvm/scripts/rvm\nrvm use 3.2\nsource ~/.sdkman/bin/sdkman-init.sh\nsdk install java 21\nworkon myenv\nmodule load gcc\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "python3",
+      "pip"
+    ],
+    "binaries_excludes": [
+      "deactivate",
+      "nvm",
+      "rvm",
+      "sdk",
+      "workon",
+      "module"
+    ]
+  },
+  "why": "Like direnv's stdlib (builtins-not-listed): these names exist only in a shell that sourced their script, so a host cannot find them as programs."
+}

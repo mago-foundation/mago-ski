@@ -1,0 +1,15 @@
+{
+  "id": "r3-shell-control-unterminated-constructs",
+  "mode": "controls",
+  "description": "Control: unterminated quote at EOF keeps the earlier programs.",
+  "files": {
+    "SKILL.md": "---\nname: control-unterminated-constructs\ndescription: Stress test skill control-unterminated-constructs.\n---\n# control-unterminated-constructs\n\n```bash\ngit status\necho 'oops\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ]
+  },
+  "why": "Control: unterminated quote at EOF keeps the earlier programs."
+}

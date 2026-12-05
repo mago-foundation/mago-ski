@@ -1,0 +1,22 @@
+{
+  "id": "r12-surface-ctl-summary-this-change-same-declaration-says-nothing",
+  "mode": "controls",
+  "description": "Head and base hold the same declaration: no \"This change\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=this-change)",
+  "extra": {
+    "kind": "this-change",
+    "head": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  network:\n    allow: [\"docs.example.com\"]\n    deny: \"*\"\n  shell: false\n---\nSee https://docs.example.com/x\n"
+    },
+    "base": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  network:\n    allow: [\"docs.example.com\"]\n    deny: \"*\"\n  shell: false\n---\nSee https://docs.example.com/x\n"
+    },
+    "mustNot": "This change:",
+    "why": "nothing changed"
+  }
+}

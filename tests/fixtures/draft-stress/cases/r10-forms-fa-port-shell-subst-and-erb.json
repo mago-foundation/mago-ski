@@ -1,0 +1,23 @@
+{
+  "id": "r10-forms-fa-port-shell-subst-and-erb",
+  "mode": "r10-hosts-fa-placeholder-port-adds-star",
+  "description": "https://example.com:$(PORT)/x in shell and https://example.org:<%= port %>/x in ERB.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-fa-port-shell-subst-and-erb\ndescription: Stress test skill r10-forms-fa-port-shell-subst-and-erb.\n---\n# r10-forms-fa-port-shell-subst-and-erb\n\nUse the files.\n",
+    "scripts/run.sh": "#!/bin/sh\ncurl https://example.com:$(PORT)/x\n",
+    "docs/erb.md": "Open https://example.org:<%= port %>/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "example.org"
+    ],
+    "shell": true
+  },
+  "why": "FALSE ALARM: a command substitution or ERB tag in the port stops the address pattern at ( or a space; the port is not a recognised template, so \"*\" is added although both sites are exact.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

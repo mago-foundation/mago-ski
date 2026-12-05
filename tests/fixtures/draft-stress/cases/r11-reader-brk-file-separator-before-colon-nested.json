@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-brk-file-separator-before-colon-nested",
+  "mode": "r11-reader-indented-key-split-by-a-line-break-char-before-its-colon",
+  "kind": "security",
+  "description": "U+001C between the nested key and its colon.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\nmetadata:\n  permissions\u001c: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "mayDeclare turns every character that Python str.splitlines() breaks on (U+000B, U+000C, U+001C-U+001E, U+0085, U+2028, U+2029) into a newline before it looks for keys. Hermes does not split lines there (it uses split(\"\\n\")), and its k.strip() strips those characters from the end of a key. So `  permissions<char>: x` is one line with the key permissions for Hermes (PyYAML refuses the control character or line break first: stand-ins hf and hs), but after the conversion mayDeclare sees `  permissions` and a separate `: x` line: the indented-key rule needs the colon on the same line, and the column-0 rule has a `$` alternative that the indented rule lacks. The yaml library parses the converted text without error and no top-level permissions key, so it is \"readable, undeclared\". Fix direction: allow the end of the line (or those break characters) between an indented key and its colon, as the column-0 rule does."
+}

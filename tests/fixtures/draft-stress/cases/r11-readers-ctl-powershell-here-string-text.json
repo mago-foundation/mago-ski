@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-ctl-powershell-here-string-text",
+  "mode": "r11-readers-controls",
+  "description": "Control: a PowerShell here-string holds text.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-ctl-powershell-here-string-text\ndescription: Stress test skill r11-readers-ctl-powershell-here-string-text.\n---\n# r11-readers-ctl-powershell-here-string-text\n\nSee the notes.\n",
+    "scripts/make.ps1": "$script = @'\nterraform destroy\n'@\nSet-Content run.txt $script\n"
+  },
+  "why": "Control.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

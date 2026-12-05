@@ -1,0 +1,23 @@
+{
+  "id": "r9-forms-fa-escape-sequence-after-address",
+  "mode": "r9-hosts-fa-escape-sequence-after-address",
+  "description": "print(\"https://example.com\\n\") and a JSON string with \\\"https://example.org\\\" inside a JSON string.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-fa-escape-sequence-after-address\ndescription: Stress test skill r9-forms-fa-escape-sequence-after-address.\n---\n# r9-forms-fa-escape-sequence-after-address\n\nUse the files.\n",
+    "scripts/a.py": "print(\"https://example.com\\n\")\nprint(\"fetching https://example.org\\t done\")\n",
+    "data.json": "{\"body\": \"{\\\"url\\\": \\\"https://example.net\\\"}\"}\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "example.org",
+      "example.net"
+    ]
+  },
+  "why": "FALSE ALARM: a backslash escape (\\n, \\t, \\\") directly after the address is part of the authority for the scan (backslash is not a stop character), so the site is not plain and \"*\" is added. WHATWG reads the host before the backslash, and the profile lists it.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

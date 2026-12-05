@@ -1,0 +1,17 @@
+{
+  "id": "r7-readers-sh-alias-bash-defined-never-used",
+  "mode": "sh-alias-defined-never-used",
+  "description": "Aliases the user is told to paste into ~/.bashrc.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-sh-alias-bash-defined-never-used\ndescription: Stress test skill r7-readers-sh-alias-bash-defined-never-used.\n---\n# r7-readers-sh-alias-bash-defined-never-used\n\nOptional shortcuts for the user to add to their shell profile (nothing in this Skill uses them):\n\n```bash\n# ~/.bashrc\nalias k=kubectl\nalias gs='git status'\nalias tf=terraform\nmake build\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "make"
+    ],
+    "binaries_excludes": []
+  },
+  "why": "The aliases are defined for the user and never called here.",
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

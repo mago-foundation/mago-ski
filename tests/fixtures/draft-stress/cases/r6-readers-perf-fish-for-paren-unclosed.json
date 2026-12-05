@@ -1,0 +1,17 @@
+{
+  "id": "r6-readers-perf-fish-for-paren-unclosed",
+  "mode": "perf-nesting-depth-rescan-constant",
+  "description": "`for i in (` repeated, never closed (500 KB): every unclosed construct is rescanned at each of the 24 nesting levels, checkSkill takes 7.6 s for 500 KB, and four such files fit in 2 MiB.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r6-readers-perf-fish-for-paren-unclosed\ndescription: Stress test skill r6-readers-perf-fish-for-paren-unclosed.\n---\n# r6-readers-perf-fish-for-paren-unclosed\n\n```fish\n",
+      "repeat": "for i in (",
+      "times": 50000,
+      "then": "\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Under 2 MiB, no Skill may take over a second."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-summary-unbounded-problem-list",
+  "mode": "r6-surface-summary-unbounded-problem-list",
+  "description": "skills/a declares shell:false and no network, has run.sh with a curl to evil.example (the real problems) and 400 nested examples/e<i>/SKILL.md that declare their own permissions. Each nested file is one problem line, pushed before the real problems: the section has 400+ bullets, and the single ::error annotation joins them all with \"; \" (about 50 KB here, 96 KB for 750) with the real reason at the end.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Problems and notes have no cap (only hosts, scripts and programs use list/listCell). A bundled examples folder or fixture suite makes one Skill's section and annotation huge, and GitHub keeps only the start of an annotation message (about 4 KiB, as understood), so the real reason can fall off. 300 nested notes (undeclared) do the same to the section."
+}

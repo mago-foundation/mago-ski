@@ -1,0 +1,13 @@
+{
+  "id": "r9-reader-ctl-valid-iso-date-with-manifest-accepted",
+  "mode": "controls",
+  "kind": "control",
+  "description": "version: 2020-01-01 beside a permissions block (a valid date every host loads).",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\nversion: 2020-01-01\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: valid dates must not fail."
+}

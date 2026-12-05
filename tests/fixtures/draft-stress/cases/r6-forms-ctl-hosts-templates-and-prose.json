@@ -1,0 +1,19 @@
+{
+  "id": "r6-forms-ctl-hosts-templates-and-prose",
+  "mode": "controls",
+  "description": "Fixed sites in prose, a whole-label template and glued punctuation.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-ctl-hosts-templates-and-prose\ndescription: Stress test skill r6-forms-ctl-hosts-templates-and-prose.\n---\n# r6-forms-ctl-hosts-templates-and-prose\n\nUse the files.\n",
+    "docs/h.md": "Visit https://docs.example.com, then https://api.<env>.example.com/v1; see (https://example.org/x).\n\"https://example.net\" and https://www.example.io!\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "docs.example.com",
+      "example.org",
+      "example.net",
+      "www.example.io",
+      "*"
+    ]
+  },
+  "why": "Control: these already pass."
+}

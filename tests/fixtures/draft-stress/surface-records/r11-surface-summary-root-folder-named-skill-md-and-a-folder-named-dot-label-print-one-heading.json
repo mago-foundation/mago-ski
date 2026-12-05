@@ -1,0 +1,18 @@
+{
+  "id": "r11-surface-summary-root-folder-named-skill-md-and-a-folder-named-dot-label-print-one-heading",
+  "mode": "r11-surface-summary-skill-md-folder-heading-equals-a-folder-name",
+  "description": "A SKILL.md folder at the root is named \". (SKILL.md folder)\"; a real folder with that name holding a Skill prints the same heading.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The \"|| '.'\" fallback is spelled by a folder too.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=headings-unique)",
+  "extra": {
+    "kind": "headings-unique",
+    "workspace": {
+      ". (SKILL.md folder)/SKILL.md": "---\nname: ok\ndescription: Stress test skill.\n---\nbody\n",
+      "SKILL.md/x.md": "x"
+    }
+  }
+}

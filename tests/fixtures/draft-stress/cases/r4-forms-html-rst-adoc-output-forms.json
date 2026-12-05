@@ -1,0 +1,21 @@
+{
+  "id": "r4-forms-html-rst-adoc-output-forms",
+  "mode": "r4-fence-language-suffix-is-output",
+  "description": "HTML <pre class=\"bash-output\">, <code class=\"language-shell-session\">, rst `code-block:: bash-output` and AsciiDoc [source,shell-output].",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-html-rst-adoc-output-forms\ndescription: Stress test skill r4-forms-html-rst-adoc-output-forms.\n---\n# r4-forms-html-rst-adoc-output-forms\n\nUse the files.\n",
+    "a.html": "<pre class=\"bash-output\">hello world\nnode v20</pre>\n<pre><code class=\"hljs language-shell-session\">another line\n</code></pre>\n",
+    "b.rst": "Output:\n\n.. code-block:: bash-output\n\n   hello there\n   world now\n",
+    "c.adoc": "[source,shell-output]\n----\nok done\n----\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "hello",
+      "node",
+      "another",
+      "world",
+      "ok"
+    ]
+  },
+  "why": "The same suffix labels in the other block forms; language-shell-session loses `-session` in the HTML class regex."
+}

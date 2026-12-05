@@ -1,0 +1,18 @@
+{
+  "id": "r3-shell-coproc-named",
+  "mode": "r3-shell-coproc-name",
+  "description": "coproc NAME { ...; } is a prefix keyword followed by a name; the name is read as the program (WORKER, MYPROC listed).",
+  "files": {
+    "SKILL.md": "---\nname: coproc-named\ndescription: Stress test skill coproc-named.\n---\n# coproc-named\n\n```bash\ncoproc WORKER { grep -v x; }\ncoproc MYPROC (sort -u)\nls\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "WORKER",
+      "MYPROC"
+    ]
+  },
+  "why": "coproc NAME { ...; } is a prefix keyword followed by a name; the name is read as the program (WORKER, MYPROC listed).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

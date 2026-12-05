@@ -1,0 +1,32 @@
+{
+  "id": "r9-readers-perf-semicolon-runs-four-blocks",
+  "mode": "r9-readers-perf-semicolon-runs-heavy-constant",
+  "description": "Four .sh files of 480 KB each made only of `;;` (1.9 MB in all).",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-perf-semicolon-runs-four-blocks\ndescription: Stress test skill r9-readers-perf-semicolon-runs-four-blocks.\n---\n# r9-readers-perf-semicolon-runs-four-blocks\n\nScripts follow.\n",
+    "scripts/r0.sh": {
+      "repeat": ";;",
+      "times": 240000
+    },
+    "scripts/r1.sh": {
+      "repeat": ";;",
+      "times": 240000
+    },
+    "scripts/r2.sh": {
+      "repeat": ";;",
+      "times": 240000
+    },
+    "scripts/r3.sh": {
+      "repeat": ";;",
+      "times": 240000
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Every `;;` calls casePattern (a 1 KiB slice, a regex built from a string and run); 250 K of them per file is about 1.5 s per file: a Skill under 2 MiB takes about 7 s. Same class as r8-readers-perf-sh-case-patterns-over-1s (known limit) but 3 times worse.",
+  "extra": {
+    "max_ms": 1000,
+    "size_bytes": 1920000
+  }
+}

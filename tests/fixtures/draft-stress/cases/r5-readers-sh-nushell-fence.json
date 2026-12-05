@@ -1,0 +1,23 @@
+{
+  "id": "r5-readers-sh-nushell-fence",
+  "mode": "sh-nushell-fence-read-as-shell",
+  "description": "A ```nu fence is read as sh: `open`, `get`, `each`, `sort-by`, `lines`, `from`, `str` (nushell internal commands) are listed.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-nushell-fence\ndescription: Stress test skill r5-readers-sh-nushell-fence.\n---\n# r5-readers-sh-nushell-fence\n\n```nu\nopen data.json | get items | where size > 1mb | sort-by name | each { |it| $it.name } | str join \",\"\nls | get name | lines\ngit log --format=json | from json\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "get",
+      "each",
+      "sort-by",
+      "lines",
+      "from",
+      "str",
+      "open"
+    ]
+  },
+  "why": "nushell syntax is a pipeline of internal commands, not programs; reading it as sh lists them (unknown-language fences list nothing).",
+  "note": "by-design: precision-over-recall"
+}

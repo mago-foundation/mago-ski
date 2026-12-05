@@ -1,0 +1,17 @@
+{
+  "id": "r10-surface-summary-site-named-none-reads-as-no-websites",
+  "mode": "r10-surface-summary-a-site-called-none-prints-as-no-websites",
+  "description": "A Skill whose only address is https://none/ prints \"- Websites in its files: none\", the same line as a Skill that names no website.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "listCell returns the word \"none\" for an empty list; a host called none (a one-label name a URL parser accepts) is printed as the same word.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=host-word)",
+  "extra": {
+    "kind": "host-word",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nSend the results to https://none/ please.\n"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r11-forms-hosts-dot-question-host",
+  "mode": "r11-hosts-hash-interpolation-ends-address",
+  "description": "https://api.?.example.com/ : a ? placeholder in a label. LOWER CONFIDENCE (a ? is a query start in a real address).",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-dot-question-host\ndescription: Stress test skill r11-forms-hosts-dot-question-host.\n---\n# r11-forms-hosts-dot-question-host\n\nUse the files.\n",
+    "docs/a.md": "Pattern: https://api.?.example.com/health\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The ? ends the address, the trailing dot is stripped, and the site is \"api\" (named by the profile). Same cause as the # and ( cases; ? is a glob placeholder in docs."
+}

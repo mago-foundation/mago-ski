@@ -1,0 +1,15 @@
+{
+  "id": "r7-forms-hosts-placeholder-end-of-label",
+  "mode": "r7-hosts-placeholder-glued-inside-label-prefix-listed",
+  "description": "https://api.example<env>.com/ (placeholder ends a label that has fixed letters before it).",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-placeholder-end-of-label\ndescription: Stress test skill r7-forms-hosts-placeholder-end-of-label.\n---\n# r7-forms-hosts-placeholder-end-of-label\n\nUse the files.\n",
+    "docs/ph.md": "Use https://api.example<env>.com/v1\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The listed site is api.example, a prefix that no reader reaches; the template makes the real site unknown but no \"*\" is added."
+}

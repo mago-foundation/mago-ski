@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-pre-after-indented-fence-lookalike",
+  "mode": "r12-readers-md-fence-closed-by-prefixed-line",
+  "description": "withoutCode closes a fence at any line that is only fence marks after its container-marker/indent strip, even 4 spaces in; a <pre> after it in the same ```html fence becomes visible.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-pre-after-indented-fence-lookalike\ndescription: Stress test skill r12-readers-md-pre-after-indented-fence-lookalike.\n---\n# r12-readers-md-pre-after-indented-fence-lookalike\n\nSee the notes.\n",
+    "notes/guide.md": "```html\n    ```\n<pre class=\"language-bash\">\nterraform destroy\n</pre>\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "withoutCode: body is the line without leading spaces, so a 4-space \"```\" closes the fence; fences() keeps it open (decision commonmark-fences)."
+}

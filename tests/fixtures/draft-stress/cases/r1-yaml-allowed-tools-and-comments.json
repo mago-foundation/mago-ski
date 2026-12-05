@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-allowed-tools-and-comments",
+  "mode": "pasted-draft-ok",
+  "description": "allowed-tools, comments, anchors, quoted keys in frontmatter.",
+  "files": {
+    "SKILL.md": "---\nname: demo # trailing\ndescription: \"Demo: with colon\"\nallowed-tools: Bash(gh:*) Read\n# comment\nmetadata: &m\n  author: me\nextra: *m\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {},
+  "why": "Typical Claude Code frontmatter."
+}

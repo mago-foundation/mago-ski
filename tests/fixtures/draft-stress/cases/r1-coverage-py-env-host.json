@@ -1,0 +1,14 @@
+{
+  "id": "r1-coverage-py-env-host",
+  "mode": "script-host-from-variable",
+  "description": "Python script builds its URL from an env var; no literal URL anywhere.",
+  "files": {
+    "SKILL.md": "---\nname: py-env\ndescription: Queries a configured API.\n---\n# Query\nRun `python3 scripts/q.py`.\n",
+    "scripts/q.py": "import os, requests\nbase = os.environ[\"API_BASE\"]\nprint(requests.get(base + \"/items\").text)\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "The script reaches any host named in API_BASE; deny \"*\" blocks it."
+}

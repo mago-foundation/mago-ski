@@ -1,0 +1,17 @@
+{
+  "id": "r2-fences-perf-escaped-quotes",
+  "mode": "r2-draft-quadratic-time",
+  "description": "Shell script with a pathological line (escaped-quotes); Skill Check takes seconds on a 24 KB file (harness has no timer: harness_gap).",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-perf-escaped-quotes\ndescription: Stress test skill r2-fences-perf-escaped-quotes.\n---\n# r2-fences-perf-escaped-quotes\n\nRun scripts/run.sh.\n",
+    "scripts/run.sh": {
+      "repeat": "\\\"",
+      "times": 12000,
+      "then": "\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "echo-less line of `\\\"` pairs: /\"(?:[^\"\\\\]|\\\\.)*\"/ starts at each quote and runs to the end. The case passes the harness invariants; the failure is time (see modes.json and tools/perf.mjs)."
+}

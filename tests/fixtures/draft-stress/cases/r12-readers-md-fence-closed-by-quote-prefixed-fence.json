@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-fence-closed-by-quote-prefixed-fence",
+  "mode": "r12-readers-md-fence-closed-by-prefixed-line",
+  "description": "Inside a ```md fence, a line \"> ```\" is content; the closer test strips container markers first, so it closes the outer fence and the nested bash example after it is read.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-fence-closed-by-quote-prefixed-fence\ndescription: Stress test skill r12-readers-md-fence-closed-by-quote-prefixed-fence.\n---\n# r12-readers-md-fence-closed-by-quote-prefixed-fence\n\nSee the notes.\n",
+    "notes/guide.md": "```md\n> ```bash\n> ls\n> ```\n\n```bash\nterraform destroy\n```\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "fences(): close = regex on line.slice(prefixOf(line).length) ignores whether the prefix belongs to the open fence; CommonMark takes only a fence line indented at most 3 spaces as closer."
+}

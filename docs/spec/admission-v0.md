@@ -17,7 +17,7 @@ A decision is a pure function of (facts, rules, time):
 | Fact | Source |
 |---|---|
 | `profile` | the [observed profile](observed-profile-v1.md), computed from the bytes |
-| `declaration` | the OWASP USF `permissions`/`requires` block as read (see [skill check](../hosts/skill-check.md)), or none |
+| `declaration` | the OWASP USF `permissions`/`requires` block as read (see [Skill Check](../hosts/skill-check.md)), or none |
 | `reviewed_by` | a certificate that the organisation's trust root vouches for, for these exact bytes (`VERIFIED`), with its dates |
 | `published_by` | a [published-by](../hosts/publish.md) bundle that verifies for these exact bytes and whose record matches them: numeric repository id, owner id, workflow path, commit |
 | `base` | the same facts for the reviewed version this one updates, from its own bytes |

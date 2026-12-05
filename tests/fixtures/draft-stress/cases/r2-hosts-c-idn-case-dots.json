@@ -1,0 +1,18 @@
+{
+  "id": "r2-hosts-c-idn-case-dots",
+  "mode": "pasted-draft-ok",
+  "description": "Punycode vs Unicode, uppercase, trailing dots, ideographic full stop, fullwidth letters, soft hyphen and %2e.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://bücher.de/ https://xn--bcher-kva.de/ https://EXAMPLE.COM./ https://a。com/ https://ａ.com/ https://ex­ample.com/ https://b.com%2e/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "xn--bcher-kva.de",
+      "example.com",
+      "a.com",
+      "b.com"
+    ],
+    "deny_all": false
+  },
+  "why": "All fold to ASCII lowercase names without a trailing dot."
+}

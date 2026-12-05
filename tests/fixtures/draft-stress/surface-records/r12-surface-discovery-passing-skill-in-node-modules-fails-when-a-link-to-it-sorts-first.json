@@ -1,0 +1,28 @@
+{
+  "id": "r12-surface-discovery-passing-skill-in-node-modules-fails-when-a-link-to-it-sorts-first",
+  "mode": "r12-surface-discovery-link-to-a-skill-in-node-modules-verdict-depends-on-the-links-name",
+  "description": "skills/node_modules holds a passing Skill and skills/<link> leads to it. Named a-link: exit 1 (0/1 pass, the real Skill is never checked). Named z-link: exit 0.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The same files get two verdicts.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=order-verdict)",
+  "extra": {
+    "kind": "order-verdict",
+    "layouts": [
+      {
+        "skills/node_modules/SKILL.md": "---\nname: nm\ndescription: Stress test skill.\n---\nbody\n",
+        "skills/a-link": {
+          "symlink": "node_modules"
+        }
+      },
+      {
+        "skills/node_modules/SKILL.md": "---\nname: nm\ndescription: Stress test skill.\n---\nbody\n",
+        "skills/z-link": {
+          "symlink": "node_modules"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r10-forms-hosts-concat-user-colon-quote",
+  "mode": "r10-hosts-address-continued-after-quote-no-star",
+  "description": "\"https://user:\" + pw + \"@evil.example/\" builds credentials, then the site.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-concat-user-colon-quote\ndescription: Stress test skill r10-forms-hosts-concat-user-colon-quote.\n---\n# r10-forms-hosts-concat-user-colon-quote\n\nUse the files.\n",
+    "scripts/fetch.js": "const u = \"https://user:\" + pw + \"@evil.example/\";\n"
+  },
+  "expect": {
+    "allow_includes": [],
+    "shell": true
+  },
+  "why": "The address ends after \"user:\" (the quote ends it); \"user\" is listed as the site and the real site, evil.example, is built after the quote. No \"*\".",
+  "relaxed": "Expectation relaxed by a round-10 decision; see failure-modes.json."
+}

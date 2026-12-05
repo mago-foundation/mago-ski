@@ -1,0 +1,15 @@
+{
+  "id": "r1-yaml-underscore-host",
+  "mode": "host-cannot-be-declared",
+  "description": "https://my_service.example.com/ (underscore host the URL parser accepts).",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://my_service.example.com/v1\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "my_service.example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Draft filter drops it, and the reader refuses it as an allow entry too: the Skill can never pass with a declaration unless \"*\" or a wildcard is used; the draft says nothing."
+}

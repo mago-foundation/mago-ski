@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-ctl-render-fuzz-150-names",
+  "mode": "controls",
+  "description": "Control: 150 folder names built from Markdown, HTML, mention, math, link, entity, bidi, whitespace and CR/LF characters (seeded), rendered with markdown-it and marked (GFM tables, strikethrough, autolink off for bare domains as GitHub does): 150 h4 headings, no link, image, table, hr, blockquote, ordered list, raw HTML, and no unescaped www. or @.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Rendering evidence without GitHub's /markdown API."
+}

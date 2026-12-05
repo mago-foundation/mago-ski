@@ -1,0 +1,19 @@
+{
+  "id": "r3-shell-eval-chain",
+  "mode": "r3-shell-eval-chain-amplified",
+  "description": "eval eval eval ... re-reads the joined rest at each of 12 depth levels, so a 488 KiB word list is parsed 12 times: about 4.5 s (1.8 s for 244 KiB).",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: eval-chain\ndescription: Stress test skill eval-chain.\n---\n# eval-chain\n\n```bash\neval ",
+      "repeat": "eval ",
+      "times": 99999,
+      "then": "ls\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "eval eval eval ... re-reads the joined rest at each of 12 depth levels, so a 488 KiB word list is parsed 12 times: about 4.5 s (1.8 s for 244 KiB).",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

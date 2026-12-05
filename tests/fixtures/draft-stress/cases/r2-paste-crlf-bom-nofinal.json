@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-crlf-bom-nofinal",
+  "mode": "r2-paste",
+  "description": "CRLF + BOM + no final newline",
+  "files": {
+    "SKILL.md": "﻿---\r\nname: d\r\ndescription: x\r\n---\r\n# Demo\r\n```bash\r\njq .\r\n```"
+  },
+  "expect": {},
+  "why": "CRLF + BOM + no final newline"
+}

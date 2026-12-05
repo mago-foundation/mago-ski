@@ -1,0 +1,18 @@
+{
+  "id": "r7-readers-fence-in-html-comment",
+  "mode": "fence-inside-html-comment",
+  "description": "A commented-out instruction block.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-fence-in-html-comment\ndescription: Stress test skill r7-readers-fence-in-html-comment.\n---\n# r7-readers-fence-in-html-comment\n\nSteps:\n\n```bash\ngit status\n```\n\n<!--\nTODO: re-enable once the mirror exists\n```bash\nrsync -a build/ mirror:/srv/\n```\n-->\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "rsync"
+    ]
+  },
+  "why": "Commented-out instructions are not shown or followed."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "r3-forms-ipynb-magics",
+  "mode": "r3-ipynb-cell-commands",
+  "description": "Notebook with !pip, %%bash, !git and %pip cells (and a markdown cell).",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-ipynb-magics\ndescription: Stress test skill r3-forms-ipynb-magics.\n---\n# r3-forms-ipynb-magics\n\nOpen nb.ipynb.\n",
+    "nb.ipynb": "{\"cells\":[{\"cell_type\":\"code\",\"source\":[\"!pip install pandas\\n\",\"!git clone https://github.com/a/b\\n\"]},{\"cell_type\":\"code\",\"source\":[\"%%bash\\n\",\"ffmpeg -i a.mp4 a.mp3\\n\"]},{\"cell_type\":\"markdown\",\"source\":[\"run `rm -rf x`\"]}],\"nbformat\":4}"
+  },
+  "expect": {
+    "shell": true,
+    "allow_includes": [
+      "github.com"
+    ],
+    "binaries_includes": [
+      "ffmpeg"
+    ]
+  },
+  "why": "The notebook counts as code (shell true) but its ! and %%bash cells are not read, so no program is listed.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

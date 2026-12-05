@@ -1,0 +1,18 @@
+{
+  "id": "r3-forms-ps-nested-shells",
+  "mode": "r3-ps-nested-shell-commands-dropped",
+  "description": "cmd /c, powershell -Command, pwsh -c and iex alias inside PowerShell.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-ps-nested-shells\ndescription: Stress test skill r3-forms-ps-nested-shells.\n---\n# r3-forms-ps-nested-shells\n\n```powershell\ncmd /c npm install\npowershell -NoProfile -Command \"git pull\"\npwsh -c \"dotnet build\"\niex \"cargo test\"\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm",
+      "git",
+      "dotnet",
+      "cargo"
+    ]
+  },
+  "why": "Only the launcher is listed; the shell/cmd -c/-Command string and the iex alias argument are not read (sh reads sh -c, and PowerShell reads Invoke-Expression only under its full name)."
+}

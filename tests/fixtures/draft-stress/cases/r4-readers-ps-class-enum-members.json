@@ -1,0 +1,24 @@
+{
+  "id": "r4-readers-ps-class-enum-members",
+  "mode": "ps-class-and-enum-members-as-programs",
+  "description": "PowerShell class constructors, method names, static/hidden modifiers and enum members are read as commands.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ps-class-enum-members\ndescription: Stress test skill r4-readers-ps-class-enum-members.\n---\n# r4-readers-ps-class-enum-members\n\n```powershell\nenum Color { Red; Green }\nenum Level {\n  Low = 1\n  High = 2\n}\nclass Deploy {\n  [string]$Target\n  Deploy() {}\n  [void] Go() {\n    kubectl apply -f x.yaml\n  }\n  static [Deploy] Make() { return [Deploy]::new() }\n}\n[Deploy]::Make().Go()\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "Red",
+      "Green",
+      "Low",
+      "High",
+      "Deploy",
+      "Go",
+      "static",
+      "Make"
+    ]
+  },
+  "why": "Class and enum members are declarations, not programs.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

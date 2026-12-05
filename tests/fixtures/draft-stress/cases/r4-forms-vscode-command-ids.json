@@ -1,0 +1,17 @@
+{
+  "id": "r4-forms-vscode-command-ids",
+  "mode": "r4-data-command-key-is-identifier",
+  "description": "VS Code extension manifest and keybindings: `command` holds a command id, not a program.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-vscode-command-ids\ndescription: Stress test skill r4-forms-vscode-command-ids.\n---\n# r4-forms-vscode-command-ids\n\nUse the files.\n",
+    "package.json": "{\n  \"name\": \"x\",\n  \"contributes\": {\n    \"commands\": [\n      {\n        \"command\": \"ext.hello\",\n        \"title\": \"Hello\"\n      }\n    ]\n  }\n}",
+    ".vscode/keybindings.json": "[\n  {\n    \"key\": \"ctrl+k\",\n    \"command\": \"workbench.action.files.save\"\n  }\n]"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "ext.hello",
+      "workbench.action.files.save"
+    ]
+  },
+  "why": "Any `command` string without spaces is taken to be an MCP program name (programFromPath)."
+}

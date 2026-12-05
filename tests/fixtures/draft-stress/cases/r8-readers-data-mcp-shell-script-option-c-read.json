@@ -1,0 +1,21 @@
+{
+  "id": "r8-readers-data-mcp-shell-script-option-c-read",
+  "mode": "data-mcp-shell-script-option-c-read",
+  "description": "command sh with args [run.sh, -c, git]: -c comes after the script, so it is an option of run.sh.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-data-mcp-shell-script-option-c-read\ndescription: Stress test skill r8-readers-data-mcp-shell-script-option-c-read.\n---\n# r8-readers-data-mcp-shell-script-option-c-read\n\nServers are in .mcp.json.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"sh\",\n      \"args\": [\n        \"run.sh\",\n        \"-c\",\n        \"git\"\n      ]\n    },\n    \"b\": {\n      \"command\": \"bash\",\n      \"args\": [\n        \"serve.sh\",\n        \"-c\",\n        \"curl\"\n      ]\n    }\n  }\n}\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sh",
+      "bash"
+    ],
+    "binaries_excludes": [
+      "git",
+      "curl"
+    ]
+  },
+  "why": "The shell reader stops at the script (bash script.sh -c production); the MCP reader looks for -c anywhere in args."
+}

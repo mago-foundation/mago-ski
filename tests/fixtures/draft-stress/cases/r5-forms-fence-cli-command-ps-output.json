@@ -1,0 +1,17 @@
+{
+  "id": "r5-forms-fence-cli-command-ps-output",
+  "mode": "r5-fence-language-output-labels",
+  "description": "Fences labelled cli, command and ps that hold output (help text, a process list).",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-fence-cli-command-ps-output\ndescription: Stress test skill r5-forms-fence-cli-command-ps-output.\n---\n# r5-forms-fence-cli-command-ps-output\n\nUse the files.\n",
+    "references/out.md": "```cli\nOptions here\n  -h  show help\n```\n\n```ps\nUSER PID CPU\nroot 1 0.0\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "Options",
+      "USER",
+      "root"
+    ]
+  },
+  "why": "cli and ps are code fences (sh, PowerShell) without the session reading, so their output lines are read as commands."
+}

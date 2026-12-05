@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-ctl-md-list-item-fence-real",
+  "mode": "controls",
+  "description": "A fence in a list item (content offset 2, fence 2 in) is a real fence.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-ctl-md-list-item-fence-real\ndescription: Stress test skill r12-readers-ctl-md-list-item-fence-real.\n---\n# r12-readers-ctl-md-list-item-fence-real\n\nSee the notes.\n",
+    "notes/guide.md": "- Run:\n\n  ```bash\n  terraform destroy\n  ```\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "terraform"
+    ]
+  },
+  "why": "Control."
+}

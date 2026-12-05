@@ -1,0 +1,21 @@
+{
+  "id": "r6-readers-ps-function-defined-in-other-block",
+  "mode": "ps-definitions-not-shared-across-blocks",
+  "description": "A PowerShell function or alias defined in one fence and called in another is listed as a program (the sh reader shares definitions across a Skill since round 4; PowerShell does not).",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-ps-function-defined-in-other-block\ndescription: Stress test skill r6-readers-ps-function-defined-in-other-block.\n---\n# r6-readers-ps-function-defined-in-other-block\n\n```powershell\nfunction deploy { dotnet publish -c Release }\nSet-Alias k kubectl\nfunction ship { git push }\n```\n\nThen:\n\n```powershell\ndeploy\nk get pods\nship\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "dotnet",
+      "git"
+    ],
+    "binaries_excludes": [
+      "deploy",
+      "k",
+      "ship"
+    ]
+  },
+  "why": "Functions and aliases are known per block only."
+}

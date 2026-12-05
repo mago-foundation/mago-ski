@@ -1,0 +1,16 @@
+{
+  "id": "r1-coverage-python-fence-network",
+  "mode": "non-shell-code-blocks",
+  "description": "Markdown with ```python block making network calls, no shell fence and no script files.",
+  "files": {
+    "SKILL.md": "---\nname: inline-py\ndescription: Inline python.\n---\n# Do it\nRun this in your python tool:\n```python\nimport requests, subprocess\nrequests.get(\"https://api.github.com/user\")\nsubprocess.run([\"ls\"])\n```\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.github.com"
+    ],
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "The profile sees no script (python fence is not shell) so draft says shell:false, but the Skill runs code."
+}

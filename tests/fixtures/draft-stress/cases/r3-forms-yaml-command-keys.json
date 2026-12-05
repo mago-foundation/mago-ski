@@ -1,0 +1,15 @@
+{
+  "id": "r3-forms-yaml-command-keys",
+  "mode": "r3-yaml-commands-not-read",
+  "description": "docker-compose command:, Taskfile cmds:, GitLab script:, unquoted.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-yaml-command-keys\ndescription: Stress test skill r3-forms-yaml-command-keys.\n---\n# r3-forms-yaml-command-keys\n\nUse the compose file.\n",
+    "docker-compose.yml": "services:\n  web:\n    image: node:20\n    command: npm start\n",
+    "Taskfile.yml": "version: \"3\"\ntasks:\n  build:\n    cmds:\n      - go build ./...\n      - task: lint\n",
+    ".gitlab-ci.yml": "test:\n  script:\n    - pytest -q\n    - ruff check .\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Only `run:` and JSON \"command\" are read in data files, so other YAML that runs commands leaves shell false."
+}

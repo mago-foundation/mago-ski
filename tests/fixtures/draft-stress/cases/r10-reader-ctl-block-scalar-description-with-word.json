@@ -1,0 +1,11 @@
+{
+  "id": "r10-reader-ctl-block-scalar-description-with-word",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Valid YAML: description is a block scalar that mentions permissions.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: |\n  Audit file permissions.\n  Second line.\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "Control: readable frontmatter, no key."
+}

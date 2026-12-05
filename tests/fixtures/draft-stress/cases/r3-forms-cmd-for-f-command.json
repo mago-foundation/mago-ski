@@ -1,0 +1,15 @@
+{
+  "id": "r3-forms-cmd-for-f-command",
+  "mode": "r3-cmd-for-f-command-set",
+  "description": "for /f ... in ('cmd') and in (`cmd`) command sets.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-cmd-for-f-command\ndescription: Stress test skill r3-forms-cmd-for-f-command.\n---\n# r3-forms-cmd-for-f-command\n\n```cmd\nfor /f \"tokens=*\" %%a in ('git rev-parse HEAD') do set HEAD=%%a\nfor /f \"usebackq tokens=*\" %%a in (`git describe --tags`) do set TAG=%%a\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ]
+  },
+  "why": "The command in the for /f set is quoted with ' or a backtick, so its first word starts with a quote and is not a program name."
+}

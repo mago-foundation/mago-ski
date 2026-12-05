@@ -1,0 +1,19 @@
+{
+  "id": "r10-readers-ctl-one-file-2000-blocks-fast",
+  "mode": "controls",
+  "description": "One reference page of 2,000 empty sh blocks.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-ctl-one-file-2000-blocks-fast\ndescription: Stress test skill r10-readers-ctl-one-file-2000-blocks-fast.\n---\n# r10-readers-ctl-one-file-2000-blocks-fast\n\nSee the notes.\n",
+    "refs/r0.md": {
+      "repeat": "```sh\n```\n",
+      "times": 2000
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Within the per-file cap.",
+  "extra": {
+    "max_ms": 1000
+  }
+}

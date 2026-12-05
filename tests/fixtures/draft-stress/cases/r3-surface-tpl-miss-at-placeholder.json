@@ -1,0 +1,15 @@
+{
+  "id": "r3-surface-tpl-miss-at-placeholder",
+  "mode": "template-miss-percent-variable",
+  "description": "https://@API_HOST@/v1 (autoconf style) names a site that is not fixed.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-miss-at-placeholder\ndescription: Stress test skill r3-surface-tpl-miss-at-placeholder.\n---\n# r3-surface-tpl-miss-at-placeholder\n\nConfig: https://@API_HOST@/v1\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "deny_all": false
+  },
+  "why": "The URL does not parse, the template pattern does not know @NAME@: the draft is empty."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "r11-forms-hosts-ctl-ordinary-r11",
+  "mode": "controls",
+  "description": "Ordinary forms: no-space template password, $VAR password, template port, plain clone URL, nested link.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-ctl-ordinary-r11\ndescription: Stress test skill r11-forms-hosts-ctl-ordinary-r11.\n---\n# r11-forms-hosts-ctl-ordinary-r11\n\nUse the files.\n",
+    "docs/a.md": "Clone https://deploy:$TOKEN@github.com/o/r.git and https://git.example.org/o/r.git.\nHealth: http://localhost:{{ port }}/ and https://example.net:$PORT/x.\nSee [docs](https://docs.example.dev/start).\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "github.com",
+      "git.example.org",
+      "localhost",
+      "example.net",
+      "docs.example.dev"
+    ]
+  },
+  "why": "Control: nothing here adds \"*\".",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ],
+    "no_blockers": true
+  }
+}

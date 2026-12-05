@@ -1,0 +1,14 @@
+{
+  "id": "r4-forms-extensionless-hook-and-procfile",
+  "mode": "r4-code-in-unlisted-file-names",
+  "description": ".husky/pre-commit (no shebang), Procfile and Jenkinsfile.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-extensionless-hook-and-procfile\ndescription: Stress test skill r4-forms-extensionless-hook-and-procfile.\n---\n# r4-forms-extensionless-hook-and-procfile\n\nUse the files.\n",
+    ".husky/pre-commit": "npx lint-staged\n",
+    "Procfile": "web: node server.js\n",
+    "Jenkinsfile": "pipeline { agent any\n stages { stage(\"b\") { steps { sh \"make\" } } } }\n"
+  },
+  "expect": {},
+  "why": "Code files with no extension or shebang are not in SHELL_FILES/SCRIPT_FILES.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

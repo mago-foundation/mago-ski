@@ -1,0 +1,19 @@
+{
+  "id": "r10-readers-template-suffix-and-dist",
+  "mode": "r10-readers-example-suffix-last-extension",
+  "description": "run.sh.template and run.sh.dist, each a script for another project.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-template-suffix-and-dist\ndescription: Stress test skill r10-readers-template-suffix-and-dist.\n---\n# r10-readers-template-suffix-and-dist\n\nSee the notes.\n",
+    "scripts/run.sh.template": "#!/usr/bin/env bash\nterraform apply\n",
+    "scripts/run.sh.dist": "#!/bin/bash\nhelm install x y\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "bash",
+      "terraform",
+      "helm"
+    ]
+  },
+  "why": "Same: .template and .dist as the last extension are not recognised as examples."
+}

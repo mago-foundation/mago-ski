@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-ctl-colon-description-without-word-undeclared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "description: Use when: x with no permissions word and no key: undeclared.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use when: you audit things\nlicense: MIT\nmetadata:\n  tags: [a, b]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "No word, no declaration."
+}

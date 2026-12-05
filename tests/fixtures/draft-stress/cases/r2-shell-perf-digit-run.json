@@ -1,0 +1,23 @@
+{
+  "id": "r2-shell-perf-digit-run",
+  "mode": "r2-quadratic-regex-input",
+  "description": "r2-shell-perf-digit-run",
+  "files": {
+    "SKILL.md": "---\nname: shell-perf-digit-run\ndescription: Stress test skill r2-shell-perf-digit-run.\n---\n# r2-shell-perf-digit-run\n",
+    "scripts/a.sh": {
+      "repeat": "1",
+      "times": 30000,
+      "then": "\njq .\n"
+    }
+  },
+  "exec": [
+    "scripts/a.sh"
+  ],
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "jq"
+    ]
+  },
+  "why": "/[0-9]*[<>]&[0-9]*-?/ and the redirection regex start at every digit of a long digit run and backtrack, O(n^2): 30000 digits take seconds."
+}

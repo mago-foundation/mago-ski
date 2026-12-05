@@ -1,0 +1,21 @@
+{
+  "id": "r6-readers-sh-ionice-long-class-and-sudo-values",
+  "mode": "sh-runner-option-values-missing",
+  "description": "ionice --class NAME, sudo -T DURATION and sudo -a TYPE: the value is read as the program.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-ionice-long-class-and-sudo-values\ndescription: Stress test skill r6-readers-sh-ionice-long-class-and-sudo-values.\n---\n# r6-readers-sh-ionice-long-class-and-sudo-values\n\n```bash\nionice --class idle make\nsudo -T 5m apt update\nsudo -a bsd make\nionice -c best-effort -n 7 nice make\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "ionice",
+      "sudo"
+    ],
+    "binaries_excludes": [
+      "idle",
+      "5m",
+      "bsd"
+    ]
+  },
+  "why": "sudo -T/-a and ionice --class/--classdata take a value."
+}

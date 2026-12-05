@@ -1,0 +1,12 @@
+{
+  "id": "r1-yaml-over-253-char-host",
+  "mode": "host-cannot-be-declared",
+  "description": "Host of 260 chars made of 63-char labels.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.com/x\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "Filter passes it, reader rejects entries over 253 chars: I1 fails."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r4-forms-compose-command-string",
+  "mode": "r4-data-command-in-image",
+  "description": "docker-compose command: npm start (runs in the image).",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-compose-command-string\ndescription: Stress test skill r4-forms-compose-command-string.\n---\n# r4-forms-compose-command-string\n\nUse the files.\n",
+    "docker-compose.yml": "services:\n  web:\n    image: node:20\n    command: npm start\n  worker:\n    image: python:3\n    command: celery -A app worker\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "npm",
+      "celery"
+    ],
+    "shell": true
+  },
+  "why": "commands-elsewhere-not-listed says compose `command` is not listed; the `command` string branch of commandsInValue lists it anyway."
+}

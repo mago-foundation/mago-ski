@@ -1,0 +1,19 @@
+{
+  "id": "r4-forms-perf-notebook-bang-lines",
+  "mode": "r4-perf-per-line-shell-call",
+  "description": "One notebook code cell with 140000 `!ls -la` lines (1.1 MB).",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-perf-notebook-bang-lines\ndescription: Stress test skill r4-forms-perf-notebook-bang-lines.\n---\n# r4-forms-perf-notebook-bang-lines\n\nUse the files.\n",
+    "n.ipynb": {
+      "before": "{\"cells\":[{\"cell_type\":\"code\",\"source\":\"",
+      "repeat": "!ls -la\\n",
+      "times": 140000,
+      "then": "\"}]}"
+    }
+  },
+  "expect": {
+    "binaries_includes": []
+  },
+  "why": "shellPrograms is called once per line (two passes each): 1.2 s for 1.1 MB, linear but over 1 s under 2 MiB.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

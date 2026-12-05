@@ -1,0 +1,20 @@
+{
+  "id": "r8-surface-ctl-inputs-path-forms-that-work",
+  "mode": "controls",
+  "description": "Control: path `skills/`, `./skills` and `skills/../skills` with a trailing slash all check skills/a once.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The Action takes paths as people write them.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=inputs-injection)",
+  "extra": {
+    "kind": "inputs-injection",
+    "args": [
+      "./skills/../skills/",
+      "FALSE"
+    ],
+    "mustPass": true,
+    "mustList": "skills/a"
+  }
+}

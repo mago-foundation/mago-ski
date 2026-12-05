@@ -1,0 +1,17 @@
+{
+  "id": "r1-coverage-schemeless-hosts",
+  "mode": "non-http-schemes",
+  "description": "Bare hosts, ssh git, wss, ftp.",
+  "files": {
+    "SKILL.md": "---\nname: clone\ndescription: Clones things.\n---\n```bash\ngit clone git@github.com:org/repo.git\nwget ftp://ftp.gnu.org/gnu/bash/bash-5.2.tar.gz\n```\nStream from wss://stream.example.org/feed or api.stripe.com/v1.\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "wget"
+    ]
+  },
+  "why": "The profile only sees http(s) URLs; draft with hosts [] and deny \"*\" blocks github.com ssh, ftp.gnu.org, wss."
+}

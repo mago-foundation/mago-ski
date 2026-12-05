@@ -1,0 +1,15 @@
+{
+  "id": "r10-readers-sh-comment-paren-own-line",
+  "mode": "r10-readers-sh-comment-paren-ends-substitution",
+  "description": "An own-line comment such as \"# step 2) docker build\" inside $( ).",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-sh-comment-paren-own-line\ndescription: Stress test skill r10-readers-sh-comment-paren-own-line.\n---\n# r10-readers-sh-comment-paren-own-line\n\n```bash\nOUT=$(\n  # step 2) docker build\n  ls\n)\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "docker"
+    ]
+  },
+  "why": "Same: the ) in a comment closes the substitution early and \"docker build\" is read as a command."
+}

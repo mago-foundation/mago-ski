@@ -1,0 +1,13 @@
+{
+  "id": "r5-reader-fa-leading-blank-body-assignment",
+  "mode": "r5-reader-fa-leading-blank-line-body-example-counts-as-declared",
+  "description": "Leading blank line, body line \"permissions = 0644\".",
+  "files": {
+    "SKILL.md": "\n---\nname: chmod-guide\ndescription: Explains file modes.\n---\n# Modes\n\nSet the mode:\n  permissions = 0644\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Same, `=` form in prose.",
+  "kind": "false-alarm"
+}

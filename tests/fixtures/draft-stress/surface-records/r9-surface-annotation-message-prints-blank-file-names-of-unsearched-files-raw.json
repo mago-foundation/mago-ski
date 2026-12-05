@@ -1,0 +1,20 @@
+{
+  "id": "r9-surface-annotation-message-prints-blank-file-names-of-unsearched-files-raw",
+  "mode": "r9-surface-annotation-names-that-differ-print-the-same",
+  "description": "Binary files data.bin, data<U+3164>.bin and data<U+00A0>.bin in a declared Skill: the annotation message lists \"data.bin, data.bin, data .bin\" as if one file were named three times.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause, in the \"files that cannot be searched\" problem.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-blank)",
+  "extra": {
+    "kind": "annotation-blank",
+    "workspace": {
+      "skills/n/SKILL.md": "---\nname: n\ndescription: Stress test skill.\npermissions:\n  shell: false\n  network:\n    allow: []\n---\nbody\n",
+      "skills/n/data.bin": "\u0000\u0001",
+      "skills/n/dataㅤ.bin": "\u0000\u0002",
+      "skills/n/data .bin": "\u0000\u0003"
+    }
+  }
+}

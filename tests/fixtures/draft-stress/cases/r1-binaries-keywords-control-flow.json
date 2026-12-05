@@ -1,0 +1,39 @@
+{
+  "id": "r1-binaries-keywords-control-flow",
+  "mode": "binaries-builtins-as-programs",
+  "description": "if/for/while/case blocks spanning lines, one-liners.",
+  "files": {
+    "SKILL.md": "---\nname: keywords-control-flow\ndescription: Stress test skill keywords-control-flow.\n---\n# keywords-control-flow\n\n```bash\nif [ -f package.json ]; then\n  npm ci\nelif [ -f yarn.lock ]; then\n  yarn install\nelse\n  pnpm install\nfi\nfor f in *.md; do\n  pandoc \"$f\" -o out.pdf\ndone\nwhile read -r line; do\n  echo \"$line\"\ndone < list.txt\ncase \"$OS\" in\n  linux) apt-get update ;;\n  mac) brew update ;;\nesac\nuntil ping -c1 host; do sleep 1; done\n! grep -q x file\n{ echo a; echo b; }\n}\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm",
+      "yarn",
+      "pnpm",
+      "pandoc"
+    ],
+    "binaries_excludes": [
+      "if",
+      "elif",
+      "else",
+      "fi",
+      "for",
+      "do",
+      "done",
+      "while",
+      "case",
+      "esac",
+      "in",
+      "until",
+      "then",
+      "!",
+      "{",
+      "}",
+      "echo",
+      "linux)",
+      "mac)"
+    ]
+  },
+  "why": "Keywords starting lines (elif, fi, done, esac, case patterns like linux), closing braces) are not programs; the commands inside the branches are."
+}

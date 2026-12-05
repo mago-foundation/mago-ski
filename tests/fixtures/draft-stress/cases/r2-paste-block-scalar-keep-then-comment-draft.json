@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-block-scalar-keep-then-comment-draft",
+  "mode": "r2-paste",
+  "description": "last key is a |+ block scalar with trailing blank lines; draft is appended after it",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: |+\n  keep\n\n\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "Control: appended block keeps the scalar value and parses."
+}

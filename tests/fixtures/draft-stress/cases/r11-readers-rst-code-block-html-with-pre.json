@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-rst-code-block-html-with-pre",
+  "mode": "r11-readers-adoc-rst-html-text-read-as-markup",
+  "description": "A reStructuredText code-block:: html that shows a <pre> example.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-rst-code-block-html-with-pre\ndescription: Stress test skill r11-readers-rst-code-block-html-with-pre.\n---\n# r11-readers-rst-code-block-html-with-pre\n\nSee the notes.\n",
+    "notes/html-guide.rst": "Guide\n=====\n\nThe site marks code like this:\n\n.. code-block:: html\n\n   <pre class=\"language-bash\">terraform destroy</pre>\n"
+  },
+  "why": "The html code block is data (language html), but its text is also searched for <pre> blocks.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

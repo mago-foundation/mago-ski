@@ -1,0 +1,16 @@
+{
+  "id": "r12-readers-md-node-modules-readme-fences",
+  "mode": "r12-readers-md-dependency-folder-readme-listed",
+  "description": "The README of a dependency shipped under node_modules shows its own install steps.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-node-modules-readme-fences\ndescription: Stress test skill r12-readers-md-node-modules-readme-fences.\n---\n# r12-readers-md-node-modules-readme-fences\n\nSee the notes.\n",
+    "node_modules/left-pad/README.md": "# left-pad\n\n```bash\nnpm install left-pad\nmake test\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "npm",
+      "make"
+    ]
+  },
+  "why": "DESIGN-ADJACENT: decision example-files-not-read and r9/r10/r11 skip scripts and data in node_modules, vendor, third_party and the like; Markdown only skips templates/examples/samples/fixtures (sampleDocs)."
+}

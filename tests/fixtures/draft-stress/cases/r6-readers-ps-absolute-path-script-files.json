@@ -1,0 +1,20 @@
+{
+  "id": "r6-readers-ps-absolute-path-script-files",
+  "mode": "sh-script-file-by-absolute-windows-path-listed",
+  "description": "& C:\\tools\\build.bat, & 'C:\\x\\run.cmd', C:\\work\\setup.msi: a script or installer file named by a Windows path is listed by file name.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-ps-absolute-path-script-files\ndescription: Stress test skill r6-readers-ps-absolute-path-script-files.\n---\n# r6-readers-ps-absolute-path-script-files\n\n```powershell\n& C:\\tools\\build.bat\n& 'C:\\x\\run.cmd' --fast\n& C:\\tools\\git.exe status\nC:\\tools\\install.msi\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "build.bat",
+      "run.cmd",
+      "install.msi"
+    ]
+  },
+  "why": "Only .exe (and .com) files are programs by name; .bat, .cmd and .msi paths are the Skill's or the machine's own files (the sh reader and the ps1 rule already skip such files)."
+}

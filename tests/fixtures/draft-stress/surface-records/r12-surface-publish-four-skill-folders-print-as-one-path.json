@@ -1,0 +1,21 @@
+{
+  "id": "r12-surface-publish-four-skill-folders-print-as-one-path",
+  "mode": "r12-surface-publish-table-prints-different-paths-alike",
+  "description": "skills/a_b, a|b, a`b and a\\b (four Skills) print as `skills/a_b` in the publish table.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The replacement is not injective.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=publish-table)",
+  "extra": {
+    "kind": "publish-table",
+    "check": "unique",
+    "workspace": {
+      "skills/a_b/SKILL.md": "---\nname: w\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/a|b/SKILL.md": "---\nname: x\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/a`b/SKILL.md": "---\nname: y\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/a\\b/SKILL.md": "---\nname: z\ndescription: Stress test skill.\n---\nbody\n"
+    }
+  }
+}

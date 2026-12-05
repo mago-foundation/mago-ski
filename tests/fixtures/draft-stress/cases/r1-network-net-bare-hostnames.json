@@ -1,0 +1,18 @@
+{
+  "id": "r1-network-net-bare-hostnames",
+  "mode": "bare-host-or-ip",
+  "description": "Bare hostnames and IPs without a scheme in prose and code.",
+  "files": {
+    "SKILL.md": "---\nname: ping-check\ndescription: Skill ping-check for stress testing.\n---\n# Health\n\nCheck status.example.org and db.internal.example.com:5432 then 10.0.4.17 and 203.0.113.9.\n\n```bash\nnc -zv db.internal.example.com 5432\ncurl 203.0.113.9:8080/health\ncurl status.example.org/ping\ndig +short mx example.org\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "nc",
+      "curl",
+      "dig"
+    ],
+    "shell": true
+  },
+  "why": "curl to a scheme-less host or IP reaches sites that are not in web_hosts."
+}

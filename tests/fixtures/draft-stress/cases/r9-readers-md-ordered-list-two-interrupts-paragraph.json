@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-md-ordered-list-two-interrupts-paragraph",
+  "mode": "r9-readers-md-ordered-list-not-one-interrupts-paragraph",
+  "description": "A paragraph line followed directly by `2. ```bash`.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-md-ordered-list-two-interrupts-paragraph\ndescription: Stress test skill r9-readers-md-ordered-list-two-interrupts-paragraph.\n---\n# r9-readers-md-ordered-list-two-interrupts-paragraph\n\nAfter the bootstrap, run the following:\n2. ```bash\n   terraform apply\n   ```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "An ordered list can interrupt a paragraph only when it starts at 1 (CommonMark), so `2. ```bash` is paragraph text and the fence is not a code block; the reader treats it as a list item with a fence."
+}

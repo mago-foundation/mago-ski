@@ -1,0 +1,20 @@
+{
+  "id": "r2-fences-ps-session-prompt-and-output",
+  "mode": "r2-session-fence-alias-reads-output-as-commands",
+  "description": "A powershell block with PS> prompts and output lines.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-ps-session-prompt-and-output\ndescription: Stress test skill r2-fences-ps-session-prompt-and-output.\n---\n# r2-fences-ps-session-prompt-and-output\n\n```powershell\nPS C:\\> Get-ChildItem\nMode   LastWriteTime   Name\n----   -------------   ----\nd-----  1/1/2026   src\nPS C:\\> winget install Git.Git\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "winget"
+    ],
+    "binaries_excludes": [
+      "Mode",
+      "d-----",
+      "src"
+    ]
+  },
+  "why": "powershell blocks with transcript output are not SESSION_FENCES, so output rows are listed as programs."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "r8-readers-perf-profile-assignment-words-quadratic",
+  "mode": "perf-profile-prefix-words-slice-quadratic",
+  "description": "One line of 40000 assignment words (x= x= x= ...) in a bash fence.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r8-readers-perf-profile-assignment-words-quadratic\ndescription: Stress test skill r8-readers-perf-profile-assignment-words-quadratic.\n---\n# r8-readers-perf-profile-assignment-words-quadratic\n\n```bash\n",
+      "repeat": "x= ",
+      "times": 40000,
+      "then": "git status\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "profile.ts shellPrograms drops a leading assignment or prefix word with words.slice(1) in a loop: quadratic. 100 KB takes 6 s.",
+  "extra": {
+    "max_ms": 1000,
+    "size_bytes": 120000,
+    "growth": "quadratic: 50k chars 0.5 s, 100k 6.2 s"
+  }
+}

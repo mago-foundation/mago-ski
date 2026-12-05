@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-quoted-key-after-multiline-block",
+  "mode": "reader-refuses-quoted-keys",
+  "description": "Quoted key \"allowed-tools\" after a block scalar.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: |\n  text\n\"allowed-tools\": Read\n---\n# D\n"
+  },
+  "expect": {},
+  "why": "Same."
+}

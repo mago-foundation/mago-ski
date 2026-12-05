@@ -1,0 +1,12 @@
+{
+  "id": "r2-paste-crash-star-glob-description",
+  "mode": "r2-paste",
+  "description": "description starts with a glob: *.pdf files (a plain scalar the YAML reader takes as an alias)",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: *.pdf files and *.docx\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "existingRequires calls toJS() on the frontmatter with no guard: an alias to no anchor throws ReferenceError and checkSkill (the Action, the CLI) crashes instead of reporting. readUsf handles the same text."
+}

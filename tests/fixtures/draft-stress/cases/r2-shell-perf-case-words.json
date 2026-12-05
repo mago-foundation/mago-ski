@@ -1,0 +1,23 @@
+{
+  "id": "r2-shell-perf-case-words",
+  "mode": "r2-quadratic-regex-input",
+  "description": "r2-shell-perf-case-words",
+  "files": {
+    "SKILL.md": "---\nname: shell-perf-case-words\ndescription: Stress test skill r2-shell-perf-case-words.\n---\n# r2-shell-perf-case-words\n",
+    "scripts/a.sh": {
+      "repeat": "case ",
+      "times": 40000,
+      "then": "\njq .\n"
+    }
+  },
+  "exec": [
+    "scripts/a.sh"
+  ],
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "jq"
+    ]
+  },
+  "why": "/\\bcase\\b.*\\bin\\b/ is tried at each `case` on a line with no `in`: O(n^2) for 40000 repeats."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "r11-readers-markdown-liquid-comment-fence",
+  "mode": "r11-readers-mdx-and-liquid-comments-read-as-fences",
+  "description": "A fence inside a Liquid {% comment %} block (Jekyll, Shopify docs).",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-markdown-liquid-comment-fence\ndescription: Stress test skill r11-readers-markdown-liquid-comment-fence.\n---\n# r11-readers-markdown-liquid-comment-fence\n\nSee the notes.\n",
+    "notes/page.md": "# Page\n\n{% comment %}\n```bash\nterraform destroy\n```\n{% endcomment %}\n\nText.\n"
+  },
+  "why": "The template removes the block before Markdown is read. LOWER CONFIDENCE (template languages, like jinja-template-script in r10).",
+  "expect": {
+    "binaries_excludes": []
+  },
+  "relaxed": "Expectation relaxed by a round-11 decision; see failure-modes.json."
+}

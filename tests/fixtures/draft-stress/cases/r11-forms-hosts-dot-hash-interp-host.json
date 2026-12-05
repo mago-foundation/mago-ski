@@ -1,0 +1,16 @@
+{
+  "id": "r11-forms-hosts-dot-hash-interp-host",
+  "mode": "r11-hosts-hash-interpolation-ends-address",
+  "description": "\"https://api.#{env}.example.com/v1\" : the environment is interpolated into the host.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-dot-hash-interp-host\ndescription: Stress test skill r11-forms-hosts-dot-hash-interp-host.\n---\n# r11-forms-hosts-dot-hash-interp-host\n\nUse the files.\n",
+    "scripts/client.rb": "BASE = \"https://api.#{ENV.fetch(\"ENV\")}.example.com/v1\"\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "r10 made a dot before a quote or backtick unreadable, but a dot before # is still sentence punctuation: the site is read as \"api\" (the profile names \"api.\" too) and the real site, api.<env>.example.com, is not covered. No \"*\"."
+}

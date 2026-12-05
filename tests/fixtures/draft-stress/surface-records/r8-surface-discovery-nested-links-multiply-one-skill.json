@@ -1,0 +1,50 @@
+{
+  "id": "r8-surface-discovery-nested-links-multiply-one-skill",
+  "mode": "r8-surface-discovery-linked-folder-reports-skills-twice",
+  "description": "One Skill at c0/.../c9/s, and ten links l0..l9 to the folders on the way down (each a different real folder, so `seen` does not stop them): the Skill is reported 11 times.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Each link restarts the walk, so a Skill below n nested linked folders is checked n+1 times (the work is checked-Skills x links, not one pass per real Skill).",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=distinct-real)",
+  "extra": {
+    "kind": "distinct-real",
+    "workspace": {
+      "c0/c1/c2/c3/c4/c5/c6/c7/c8/c9/s/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "l0": {
+        "symlink": "c0"
+      },
+      "l1": {
+        "symlink": "c0/c1"
+      },
+      "l2": {
+        "symlink": "c0/c1/c2"
+      },
+      "l3": {
+        "symlink": "c0/c1/c2/c3"
+      },
+      "l4": {
+        "symlink": "c0/c1/c2/c3/c4"
+      },
+      "l5": {
+        "symlink": "c0/c1/c2/c3/c4/c5"
+      },
+      "l6": {
+        "symlink": "c0/c1/c2/c3/c4/c5/c6"
+      },
+      "l7": {
+        "symlink": "c0/c1/c2/c3/c4/c5/c6/c7"
+      },
+      "l8": {
+        "symlink": "c0/c1/c2/c3/c4/c5/c6/c7/c8"
+      },
+      "l9": {
+        "symlink": "c0/c1/c2/c3/c4/c5/c6/c7/c8/c9"
+      }
+    },
+    "expectDirs": [
+      "c0/c1/c2/c3/c4/c5/c6/c7/c8/c9/s"
+    ]
+  }
+}

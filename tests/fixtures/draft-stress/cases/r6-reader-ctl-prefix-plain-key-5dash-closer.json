@@ -1,0 +1,13 @@
+{
+  "id": "r6-reader-ctl-prefix-plain-key-5dash-closer",
+  "mode": "r6-reader-lenient-readable-prefix-hides-key",
+  "description": "Control: same layout with a plain top-level permissions key (the key-line regex finds it).",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use for A --- B\nnotes: \"wrapped\nline\"\npermissions: {shell: true}\n-----\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Must stay declared.",
+  "kind": "control"
+}

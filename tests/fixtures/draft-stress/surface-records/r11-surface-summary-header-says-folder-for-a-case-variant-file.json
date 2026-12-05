@@ -1,0 +1,18 @@
+{
+  "id": "r11-surface-summary-header-says-folder-for-a-case-variant-file",
+  "mode": "r11-surface-summary-header-calls-files-folders",
+  "description": "A file skills/b/skill.md is listed as not searched; the header reads \"1 folder not searched\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The header noun covers files too.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=header-noun)",
+  "extra": {
+    "kind": "header-noun",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/b/skill.md": "x"
+    }
+  }
+}

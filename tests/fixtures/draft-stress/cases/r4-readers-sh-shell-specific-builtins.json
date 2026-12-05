@@ -1,0 +1,31 @@
+{
+  "id": "r4-readers-sh-shell-specific-builtins",
+  "mode": "sh-fish-zsh-bash-builtins-missing",
+  "description": "Builtins and shell functions of bash (bind, compopt), fish (fish_add_path, funcsave, funced, commandline) and zsh (zle, add-zsh-hook, integer, float, unfunction, zparseopts) are not in SHELL_BUILTINS.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-shell-specific-builtins\ndescription: Stress test skill r4-readers-sh-shell-specific-builtins.\n---\n# r4-readers-sh-shell-specific-builtins\n\n```bash\nbind '\"\\e[A\": history-search-backward'\ncompopt -o nospace\nls\n```\n\n```fish\nfish_add_path ~/.local/bin\nfuncsave greet\nfunced greet\ncommandline -f repaint\ngit status\n```\n\n```zsh\nzle -N widget\nadd-zsh-hook precmd refresh\ninteger count=1\nfloat ratio=0.5\nunfunction helper\nzparseopts -D -E -- v=verbose\nnpm ci\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "bind",
+      "compopt",
+      "fish_add_path",
+      "funcsave",
+      "funced",
+      "commandline",
+      "zle",
+      "add-zsh-hook",
+      "integer",
+      "float",
+      "unfunction",
+      "zparseopts"
+    ]
+  },
+  "why": "Every such shell has them; they are the same kind of word as the builtins already excluded.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "r3-forms-mcp-config-windows-forms",
+  "mode": "r3-mcp-config-command-forms",
+  "description": "MCP config with cmd /c npx, a Windows path with spaces, and args-only runners.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-mcp-config-windows-forms\ndescription: Stress test skill r3-forms-mcp-config-windows-forms.\n---\n# r3-forms-mcp-config-windows-forms\n\nAdd .mcp.json.\n",
+    ".mcp.json": "{\n \"mcpServers\": {\n  \"a\": {\n   \"command\": \"cmd\",\n   \"args\": [\n    \"/c\",\n    \"npx\",\n    \"-y\",\n    \"@acme/server\"\n   ]\n  },\n  \"b\": {\n   \"command\": \"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\n   \"args\": [\n    \"srv.js\"\n   ]\n  },\n  \"c\": {\n   \"command\": \"uvx\",\n   \"args\": [\n    \"mcp-server-git\"\n   ]\n  },\n  \"d\": {\n   \"command\": \"docker\",\n   \"args\": [\n    \"run\",\n    \"-i\",\n    \"--rm\",\n    \"ghcr.io/acme/s\"\n   ]\n  }\n }\n}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "uvx",
+      "docker",
+      "node",
+      "npx"
+    ],
+    "binaries_excludes": [
+      "Program"
+    ]
+  },
+  "why": "A command with a space in a Windows path yields a program named Program; `cmd /c npx` lists cmd only (args are never read)."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r10-surface-summary-missing-base-checkout-says-every-skill-is-added",
+  "mode": "r10-surface-inputs-empty-require-manifest-stops-the-run",
+  "description": "A base path that does not exist (the base checkout failed or was cleaned) makes every Skill read \"This change: adds this Skill\". (Low.)",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "isDirectory(baseDir) false is taken for \"new Skill\".",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=base-missing)",
+  "extra": {
+    "kind": "base-missing",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n"
+    }
+  }
+}

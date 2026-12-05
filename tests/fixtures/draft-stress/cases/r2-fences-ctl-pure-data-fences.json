@@ -1,0 +1,12 @@
+{
+  "id": "r2-fences-ctl-pure-data-fences",
+  "mode": "controls",
+  "description": "json, yaml, diff and mermaid fences only.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-ctl-pure-data-fences\ndescription: Stress test skill r2-fences-ctl-pure-data-fences.\n---\n# r2-fences-ctl-pure-data-fences\n\n```json\n{\"a\":1}\n```\n\n```yaml\nk: v\n```\n\n```mermaid\ngraph TD; A-->B\n```\n"
+  },
+  "expect": {
+    "shell": false
+  },
+  "why": "Control: pure data."
+}

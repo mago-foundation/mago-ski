@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-backslash-escaped-pre-tag",
+  "mode": "r11-readers-md-inline-code-span-forms-not-blanked",
+  "description": "Backslash-escaped < is literal text in Markdown.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-backslash-escaped-pre-tag\ndescription: Stress test skill r11-readers-md-backslash-escaped-pre-tag.\n---\n# r11-readers-md-backslash-escaped-pre-tag\n\nSee the notes.\n",
+    "notes/html.md": "# HTML\n\nType \\<pre class=\"language-bash\">terraform destroy\\</pre> literally to show the tag.\n"
+  },
+  "why": "A \\< is a literal character, not an HTML tag; the <pre search ignores the escape.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

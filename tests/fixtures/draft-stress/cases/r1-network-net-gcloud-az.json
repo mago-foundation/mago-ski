@@ -1,0 +1,17 @@
+{
+  "id": "r1-network-net-gcloud-az",
+  "mode": "cli-default-endpoint",
+  "description": "gcloud and az CLIs, with a docs URL in prose.",
+  "files": {
+    "SKILL.md": "---\nname: cloud-deploy\ndescription: Skill cloud-deploy for stress testing.\n---\n# Deploy\n\nDocs: https://cloud.google.com/run/docs\n\n```sh\ngcloud run deploy svc --source .\naz webapp up --name app\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "gcloud",
+      "az"
+    ],
+    "shell": true
+  },
+  "why": "gcloud/az endpoints (run.googleapis.com, management.azure.com) are invisible."
+}

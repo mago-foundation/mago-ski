@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-plus-line-inside-quoted-scalar",
+  "mode": "r4-reader-near-cut-at-closer-lookalike",
+  "description": "Leading blank line, then a quoted scalar with a +++ line at column 0, then permissions.",
+  "files": {
+    "SKILL.md": "\n---\nname: demo\ndescription: \"a\n+++\nb\"\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "nearFrontmatter() ends the block at the first line that is ---, +++ or ... . For a YAML block that line can be inside a quoted scalar (PyYAML accepts the under-indented line), so the text before it has no permissions key while python-frontmatter (which closes only on a --- line) reads the whole block."
+}

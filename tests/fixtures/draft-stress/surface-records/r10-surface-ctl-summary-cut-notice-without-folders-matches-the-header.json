@@ -1,0 +1,18 @@
+{
+  "id": "r10-surface-ctl-summary-cut-notice-without-folders-matches-the-header",
+  "mode": "controls",
+  "description": "Control: 150 failing and 30 passing Skills and no folder not searched: the cut notice counts 180.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Consistent counts.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=cut-notice-folders)",
+  "extra": {
+    "kind": "cut-notice-folders",
+    "failing": 150,
+    "passing": 30,
+    "hosts": 120,
+    "folders": 0
+  }
+}

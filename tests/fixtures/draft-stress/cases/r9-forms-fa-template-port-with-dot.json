@@ -1,0 +1,24 @@
+{
+  "id": "r9-forms-fa-template-port-with-dot",
+  "mode": "r9-hosts-fa-template-port-with-dot",
+  "description": "http://localhost:${process.env.PORT}/api, https://api.example.com:{{cfg.port}}/ and f\"http://localhost:{cfg.port}/\".",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-fa-template-port-with-dot\ndescription: Stress test skill r9-forms-fa-template-port-with-dot.\n---\n# r9-forms-fa-template-port-with-dot\n\nUse the files.\n",
+    "scripts/a.js": "const u = `http://localhost:${process.env.PORT}/api`;\n",
+    "scripts/a.py": "u = f\"https://api.example.com:{cfg.port}/x\"\n",
+    "docs/a.md": "Use https://svc.example.com:{{values.port}}/health\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "localhost",
+      "api.example.com",
+      "svc.example.com"
+    ]
+  },
+  "why": "FALSE ALARM: the decision lists a plain site with a template port, but the port pattern excludes \".\", so `:${process.env.PORT}`, `:{cfg.port}` and `:{{values.port}}` (a dotted expression is the normal form of a template port) make the whole authority unreadable and add \"*\".",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}
