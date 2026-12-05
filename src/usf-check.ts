@@ -5,11 +5,12 @@
 import path from 'node:path';
 import { profileTree, searchableText, type ObservedProfile } from './profile.ts';
 import { draftDeclaration, type Draft } from './usf-draft.ts';
-import { lstat, opendir, readFile } from 'node:fs/promises';
+import { opendir } from 'node:fs/promises';
 import { parseCertificate } from './certificate.ts';
 import { CERTIFICATE_FILENAME, collectSkillTree, isSkillMdName, SKILL_FILENAME } from './tree-digest.ts';
 import { hostAllowed, namesPermissions, readUsf, USF_FORMAT, type UsfManifest } from './usf.ts';
 import { isUtf8 } from 'node:buffer';
+import { readRegularFile } from './fs-safe.ts';
 import { KNOWN_PROGRAMS } from './known-programs.ts';
 
 /** SKILL.md as a host that does not read it as UTF-8 might: UTF-16/32 by its BOM, or UTF-8 with invalid bytes dropped. */
@@ -105,9 +106,8 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   // it must be a certificate, or anything could hide in it.
   const certificate = path.join(skillDir, CERTIFICATE_FILENAME);
   try {
-    const info = await lstat(certificate);
-    if (!info.isFile() || info.size > 32 * 1024 * 1024) throw new Error('not a regular file under 32 MiB');
-    parseCertificate(await readFile(certificate));
+    // A regular file (not a link), read once with a size cap and a check that it did not change while read.
+    parseCertificate(await readRegularFile(certificate, CERTIFICATE_FILENAME, 32 * 1024 * 1024));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
       result.problems.push(`${CERTIFICATE_FILENAME} is not a mago-ski certificate (${String((error as Error).message).slice(0, 120)}); the check does not search that file, so it may hold only a certificate`);
@@ -153,7 +153,7 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   // A SKILL.md left out by .skilldigestignore (or inside a left-out folder) is still read for a declaration: a host
   // loads it as a Skill of its own, whatever the ignore file says.
   for (const hidden of await ignoredSkillMds(skillDir, tree.excluded)) {
-    const bytes = await readFile(path.join(skillDir, hidden)).catch(() => null);
+    const bytes = await readRegularFile(path.join(skillDir, hidden), hidden, 8 * 1024 * 1024).catch(() => null);
     if (bytes === null) continue;
     if (readUsf(searchableText(bytes) ?? alternateDecoding(bytes) ?? bytes.toString('utf8')).declared) nestedDeclared.push(hidden);
   }

@@ -218,9 +218,12 @@ function mayDeclare(raw: string, pyyamlFails = true): boolean {
   }
   // A list, map or alias used as a key ([ permissions ]:, ? - permissions, *k :): js-yaml reads a one-item list key
   // as its item, so such a frontmatter is searched whole.
-  if (/^[ \t]*(?:\?[ \t]*)?(?:[&!][^\s]*[ \t]+)*(?:[[{]|-[ \t])|^[ \t]*\?[ \t]*$|^[ \t]*\*[^\s:]+[ \t]*:/mu.test(text.replace(/^[ \t]*-[ \t].*$/gmu, (line) => (/^[ \t]*\?/u.test(line) ? line : '')))) return namesPermissions(text);
+  if (/^[ \t]*(?:\?[ \t]*)?(?:[&!]!?[^\s&!]*[ \t]+)*(?:[[{]|-[ \t])|^[ \t]*\?[ \t]*$|^[ \t]*\*[^\s:]+[ \t]*:/mu.test(text.replace(/^[ \t]*-[ \t].*$/gmu, (line) => (/^[ \t]*\?/u.test(line) ? line : '')))) return namesPermissions(text);
   // Lenient YAML readings cost more than linear time: above 64 KiB, the decoded word decides (fail closed).
   if (text.length > 64 * 1024) return namesPermissions(text);
+  // Thousands of tags, anchors or aliases make the YAML library build an error object for each: bounded work, the
+  // decoded word decides (fail closed). Real frontmatter has a handful.
+  if ((text.match(/(?:^|[\s[{,])[!&*]/gu)?.length ?? 0) > 500) return namesPermissions(text);
   const hasKey = (value: unknown) => isMap(value) && Object.keys(value).some((key) => key.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').trim().toLowerCase() === 'permissions');
   // Lenient readings of the whole text and of the part before a first --- (where some hosts end the frontmatter).
   // A reading with errors may have dropped the key (the parser recovers into a different map): it counts as unreadable.
@@ -252,7 +255,7 @@ function mayDeclare(raw: string, pyyamlFails = true): boolean {
   // search leaves out those values (plain, quoted or block, with their indented continuation lines) and comments.
   // A frontmatter written as one flow map or list, or using <<, is searched whole: its keys may sit on any line.
   // Also behind an anchor or tag (&a {, !!map {), and a << merge key (a heredoc << in a value is text).
-  if (/^(?:\s|#[^\n]*\n)*(?:[&!][^\s]*(?:\s|#[^\n]*\n)+)*[{[|>]/u.test(text) || /<<[ \t]*:/u.test(text)) return namesPermissions(text);
+  if (/^(?:\s|#[^\n]*\n)*(?:[&!]!?[^\s&!]*(?:\s|#[^\n]*\n)+)*[{[|>]/u.test(text) || /<<[ \t]*:/u.test(text)) return namesPermissions(text);
   // Values (plain, quoted, flow or block, at any depth) are left out, unless a flow value holds a key: permissions: x.
   // Kept: a flow value holding a key (permissions: x), and anchored, aliased or tagged values (an alias may be a key).
   const value = (v: string) => (/^[&*!]/u.test(v) || (/^[[{]/u.test(v) && namesPermissions(v) && v.includes(':')) ? v : '');

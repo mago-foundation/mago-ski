@@ -104,7 +104,8 @@ function fences(text: string): Array<{ language: string; body: string }> {
       continue;
     }
     if (htmlEnd !== null) {
-      if (htmlEnd === '' ? blank(line) : line.toLowerCase().includes(htmlEnd)) htmlEnd = null;
+      // A comment ends at --> or --!> (HTML).
+      if (htmlEnd === '' ? blank(line) : htmlEnd === '-->' ? /--!?>/u.test(line) : line.toLowerCase().includes(htmlEnd)) htmlEnd = null;
       continue;
     }
     if (blank(line)) continue;
@@ -113,7 +114,7 @@ function fences(text: string): Array<{ language: string; body: string }> {
     if (html) {
       const until = html[1] ? `</${html[1].toLowerCase()}` : html[2] ? '-->' : html[3] ? '?>' : html[4] ? ']]>' : '';
       const rest = line.slice(html.index + html[0].length);
-      if (until !== '' && rest.toLowerCase().includes(until)) continue;
+      if (until !== '' && (until === '-->' ? /--!?>/u.test(rest) : rest.toLowerCase().includes(until))) continue;
       htmlEnd = until;
       continue;
     }
@@ -154,7 +155,7 @@ function blankHtml(text: string): string {
   // One space per UTF-16 unit (an astral character is two), so offsets stay those of the original text.
   const blank = (s: string) => s.replace(/[^\n]/g, ' ');
   // Searched without changing case (toLowerCase can change lengths: İ), with a case-insensitive pattern.
-  for (const [open, close] of [['<!--', '-->'], ['<script', '</script>'], ['<style', '</style>'], ['<textarea', '</textarea>'], ['<xmp', '</xmp>'], ['<template', '</template>'], ['<title', '</title>'], ['<iframe', '</iframe>'], ['<noframes', '</noframes>'], ['<noscript', '</noscript>'], ['<noembed', '</noembed>'], ['<plaintext', null]] as const) {
+  for (const [open, close] of [['<!--', '--!?>'], ['<script', '</script>'], ['<style', '</style>'], ['<textarea', '</textarea>'], ['<xmp', '</xmp>'], ['<template', '</template>'], ['<title', '</title>'], ['<iframe', '</iframe>'], ['<noframes', '</noframes>'], ['<noscript', '</noscript>'], ['<noembed', '</noembed>'], ['<plaintext', null]] as const) {
     const opens = new RegExp(open, 'giu'); // < ! - / are no pattern syntax
     const closes = close === null ? null : new RegExp(close, 'giu');
     let result = '';

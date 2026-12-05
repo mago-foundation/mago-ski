@@ -129,3 +129,16 @@ test('real-Skill validation: regex-escaped hosts, elided addresses and a scheme 
   const check = await checkSkill(path.join(ws, 's'), ws);
   assert.doesNotMatch(check.draft!.text, /allow: \["\*"/u, check.draft!.text);
 });
+
+test('code scanning fixes: many tags in a frontmatter stay fast; --!> ends an HTML comment', async () => {
+  const { readUsf } = await import('../src/usf.ts');
+  for (const unit of ['!a ', '!!a ', '&a ', '*a, ']) {
+    const started = performance.now();
+    readUsf(`---\nx: [\n${unit.repeat(20000)}\n---\n`);
+    assert.ok(performance.now() - started < 2000, unit);
+  }
+  const { draftDeclaration } = await import('../src/usf-draft.ts');
+  const md = '---\nname: x\ndescription: y\n---\n<!-- example --!>\n```bash\ngit status\n```\n';
+  const draft = draftDeclaration({ profile: { web_hosts: [], scripts: [] } as never, files: [{ path: 'SKILL.md', exec: false }], texts: new Map([['SKILL.md', md]]), skillMd: md, reading: { manifest: null, declared: false, error: null, ambiguous: [] } as never, gaps: [] });
+  assert.match(draft.text, /binaries: \["git"\]/u);
+});
