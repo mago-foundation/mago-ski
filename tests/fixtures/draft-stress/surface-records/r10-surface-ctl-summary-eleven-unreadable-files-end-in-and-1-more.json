@@ -1,0 +1,28 @@
+{
+  "id": "r10-surface-ctl-summary-eleven-unreadable-files-end-in-and-1-more",
+  "mode": "controls",
+  "description": "Control: 11 binary files print 10 names and \"and 1 more\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "An honest list.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=ctl-more-honest)",
+  "extra": {
+    "kind": "ctl-more-honest",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  shell: false\n  network:\n    allow: []\n---\nbody\n",
+      "skills/a/d/a.bin": "\u0000\u0001",
+      "skills/a/d/b.bin": "\u0000\u0001",
+      "skills/a/d/c.bin": "\u0000\u0001",
+      "skills/a/d/d.bin": "\u0000\u0001",
+      "skills/a/d/e.bin": "\u0000\u0001",
+      "skills/a/d/f.bin": "\u0000\u0001",
+      "skills/a/d/g.bin": "\u0000\u0001",
+      "skills/a/d/h.bin": "\u0000\u0001",
+      "skills/a/d/i.bin": "\u0000\u0001",
+      "skills/a/d/j.bin": "\u0000\u0001",
+      "skills/a/d/k.bin": "\u0000\u0001"
+    }
+  }
+}

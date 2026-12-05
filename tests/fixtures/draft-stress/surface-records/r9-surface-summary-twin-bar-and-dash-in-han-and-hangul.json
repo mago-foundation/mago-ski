@@ -1,0 +1,38 @@
+{
+  "id": "r9-surface-summary-twin-bar-and-dash-in-han-and-hangul",
+  "mode": "r9-surface-summary-twin-lookalike-letter-in-an-unmarked-script",
+  "description": "Han U+4E00 (one) and Hangul U+3161 print like a hyphen, Han U+4E28 and Hangul U+3163 like l, with no mark. The names print with no mark, and a reader sees one heading twice.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "map": {
+      "一": "-",
+      "ㅡ": "-",
+      "丨": "|",
+      "ㅣ": "l"
+    },
+    "groups": [
+      {
+        "good": "skills/a-b",
+        "bad": "skills/a一b"
+      },
+      {
+        "good": "skills/a-b",
+        "bad": "skills/aㅡb"
+      },
+      {
+        "good": "skills/a|b",
+        "bad": "skills/a丨b"
+      },
+      {
+        "good": "skills/lint",
+        "bad": "skills/ㅣint"
+      }
+    ]
+  }
+}

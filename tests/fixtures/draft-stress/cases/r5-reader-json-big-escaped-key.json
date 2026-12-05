@@ -1,0 +1,18 @@
+{
+  "id": "r5-reader-json-big-escaped-key",
+  "mode": "r5-reader-json-frontmatter-escaped-key-after-64kib",
+  "description": "JSON { } frontmatter, key spelled with a \\u escape after a 70 KB value.",
+  "files": {
+    "SKILL.md": {
+      "before": "{\n\"name\": \"",
+      "repeat": "a",
+      "times": 70000,
+      "then": "\",\n\"permi\\u0073sions\": {\"shell\": true}\n}\n\n# Demo\n\nA Skill that explains things.\n"
+    }
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The { block has no --- closer so it is cut at 64 KiB; JSON.parse and the lenient YAML reading fail on the cut text and KEY_ANYWHERE needs the literal word. python-frontmatter parses the whole JSON object and reads the key.",
+  "harness_gap": false
+}

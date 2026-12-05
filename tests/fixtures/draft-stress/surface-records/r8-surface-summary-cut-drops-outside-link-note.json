@@ -1,0 +1,24 @@
+{
+  "id": "r8-surface-summary-cut-drops-outside-link-note",
+  "mode": "r8-surface-summary-cut-drops-the-outside-links-note",
+  "description": "A repository with 150 failing Skills (summary over 900 KiB) and a link skills/outside -> /tmp (leads outside the workspace). When the summary is cut at a section, the closing line naming the linked folder that was not followed is cut with it; the cut notice does not mention it.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The line \"Linked folders that lead outside the searched path are not followed, so Skills inside them were not checked\" is the only place that says Skills were not checked for that reason; a size cut removes it.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=cut-keeps-notes)",
+  "extra": {
+    "kind": "cut-keeps-notes",
+    "failing": 150,
+    "hosts": 120,
+    "extraFiles": {
+      "skills/outside": {
+        "symlink": "/tmp"
+      }
+    },
+    "mustKeep": [
+      "Linked folders that lead outside the searched path"
+    ]
+  }
+}

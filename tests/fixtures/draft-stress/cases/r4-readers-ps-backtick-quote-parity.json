@@ -1,0 +1,16 @@
+{
+  "id": "r4-readers-ps-backtick-quote-parity",
+  "mode": "ps-escaped-quote-outside-string-flips-parity",
+  "description": "A backtick-escaped quote outside a string (Write-Host `\"hi`\") starts a string, so every later quote pairs the wrong way and the text of a multi-line string is read as commands.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ps-backtick-quote-parity\ndescription: Stress test skill r4-readers-ps-backtick-quote-parity.\n---\n# r4-readers-ps-backtick-quote-parity\n\n```powershell\nWrite-Host `\"Starting`\"\n$msg = \"first line\nsecond line goes here\nthird line\"\nWrite-Host $msg\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "second",
+      "third"
+    ]
+  },
+  "why": "Text inside a (multi-line) string is not a command."
+}

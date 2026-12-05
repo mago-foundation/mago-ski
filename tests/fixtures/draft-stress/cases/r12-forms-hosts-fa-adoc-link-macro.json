@@ -1,0 +1,21 @@
+{
+  "id": "r12-forms-hosts-fa-adoc-link-macro",
+  "mode": "r12-hosts-fa-bracket-text-after-bare-host",
+  "description": "AsciiDoc: https://api.example.com[the API] : the link macro on a bare host.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-fa-adoc-link-macro\ndescription: Stress test skill r12-forms-hosts-fa-adoc-link-macro.\n---\n# r12-forms-hosts-fa-adoc-link-macro\n\nUse the files.\n",
+    "docs/guide.adoc": "See https://api.example.com[the API] for details, and https://docs.example.com[Docs,window=_blank].\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "docs.example.com"
+    ]
+  },
+  "why": "In AsciiDoc https://host[text] IS the link syntax. The profile names api.example.com and docs.example.com; the scan reads \"api.example.com[the\" as a non-plain site and adds \"*\". (With a path before [ no \"*\" is added.)",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "r3-shell-dbl-bracket-after-prefix",
+  "mode": "r3-shell-dbl-bracket-not-first-word",
+  "description": "[[ ... ]] is skipped only as the first word of a command; after if, while, elif, !, { or then the same text (with (a|b) alternatives) is read as commands and the alternatives are listed.",
+  "files": {
+    "SKILL.md": "---\nname: dbl-bracket-after-prefix\ndescription: Stress test skill dbl-bracket-after-prefix.\n---\n# dbl-bracket-after-prefix\n\n```bash\nif [[ $1 =~ ^(start|stop)$ ]]; then\n  git pull\nfi\nwhile [[ $x == @(ready|done) ]]; do sleep 1; done\nusage() { [[ $1 =~ ^(foo|bar)$ ]] || return; make; }\n! [[ $y == +(red|blue) ]] && ls\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "make"
+    ],
+    "binaries_excludes": [
+      "start",
+      "stop",
+      "ready",
+      "done",
+      "foo",
+      "bar",
+      "red",
+      "blue"
+    ]
+  },
+  "why": "[[ ... ]] is skipped only as the first word of a command; after if, while, elif, !, { or then the same text (with (a|b) alternatives) is read as commands and the alternatives are listed.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

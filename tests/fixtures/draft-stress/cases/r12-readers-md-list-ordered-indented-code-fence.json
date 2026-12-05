@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-list-ordered-indented-code-fence",
+  "mode": "r12-readers-md-indented-code-in-list-item-read-as-fence",
+  "description": "Same in an ordered item (content offset 3) with the fence 7 spaces in.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-list-ordered-indented-code-fence\ndescription: Stress test skill r12-readers-md-list-ordered-indented-code-fence.\n---\n# r12-readers-md-list-ordered-indented-code-fence\n\nSee the notes.\n",
+    "notes/guide.md": "1. Show the fence like this:\n\n       ```bash\n       terraform destroy\n       ```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "Same root cause (no content offset is tracked)."
+}

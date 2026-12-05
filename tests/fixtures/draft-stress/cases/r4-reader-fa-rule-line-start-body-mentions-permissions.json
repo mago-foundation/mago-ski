@@ -1,0 +1,13 @@
+{
+  "id": "r4-reader-fa-rule-line-start-body-mentions-permissions",
+  "mode": "r4-reader-fa-near-frontmatter-mention-counts-as-declared",
+  "description": "No frontmatter; the file starts with a ----- rule and the body mentions permissions.",
+  "files": {
+    "SKILL.md": "-----\n\n# Unix admin\n\nExplains file permissions and ownership.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "No declaration at all, but a file the reader treats as near-frontmatter (leading blank line, ---- rule, JSON-looking start) is counted as declared when the word \"permissions\" appears anywhere in the text it examined (prose in the description, or the whole body when there is no closing line), so the check FAILS an undeclared Skill with \"cannot be read reliably\".",
+  "note": "by-design: fail-closed-declarations (a frontmatter that cannot be read reliably and names permissions, or a permissions key in its own schema, counts as declared; the check says how to fix it)"
+}

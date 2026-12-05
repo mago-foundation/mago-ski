@@ -1,0 +1,20 @@
+{
+  "id": "r7-readers-data-mcp-disabled-servers",
+  "mode": "data-mcp-disabled-server",
+  "description": "MCP config with servers switched off.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-data-mcp-disabled-servers\ndescription: Stress test skill r7-readers-data-mcp-disabled-servers.\n---\n# r7-readers-data-mcp-disabled-servers\n\nSee `.mcp.json`.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"docs\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@acme/docs-server\"\n      ]\n    },\n    \"local\": {\n      \"command\": \"docker\",\n      \"args\": [\n        \"run\",\n        \"-i\",\n        \"--rm\",\n        \"acme/mcp\"\n      ],\n      \"disabled\": true\n    },\n    \"py\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"acme-mcp\"\n      ],\n      \"disabled\": true\n    }\n  }\n}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npx"
+    ],
+    "binaries_excludes": [
+      "docker",
+      "uvx"
+    ]
+  },
+  "why": "Servers with \"disabled\": true are not started."
+}

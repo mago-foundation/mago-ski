@@ -8,7 +8,8 @@ import { promisify } from 'node:util';
 import { buildBaseRepoUrl, checkoutBaseRevision, validateBaseSha } from '../hosts/github/check-base.ts';
 import { runSkillCheck } from '../hosts/github/check.ts';
 import { observeSkill } from '../src/profile.ts';
-import { checkSkill, describeAdditions, suggestedManifest } from '../src/usf-check.ts';
+import { checkSkill, describeAdditions } from '../src/usf-check.ts';
+import { draftDeclaration } from '../src/usf-draft.ts';
 import { frontmatter, hostAllowed, readUsf } from '../src/usf.ts';
 import { tempDir, writeSkill } from './helpers.ts';
 
@@ -260,9 +261,13 @@ test('review 001: with a manifest, files the profile cannot cover fail', async (
   assert.equal(binary.profile?.complete, false);
 });
 
-test('the suggested block lists only plain host names', () => {
+test('the drafted block lists only plain host names; one that cannot be declared becomes "*"', () => {
   const profile = { web_hosts: ['a```.example', 'ok.example'], scripts: [] } as never;
-  assert.equal(suggestedManifest({ manifest: null, profile }).split('\n')[2], '    allow: ["ok.example"]');
+  const reading = { manifest: null, declared: false, error: null, ambiguous: [] };
+  const draft = draftDeclaration({ profile, files: [], texts: new Map(), skillMd: '---\nname: x\ndescription: y\n---\n', reading, gaps: [] });
+  assert.match(draft.text, /^ {4}allow: \["\*", "ok\.example"\]$/mu);
+  assert.doesNotMatch(draft.text, /`/u);
+  assert.doesNotMatch(draft.text, /^ {4}deny:/mu);
 });
 
 test('describes what a change adds in plain words', async (t) => {
@@ -297,7 +302,12 @@ test('the Action runner: summary, exit code, base comparison and suggested block
   assert.deepEqual(result.additions.get('skills/good'), []);
   assert.match(result.summary, /2\/3 Skills pass/u);
   assert.match(result.summary, /Websites in its files: x\.example/u);
-  assert.match(result.summary, /```yaml\npermissions:\n {2}network:\n {4}allow: \["x\.example"\]\n {4}deny: "\*"\n {2}shell: false\n```/u);
+  const block = /```yaml\n([\s\S]*?)\n```/u.exec(result.summary)?.[1] ?? '';
+  assert.match(block, /^# Drafted by Mago SKI Skill Check/u);
+  assert.match(block, /^permissions:\n {2}network:\n {4}allow: \["x\.example"\]$/mu);
+  assert.doesNotMatch(block, /^ {4}deny:/mu, 'deny "*" is never drafted');
+  assert.doesNotMatch(block, /^ {2}shell:/mu, 'shell: false is never drafted');
+  assert.match(block, /^ {2}# shell: false is left out/mu);
 
   assert.equal((await runSkillCheck({ workspace, searchPath: 'skills/plain', requireManifest: true })).exitCode, 1);
   assert.equal((await runSkillCheck({ workspace, searchPath: 'skills/good' })).exitCode, 0);

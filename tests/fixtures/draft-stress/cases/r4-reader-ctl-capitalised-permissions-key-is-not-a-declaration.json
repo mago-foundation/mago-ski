@@ -1,0 +1,10 @@
+{
+  "id": "r4-reader-ctl-capitalised-permissions-key-is-not-a-declaration",
+  "mode": "r4-reader-controls",
+  "description": "A key spelled Permissions: is a different key for every exact-match host; the check does not count it.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\nPermissions: read\n---\n# Demo\n\nA Skill that explains things.\n\n```bash\nls\n```\n"
+  },
+  "expect": {},
+  "why": "Control (and a reminder: if a host folds key case this is a gap; none of the listed hosts does)."
+}

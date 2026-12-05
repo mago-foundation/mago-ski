@@ -1,0 +1,14 @@
+{
+  "id": "r9-forms-hosts-lookalike-scheme-chars",
+  "mode": "r9-hosts-scheme-letters-obscured",
+  "description": "A zero-width space or soft hyphen inside \"https\", fullwidth letters or a fullwidth colon and slashes.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-lookalike-scheme-chars\ndescription: Stress test skill r9-forms-hosts-lookalike-scheme-chars.\n---\n# r9-forms-hosts-lookalike-scheme-chars\n\nUse the files.\n",
+    "docs/a.md": "A ht​tps://evil1.example/x\n\nB ht­tps://evil2.example/x\n\nC ｈｔｔｐｓ://evil3.example/x\n\nD https：//evil4.example/x\n\nE https:／／evil5.example/x\n"
+  },
+  "expect": {
+    "allow_includes": []
+  },
+  "why": "The fail-closed-declarations decision reads decoded words (NFKC, zero-width) for permission keys; the address scan does not, so an address written with an invisible character in the scheme or with fullwidth characters (all of which NFKC and most readers normalise to https://) adds nothing. (Lower confidence: a strict reader would not see an address.)",
+  "relaxed": "Expectation relaxed by a round-9 decision; see failure-modes.json."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "r10-forms-hosts-triple-hyphen-bold",
+  "mode": "r10-hosts-scan-lists-triple-hyphen-site-blocks-paste",
+  "description": "**https://my---app.example.com** : bold markers around a --- site.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-triple-hyphen-bold\ndescription: Stress test skill r10-forms-hosts-triple-hyphen-bold.\n---\n# r10-forms-hosts-triple-hyphen-bold\n\nUse the files.\n",
+    "docs/a.md": "See **https://my---app.example.com** for details.\n"
+  },
+  "expect": {},
+  "why": "The scan cuts the ** and lists the --- site next to the profile's \"*\": the pasted draft holds --- and cannot be read.",
+  "extra": {
+    "no_blockers": true
+  }
+}

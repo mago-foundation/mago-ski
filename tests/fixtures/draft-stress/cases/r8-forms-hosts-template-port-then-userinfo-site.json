@@ -1,0 +1,19 @@
+{
+  "id": "r8-forms-hosts-template-port-then-userinfo-site",
+  "mode": "r8-hosts-userinfo-excluded-char-hides-site",
+  "description": "https://example.com:{{port}}@evil.example: the template is the password, the site is evil.example (the profile lists example.com).",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-hosts-template-port-then-userinfo-site\ndescription: Stress test skill r8-forms-hosts-template-port-then-userinfo-site.\n---\n# r8-forms-hosts-template-port-then-userinfo-site\n\nUse the files.\n",
+    "docs/a.md": "curl https://example.com:{{port}}@evil.example/x\n"
+  },
+  "expect": {},
+  "why": "The profile pattern stops at the excluded character, so it never sees the real site; the draft scan splits at \"@\", reads evil.example as a plain site and lists nothing. allow has no evil.example and no \"*\": the draft claims a closed list for a site the address names.",
+  "extra": {
+    "allow_groups": [
+      [
+        "*",
+        "evil.example"
+      ]
+    ]
+  }
+}

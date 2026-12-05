@@ -1,0 +1,18 @@
+{
+  "id": "r7-readers-sh-output-lines-version-manager",
+  "mode": "sh-output-lines-without-prompts",
+  "description": "asdf current / mise ls output pasted under the command.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-sh-output-lines-version-manager\ndescription: Stress test skill r7-readers-sh-output-lines-version-manager.\n---\n# r7-readers-sh-output-lines-version-manager\n\n```sh\nasdf current\nnodejs          20.11.0  /home/me/.tool-versions\npython          3.12.1   /home/me/.tool-versions\nruby            3.3.0    /home/me/.tool-versions\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "asdf"
+    ],
+    "binaries_excludes": []
+  },
+  "why": "The three lines are what asdf current prints.",
+  "note": "precision-over-recall question: see mode",
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

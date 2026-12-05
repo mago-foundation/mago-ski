@@ -1,0 +1,20 @@
+{
+  "id": "r7-surface-summary-twin-whole-cyrillic-name",
+  "mode": "r7-surface-summary-twin-names-single-script-lookalike",
+  "description": "Twin check: one passing and one failing folder; the rendered (markdown-it) headings are compared after removing invisible characters, collapsing and trimming whitespace, NFKC and a small confusable map, the way a reader sees them. A top-level folder written entirely in Cyrillic letters that look Latin (<U+0441><U+043E><U+0440><U+0443>) next to copy: with no Latin letter in the value there is nothing for \"mixed scripts\" to find, so the heading prints with no marker.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The marker needs both scripts in one value; a whole-word substitution at the top of the path (path: \".\", Skills at the root of a folder) avoids it.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=twins-rendered)",
+  "extra": {
+    "kind": "twins-rendered",
+    "groups": [
+      {
+        "good": "copy",
+        "bad": "сору"
+      }
+    ]
+  }
+}

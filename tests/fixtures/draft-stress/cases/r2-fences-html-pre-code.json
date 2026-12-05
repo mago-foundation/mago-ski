@@ -1,0 +1,15 @@
+{
+  "id": "r2-fences-html-pre-code",
+  "mode": "r2-code-not-in-a-fence",
+  "description": "HTML <pre><code class=\"language-bash\"> in Markdown.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-html-pre-code\ndescription: Stress test skill r2-fences-html-pre-code.\n---\n# r2-fences-html-pre-code\n\n<pre><code class=\"language-bash\">\nnpm ci\nnpm run build\n</code></pre>\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm"
+    ]
+  },
+  "why": "Markdown renderers show this as a bash block; the draft sees no fence."
+}

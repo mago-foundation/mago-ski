@@ -1,0 +1,15 @@
+{
+  "id": "r2-hosts-t-angle-template",
+  "mode": "template-host-truncated",
+  "description": "https://api.<env>.example.com/v1 is read as host \"api\" (the scan stops at <).",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nCall https://api.<env>.example.com/v1/items\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "deny_all": false
+  },
+  "why": "The draft lists a site \"api\" that the files do not name, with no \"*\" note; every other placeholder form ($HOST) becomes \"*\"."
+}

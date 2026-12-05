@@ -1,0 +1,17 @@
+{
+  "id": "r8-surface-ctl-perf-40-skills-whole-run",
+  "mode": "controls",
+  "description": "Control: 40 Skills with 12 small files each finish well under 2 s.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The limit is not hit by ordinary repositories.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=perf-run)",
+  "extra": {
+    "kind": "perf-run",
+    "skills": 40,
+    "files": 11,
+    "limitMs": 2000
+  }
+}

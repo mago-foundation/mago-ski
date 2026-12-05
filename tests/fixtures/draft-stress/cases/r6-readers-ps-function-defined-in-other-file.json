@@ -1,0 +1,20 @@
+{
+  "id": "r6-readers-ps-function-defined-in-other-file",
+  "mode": "ps-definitions-not-shared-across-blocks",
+  "description": "Functions defined in scripts/lib.ps1 and called from a fence in SKILL.md are listed.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-ps-function-defined-in-other-file\ndescription: Stress test skill r6-readers-ps-function-defined-in-other-file.\n---\n# r6-readers-ps-function-defined-in-other-file\n\n```powershell\n. ./scripts/lib.ps1\nrelease\nshipit --now\ngit status\n```\n",
+    "scripts/lib.ps1": "function release { git tag v1 }\nfunction shipit { git push --tags }\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "release",
+      "shipit"
+    ]
+  },
+  "why": "Cross-file definitions are shared for sh only."
+}

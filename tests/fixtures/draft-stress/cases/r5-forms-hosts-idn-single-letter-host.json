@@ -1,0 +1,16 @@
+{
+  "id": "r5-forms-hosts-idn-single-letter-host",
+  "mode": "r5-hosts-non-ascii-cut-lists-prefix",
+  "description": "Internationalised host names in prose.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-hosts-idn-single-letter-host\ndescription: Stress test skill r5-forms-hosts-idn-single-letter-host.\n---\n# r5-forms-hosts-idn-single-letter-host\n\nUse the files.\n",
+    "docs/idn.md": "See https://münchen.de/ and https://bücher.example/x for the German pages.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "xn--mnchen-3ya.de",
+      "xn--bcher-kva.example"
+    ]
+  },
+  "why": "The glue-cleaning step cuts the authority at the first non-ASCII character and lists what is left (m, b) as a site, next to the punycode sites the profile lists."
+}

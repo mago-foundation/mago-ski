@@ -1,0 +1,20 @@
+{
+  "id": "r6-readers-sh-fish-shipped-functions-in-substitution",
+  "mode": "sh-fish-functions-listed",
+  "description": "fish ships prompt_pwd, fish_git_prompt, fish_greeting and fish_mode_prompt as functions; inside (...) they are read as programs.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-fish-shipped-functions-in-substitution\ndescription: Stress test skill r6-readers-sh-fish-shipped-functions-in-substitution.\n---\n# r6-readers-sh-fish-shipped-functions-in-substitution\n\n```fish\nfunction fish_prompt\n  set_color blue\n  echo -n (prompt_pwd) '> '\n  echo (fish_git_prompt)\n  set_color normal\nend\nset -g fish_greeting (fish_greeting)\nfish_mode_prompt\nset v (string trim (cat version.txt))\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "prompt_pwd",
+      "fish_git_prompt",
+      "fish_greeting",
+      "fish_mode_prompt"
+    ]
+  },
+  "why": "Same family as r5 fish builtins and functions: the list of fish functions is incomplete.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

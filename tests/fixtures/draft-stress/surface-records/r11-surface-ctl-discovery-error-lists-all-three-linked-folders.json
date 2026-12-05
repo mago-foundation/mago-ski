@@ -1,0 +1,31 @@
+{
+  "id": "r11-surface-ctl-discovery-error-lists-all-three-linked-folders",
+  "mode": "controls",
+  "description": "Control: three links are all listed.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=error-list)",
+  "extra": {
+    "kind": "error-list",
+    "workspace": {
+      "out/a/readme.md": "x",
+      "out/b/readme.md": "x",
+      "out/c/readme.md": "x",
+      "skills/a": {
+        "symlink": "../out/a"
+      },
+      "skills/b": {
+        "symlink": "../out/b"
+      },
+      "skills/c": {
+        "symlink": "../out/c"
+      }
+    },
+    "searchPath": "skills",
+    "mode": "count",
+    "total": 3
+  }
+}

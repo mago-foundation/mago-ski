@@ -1,0 +1,21 @@
+{
+  "id": "r8-surface-summary-twin-ligature",
+  "mode": "r8-surface-summary-twin-script-not-in-the-lookalike-list",
+  "description": "U+FB01 (fi ligature) in file/ﬁle: it is NFC-stable (only NFKC changes it), so \"not NFC\" does not fire.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "NFC leaves compatibility characters alone; Alphabetic Presentation Forms are not in the list.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/file",
+        "bad": "skills/ﬁle"
+      }
+    ],
+    "map": {}
+  }
+}

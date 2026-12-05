@@ -1,0 +1,16 @@
+{
+  "id": "r10-readers-sh-comment-paren-in-script-file",
+  "mode": "r10-readers-sh-comment-paren-ends-substitution",
+  "description": "The same comment in a .sh file, with make after the )",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-sh-comment-paren-in-script-file\ndescription: Stress test skill r10-readers-sh-comment-paren-in-script-file.\n---\n# r10-readers-sh-comment-paren-in-script-file\n\nSee the notes.\n",
+    "scripts/build.sh": "#!/bin/bash\nset -e\nROOT=$(\n  git rev-parse --show-toplevel # repo root, then 1) make -C\n)\ncd \"$ROOT\"\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "make"
+    ]
+  },
+  "why": "The comment \")\" ends the substitution; \" make -C)\" is then a command. git is real and listed."
+}

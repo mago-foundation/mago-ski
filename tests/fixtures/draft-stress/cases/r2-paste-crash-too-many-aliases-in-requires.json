@@ -1,0 +1,12 @@
+{
+  "id": "r2-paste-crash-too-many-aliases-in-requires",
+  "mode": "r2-paste",
+  "description": "requires.binaries holds 120 aliases of one anchor",
+  "files": {
+    "SKILL.md": "---\nname: d\nx: &b [a]\nrequires:\n  binaries: [*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b,*b]\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Same crash with a requires block (also over the 50-anchor limit the reader refuses)."
+}

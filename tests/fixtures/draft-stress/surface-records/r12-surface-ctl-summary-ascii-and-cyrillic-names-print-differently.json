@@ -1,0 +1,20 @@
+{
+  "id": "r12-surface-ctl-summary-ascii-and-cyrillic-names-print-differently",
+  "mode": "controls",
+  "description": "skills/deploy and skills/dеploy (Cyrillic е): the mark tells them apart.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=headings-lookalike-twins)",
+  "extra": {
+    "kind": "headings-lookalike-twins",
+    "groups": [
+      {
+        "good": "deploy",
+        "bad": "dеploy"
+      }
+    ]
+  }
+}

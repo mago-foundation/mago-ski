@@ -1,0 +1,23 @@
+{
+  "id": "r1-binaries-crlf-and-bom",
+  "mode": "binaries-non-commands-as-programs",
+  "description": "SKILL.md with CRLF line endings, tabs, and trailing whitespace.",
+  "files": {
+    "SKILL.md": "---\nname: crlf-and-bom\ndescription: Stress test skill crlf-and-bom.\n---\n# crlf-and-bom\n\n```bash\r\n\tgit fetch \\\r\n\t  --prune\r\n  docker\tbuild  .\r\nnpm  ci \r\n```\r\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "docker",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "--prune",
+      "git\r",
+      "npm\r",
+      "."
+    ]
+  },
+  "why": "Windows line endings, tabs and padding must not leak into program names or turn continuations into programs."
+}

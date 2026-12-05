@@ -1,0 +1,48 @@
+{
+  "id": "r9-surface-summary-twin-round-zero-and-o-in-myanmar-ethiopic-hangul-han-bengali",
+  "mode": "r9-surface-summary-twin-lookalike-letter-in-an-unmarked-script",
+  "description": "Folders that differ from a passing folder by one letter or digit of Myanmar (U+1040 zero), Ethiopic (U+12D0), Hangul (U+3147, U+110B), Han (U+3007) or Bengali (U+09E6 zero), all of which draw as o or 0 in common fonts, print with no ⟨⟩ mark. The names print with no mark, and a reader sees one heading twice.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "markdownCell exempts whole scripts (Han, Hangul, Kana, Arabic, Hebrew, Thai, Indic, Khmer, Lao, Myanmar, Ethiopic) from the \"letters that look Latin\" mark, but individual characters of them are look-alikes of ASCII.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "map": {
+      "၀": "o",
+      "ዐ": "o",
+      "ㅇ": "o",
+      "ᄋ": "o",
+      "〇": "o",
+      "০": "0"
+    },
+    "groups": [
+      {
+        "good": "skills/pdf-tools",
+        "bad": "skills/pdf-t၀၀ls"
+      },
+      {
+        "good": "skills/foo",
+        "bad": "skills/fዐዐ"
+      },
+      {
+        "good": "skills/foo",
+        "bad": "skills/fㅇㅇ"
+      },
+      {
+        "good": "skills/foo",
+        "bad": "skills/f〇〇"
+      },
+      {
+        "good": "skills/v0",
+        "bad": "skills/v০"
+      },
+      {
+        "good": "skills/foo",
+        "bad": "skills/fᄋᄋ"
+      }
+    ]
+  }
+}

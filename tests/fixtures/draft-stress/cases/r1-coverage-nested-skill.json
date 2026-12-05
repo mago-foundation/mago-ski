@@ -1,0 +1,19 @@
+{
+  "id": "r1-coverage-nested-skill",
+  "mode": "nested-skills",
+  "description": "A nested Skill folder with its own scripts and host.",
+  "files": {
+    "SKILL.md": "---\nname: parent\ndescription: Parent.\n---\nUse sub/ for details.\n",
+    "sub/SKILL.md": "---\nname: child\ndescription: Child.\n---\n```bash\ncurl https://child.example.org/api\n```\n",
+    "sub/run.py": "import requests\nrequests.get(\"https://child2.example.org/\")\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "child.example.org",
+      "child2.example.org"
+    ],
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "Nested Skill content is part of the profile."
+}

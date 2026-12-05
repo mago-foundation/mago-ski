@@ -1,0 +1,15 @@
+{
+  "id": "r11-forms-hosts-dot-paren-host",
+  "mode": "r11-hosts-hash-interpolation-ends-address",
+  "description": "https://api.(env).example.com/v1 : a parenthesised placeholder after a dot.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-dot-paren-host\ndescription: Stress test skill r11-forms-hosts-dot-paren-host.\n---\n# r11-forms-hosts-dot-paren-host\n\nUse the files.\n",
+    "docs/a.md": "The service is at https://api.(env).example.com/v1 for each environment.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "( ends the address, a trailing dot is stripped, and the site is \"api\" (also named by the profile). The real site is api.<env>.example.com."
+}

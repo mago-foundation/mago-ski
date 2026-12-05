@@ -1,0 +1,14 @@
+{
+  "id": "r1-coverage-makefile-curl-var",
+  "mode": "script-other-languages",
+  "description": "Makefile with a curl to $(HOST).",
+  "files": {
+    "SKILL.md": "---\nname: make-fetch\ndescription: Build helper.\n---\nRun `make fetch`.\n",
+    "Makefile": "HOST ?= localhost\nfetch:\n\tcurl -s https://$(HOST)/data.json -o data.json\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "Makefile counts as build file, host is variable."
+}

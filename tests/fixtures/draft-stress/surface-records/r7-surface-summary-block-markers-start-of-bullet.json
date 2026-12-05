@@ -1,0 +1,20 @@
+{
+  "id": "r7-surface-summary-block-markers-start-of-bullet",
+  "mode": "r7-surface-summary-bullet-text-starts-a-list-or-code-block",
+  "description": "Notes (and problems) that begin with a path are written as \"- \" + the path. A folder called \"- x\", \"+ x\", \"1. x\" or \"    x\" (four spaces) holding skill.md gives \"- - x/skill.md is another SKILL.md ...\": markdownCell does not escape \"-\", \"+\", \"1.\" or leading spaces, so the line renders as a nested list, a nested numbered list or a code block, and the visible text is \"x/skill.md\". Different names (\"x\" and \"- x\") print the same in the report.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "markdownCell escapes inline syntax only; the cell is used at the start of a list item, where block syntax applies.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=block-start)",
+  "extra": {
+    "kind": "block-start",
+    "names": [
+      "- x",
+      "+ x",
+      "1. x",
+      "    x"
+    ]
+  }
+}

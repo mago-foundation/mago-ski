@@ -1,0 +1,13 @@
+{
+  "id": "r8-reader-ctl-nel-in-comment-before-key",
+  "mode": "r8-reader-controls-as-line-breaks-hide-key",
+  "description": "A comment ends with U+0085 and the key follows; PyYAML and libyaml read the key.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\n# notepermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control.",
+  "kind": "control"
+}

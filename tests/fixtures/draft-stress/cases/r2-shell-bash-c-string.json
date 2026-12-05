@@ -1,0 +1,22 @@
+{
+  "id": "r2-shell-bash-c-string",
+  "mode": "r2-command-inside-string",
+  "description": "r2-shell-bash-c-string",
+  "files": {
+    "SKILL.md": "---\nname: shell-bash-c-string\ndescription: Stress test skill r2-shell-bash-c-string.\n---\n# r2-shell-bash-c-string\n\n```bash\nbash -c 'jq . f | yq .'\nsh -c \"rg x; fd y\"\nsudo sh -c \"tee /etc/x > /dev/null\"\nsu -c 'systemctl restart x' root\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "bash",
+      "sh",
+      "jq",
+      "yq",
+      "rg",
+      "fd",
+      "systemctl"
+    ]
+  },
+  "why": "bash -c 'cmd | cmd2', sh -c \"...\" , sudo sh -c \"...\" and su -c '...' run the programs in the string; a multi-word quoted string is blanked so they are never read.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

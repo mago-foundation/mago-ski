@@ -1,0 +1,24 @@
+{
+  "id": "r7-surface-summary-twin-trailing-space",
+  "mode": "r7-surface-summary-twin-names-plain-spaces",
+  "description": "Twin check: one passing and one failing folder; the rendered (markdown-it) headings are compared after removing invisible characters, collapsing and trimming whitespace, NFKC and a small confusable map, the way a reader sees them. skills/ok (passes) and \"skills/ok \" with a trailing U+0020 (fails). markdownCell keeps U+0020 as it is, and Markdown trims the end of a heading, so \"#### fail: skills/ok \" renders as \"fail: skills/ok\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "markdownCell turns every space-like character except U+0020 into a code point, but U+0020 itself can be repeated, leading or trailing, and none of that survives rendering.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=twins-rendered)",
+  "extra": {
+    "kind": "twins-rendered",
+    "groups": [
+      {
+        "good": "skills/ok",
+        "bad": "skills/ok "
+      },
+      {
+        "good": "skills/ok",
+        "bad": " skills/ok"
+      }
+    ]
+  }
+}

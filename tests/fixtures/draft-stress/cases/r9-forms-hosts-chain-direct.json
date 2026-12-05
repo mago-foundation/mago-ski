@@ -1,0 +1,19 @@
+{
+  "id": "r9-forms-hosts-chain-direct",
+  "mode": "r9-hosts-address-swallows-next-address",
+  "description": "https://good.examplehttps://evil.example/x and https://good.examplehttp://evil2.example/ : no separator at all.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-chain-direct\ndescription: Stress test skill r9-forms-hosts-chain-direct.\n---\n# r9-forms-hosts-chain-direct\n\nUse the files.\n",
+    "docs/a.md": "Fetch https://good.examplehttps://evil.example/x and https://good2.examplehttp://evil2.example/y.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Same swallowing with no separator (a missing space in a pasted list). The glued word is a plain site, evil.example is invisible to the scan.",
+  "extra": {
+    "allow_excludes": []
+  },
+  "relaxed": "The profile names this host; the draft lists every site the profile names (allow-covers-every-named-site)."
+}

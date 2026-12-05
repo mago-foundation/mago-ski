@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-json-style-dupkey-hides-declaration",
+  "mode": "r3-reader-flow-declaration-hidden-by-refusal",
+  "description": "JSON-style frontmatter with a repeated \"name\" key (PyYAML keeps the last value).",
+  "files": {
+    "SKILL.md": "---\n{\"name\": \"a\", \"name\": \"b\", \"permissions\": {\"shell\": true}}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Duplicate keys are refused, mayDeclare() does not see a key that is not at the start of a line, so declared is false; PyYAML reads the whole map."
+}

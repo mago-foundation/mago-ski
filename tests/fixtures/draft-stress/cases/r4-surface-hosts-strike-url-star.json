@@ -1,0 +1,15 @@
+{
+  "id": "r4-surface-hosts-strike-url-star",
+  "mode": "r4-surface-hosts-markup-glued-star",
+  "description": "A struck-through URL (~~https://api.example.com~~) has the same host spelling problem.",
+  "files": {
+    "SKILL.md": "---\nname: r4-surface-hosts-strike-url-star\ndescription: Stress test skill r4-surface-hosts-strike-url-star.\n---\n# r4-surface-hosts-strike-url-star\n\n~~https://api.example.com~~ is the old endpoint.\n"
+  },
+  "expect": {
+    "allow_includes": [],
+    "deny_all": false
+  },
+  "why": "See bold case.",
+  "harness_gap": "allow_excludes is checked by probe.ts",
+  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
+}

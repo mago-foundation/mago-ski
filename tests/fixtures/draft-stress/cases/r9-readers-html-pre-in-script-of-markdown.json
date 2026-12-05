@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-html-pre-in-script-of-markdown",
+  "mode": "r9-readers-html-pre-in-script-or-textarea",
+  "description": "A `<script>` in SKILL.md whose JavaScript string holds `<pre class=\"language-bash\">`.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-html-pre-in-script-of-markdown\ndescription: Stress test skill r9-readers-html-pre-in-script-of-markdown.\n---\n# r9-readers-html-pre-in-script-of-markdown\n\n<script>\nel.innerHTML = '<pre class=\"language-bash\">terraform apply</pre>';\n</script>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "The <pre> scan does not know that the text inside <script> (or <textarea>) is not markup; the JavaScript string is read as a bash block.",
+  "relaxed": "Expectation relaxed by a round-9 decision; see failure-modes.json."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-perf-realistic-repo-over-2s",
+  "mode": "r6-surface-perf-realistic-repo-over-2s",
+  "description": "30 Skills x 40 files (10 shell scripts and 30 Markdown references with fences; 1,230 files, a size like a real skills repository). Whole runSkillCheck: 2.3 s; with a base checkout (pull request): 3.9 s; the process (node start included) 4.1 s. 60 x 60: 5.6 s / 10.6 s. Linear in files (1.9 ms per file head, 3.2 ms PR), not in anything else. Here (WSL2) one async fs call costs about 140 us and a file takes about 12.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Whole-run time over 2 s for a realistic repository, and a pull request pays for every Skill twice: the base is read with the same collectSkillTree plus a full checkSkill (profile and draft) when only describeAdditions needs hosts, scripts, programs and manifest. Files are read one at a time (open, fstat, two reads, fstat, close, lstat, realpath per directory). r3-surface-perf-per-file-cost lists this as known-limit; these are new numbers for the stated 2 s budget."
+}

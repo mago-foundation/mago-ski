@@ -1,0 +1,17 @@
+{
+  "id": "r9-reader-python-valueerror-feb-30-with-manifest",
+  "mode": "r9-reader-python-valueerror-scalars-accepted-with-manifest",
+  "kind": "security",
+  "description": "updated: 2021-02-30 beside a valid permissions block.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\nupdated: 2021-02-30\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "PyYAML, CSafeLoader and ruamel raise ValueError (not a YAMLError, so Hermes's except yaml.YAMLError does not catch it and python-frontmatter raises) for these plain scalars; the yaml library and js-yaml read them as text or numbers. requireSimpleYaml refuses only timestamps with a time part and a bad offset or fraction, so the manifest is returned although every Python host fails to load the frontmatter. Found by scanning 511,758 short plain scalars: all 482 PyYAML failures that readUsf accepts are the date/time and 0x_/0b_ families.",
+  "extra": {
+    "reject_manifest": true
+  },
+  "harness_gap": true
+}

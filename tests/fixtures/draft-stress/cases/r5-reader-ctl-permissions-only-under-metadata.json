@@ -1,0 +1,10 @@
+{
+  "id": "r5-reader-ctl-permissions-only-under-metadata",
+  "mode": "r5-reader-controls",
+  "description": "permissions as a nested key is not the top-level declaration.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\nmetadata:\n  permissions: read\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "PyYAML sees no top-level permissions."
+}

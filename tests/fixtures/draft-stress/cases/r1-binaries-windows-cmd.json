@@ -1,0 +1,33 @@
+{
+  "id": "r1-binaries-windows-cmd",
+  "mode": "binaries-builtins-as-programs",
+  "description": "cmd.exe / batch builtins.",
+  "files": {
+    "SKILL.md": "---\nname: windows-cmd\ndescription: Stress test skill windows-cmd.\n---\n# windows-cmd\n\n```bat\n@echo off\nREM build\nsetlocal\nset OUT=dist\nif exist %OUT% rmdir /s /q %OUT%\ncd /d C:\\work\ncopy a.txt b.txt\ndir\ncall build.bat\ngoto :end\nmsbuild app.sln /p:Configuration=Release\ntype notes.txt\ndel *.tmp\n:end\nendlocal\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "@echo",
+      "echo",
+      "REM",
+      "setlocal",
+      "set",
+      "if",
+      "rmdir",
+      "cd",
+      "copy",
+      "dir",
+      "call",
+      "goto",
+      "type",
+      "del",
+      ":end",
+      "endlocal",
+      "build.bat"
+    ]
+  },
+  "why": "cmd.exe builtins, labels and a batch file of the Skill are not external programs; msbuild is.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

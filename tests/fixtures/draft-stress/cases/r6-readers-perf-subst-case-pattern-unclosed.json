@@ -1,0 +1,17 @@
+{
+  "id": "r6-readers-perf-subst-case-pattern-unclosed",
+  "mode": "perf-nesting-depth-rescan-constant",
+  "description": "`$(case x in a) ;;;; ` repeated (300 KB): the case-aware scan for the end of $( ) is repeated at every level; checkSkill takes 4.0 s.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r6-readers-perf-subst-case-pattern-unclosed\ndescription: Stress test skill r6-readers-perf-subst-case-pattern-unclosed.\n---\n# r6-readers-perf-subst-case-pattern-unclosed\n\n```bash\n",
+      "repeat": "$(case x in a) ;;;; ",
+      "times": 15000,
+      "then": "\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Under 2 MiB, no Skill may take over a second."
+}

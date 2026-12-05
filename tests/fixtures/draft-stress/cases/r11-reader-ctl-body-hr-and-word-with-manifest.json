@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-ctl-body-hr-and-word-with-manifest",
+  "mode": "controls",
+  "kind": "control",
+  "description": "A valid manifest; the body has --- rules and the word permissions.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  shell: false\n  network:\n    allow: [a.com]\n    deny: \"*\"\n---\n# T\n\n---\n\nGrant file permissions.\n\n---\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The body is never part of the frontmatter."
+}

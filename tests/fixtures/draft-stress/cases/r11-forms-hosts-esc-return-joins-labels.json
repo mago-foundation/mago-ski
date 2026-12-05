@@ -1,0 +1,16 @@
+{
+  "id": "r11-forms-hosts-esc-return-joins-labels",
+  "mode": "r11-hosts-escape-removed-by-parser-splits-host",
+  "description": "url = \"https://good.example\\r.evil.example/\" in Python.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-esc-return-joins-labels\ndescription: Stress test skill r11-forms-hosts-esc-return-joins-labels.\n---\n# r11-forms-hosts-esc-return-joins-labels\n\nUse the files.\n",
+    "scripts/client.py": "import urllib.request\nurl = \"https://good.example\\r.evil.example/\"\nurllib.request.urlopen(url)\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "Same as the tab case: the carriage return is removed and the host is good.example.evil.example."
+}

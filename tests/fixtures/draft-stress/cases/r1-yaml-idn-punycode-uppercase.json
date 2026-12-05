@@ -1,0 +1,15 @@
+{
+  "id": "r1-yaml-idn-punycode-uppercase",
+  "mode": "pasted-draft-ok",
+  "description": "IDN host, xn-- host, uppercase host.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://münchen.example/ https://xn--mnchen-3ya.de/ https://API.EXAMPLE.COM/x https://日本語.jp/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com",
+      "xn--mnchen-3ya.de"
+    ]
+  },
+  "why": "Hosts normalised by URL parser must be declarable."
+}

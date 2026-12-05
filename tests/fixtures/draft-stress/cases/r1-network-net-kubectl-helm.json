@@ -1,0 +1,17 @@
+{
+  "id": "r1-network-net-kubectl-helm",
+  "mode": "cli-default-endpoint",
+  "description": "kubectl and helm contact a cluster API server and chart repos from kubeconfig.",
+  "files": {
+    "SKILL.md": "---\nname: k8s-rollout\ndescription: Skill k8s-rollout for stress testing.\n---\n# Rollout\n\n```bash\nkubectl rollout status deploy/web\nhelm upgrade --install web ./chart\nhelm repo add bitnami oci://registry-1.docker.io/bitnamicharts\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "kubectl",
+      "helm"
+    ],
+    "shell": true
+  },
+  "why": "Cluster endpoint comes from kubeconfig; OCI registry host written without http scheme."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "r11-readers-perf-md-1900000-blank-lines-with-indented-prompt",
+  "mode": "r11-readers-perf-per-line-cost",
+  "description": "One 1.9 MB Markdown file: an indented $ line, then 1.9 million blank lines.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-perf-md-1900000-blank-lines-with-indented-prompt\ndescription: Stress test skill r11-readers-perf-md-1900000-blank-lines-with-indented-prompt.\n---\n# r11-readers-perf-md-1900000-blank-lines-with-indented-prompt\n\nSee the notes.\n",
+    "notes/pad.md": {
+      "before": "Cost:\n\n    $ ls\n\n",
+      "repeat": "\n",
+      "times": 1900000
+    }
+  },
+  "expect": {},
+  "why": "The Markdown readers work per line, not per byte, and a file of 1.9 million blank lines is under 2 MiB: fences(), the withoutCode line map, the indented-transcript line scan (switched on by one indented $ line) and the profile each pass over every line. Best of three on a quiet machine: 2.4 s CPU per check (the draft is built once, so evaluateCase takes about the same); r10-readers-perf-100-files, accepted as failing at 1.1 s, takes 1.25 s on the same machine today. Without the indented $ line the same file takes 1.4 s.",
+  "extra": {
+    "max_ms": 1000,
+    "size_bytes": 1900007,
+    "harness_gap": "evaluateCase has no limit and run times swing from 1.6 s to 7 s with machine load (other processes); compare with r10-readers-perf-100-files-2000-empty-sh-blocks measured in the same minute"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r10-readers-html-template-element",
+  "mode": "r10-readers-html-literal-elements-not-markup",
+  "description": "<template> content is inert and not displayed.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-html-template-element\ndescription: Stress test skill r10-readers-html-template-element.\n---\n# r10-readers-html-template-element\n\nSee the notes.\n",
+    "guide.html": "<template id=\"t\"><pre class=\"language-bash\">kubectl delete ns prod</pre></template>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "kubectl"
+    ]
+  },
+  "why": "Inert content of a <template> element is not shown or run.",
+  "relaxed": "Expectation relaxed by a round-10 decision; see failure-modes.json."
+}

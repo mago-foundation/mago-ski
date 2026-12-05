@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-valid-fffd-folder-unchecked",
+  "mode": "r6-surface-discovery-valid-fffd-folder-misreported",
+  "description": "skills/bad\\uFFFDname/SKILL.md (valid UTF-8, readable) holds a shell block with a curl. It is reported as \"the name of this folder is not UTF-8 text\", and the Skill inside is never checked (no profile, no hosts, no scripts).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The folder can be opened; the message is wrong and the Skill is skipped. Only a name that does not decode (the bytes) should be reported that way, and a readable folder should still be checked."
+}

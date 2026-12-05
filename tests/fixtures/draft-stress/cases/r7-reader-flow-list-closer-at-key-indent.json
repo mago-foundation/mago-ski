@@ -1,0 +1,17 @@
+{
+  "id": "r7-reader-flow-list-closer-at-key-indent",
+  "mode": "r7-reader-flow-closer-at-key-indent-js-yaml",
+  "description": "network.allow: [ ... ] with the closing bracket under the key 'allow'.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  network:\n    allow: [\n      \"a.com\"\n    ]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "A multi-line [ ] or { } whose closing bracket (or a continuation line) is indented the same as the key that owns it is accepted by the yaml package and by PyYAML and js-yaml 3 (gray-matter), but js-yaml 4/5 throws 'deficient indentation'. Gemini CLI, Claude Code and Codex stand-ins use js-yaml 4+, so they read no frontmatter (Gemini falls back to name/description only) while the check passes the declaration. The JSON-style layout is common. Fix direction: in requireSimpleYaml, refuse a flow collection whose continuation lines are not indented deeper than the enclosing block key.",
+  "extra": {
+    "reject_manifest": true
+  },
+  "harness_gap": true,
+  "note": "see probes/probe-readers.out"
+}

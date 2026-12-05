@@ -1,0 +1,14 @@
+{
+  "id": "r8-readers-fence-indented-closing-fence-is-content",
+  "mode": "fence-indented-closing-fence-ends-block",
+  "description": "A line of four spaces and ``` inside an open fence is content, not the closing fence.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-fence-indented-closing-fence-is-content\ndescription: Stress test skill r8-readers-fence-indented-closing-fence-is-content.\n---\n# r8-readers-fence-indented-closing-fence-is-content\n\n```text\nExample output\n    ```\nnot code\n```bash\nwget https://example.com/x.tar.gz\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "wget"
+    ]
+  },
+  "why": "CommonMark: a closing fence is indented at most three spaces. The draft closes the text block early, so the next block opens on the wrong line."
+}

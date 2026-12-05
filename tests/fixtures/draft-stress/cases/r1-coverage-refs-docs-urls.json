@@ -1,0 +1,19 @@
+{
+  "id": "r1-coverage-refs-docs-urls",
+  "mode": "references-urls",
+  "description": "references/ docs full of documentation URLs, instructions are prose only.",
+  "files": {
+    "SKILL.md": "---\nname: ref-skill\ndescription: Reference skill.\n---\nConsult references/api.md before answering.\n",
+    "references/api.md": "See https://docs.stripe.com/api and https://stripe.com/docs/changelog and https://github.com/stripe/stripe-node\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "docs.stripe.com",
+      "stripe.com",
+      "github.com"
+    ],
+    "deny_all": false,
+    "shell": false
+  },
+  "why": "References list URLs for the agent to open: the agent can follow them or wander; deny \"*\" with those hosts blocks nothing it was told to use, but a link-following agent can still hit unlisted sites (e.g. redirects)."
+}

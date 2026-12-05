@@ -1,0 +1,16 @@
+{
+  "id": "r6-forms-crash-sh-nested-quote-brace-recursion",
+  "mode": "r6-crash-brace-quote-recursion",
+  "description": "A shell file with \"${a:-\"${a:-\"... nested 20,000 levels.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-crash-sh-nested-quote-brace-recursion\ndescription: Stress test skill r6-forms-crash-sh-nested-quote-brace-recursion.\n---\n# r6-forms-crash-sh-nested-quote-brace-recursion\n\nUse the files.\n",
+    "scripts/run.sh": {
+      "before": "echo \"",
+      "repeat": "${a:-\"",
+      "times": 20000,
+      "then": "x\n"
+    }
+  },
+  "expect": {},
+  "why": "braceExpansion and doubleQuoted call each other with no depth guard (read() has one, these do not): stack overflow after about 5,000 levels."
+}

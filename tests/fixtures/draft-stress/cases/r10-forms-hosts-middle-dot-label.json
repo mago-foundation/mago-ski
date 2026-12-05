@@ -1,0 +1,20 @@
+{
+  "id": "r10-forms-hosts-middle-dot-label",
+  "mode": "r10-hosts-glued-symbol-inside-label-lists-prefix",
+  "description": "https://col·legi/x : a middle dot inside a one-label host.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-middle-dot-label\ndescription: Stress test skill r10-forms-hosts-middle-dot-label.\n---\n# r10-forms-hosts-middle-dot-label\n\nUse the files.\n",
+    "docs/a.md": "Catalan site: https://col·legi/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The non-ASCII punctuation stop cuts at the middle dot, the tail \"legi\" has no dot, and \"col\" is listed. The real site is xn--collegi-xma (the profile lists it). The scan lists a site the address does not name.",
+  "extra": {
+    "allow_excludes": [
+      "col"
+    ]
+  }
+}

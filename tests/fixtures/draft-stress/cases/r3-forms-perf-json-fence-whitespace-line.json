@@ -1,0 +1,17 @@
+{
+  "id": "r3-forms-perf-json-fence-whitespace-line",
+  "mode": "r3-perf-run-regex-whitespace",
+  "description": "A ```json fence in SKILL.md holding one 40,000-space line.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r3-forms-perf-json-fence-whitespace-line\ndescription: Stress test skill r3-forms-perf-json-fence-whitespace-line.\n---\n```json\n",
+      "repeat": " ",
+      "times": 40000,
+      "then": "x\n```\n"
+    }
+  },
+  "expect": {
+    "shell": false
+  },
+  "why": "Same quadratic regex reached through a data fence: 40 KB takes 10 s."
+}

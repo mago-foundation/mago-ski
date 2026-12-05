@@ -1,0 +1,18 @@
+{
+  "id": "r5-forms-gitlab-windows-runner-script",
+  "mode": "r5-data-workflow-default-shell-windows",
+  "description": "A GitLab job tagged for a Windows runner whose script lines are PowerShell/cmd aliases.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-gitlab-windows-runner-script\ndescription: Stress test skill r5-forms-gitlab-windows-runner-script.\n---\n# r5-forms-gitlab-windows-runner-script\n\nUse the files.\n",
+    ".gitlab-ci.yml": "build:\n  tags: [windows]\n  script:\n    - dir\n    - copy a.txt b.txt\n    - choco install nodejs\n"
+  },
+  "expect": {
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "dir",
+      "copy"
+    ]
+  },
+  "why": "GitLab script lines are always read as sh; on a Windows runner dir and copy are PowerShell aliases.",
+  "note": "by-design: precision-over-recall"
+}

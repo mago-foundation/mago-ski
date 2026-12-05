@@ -1,0 +1,12 @@
+{
+  "id": "r2-paste-crash-alias-bomb",
+  "mode": "r2-paste",
+  "description": "chain of 40 anchors, each holding five aliases of the previous (alias expansion bomb, under 50 anchors)",
+  "files": {
+    "SKILL.md": "---\nname: d\na0: &a0 [x]\na1: &a1 [*a0,*a0,*a0,*a0,*a0]\na2: &a2 [*a1,*a1,*a1,*a1,*a1]\na3: &a3 [*a2,*a2,*a2,*a2,*a2]\na4: &a4 [*a3,*a3,*a3,*a3,*a3]\na5: &a5 [*a4,*a4,*a4,*a4,*a4]\na6: &a6 [*a5,*a5,*a5,*a5,*a5]\na7: &a7 [*a6,*a6,*a6,*a6,*a6]\na8: &a8 [*a7,*a7,*a7,*a7,*a7]\na9: &a9 [*a8,*a8,*a8,*a8,*a8]\na10: &a10 [*a9,*a9,*a9,*a9,*a9]\na11: &a11 [*a10,*a10,*a10,*a10,*a10]\na12: &a12 [*a11,*a11,*a11,*a11,*a11]\na13: &a13 [*a12,*a12,*a12,*a12,*a12]\na14: &a14 [*a13,*a13,*a13,*a13,*a13]\na15: &a15 [*a14,*a14,*a14,*a14,*a14]\na16: &a16 [*a15,*a15,*a15,*a15,*a15]\na17: &a17 [*a16,*a16,*a16,*a16,*a16]\na18: &a18 [*a17,*a17,*a17,*a17,*a17]\na19: &a19 [*a18,*a18,*a18,*a18,*a18]\na20: &a20 [*a19,*a19,*a19,*a19,*a19]\na21: &a21 [*a20,*a20,*a20,*a20,*a20]\na22: &a22 [*a21,*a21,*a21,*a21,*a21]\na23: &a23 [*a22,*a22,*a22,*a22,*a22]\na24: &a24 [*a23,*a23,*a23,*a23,*a23]\na25: &a25 [*a24,*a24,*a24,*a24,*a24]\na26: &a26 [*a25,*a25,*a25,*a25,*a25]\na27: &a27 [*a26,*a26,*a26,*a26,*a26]\na28: &a28 [*a27,*a27,*a27,*a27,*a27]\na29: &a29 [*a28,*a28,*a28,*a28,*a28]\na30: &a30 [*a29,*a29,*a29,*a29,*a29]\na31: &a31 [*a30,*a30,*a30,*a30,*a30]\na32: &a32 [*a31,*a31,*a31,*a31,*a31]\na33: &a33 [*a32,*a32,*a32,*a32,*a32]\na34: &a34 [*a33,*a33,*a33,*a33,*a33]\na35: &a35 [*a34,*a34,*a34,*a34,*a34]\na36: &a36 [*a35,*a35,*a35,*a35,*a35]\na37: &a37 [*a36,*a36,*a36,*a36,*a36]\na38: &a38 [*a37,*a37,*a37,*a37,*a37]\na39: &a39 [*a38,*a38,*a38,*a38,*a38]\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "toJS() with the default alias cap throws \"Excessive alias count\" from existingRequires; the reader caps and catches it, the drafter does not."
+}

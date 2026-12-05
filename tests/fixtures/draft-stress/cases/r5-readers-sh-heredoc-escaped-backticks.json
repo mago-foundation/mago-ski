@@ -1,0 +1,18 @@
+{
+  "id": "r5-readers-sh-heredoc-escaped-backticks",
+  "mode": "sh-heredoc-escaped-substitution-read",
+  "description": "Unquoted heredoc that writes a README with \\`npm install\\`: the escaped backticks are literal text but the body scan treats them as command substitution.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-heredoc-escaped-backticks\ndescription: Stress test skill r5-readers-sh-heredoc-escaped-backticks.\n---\n# r5-readers-sh-heredoc-escaped-backticks\n\n```bash\ncat > README.md <<EOF\n# Tool\nRun \\`pnpm install\\` and then \\`yarn build\\`.\nEOF\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "pnpm",
+      "yarn"
+    ]
+  },
+  "why": "An escaped backtick in an unquoted heredoc does not run anything; pnpm and yarn are only written into a file.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

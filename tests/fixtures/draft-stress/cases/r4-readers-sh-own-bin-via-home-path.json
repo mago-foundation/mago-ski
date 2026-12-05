@@ -1,0 +1,22 @@
+{
+  "id": "r4-readers-sh-own-bin-via-home-path",
+  "mode": "sh-skill-own-bin-listed-as-program",
+  "description": "A file shipped in the Skill (bin/pdftool) called through ~/.claude/skills/NAME/bin/pdftool matches BIN_PATH and is listed as an installed program.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-own-bin-via-home-path\ndescription: Stress test skill r4-readers-sh-own-bin-via-home-path.\n---\n# r4-readers-sh-own-bin-via-home-path\n\n```bash\n~/.claude/skills/pdf-tools/bin/pdftool extract report.pdf\n$HOME/.claude/skills/pdf-tools/bin/pdftool2 merge a.pdf b.pdf\n```\n\n",
+    "bin/pdftool": "#!/bin/sh\necho shipped\n",
+    "bin/pdftool2": "#!/bin/sh\necho shipped\n"
+  },
+  "exec": [
+    "bin/pdftool",
+    "bin/pdftool2"
+  ],
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "pdftool",
+      "pdftool2"
+    ]
+  },
+  "why": "The Skill ships these files; they are not programs the host must provide."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r6-readers-sh-fish-alias-without-equals",
+  "mode": "sh-fish-alias-not-defined",
+  "description": "fish writes alias NAME 'CMD' (no =); the name is not registered as defined, so a later call of the alias is listed.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-fish-alias-without-equals\ndescription: Stress test skill r6-readers-sh-fish-alias-without-equals.\n---\n# r6-readers-sh-fish-alias-without-equals\n\n```fish\nalias gs 'git status'\nalias ll \"ls -l\"\nalias dc docker-compose\ngs\nll\ndc up\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "gs",
+      "ll",
+      "dc"
+    ]
+  },
+  "why": "alias is handled only in the NAME=VALUE form."
+}

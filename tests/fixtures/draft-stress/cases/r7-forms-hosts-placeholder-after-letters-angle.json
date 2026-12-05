@@ -1,0 +1,15 @@
+{
+  "id": "r7-forms-hosts-placeholder-after-letters-angle",
+  "mode": "r7-hosts-placeholder-glued-inside-label-prefix-listed",
+  "description": "https://api<env>.example.com/ (placeholder glued after letters, no label boundary).",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-placeholder-after-letters-angle\ndescription: Stress test skill r7-forms-hosts-placeholder-after-letters-angle.\n---\n# r7-forms-hosts-placeholder-after-letters-angle\n\nUse the files.\n",
+    "docs/ph.md": "Use https://api<env>.example.com/v1\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "r6 made a placeholder inside a label make the site unknown, but only at a label boundary (. or -). With letters before it the draft treats <env> as markup after a fixed site: it lists only the cut prefix \"api\" and adds no \"*\"."
+}

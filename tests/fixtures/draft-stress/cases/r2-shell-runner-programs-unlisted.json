@@ -1,0 +1,23 @@
+{
+  "id": "r2-shell-runner-programs-unlisted",
+  "mode": "r2-runner-programs-not-listed",
+  "description": "r2-shell-runner-programs-unlisted",
+  "files": {
+    "SKILL.md": "---\nname: shell-runner-programs-unlisted\ndescription: Stress test skill r2-shell-runner-programs-unlisted.\n---\n# r2-shell-runner-programs-unlisted\n\n```bash\nsudo make install\ngit ls-files | xargs rg TODO\ntimeout 30 curl -s localhost:8080\nnohup rg x &\nenv -i rg y\nnice -n 10 make -j4\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo",
+      "xargs",
+      "timeout",
+      "nohup",
+      "env",
+      "nice",
+      "rg",
+      "curl",
+      "make"
+    ]
+  },
+  "why": "sudo, xargs, timeout, nohup, env and nice are external programs the Skill runs (as sh in curl | sh is), but runner prefixes are dropped while watch/flock are listed. Decision needed."
+}

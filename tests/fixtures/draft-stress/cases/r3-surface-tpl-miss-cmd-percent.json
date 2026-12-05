@@ -1,0 +1,15 @@
+{
+  "id": "r3-surface-tpl-miss-cmd-percent",
+  "mode": "template-miss-percent-variable",
+  "description": "https://%HOST%/api and https://api.%REGION%.example.com/x (cmd/batch variables).",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-miss-cmd-percent\ndescription: Stress test skill r3-surface-tpl-miss-cmd-percent.\n---\n# r3-surface-tpl-miss-cmd-percent\n\nFetch https://%HOST%/api/items and https://api.%REGION%.example.com/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "deny_all": false
+  },
+  "why": "%NAME% is not %s/%d/%(x)s: the host never parses as a URL, so nothing is listed and no \"*\" is drafted ($HOST and {host} get \"*\")."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r7-reader-merge-value-last-trailing-spaces",
+  "mode": "r7-reader-merge-value-as-last-token",
+  "description": "Same with spaces after << and CRLF line endings.",
+  "files": {
+    "SKILL.md": "---\r\nname: x\r\npermissions:\r\n  files:\r\n    read:\r\n      - <<  \r\n---\r\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "requireSimpleYaml() remembers a '<<' value in pendingMergeValue and throws when the NEXT non-space token is not a ':'. When '<<' is the last token of the frontmatter (the closing newline is cut off before lexing) nothing follows, so the value is accepted. PyYAML, CSafeLoader and ruamel raise ConstructorError for a '<<' value (tag:yaml.org,2002:merge), so every Python host sees no frontmatter at all. Fix direction: test pendingMergeValue after the loop.",
+  "extra": {
+    "reject_manifest": true
+  },
+  "harness_gap": true,
+  "note": "see probes/probe-readers.out"
+}

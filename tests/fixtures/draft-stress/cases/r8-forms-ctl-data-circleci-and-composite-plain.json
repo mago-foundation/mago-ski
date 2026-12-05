@@ -1,0 +1,21 @@
+{
+  "id": "r8-forms-ctl-data-circleci-and-composite-plain",
+  "mode": "r8-forms-controls",
+  "description": "Plain CircleCI bash step and composite bash and python steps.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-ctl-data-circleci-and-composite-plain\ndescription: Stress test skill r8-forms-ctl-data-circleci-and-composite-plain.\n---\n# r8-forms-ctl-data-circleci-and-composite-plain\n\nUse the files.\n",
+    ".circleci/config.yml": "version: 2.1\njobs:\n  a:\n    steps:\n      - run: npm ci\n",
+    "action.yml": "name: x\ndescription: y\nruns:\n  using: composite\n  steps:\n    - run: git status\n      shell: bash\n    - run: open(\"f\")\n      shell: python\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm",
+      "git"
+    ],
+    "binaries_excludes": [
+      "open"
+    ]
+  },
+  "why": "Control: these already pass."
+}

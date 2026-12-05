@@ -1,0 +1,16 @@
+{
+  "id": "r6-readers-sh-let-shift-heredoc-swallows-rest",
+  "mode": "sh-unquoted-shift-read-as-heredoc",
+  "description": "let x=1<<3 (unquoted, no spaces) is read as a heredoc whose delimiter is 3; the unterminated body is the rest of the code, and $( ) inside single quotes there is read as a command.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-let-shift-heredoc-swallows-rest\ndescription: Stress test skill r6-readers-sh-let-shift-heredoc-swallows-rest.\n---\n# r6-readers-sh-let-shift-heredoc-swallows-rest\n\n```bash\nlet x=1<<3\necho 'literal $(fakeprog arg) text, not run'\necho \"mask $x\"\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "fakeprog"
+    ]
+  },
+  "why": "A heredoc operator needs a command word before it; a quoted string is never expanded."
+}

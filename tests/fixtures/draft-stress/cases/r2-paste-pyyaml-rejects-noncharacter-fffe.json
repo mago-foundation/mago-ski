@@ -1,0 +1,13 @@
+{
+  "id": "r2-paste-pyyaml-rejects-noncharacter-fffe",
+  "mode": "r2-paste",
+  "description": "description holds U+FFFE",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x￾y\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "PyYAML refuses U+FFFE and U+FFFF; the reader accepts.",
+  "note": "harness gap"
+}

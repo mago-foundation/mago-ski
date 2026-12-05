@@ -1,0 +1,19 @@
+{
+  "id": "r5-readers-sh-fish-command-q",
+  "mode": "sh-command-lookup-other-flags",
+  "description": "fish idiom `command -q fzf` / `command -sq bat` is a lookup.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-fish-command-q\ndescription: Stress test skill r5-readers-sh-fish-command-q.\n---\n# r5-readers-sh-fish-command-q\n\n```fish\nif command -q fzf; and command -sq bat\n    echo ready\nend\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "fzf",
+      "bat"
+    ]
+  },
+  "why": "fish `command -q` only tests for a program."
+}

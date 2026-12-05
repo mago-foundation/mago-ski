@@ -1,0 +1,14 @@
+{
+  "id": "r3-reader-dashes-in-value-truncates-for-split-hosts",
+  "mode": "r3-reader-closer-inside-line",
+  "description": "description contains --- so skills-ref cuts the frontmatter before permissions.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: use it --- but carefully\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "skills-ref: frontmatter is \"name: x\\ndescription: use it \" and the declaration is not read at all; the reader accepts the declaration.",
+  "note": "harness cannot express: the reader accepts a declaration some hosts never see.",
+  "harness_gap": true
+}

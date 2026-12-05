@@ -1,0 +1,16 @@
+{
+  "id": "r1-network-net-git-ssh",
+  "mode": "non-http-scheme",
+  "description": "git clone over ssh and scp-style git@host:path.",
+  "files": {
+    "SKILL.md": "---\nname: mirror-repo\ndescription: Skill mirror-repo for stress testing.\n---\n# Mirror\n\n```bash\ngit clone git@github.com:acme/private.git\ngit remote add gl git@gitlab.example.net:acme/private.git\ngit push gl main\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "git"
+    ],
+    "shell": true
+  },
+  "why": "github.com and gitlab.example.net are reached over ssh; no http(s) URL."
+}

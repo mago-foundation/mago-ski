@@ -1,0 +1,11 @@
+{
+  "id": "r6-reader-ctl-anthropic-style-frontmatter",
+  "mode": "controls",
+  "description": "Ordinary real-world frontmatter: allowed-tools with Bash(git add:*), argument-hint, quoted description, hooks, a nested metadata block that mentions permissions.",
+  "files": {
+    "SKILL.md": "---\nname: commit-helper\ndescription: \"Stage and commit changes. Use when the user asks to commit, e.g. 'commit this' or 'save my work'. Explains file permissions.\"\nargument-hint: [message]\nallowed-tools: Bash(git add:*), Bash(git commit:*), Read\nmodel: opus\ndisable-model-invocation: true\nmetadata:\n  author: someone\n  version: \"1.0\"\n  permissions: none\n---\n# Commit\n\nRun `git commit`.\n"
+  },
+  "expect": {},
+  "why": "Must stay undeclared and draftable.",
+  "kind": "control"
+}

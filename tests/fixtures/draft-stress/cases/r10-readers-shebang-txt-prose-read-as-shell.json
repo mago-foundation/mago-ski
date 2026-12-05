@@ -1,0 +1,18 @@
+{
+  "id": "r10-readers-shebang-txt-prose-read-as-shell",
+  "mode": "r10-readers-shebang-in-text-file",
+  "description": "A .txt notes file starting with a #! example line, followed by prose lines.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-shebang-txt-prose-read-as-shell\ndescription: Stress test skill r10-readers-shebang-txt-prose-read-as-shell.\n---\n# r10-readers-shebang-txt-prose-read-as-shell\n\nSee the notes.\n",
+    "references/notes.txt": "#!/usr/bin/env bash\ngit is required for this step.\nkubectl must be configured first.\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "bash",
+      "git",
+      "kubectl"
+    ]
+  },
+  "why": "The first line makes the file a script of the shell: the whole text file is read as shell, so prose lines starting with a program name list it. Nothing runs a .txt file."
+}

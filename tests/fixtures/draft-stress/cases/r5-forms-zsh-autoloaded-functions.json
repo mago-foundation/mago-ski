@@ -1,0 +1,22 @@
+{
+  "id": "r5-forms-zsh-autoloaded-functions",
+  "mode": "r5-shell-zsh-functions-missing",
+  "description": "A ```zsh block calling zsh functions loaded with autoload.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-zsh-autoloaded-functions\ndescription: Stress test skill r5-forms-zsh-autoloaded-functions.\n---\n# r5-forms-zsh-autoloaded-functions\n\nUse the files.\n",
+    "references/zsh.md": "```zsh\nautoload -Uz promptinit colors zmv\npromptinit\ncolors\nprompt pure\nzmv -W \"*.txt\" \"*.md\"\nbashcompinit\nselect-word-style bash\nis-at-least 5.0 && echo ok\nzcalc 1+1\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "promptinit",
+      "colors",
+      "prompt",
+      "zmv",
+      "bashcompinit",
+      "select-word-style",
+      "is-at-least",
+      "zcalc"
+    ]
+  },
+  "why": "The zsh stock functions are not builtins in the list; calls to them are listed."
+}

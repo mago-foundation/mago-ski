@@ -1,0 +1,27 @@
+{
+  "id": "r1-coverage-shell-keywords-binaries",
+  "mode": "binaries-never-listed",
+  "description": "Real programs and builtins in a shell block; draft should list real programs.",
+  "files": {
+    "SKILL.md": "---\nname: pipeline\ndescription: Pipeline.\n---\n```bash\nset -e\nfor f in *.json; do\n  jq . \"$f\"\ndone\ncurl -s https://api.github.com/zen\nsource ./env.sh\n```\n",
+    "env.sh": "X=1\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.github.com"
+    ],
+    "shell": true,
+    "binaries_includes": [
+      "jq",
+      "curl"
+    ],
+    "binaries_excludes": [
+      "set",
+      "for",
+      "done",
+      "source",
+      "do"
+    ]
+  },
+  "why": "Draft never emits requires.binaries."
+}

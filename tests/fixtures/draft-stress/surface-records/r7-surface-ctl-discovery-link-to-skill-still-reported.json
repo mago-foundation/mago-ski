@@ -1,0 +1,22 @@
+{
+  "id": "r7-surface-ctl-discovery-link-to-skill-still-reported",
+  "mode": "controls",
+  "description": "Control: skills/b -> a (a link to a Skill) is still reported as a failed Skill (\"Skill root must be a real directory\").",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The r6 fix keeps reporting links that lead to a Skill.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=dir-fails)",
+  "extra": {
+    "kind": "dir-fails",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/b": {
+        "symlink": "a"
+      }
+    },
+    "dir": "skills/b",
+    "reason": "real directory"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r1-network-net-underscore-host",
+  "mode": "host-dropped-by-draft",
+  "description": "A URL host contains an underscore (valid for the URL parser, in web_hosts), which the draft filter drops.",
+  "files": {
+    "SKILL.md": "---\nname: bucket-read\ndescription: Skill bucket-read for stress testing.\n---\n# Bucket\n\nData lives at https://my_bucket.s3.amazonaws.com/data.json and https://api.example.com/v1.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "my_bucket.s3.amazonaws.com",
+      "api.example.com"
+    ]
+  },
+  "why": "allow must list every profile host, otherwise the pasted draft fails Skill Check itself."
+}

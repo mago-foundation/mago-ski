@@ -1,0 +1,20 @@
+{
+  "id": "r6-readers-data-mcp-relative-path-without-dot-slash",
+  "mode": "data-mcp-relative-path-listed",
+  "description": "MCP command \"bin/server\", \"build/index\" and \"path/to/server\": a relative path without ./ is the Skill's own file or a placeholder, but its last segment is listed.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-data-mcp-relative-path-without-dot-slash\ndescription: Stress test skill r6-readers-data-mcp-relative-path-without-dot-slash.\n---\n# r6-readers-data-mcp-relative-path-without-dot-slash\n\nUse the files.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"bin/server\"\n    },\n    \"b\": {\n      \"command\": \"build/index\"\n    },\n    \"c\": {\n      \"command\": \"path/to/server\"\n    },\n    \"d\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"pkg\"\n      ]\n    }\n  }\n}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npx"
+    ],
+    "binaries_excludes": [
+      "server",
+      "index"
+    ]
+  },
+  "why": "r5 skipped ./ and / paths; a relative path with a directory part is the same kind of file."
+}

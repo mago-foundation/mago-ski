@@ -1,0 +1,16 @@
+{
+  "id": "r11-forms-hosts-esc-single-quote-in-userinfo-js",
+  "mode": "r11-hosts-escape-removed-by-parser-splits-host",
+  "description": "u = 'https://good.example\\'@evil.example/x' in a JS string.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-esc-single-quote-in-userinfo-js\ndescription: Stress test skill r11-forms-hosts-esc-single-quote-in-userinfo-js.\n---\n# r11-forms-hosts-esc-single-quote-in-userinfo-js\n\nUse the files.\n",
+    "scripts/client.js": "const u = 'https://good.example\\'@evil.example/x';\nfetch(u);\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "The same as the JSON case with a single-quoted string."
+}

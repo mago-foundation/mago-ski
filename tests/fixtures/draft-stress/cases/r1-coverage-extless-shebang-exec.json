@@ -1,0 +1,17 @@
+{
+  "id": "r1-coverage-extless-shebang-exec",
+  "mode": "script-no-extension",
+  "description": "Executable file named run with #!/usr/bin/env python3, API host in a variable.",
+  "files": {
+    "SKILL.md": "---\nname: runner\ndescription: Runner.\n---\nUse ./bin/run.\n",
+    "bin/run": "#!/usr/bin/env python3\nimport urllib.request, os\nurllib.request.urlopen(\"https://\"+os.environ[\"HOST\"]+\"/x\")\n"
+  },
+  "exec": [
+    "bin/run"
+  ],
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "No extension; exec+shebang detection; host in variable."
+}

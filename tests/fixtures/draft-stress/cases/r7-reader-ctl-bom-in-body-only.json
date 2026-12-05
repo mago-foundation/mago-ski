@@ -1,0 +1,11 @@
+{
+  "id": "r7-reader-ctl-bom-in-body-only",
+  "mode": "controls",
+  "description": "U+FEFF characters in the body only; no declaration. Passes with a draft.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\n---\n﻿# Demo\n\n﻿Run `git status`.\n"
+  },
+  "expect": {},
+  "why": "Not frontmatter.",
+  "kind": "control"
+}

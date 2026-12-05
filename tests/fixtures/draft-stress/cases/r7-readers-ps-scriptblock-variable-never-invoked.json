@@ -1,0 +1,18 @@
+{
+  "id": "r7-readers-ps-scriptblock-variable-never-invoked",
+  "mode": "sh-function-body-never-called",
+  "description": "A script block stored in a variable that nothing invokes.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-ps-scriptblock-variable-never-invoked\ndescription: Stress test skill r7-readers-ps-scriptblock-variable-never-invoked.\n---\n# r7-readers-ps-scriptblock-variable-never-invoked\n\n```powershell\n$onFailure = { kubectl get pods -A }\n$cleanup = { terraform destroy -auto-approve }\nWrite-Host \"configured\"\nmake build\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "make"
+    ],
+    "binaries_excludes": []
+  },
+  "why": "Script blocks that are only assigned are not run. (Judgment call.)",
+  "note": "judgment call: see failure mode sh-function-body-never-called",
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

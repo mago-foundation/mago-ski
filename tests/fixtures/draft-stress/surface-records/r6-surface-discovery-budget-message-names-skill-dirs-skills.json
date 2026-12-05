@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-budget-message-names-skill-dirs-skills",
+  "mode": "r6-surface-discovery-budget-message-wrong-input",
+  "description": "1,001 tiny Skills: \"could not run: more than 1000 Skills found under skill_dirs; narrow skill_dirs or split the repository\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same wrong input name."
+}

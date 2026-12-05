@@ -1,0 +1,13 @@
+{
+  "id": "r12-reader-ctl-ideographic-blank-lines-then-column-0-key-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Lines of U+3000, then a column-0 key.",
+  "files": {
+    "SKILL.md": "---\n　\n　\npermissions: {shell: true}\nname: x\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The column-0 key line is found by the key-line rule whatever precedes it."
+}

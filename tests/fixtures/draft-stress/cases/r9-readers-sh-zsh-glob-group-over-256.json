@@ -1,0 +1,16 @@
+{
+  "id": "r9-readers-sh-zsh-glob-group-over-256",
+  "mode": "r9-readers-sh-zsh-glob-group-past-256",
+  "description": "A zsh `^(a|b|...)` glob group of about 700 characters whose last alternatives are make and rake.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-sh-zsh-glob-group-over-256\ndescription: Stress test skill r9-readers-sh-zsh-glob-group-over-256.\n---\n# r9-readers-sh-zsh-glob-group-over-256\n\nClean everything except the generated folders (zsh).\n\n```zsh\nrm -rf -- ^(build00|build01|build02|build03|build04|build05|build06|build07|build08|build09|build10|build11|build12|build13|build14|build15|build16|build17|build18|build19|build20|build21|build22|build23|build24|build25|build26|build27|build28|build29|build30|build31|build32|build33|build34|build35|build36|build37|build38|build39|build40|build41|build42|build43|build44|build45|build46|build47|build48|build49|build50|build51|build52|build53|build54|build55|build56|build57|build58|build59|build60|build61|build62|build63|build64|build65|build66|build67|build68|build69|build70|build71|build72|build73|build74|build75|build76|build77|build78|build79|make|rake)\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "make",
+      "rake"
+    ]
+  },
+  "why": "The glob-group look-ahead is a 256-character slice; a longer group is read as a subshell and its alternatives (make, rake) are listed as commands."
+}

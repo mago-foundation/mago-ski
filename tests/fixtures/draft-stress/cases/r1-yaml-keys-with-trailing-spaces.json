@@ -1,0 +1,10 @@
+{
+  "id": "r1-yaml-keys-with-trailing-spaces",
+  "mode": "pasted-draft-ok",
+  "description": "Trailing spaces on every line, 4-space nested indentation, 8-space list indent.",
+  "files": {
+    "SKILL.md": "---\nname: demo   \ndescription: \"Demo\"   \nmetadata:   \n    author: me   \n    tags:\n        - a   \n        - b   \n---\n# D\n"
+  },
+  "expect": {},
+  "why": "Trailing whitespace and wide indentation."
+}

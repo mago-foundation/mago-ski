@@ -1,0 +1,18 @@
+{
+  "id": "r11-surface-ctl-summary-skill-md-folder-heading-is-unique-when-no-folder-spells-it",
+  "mode": "controls",
+  "description": "Control: SKILL.md folder and a Skill with other names print different headings.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=headings-unique)",
+  "extra": {
+    "kind": "headings-unique",
+    "workspace": {
+      "skills/a/SKILL.md/x.md": "x",
+      "skills/b/SKILL.md": "---\nname: b\ndescription: Stress test skill.\n---\nbody\n"
+    }
+  }
+}

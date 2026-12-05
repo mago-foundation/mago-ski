@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-lone-cr",
+  "mode": "r2-paste",
+  "description": "CR-only line endings",
+  "files": {
+    "SKILL.md": "---\rname: d\rdescription: x\r---\r\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "CR-only line endings"
+}

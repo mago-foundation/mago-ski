@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-double-bom",
+  "mode": "r4-reader-double-bom-lstrip-hosts",
+  "description": "Two BOM characters before a plain frontmatter.",
+  "files": {
+    "SKILL.md": "﻿﻿---\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Hosts that do text.lstrip(\"\\ufeff\") or a regex over a stripped string (a Claude-Code-style ^---\\s*\\n regex, ruamel) read the frontmatter; the reader strips exactly one BOM. Low severity: depends on a host that strips all BOMs."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r1-binaries-prose-only-programs",
+  "mode": "binaries-from-script-files-and-prose",
+  "description": "Programs named only in prose or inline code.",
+  "files": {
+    "SKILL.md": "---\nname: prose-only-programs\ndescription: Stress test skill prose-only-programs.\n---\n# prose-only-programs\n\nRun `jq` on the response to pick fields, e.g. run jq '.items[].name' response.json.\nThen use `pandoc` to convert the notes to PDF, and finish with `git commit`.\nThe tool `ffmpeg` must be on PATH.\n"
+  },
+  "expect": {
+    "shell": false
+  },
+  "why": "The Skill tells the agent to run these programs in prose; there is no code block, but a USF reader should still be told they are required (shell stays false only if nothing else runs commands; the instructions are agent-run, so at minimum the binaries should be listed).",
+  "note": "by-design: binaries-from-code-only"
+}

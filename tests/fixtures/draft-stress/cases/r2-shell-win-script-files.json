@@ -1,0 +1,20 @@
+{
+  "id": "r2-shell-win-script-files",
+  "mode": "r2-windows-script-files-unread",
+  "description": "r2-win-script-files",
+  "files": {
+    "SKILL.md": "---\nname: win-script-files\ndescription: Stress test skill r2-win-script-files.\n---\n# r2-win-script-files\n",
+    "scripts/build.ps1": "git pull\ndotnet build\n",
+    "scripts/build.bat": "@echo off\nmsbuild app.sln\n",
+    "scripts/run.cmd": "@echo off\ngit pull\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "dotnet"
+    ]
+  },
+  "why": "SHELL_EXTENSIONS lacks .ps1, .bat and .cmd, so programs in such script files are not listed.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

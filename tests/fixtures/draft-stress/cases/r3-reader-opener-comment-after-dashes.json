@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-opener-comment-after-dashes",
+  "mode": "r3-reader-lenient-frontmatter-opener",
+  "description": "--- # comment on the opening line.",
+  "files": {
+    "SKILL.md": "--- # frontmatter\nname: x\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "skills-ref (startswith(\"---\"), split(\"---\", 2)) reads it; the reader needs the line to be only dashes and blanks."
+}

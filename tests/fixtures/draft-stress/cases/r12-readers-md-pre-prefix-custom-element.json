@@ -1,0 +1,16 @@
+{
+  "id": "r12-readers-md-pre-prefix-custom-element",
+  "mode": "r12-readers-html-pre-prefix-custom-element",
+  "description": "<pre-view class=\"language-bash\"> is a custom element, not <pre>; \\b matches between \"pre\" and \"-\", and the end tag searched is </pre>.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-pre-prefix-custom-element\ndescription: Stress test skill r12-readers-md-pre-prefix-custom-element.\n---\n# r12-readers-md-pre-prefix-custom-element\n\nSee the notes.\n",
+    "notes/page.md": "<pre-view class=\"language-bash\">\nls -la\n</pre-view>\n\nmake sure to read this first.\nfind the thing you need.\n\n<pre>\nplain\n</pre>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "make",
+      "find"
+    ]
+  },
+  "why": "opens = /^[ \\t]*(<pre\\b)/ also matches <pre-view>, <pre-code>, <pre.x>, <pre:x>; the block then runs to the next real </pre>, past the prose."
+}

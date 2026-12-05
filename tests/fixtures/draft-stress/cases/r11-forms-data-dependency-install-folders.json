@@ -1,0 +1,22 @@
+{
+  "id": "r11-forms-data-dependency-install-folders",
+  "mode": "r11-data-dependency-folder-names-listed",
+  "description": "package.json files in jspm_packages/, site-packages/, Pods/ and extern/.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-data-dependency-install-folders\ndescription: Stress test skill r11-forms-data-dependency-install-folders.\n---\n# r11-forms-data-dependency-install-folders\n\nUse the files.\n",
+    "jspm_packages/npm/a@1.0.0/package.json": "{\"scripts\":{\"build\":\"terraform apply\"}}\n",
+    "lib/python3.12/site-packages/b/package.json": "{\"scripts\":{\"build\":\"kubectl apply -f x\"}}\n",
+    "Pods/c/package.json": "{\"scripts\":{\"build\":\"helm install x y\"}}\n",
+    "extern/d/package.json": "{\"scripts\":{\"build\":\"pulumi up\"}}\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform",
+      "kubectl",
+      "helm",
+      "pulumi"
+    ]
+  },
+  "why": "The vendored rule lists vendor, vendors, _vendor, third_party, node_modules and similar; the folders where other package managers install dependencies (jspm_packages, python site-packages, CocoaPods Pods, extern) are read as the Skill's own, and their scripts are listed as programs the Skill runs."
+}

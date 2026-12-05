@@ -1,0 +1,15 @@
+{
+  "id": "r6-forms-hosts-dollar-variable-label",
+  "mode": "r6-hosts-dollar-var-label-not-recognised",
+  "description": "Shell variables as whole labels or as the TLD: api.$ENV.example.com, svc.${STAGE}.example.org, example.$TLD.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-hosts-dollar-variable-label\ndescription: Stress test skill r6-forms-hosts-dollar-variable-label.\n---\n# r6-forms-hosts-dollar-variable-label\n\nUse the files.\n",
+    "docs/env.md": "curl https://api.$ENV.example.com/v1\ncurl https://svc.${STAGE}.example.org/\ncurl https://example.$TLD/x\ncurl https://my-$NAME.github.io/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The label test knows a $VAR placeholder only as one letter (\"$A\"); a longer name is \"not a whole label\", the text is cut at \"$\" and the prefix is listed as a site (\"api\", \"svc\", \"example\", \"my\")."
+}

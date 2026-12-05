@@ -1,0 +1,19 @@
+{
+  "id": "r5-forms-shebang-env-option-values",
+  "mode": "r5-shebang-env-option-value",
+  "description": "Scripts whose env line has an option that takes a value: -u NAME, -C DIR.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-shebang-env-option-values\ndescription: Stress test skill r5-forms-shebang-env-option-values.\n---\n# r5-forms-shebang-env-option-values\n\nUse the files.\n",
+    "scripts/a.txt": "#!/usr/bin/env -u PYTHONPATH python3\nprint(1)\n",
+    "scripts/b.txt": "#!/usr/bin/env -C src node\nconsole.log(1)\n"
+  },
+  "expect": {
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "PYTHONPATH",
+      "src"
+    ]
+  },
+  "why": "shebangInterpreter() skips only words that start with - or look like VAR=value, so the value of -u or -C is taken for the interpreter (and the real interpreter after it is lost).",
+  "relaxed": "Expectation relaxed in round 10 (scan-never-lists; shebangs only in script files)."
+}

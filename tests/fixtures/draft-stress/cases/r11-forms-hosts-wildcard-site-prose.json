@@ -1,0 +1,20 @@
+{
+  "id": "r11-forms-hosts-wildcard-site-prose",
+  "mode": "r11-hosts-wildcard-address-adds-star-too",
+  "description": "Allow https://*.example.com/ in the policy.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-wildcard-site-prose\ndescription: Stress test skill r11-forms-hosts-wildcard-site-prose.\n---\n# r11-forms-hosts-wildcard-site-prose\n\nUse the files.\n",
+    "docs/a.md": "Allow https://*.example.com/ in the policy.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*.example.com"
+    ]
+  },
+  "why": "The profile lists \"*.example.com\" (it is a legal allow entry, which the check accepts), but the scan finds a * in the site, calls it unreadable and adds \"*\" on top. The wildcard entry already covers the address; \"*\" widens the grant to every site.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r3-surface-ctl-tpl-dollar-paren",
+  "mode": "controls",
+  "description": "Control: https://$(HOST)/x is read as host \"$\", which is unwritable, so \"*\" is drafted with a comment.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-ctl-tpl-dollar-paren\ndescription: Stress test skill r3-surface-ctl-tpl-dollar-paren.\n---\n# r3-surface-ctl-tpl-dollar-paren\n\nFetch https://$(HOST)/api and https://$(cat host.txt)/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "deny_all": false
+  },
+  "why": "Control: passes by the unwritable-host route."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r10-readers-md-quote-indented-tilde-fence",
+  "mode": "r10-readers-md-indented-code-in-container-read-as-fence",
+  "description": "The same in a blockquote with ~~~ markers.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-md-quote-indented-tilde-fence\ndescription: Stress test skill r10-readers-md-quote-indented-tilde-fence.\n---\n# r10-readers-md-quote-indented-tilde-fence\n\n>     ~~~sh\n>     helm uninstall prod\n>     ~~~\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "helm"
+    ]
+  },
+  "why": "Same for ~~~ markers."
+}

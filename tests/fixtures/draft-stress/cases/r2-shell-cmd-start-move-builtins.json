@@ -1,0 +1,22 @@
+{
+  "id": "r2-shell-cmd-start-move-builtins",
+  "mode": "r2-cmd-builtins-and-start",
+  "description": "r2-cmd-start-move-builtins",
+  "files": {
+    "SKILL.md": "---\nname: cmd-start-move-builtins\ndescription: Stress test skill r2-cmd-start-move-builtins.\n---\n# r2-cmd-start-move-builtins\n\n```bat\n@echo off\nstart /b node srv.js\nmove a.txt b.txt\nmklink /d x y\nchcp 65001\ncmd /c npm test\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "start",
+      "move",
+      "mklink",
+      "chcp"
+    ]
+  },
+  "why": "start, move, mklink, chcp are cmd builtins missing from the list; start /b node and cmd /c npm test run node and npm."
+}

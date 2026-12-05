@@ -1,0 +1,32 @@
+{
+  "id": "r3-shell-control-runners-with-options",
+  "mode": "controls",
+  "description": "Control: runner options, nested sh -c, eval of a substitution, process substitution.",
+  "files": {
+    "SKILL.md": "---\nname: control-runners-with-options\ndescription: Stress test skill control-runners-with-options.\n---\n# control-runners-with-options\n\n```bash\nsudo -E -u deploy -- apt-get update\nenv -i PATH=/bin FOO=1 jq .\nls | xargs -0 -n1 -P4 shasum\nnice -n 10 make\ntimeout -k 5 10 curl -s https://example.com\nfind . -exec sh -c 'tar xf \"$1\"' _ {} ;\nsh -c \"bash -c 'rsync -a a b'\"\neval \"$(ssh-agent)\"\nsource <(kubectl completion bash)\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo",
+      "apt-get",
+      "env",
+      "jq",
+      "xargs",
+      "nice",
+      "make",
+      "timeout",
+      "curl",
+      "sh",
+      "bash",
+      "rsync",
+      "ssh-agent",
+      "kubectl"
+    ],
+    "binaries_excludes": [
+      "deploy"
+    ]
+  },
+  "why": "Control: runner options, nested sh -c, eval of a substitution, process substitution.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

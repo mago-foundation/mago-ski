@@ -1,0 +1,21 @@
+{
+  "id": "r4-readers-sh-su-user-name",
+  "mode": "sh-su-user-name-as-program",
+  "description": "su USER without -c lists the user name as the program the Skill runs.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-su-user-name\ndescription: Stress test skill r4-readers-sh-su-user-name.\n---\n# r4-readers-sh-su-user-name\n\n```bash\nsu deploy\nsu -l backup\nsu -s /bin/bash www-data\nsudo su postgres\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "su"
+    ],
+    "binaries_excludes": [
+      "deploy",
+      "backup",
+      "www-data",
+      "postgres"
+    ]
+  },
+  "why": "su takes a user name, not a command, unless -c is given."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "r3-surface-perf-userinfo-ipv6-urls",
+  "mode": "perf-invalid-url-exceptions",
+  "description": "130k copies of https://u@[::1] (2 MiB): the generic scan throws on every \"https://u@\" (the URL stops at [), the IPv6 scan then parses the real one.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r3-surface-perf-userinfo-ipv6-urls\ndescription: Stress test skill r3-surface-perf-userinfo-ipv6-urls.\n---\n# r3-surface-perf-userinfo-ipv6-urls\n\n",
+      "repeat": "https://u@[::1] ",
+      "times": 130000,
+      "then": "\n"
+    }
+  },
+  "expect": {
+    "allow_includes": [
+      "[::1]"
+    ],
+    "deny_all": false,
+    "blocked": true
+  },
+  "why": "Same cause as perf-invalid-url-candidates: 1.9 s at 95k copies, ~2.6 s at 130k, for a file that names one site (without userinfo: 0.2 s).",
+  "harness_gap": "ph2.ts v6u",
+  "expected": "checkSkill < 2 s"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "r8-readers-shebang-env-argv0-value-listed",
+  "mode": "shebang-env-argv0-value-listed",
+  "description": "#!/usr/bin/env -a NAME interpreter: -a takes the name given to argv[0].",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-shebang-env-argv0-value-listed\ndescription: Stress test skill r8-readers-shebang-env-argv0-value-listed.\n---\n# r8-readers-shebang-env-argv0-value-listed\n\nRun scripts/tool.py and scripts/tool2.py.\n",
+    "scripts/tool.py": "#!/usr/bin/env -a node python3\nprint(1)\n",
+    "scripts/tool2.py": "#!/usr/bin/env -S -a git python3\nprint(2)\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "node",
+      "git"
+    ]
+  },
+  "why": "The shebang reader skips -u and -C values but not -a, so node and git (names, not run) are listed."
+}

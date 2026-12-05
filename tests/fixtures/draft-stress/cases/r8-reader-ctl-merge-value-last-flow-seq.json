@@ -1,0 +1,13 @@
+{
+  "id": "r8-reader-ctl-merge-value-last-flow-seq",
+  "mode": "r8-reader-merge-value-last-variants",
+  "description": "The frontmatter ends with the value << (flow-seq).",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  tools: [Read]\nx: [<<]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: refused by the r7 fix (pendingMergeValue is also tested after the loop).",
+  "kind": "control"
+}

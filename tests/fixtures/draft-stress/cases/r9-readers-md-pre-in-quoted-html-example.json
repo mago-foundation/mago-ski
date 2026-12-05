@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-md-pre-in-quoted-html-example",
+  "mode": "r9-readers-md-pre-in-nested-example-fence",
+  "description": "A ```html example inside a blockquote and inside a list item that shows `<pre><code class=\"language-bash\">`.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-md-pre-in-quoted-html-example\ndescription: Stress test skill r9-readers-md-pre-in-quoted-html-example.\n---\n# r9-readers-md-pre-in-quoted-html-example\n\n> Markup looks like this:\n>\n> ```html\n> <pre><code class=\"language-bash\">terraform apply</code></pre>\n> ```\n\n- Or in a list:\n  ```html\n  <pre><code class=\"language-bash\">terraform destroy</code></pre>\n  ```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "withoutCode blanks only fences that start within three spaces of the margin, so an HTML example fenced inside a blockquote or a bullet is still scanned for <pre> blocks and listed.",
+  "relaxed": "Expectation relaxed by a round-9 decision; see failure-modes.json."
+}

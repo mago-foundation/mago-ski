@@ -1,0 +1,16 @@
+{
+  "id": "r2-fences-ctl-quote-and-list",
+  "mode": "controls",
+  "description": "Bash fences in a blockquote and in a numbered list.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-ctl-quote-and-list\ndescription: Stress test skill r2-fences-ctl-quote-and-list.\n---\n# r2-fences-ctl-quote-and-list\n\n> ```bash\n> make test\n> ```\n\n1. do:\n   ```sh\n   cargo fmt\n   ```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cargo"
+    ]
+  },
+  "why": "Control.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
+}

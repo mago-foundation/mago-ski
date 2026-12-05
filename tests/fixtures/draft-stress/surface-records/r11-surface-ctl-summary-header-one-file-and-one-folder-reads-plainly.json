@@ -1,0 +1,19 @@
+{
+  "id": "r11-surface-ctl-summary-header-one-file-and-one-folder-reads-plainly",
+  "mode": "controls",
+  "description": "Control: one passing Skill and one SKILL.md folder.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=ctl-header)",
+  "extra": {
+    "kind": "ctl-header",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/b/SKILL.md/x.md": "x"
+    },
+    "head": "1/1 Skills pass, 1 folder not searched"
+  }
+}

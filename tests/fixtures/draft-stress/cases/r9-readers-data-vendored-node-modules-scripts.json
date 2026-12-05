@@ -1,0 +1,18 @@
+{
+  "id": "r9-readers-data-vendored-node-modules-scripts",
+  "mode": "r9-readers-data-vendored-dependency-scripts-listed",
+  "description": "scripts/node_modules/dep/package.json with build, test and lint scripts (a vendored dependency).",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-data-vendored-node-modules-scripts\ndescription: Stress test skill r9-readers-data-vendored-node-modules-scripts.\n---\n# r9-readers-data-vendored-node-modules-scripts\n\nThe helper in scripts/ ships its dependencies.\n",
+    "scripts/node_modules/dep/package.json": "{\n  \"name\": \"left-pad-ish\",\n  \"version\": \"1.0.0\",\n  \"scripts\": {\n    \"build\": \"esbuild src/index.ts --bundle\",\n    \"test\": \"vitest run\",\n    \"lint\": \"eslint .\"\n  }\n}",
+    "scripts/run.js": "console.log('hello');\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "esbuild",
+      "vitest",
+      "eslint"
+    ]
+  },
+  "why": "A dependency's package.json scripts never run when the Skill uses it, yet every node_modules folder inside a Skill adds esbuild, vitest and eslint to requires.binaries."
+}

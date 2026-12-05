@@ -1,0 +1,13 @@
+{
+  "id": "r8-reader-ctl-flow-map-closer-at-network-indent",
+  "mode": "r8-reader-flow-closer-indent-variants",
+  "description": "network: { ... } with the closing brace at the indent of the network key (nested one level).",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions:\n  shell: true\n  network: {\n    allow: [a.com]\n  }\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: refused as js-yaml would refuse it.",
+  "kind": "control"
+}

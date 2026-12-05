@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-indented-code-ordered-fence",
+  "mode": "r11-readers-md-indented-code-starting-with-container-marker-read-as-fence",
+  "description": "An indented code block whose content starts with an ordered list marker and a fence.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-indented-code-ordered-fence\ndescription: Stress test skill r11-readers-md-indented-code-ordered-fence.\n---\n# r11-readers-md-indented-code-ordered-fence\n\nSee the notes.\n",
+    "notes/syntax.md": "# Syntax\n\nWrite a fence inside a list like this:\n\n    1. ```sh\n       terraform destroy\n       ```\n"
+  },
+  "why": "Same: \"    1. ```sh\" after a blank line is an indented code block, not a list item.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

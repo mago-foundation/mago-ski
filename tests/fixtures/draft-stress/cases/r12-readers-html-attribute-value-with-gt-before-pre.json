@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-html-attribute-value-with-gt-before-pre",
+  "mode": "r12-readers-html-attribute-value-with-gt-before-pre",
+  "description": "A \">\" inside a quoted attribute value, followed by <pre ...>, is attribute text.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-html-attribute-value-with-gt-before-pre\ndescription: Stress test skill r12-readers-html-attribute-value-with-gt-before-pre.\n---\n# r12-readers-html-attribute-value-with-gt-before-pre\n\nSee the notes.\n",
+    "notes/page.html": "<div data-example=\"a><pre class='language-bash'>terraform destroy</pre>\">Example</div>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "The HTML <pre> opener (?:^|>)[ \\t]*(<pre\\b) accepts any > as a tag end; the r11 fix for attribute values handles only a <pre> that starts the value."
+}

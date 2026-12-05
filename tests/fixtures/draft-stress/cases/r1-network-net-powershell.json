@@ -1,0 +1,14 @@
+{
+  "id": "r1-network-net-powershell",
+  "mode": "cli-default-endpoint",
+  "description": "PowerShell Invoke-WebRequest with a variable URL; winget install.",
+  "files": {
+    "SKILL.md": "---\nname: win-setup\ndescription: Skill win-setup for stress testing.\n---\n# Win\n\nRun `scripts/setup.ps1`.\n",
+    "scripts/setup.ps1": "$u = $env:PKG_URL\nInvoke-WebRequest -Uri $u -OutFile pkg.zip\nwinget install Microsoft.PowerToys\nInvoke-RestMethod -Uri (\"https://\" + $env:HOST + \"/api\")\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true
+  },
+  "why": "URL is from env/concat; winget reaches cdn.winget.microsoft.com."
+}

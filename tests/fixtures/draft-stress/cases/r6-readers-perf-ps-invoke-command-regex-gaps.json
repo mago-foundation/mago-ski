@@ -1,0 +1,17 @@
+{
+  "id": "r6-readers-perf-ps-invoke-command-regex-gaps",
+  "mode": "perf-ps-remote-block-regex-backtracking",
+  "description": "`icm -cn icm -cn ...` (128 KB): the withoutRemoteBlocks regex tries about 50 -cn candidates x 400 characters for every icm: checkSkill takes 4.5 s at 128 KB, about 18 s at the 512 KB cut, with no match at all.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r6-readers-perf-ps-invoke-command-regex-gaps\ndescription: Stress test skill r6-readers-perf-ps-invoke-command-regex-gaps.\n---\n# r6-readers-perf-ps-invoke-command-regex-gaps\n\n```powershell\n",
+      "repeat": "icm -cn ",
+      "times": 16000,
+      "then": "\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Linear time: a lazy [^{\\n]{0,400}? twice per start is quadratic-by-constant."
+}

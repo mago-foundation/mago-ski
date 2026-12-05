@@ -1,0 +1,14 @@
+{
+  "id": "r3-shell-subst-depth-13",
+  "mode": "r3-shell-substitution-depth-limit",
+  "description": "MAX_DEPTH is 12: a command at the 13th level of $( ) nesting is dropped silently. Real programs run at any depth; also not noted anywhere.",
+  "files": {
+    "SKILL.md": "---\nname: subst-depth-13\ndescription: Stress test skill subst-depth-13.\n---\n# subst-depth-13\n\n```bash\nx=$(echo $(echo $(echo $(echo $(echo $(echo $(echo $(echo $(echo $(echo $(echo $(echo $(echo curl -s https://example.com)))))))))))))\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": []
+  },
+  "why": "MAX_DEPTH is 12: a command at the 13th level of $( ) nesting is dropped silently. Real programs run at any depth; also not noted anywhere.",
+  "note": "by-design: arguments-are-not-commands (echo curl prints curl)"
+}

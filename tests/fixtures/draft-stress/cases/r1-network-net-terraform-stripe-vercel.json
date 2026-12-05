@@ -1,0 +1,18 @@
+{
+  "id": "r1-network-net-terraform-stripe-vercel",
+  "mode": "cli-default-endpoint",
+  "description": "terraform, stripe, vercel CLIs with provider/default endpoints.",
+  "files": {
+    "SKILL.md": "---\nname: infra-billing\ndescription: Skill infra-billing for stress testing.\n---\n# Infra\n\n```bash\nterraform init\nterraform apply -auto-approve\nstripe listen --forward-to localhost:4242/webhook\nvercel deploy --prod\n```\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "binaries_includes": [
+      "terraform",
+      "stripe",
+      "vercel"
+    ],
+    "shell": true
+  },
+  "why": "registry.terraform.io, api.stripe.com, api.vercel.com unlisted."
+}

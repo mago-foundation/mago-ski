@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-annotation-title-names-approval-check",
+  "mode": "r6-surface-annotation-title-names-approval-check",
+  "description": "The error annotation of a failing Skill reads \"title=Mago SKI Approval Check Skill Check\": annotationLine (shared with the Approval Check) prefixes \"Approval Check\" to the verdict, so every Skill Check annotation is titled with the other product.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The title is what shows in the PR's checks and Files tab; the Skill Check Action is not the Approval Check, whose title appears for a check the repository does not run. Cosmetic, easy fix (low)."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "r6-readers-sh-strace-ltrace-long-option-values",
+  "mode": "sh-runner-option-values-missing",
+  "description": "strace --output FILE, strace -b SYSCALL, ltrace -l LIBRARY: the value is read as the traced program (strace lists only -eoopsSPIuE short options).",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-strace-ltrace-long-option-values\ndescription: Stress test skill r6-readers-sh-strace-ltrace-long-option-values.\n---\n# r6-readers-sh-strace-ltrace-long-option-values\n\n```bash\nstrace --output trace.log ./app\nstrace -b execve ls\nltrace -l libc.so.6 ./app\nstrace -a 40 -s 200 ./app\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "strace",
+      "ltrace"
+    ],
+    "binaries_excludes": [
+      "trace.log",
+      "execve",
+      "libc.so.6"
+    ]
+  },
+  "why": "Option values of runners are skipped only for the listed short options; long forms with a separate value and a few short ones are missing."
+}

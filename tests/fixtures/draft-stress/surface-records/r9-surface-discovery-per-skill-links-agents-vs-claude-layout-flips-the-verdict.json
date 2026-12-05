@@ -1,0 +1,28 @@
+{
+  "id": "r9-surface-discovery-per-skill-links-agents-vs-claude-layout-flips-the-verdict",
+  "mode": "r9-surface-discovery-link-to-a-skill-verdict-depends-on-name-order",
+  "description": "The per-Skill link layout hosts use: .agents/skills/a real and .claude/skills/a -> ../../.agents/skills/a passes; with the real folder in .claude and the links in .agents the same repository fails (\".agents\" sorts before \".claude\").",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause: the first path in sorted order wins, and a link that wins fails with \"must be a real directory\" while one that loses is dropped.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=order-consistent)",
+  "extra": {
+    "kind": "order-consistent",
+    "layouts": [
+      {
+        ".agents/skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+        ".claude/skills/a": {
+          "symlink": "../../.agents/skills/a"
+        }
+      },
+      {
+        ".claude/skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+        ".agents/skills/a": {
+          "symlink": "../../.claude/skills/a"
+        }
+      }
+    ]
+  }
+}

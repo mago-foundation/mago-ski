@@ -1,0 +1,16 @@
+{
+  "id": "r8-forms-fa-underscore-host",
+  "mode": "r8-hosts-fa-underscore-host-adds-star",
+  "description": "http://api_server:3000/health (a docker-compose service name).",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-fa-underscore-host\ndescription: Stress test skill r8-forms-fa-underscore-host.\n---\n# r8-forms-fa-underscore-host\n\nUse the files.\n",
+    "docs/a.md": "Health check: http://api_server:3000/health and http://redis_cache:6379/.\n"
+  },
+  "expect": {},
+  "why": "FALSE ALARM: underscore host names are accepted by the profile and by normalizeHostEntry (listed as api_server) but the scan calls them not plain, so \"*\" is added too.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

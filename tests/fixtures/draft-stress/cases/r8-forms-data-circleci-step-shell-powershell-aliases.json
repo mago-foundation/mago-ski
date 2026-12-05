@@ -1,0 +1,17 @@
+{
+  "id": "r8-forms-data-circleci-step-shell-powershell-aliases",
+  "mode": "r8-data-circleci-shell-key-ignored",
+  "description": "CircleCI Windows step with shell: powershell.exe running ls and sort (aliases of Get-ChildItem and Sort-Object).",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-data-circleci-step-shell-powershell-aliases\ndescription: Stress test skill r8-forms-data-circleci-step-shell-powershell-aliases.\n---\n# r8-forms-data-circleci-step-shell-powershell-aliases\n\nUse the files.\n",
+    ".circleci/config.yml": "version: 2.1\njobs:\n  a:\n    executor: win\n    steps:\n      - run:\n          shell: powershell.exe\n          command: |\n            ls\n            sort\n            ping example\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "ls",
+      "sort"
+    ]
+  },
+  "why": "The step is read as shell (the PowerShell reader exists for workflows and composite actions): ls and sort are PowerShell aliases, not programs, yet are listed."
+}

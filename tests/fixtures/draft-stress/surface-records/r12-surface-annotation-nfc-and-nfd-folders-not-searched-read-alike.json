@@ -1,0 +1,18 @@
+{
+  "id": "r12-surface-annotation-nfc-and-nfd-folders-not-searched-read-alike",
+  "mode": "r12-surface-annotation-names-that-differ-print-alike-no-nfc-mark-or-cut-hash",
+  "description": "skills/café/skill.md in NFC and in NFD (two files not searched): the summary shows \"not NFC\" on one; the two annotation lines are the same text.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "No mark, no file property.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-twins)",
+  "extra": {
+    "kind": "annotation-twins",
+    "workspace": {
+      "skills/café/skill.md": "x",
+      "skills/café/skill.md": "x"
+    }
+  }
+}

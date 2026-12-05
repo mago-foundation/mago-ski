@@ -1,0 +1,11 @@
+{
+  "id": "r12-reader-ctl-title-with-dashes-no-block",
+  "mode": "controls",
+  "kind": "control",
+  "description": "A first line holding --- and a body rule, no permissions anywhere.",
+  "files": {
+    "SKILL.md": "# Title ---\n\nSome text.\n\n---\n\nMore text.\n"
+  },
+  "expect": {},
+  "why": "No frontmatter; nothing to declare."
+}

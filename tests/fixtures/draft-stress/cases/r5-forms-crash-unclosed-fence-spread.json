@@ -1,0 +1,15 @@
+{
+  "id": "r5-forms-crash-unclosed-fence-spread",
+  "mode": "r5-crash-fences-spread-push",
+  "description": "An unclosed ```` fence holding 160,000 closed ``` fences (1.3 MB).",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-crash-unclosed-fence-spread\ndescription: Stress test skill r5-forms-crash-unclosed-fence-spread.\n---\n# r5-forms-crash-unclosed-fence-spread\n\nUse the files.\n",
+    "references/a.md": {
+      "before": "````\n",
+      "repeat": "```\n```\n",
+      "times": 160000
+    }
+  },
+  "expect": {},
+  "why": "fences() does blocks.push(..., ...fences(inner)); spreading 160k blocks into a call overflows the stack: RangeError, checkSkill throws."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "r8-readers-data-example-named-config-files-read",
+  "mode": "data-example-named-file-read",
+  "description": "Files named *.example.json, *.sample.yml or kept in docs/ show configuration for another project.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-data-example-named-config-files-read\ndescription: Stress test skill r8-readers-data-example-named-config-files-read.\n---\n# r8-readers-data-example-named-config-files-read\n\nCopy config/mcp.example.json to .mcp.json and adapt it.\n",
+    "config/mcp.example.json": "{\n  \"mcpServers\": {\n    \"x\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"some-server\"\n      ]\n    }\n  }\n}\n",
+    "config/ci.example.yml": "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: cargo build\n",
+    "docs/mcp-sample.json": "{\n  \"mcpServers\": {\n    \"y\": {\n      \"command\": \"docker\",\n      \"args\": [\n        \"run\",\n        \"img\"\n      ]\n    }\n  }\n}\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "npx",
+      "cargo",
+      "docker"
+    ]
+  },
+  "why": "r7 skips template/example/sample folders only; a file whose name says example is read for commands the same way."
+}

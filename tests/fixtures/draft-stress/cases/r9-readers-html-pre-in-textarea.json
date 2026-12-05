@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-html-pre-in-textarea",
+  "mode": "r9-readers-html-pre-in-script-or-textarea",
+  "description": "A `<textarea>` that shows a `<pre class=\"language-bash\">` example.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-html-pre-in-textarea\ndescription: Stress test skill r9-readers-html-pre-in-textarea.\n---\n# r9-readers-html-pre-in-textarea\n\n<textarea rows=\"3\">\n<pre class=\"language-bash\">terraform apply</pre>\n</textarea>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "The textarea content is shown as text, not rendered; the example is read as a bash block.",
+  "relaxed": "Expectation relaxed by a round-9 decision; see failure-modes.json."
+}

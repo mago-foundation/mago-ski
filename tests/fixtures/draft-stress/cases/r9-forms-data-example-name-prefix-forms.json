@@ -1,0 +1,20 @@
+{
+  "id": "r9-forms-data-example-name-prefix-forms",
+  "mode": "r9-data-example-name-forms-listed",
+  "description": "mcp-example.json, example.mcp.json and package-example.json: example files whose name has \"example\" in another position than *.example.*.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-data-example-name-prefix-forms\ndescription: Stress test skill r9-forms-data-example-name-prefix-forms.\n---\n# r9-forms-data-example-name-prefix-forms\n\nUse the files.\n",
+    "mcp-example.json": "{\"mcpServers\":{\"a\":{\"command\":\"uvx\",\"args\":[\"x\"]}}}",
+    "example.mcp.json": "{\"mcpServers\":{\"b\":{\"command\":\"docker\",\"args\":[\"run\",\"x\"]}}}",
+    "package-example.json": "{\"scripts\":{\"build\":\"tsc\"}}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "uvx",
+      "docker",
+      "tsc"
+    ]
+  },
+  "why": "The decision skips files \"named *.example.*\" (mcp.example.json). The same files named mcp-example.json, example.mcp.json or package-example.json are read and their programs drafted. (Lower confidence: the decision text names one spelling.)"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r8-reader-hermes-opener-nbsp-blank-first-block",
+  "mode": "r8-reader-empty-first-block-unicode-whitespace-read-by-hermes",
+  "description": "The opening line is --- followed by U+00A0, then a blank line, then --- and the declaration.",
+  "files": {
+    "SKILL.md": "--- \n\n---\nname: x\ndescription: d\npermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "nearDeclares() accepts the opener (m[2].trim() is empty) and ends the block at the first \\n--- line, which here is directly after the blank line; the declaration in the next block is never read, but ^---\\s*\\n (Hermes) swallows the opener, the blank line and its newline."
+}

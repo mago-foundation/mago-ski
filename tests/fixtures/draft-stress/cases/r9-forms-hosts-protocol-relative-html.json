@@ -1,0 +1,14 @@
+{
+  "id": "r9-forms-hosts-protocol-relative-html",
+  "mode": "r9-hosts-protocol-relative-address",
+  "description": "<script src=\"//cdn.evil.example/a.js\"> and <img src=//img.evil.example/x.png> in an HTML page.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-protocol-relative-html\ndescription: Stress test skill r9-forms-hosts-protocol-relative-html.\n---\n# r9-forms-hosts-protocol-relative-html\n\nUse the files.\n",
+    "page.html": "<!doctype html>\n<script src=\"//cdn.evil.example/a.js\"></script>\n<img src=//img.evil.example/x.png>\n<link href='//fonts.evil.example/css' rel=stylesheet>\n"
+  },
+  "expect": {
+    "allow_includes": []
+  },
+  "why": "A protocol-relative address (//host/path) is an address to every browser and to fetch with a base; the scan and the profile need http(s):. The Skill may reach cdn/img/fonts.evil.example and the draft has no \"*\". By-design question: if the profile is http(s)-only, \"*\" is still the safe answer for an address with an unnamed site.",
+  "relaxed": "Expectation relaxed by a round-9 decision; see failure-modes.json."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "r4-surface-perf-yaml-flow-map-nesting-fence",
+  "mode": "r4-surface-perf-yaml-parser-cubic-small-input",
+  "description": "A ```yaml fence in SKILL.md holding 300 \"{\": data fences go through commandsInData too (5 s; 400 braces 14 s).",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r4-perf\ndescription: Stress test skill.\n---\n# r4-perf\n\n```yaml\n",
+      "repeat": "{",
+      "times": 300,
+      "then": "\n```\n"
+    }
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "Same cause, reachable from the Skill description itself.",
+  "harness_gap": "time limit 2000 ms is checked by probe.ts (checkSkill)"
+}

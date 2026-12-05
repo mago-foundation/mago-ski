@@ -1,0 +1,20 @@
+{
+  "id": "r10-surface-summary-folder-names-shaped-like-issue-numbers-and-commit-hashes",
+  "mode": "r10-surface-summary-issue-references-and-hashes-in-names-uncertain",
+  "description": "Folders named #12, GH-7, octo/repo#5 (a Skill folder octo/repo#5) and da39a3ee5e6b4b0d3255bfef95601890afd80709 print as \\#12, ... in the heading. The backslash keeps CommonMark from reading it; GitHub's issue and commit linking works on the rendered text (as it does for :name: and @). UNCERTAIN for job summaries.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "markdownCell guards @, :name:, $ and www. against post-processing of rendered text but not #n, GH-n, owner/repo#n or hashes.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=rendered-refs)",
+  "extra": {
+    "kind": "rendered-refs",
+    "workspace": {
+      "skills/#12/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/GH-7/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/octo/repo#5/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/da39a3ee5e6b4b0d3255bfef95601890afd80709/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n"
+    }
+  }
+}

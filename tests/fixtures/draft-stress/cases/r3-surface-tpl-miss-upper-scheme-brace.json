@@ -1,0 +1,15 @@
+{
+  "id": "r3-surface-tpl-miss-upper-scheme-brace",
+  "mode": "template-miss-uppercase-scheme",
+  "description": "Http://{region}.example.com/ and HTTPS://example.{tld}/.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-miss-upper-scheme-brace\ndescription: Stress test skill r3-surface-tpl-miss-upper-scheme-brace.\n---\n# r3-surface-tpl-miss-upper-scheme-brace\n\nUse Http://{region}.example.com/ or HTTPS://example.{tld}/ \n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "deny_all": false
+  },
+  "why": "The template regex has no i flag, so a mixed-case scheme hides every placeholder."
+}

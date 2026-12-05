@@ -1,0 +1,18 @@
+{
+  "id": "r5-forms-mcp-own-script-paths",
+  "mode": "r5-data-mcp-command-path-not-a-program",
+  "description": "MCP config whose commands are the Skill's own scripts by relative or variable path.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-mcp-own-script-paths\ndescription: Stress test skill r5-forms-mcp-own-script-paths.\n---\n# r5-forms-mcp-own-script-paths\n\nUse the files.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"./bin/server\"\n    },\n    \"b\": {\n      \"command\": \"${CLAUDE_PLUGIN_ROOT}/servers/run.sh\"\n    },\n    \"c\": {\n      \"command\": \"${workspaceFolder}/node_modules/.bin/mytool\"\n    }\n  }\n}",
+    "bin/server": "#!/bin/sh\nexit 0\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "server",
+      "run.sh",
+      "mytool"
+    ]
+  },
+  "why": "programFromPath() takes the file name of any path; unlike the shell reader (BIN_PATH) it does not tell an installed program from a file the Skill ships."
+}

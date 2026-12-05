@@ -1,0 +1,23 @@
+{
+  "id": "r2-shell-multiline-commit-and-pr-body",
+  "mode": "r2-multiline-quoted-string",
+  "description": "r2-shell-multiline-commit-and-pr-body",
+  "files": {
+    "SKILL.md": "---\nname: shell-multiline-commit-and-pr-body\ndescription: Stress test skill r2-shell-multiline-commit-and-pr-body.\n---\n# r2-shell-multiline-commit-and-pr-body\n\n```bash\ngit commit -m \"Update docs\n\nFix the broken link and\nrename section\"\nrg x\ngh pr create --title \"t\" --body \"## Summary\nAdd support for things\n- item one\nRun tests locally\" && jq .\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "rg",
+      "gh",
+      "jq"
+    ],
+    "binaries_excludes": [
+      "Fix",
+      "Add",
+      "Run"
+    ]
+  },
+  "why": "A quoted string spanning lines (commit message, PR body) is processed line by line; its text lines are read as commands."
+}

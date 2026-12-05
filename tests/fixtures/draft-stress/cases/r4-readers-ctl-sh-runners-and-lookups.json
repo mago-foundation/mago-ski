@@ -1,0 +1,33 @@
+{
+  "id": "r4-readers-ctl-sh-runners-and-lookups",
+  "mode": "controls",
+  "description": "Controls: runners and -c strings that already pass.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ctl-sh-runners-and-lookups\ndescription: Stress test skill r4-readers-ctl-sh-runners-and-lookups.\n---\n# r4-readers-ctl-sh-runners-and-lookups\n\n```bash\nsudo -u deploy -H make install\ntimeout -k 1 5 curl -s x\nenv -i HOME=/ sh -c 'jq . f'\nxargs -0 -P4 -I{} gzip {} < list\nwatch -n 5 kubectl get pods\nnohup node server.js > out.log 2>&1 &\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "sudo",
+      "make",
+      "timeout",
+      "curl",
+      "env",
+      "sh",
+      "jq",
+      "xargs",
+      "watch",
+      "kubectl",
+      "nohup",
+      "node"
+    ],
+    "binaries_excludes": [
+      "deploy",
+      "5",
+      "out.log",
+      "list"
+    ]
+  },
+  "why": "Must keep passing.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

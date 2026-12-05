@@ -1,0 +1,20 @@
+{
+  "id": "r3-forms-ps-assignment-values",
+  "mode": "r3-ps-assignment-value-as-program",
+  "description": "PowerShell variable assignments of a string or number.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-ps-assignment-values\ndescription: Stress test skill r3-forms-ps-assignment-values.\n---\n# r3-forms-ps-assignment-values\n\n```powershell\n$ErrorActionPreference = \"Stop\"\n$retries = 3\n$name = 'release'\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "Stop",
+      "3",
+      "release"
+    ]
+  },
+  "why": "The token after `$x =` is read as the command, so every `$ErrorActionPreference = \"Stop\"` lists Stop."
+}

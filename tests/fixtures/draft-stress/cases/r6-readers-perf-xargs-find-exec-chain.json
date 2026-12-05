@@ -1,0 +1,20 @@
+{
+  "id": "r6-readers-perf-xargs-find-exec-chain",
+  "mode": "perf-find-exec-end-scan-quadratic",
+  "description": "`xargs find x -exec ...` (130 KB): the same quadratic end scan through a runner: checkSkill takes 4.8 s.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r6-readers-perf-xargs-find-exec-chain\ndescription: Stress test skill r6-readers-perf-xargs-find-exec-chain.\n---\n# r6-readers-perf-xargs-find-exec-chain\n\n```bash\n",
+      "repeat": "xargs find x -exec ",
+      "times": 7000,
+      "then": "\n```\n"
+    }
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "xargs"
+    ]
+  },
+  "why": "Linear time."
+}

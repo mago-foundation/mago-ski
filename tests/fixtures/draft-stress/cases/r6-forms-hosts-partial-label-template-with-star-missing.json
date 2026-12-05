@@ -1,0 +1,15 @@
+{
+  "id": "r6-forms-hosts-partial-label-template-with-star-missing",
+  "mode": "r6-hosts-partial-label-template-no-star",
+  "description": "A placeholder inside a label, after a fixed start: api-<env>.example.com, my-{name}.github.io.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-hosts-partial-label-template-with-star-missing\ndescription: Stress test skill r6-forms-hosts-partial-label-template-with-star-missing.\n---\n# r6-forms-hosts-partial-label-template-with-star-missing\n\nUse the files.\n",
+    "docs/tmpl.md": "https://api-<env>.example.com/v1\nhttps://my-{name}.github.io/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Only a placeholder that is a whole label counts as a template. Here the site is not fixed, yet no \"*\" is drafted and the cut prefix \"api\" / \"my\" (no such site) is listed besides the profile's \"api-\" and \"my-\"."
+}

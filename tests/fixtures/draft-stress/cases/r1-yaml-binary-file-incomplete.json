@@ -1,0 +1,17 @@
+{
+  "id": "r1-yaml-binary-file-incomplete",
+  "mode": "incomplete-profile-cannot-pass",
+  "description": "A binary data file next to SKILL.md.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://api.example.com/\n",
+    "data.bin": "\u0000\u0001\u0002binary"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com"
+    ],
+    "deny_all": false,
+    "blocked": true
+  },
+  "why": "With an unsearchable file the declaration cannot be checked: pasted draft fails I2; the draft does not mention it, and deny \"*\" is asserted over an unscanned file."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "r2-hosts-c-backslash-forms",
+  "mode": "pasted-draft-ok",
+  "description": "Backslash hosts: second-parser host in 0x form, mapped IPv6, uppercase, trailing dot, repeated @.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://a.com\\@0x7f.1/ https://b.com\\@[::ffff:1.2.3.4]/ https://c.com\\@D.COM./ https://e.com\\@f.com\\@g.com/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "a.com",
+      "0x7f.1",
+      "b.com",
+      "[::ffff:102:304]",
+      "c.com",
+      "d.com",
+      "e.com",
+      "g.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Both parser readings are listed."
+}

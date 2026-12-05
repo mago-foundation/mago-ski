@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-flow-question-deny-write",
+  "mode": "r4-reader-flow-question-mark-is-a-key",
+  "description": "permissions.files.deny_write: [?secrets.env]",
+  "files": {
+    "SKILL.md": "---\npermissions:\n  shell: true\n  files:\n    deny_write: [?secrets.env]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "In PyYAML a ? inside a flow collection is always the key indicator, even without a space: [?secrets] loads as [{\"secrets\": None}]. YAML 1.2 (the yaml library) and the lexer pass read it as the text \"?secrets\". So both of the reader's readings agree on a string list while PyYAML hosts see a list holding a mapping (for deny_write, tools or binaries that means protection or restriction entries are not the strings the check reported). Not catchable by expect.declared: the harness only checks that a declaration is counted."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r1-yaml-unicode-line-separator-in-description",
+  "mode": "existing-frontmatter-unreadable",
+  "description": "description holds U+2028 (valid YAML 1.2, a line break in 1.1).",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: \"Demo skill\"\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Strict reader refuses; the pasted declaration is unreadable."
+}

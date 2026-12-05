@@ -1,0 +1,13 @@
+{
+  "id": "r12-reader-ctl-ordinary-list-key-no-word",
+  "mode": "controls",
+  "kind": "control",
+  "description": "A list key without the word, in a Skill that otherwise passes.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: A demo\n[tags]: [a]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Not a declaration; the reader refuses the key, the word search finds no permissions."
+}

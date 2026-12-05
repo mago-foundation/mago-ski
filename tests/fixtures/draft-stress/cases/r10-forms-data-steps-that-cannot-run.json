@@ -1,0 +1,19 @@
+{
+  "id": "r10-forms-data-steps-that-cannot-run",
+  "mode": "r10-data-steps-that-never-run-listed",
+  "description": "A job and a step with if: false, and a GitLab job whose only rule is when: never.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-data-steps-that-cannot-run\ndescription: Stress test skill r10-forms-data-steps-that-cannot-run.\n---\n# r10-forms-data-steps-that-cannot-run\n\nUse the files.\n",
+    ".github/workflows/ci.yml": "on: push\njobs:\n  off:\n    if: false\n    runs-on: ubuntu-latest\n    steps:\n      - run: terraform apply\n  on:\n    runs-on: ubuntu-latest\n    steps:\n      - if: ${{ false }}\n        run: kubectl delete ns x\n",
+    ".gitlab-ci.yml": "deploy:\n  rules:\n    - when: never\n  script:\n    - helm install x y\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform",
+      "kubectl",
+      "helm"
+    ]
+  },
+  "why": "LOWER CONFIDENCE (a literal false, not a deployment decision). A job, step or job rule that cannot run still has its programs listed in requires.binaries (a host may refuse a Skill whose listed program is missing)."
+}

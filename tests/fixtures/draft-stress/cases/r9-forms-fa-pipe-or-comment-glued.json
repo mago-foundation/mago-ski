@@ -1,0 +1,17 @@
+{
+  "id": "r9-forms-fa-pipe-or-comment-glued",
+  "mode": "r9-hosts-fa-shell-and-comment-glue-adds-star",
+  "description": "curl -s https://api.example.com|jq . and <!-- see https://api.example.org--> .",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-fa-pipe-or-comment-glued\ndescription: Stress test skill r9-forms-fa-pipe-or-comment-glued.\n---\n# r9-forms-fa-pipe-or-comment-glued\n\nUse the files.\n",
+    "docs/a.md": "```bash\ncurl -s https://api.example.com|jq .\n```\n\n<!-- see https://api.example.org-->\n"
+  },
+  "expect": {
+    "allow_includes": []
+  },
+  "why": "FALSE ALARM (lower): a pipe (no space) after an address in a command, or --> after one in an HTML comment, makes the authority \"api.example.com|jq\" / \"api.example.org--\" (not plain) and adds \"*\"; the profile cannot list the real site either, so with \"*\" the sites are named in neither place.",
+  "extra": {
+    "allow_excludes": []
+  },
+  "relaxed": "A profile limit (fixed spec): the profile reads glued punctuation as part of the host, so the real site is covered only by \"*\"."
+}

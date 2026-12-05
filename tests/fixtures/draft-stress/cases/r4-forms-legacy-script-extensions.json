@@ -1,0 +1,19 @@
+{
+  "id": "r4-forms-legacy-script-extensions",
+  "mode": "r4-code-in-unlisted-file-names",
+  "description": ".csh, .tcsh, .pyw, .vbe, .wsf, .jse, .hta, CMakeLists.txt execute_process.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-legacy-script-extensions\ndescription: Stress test skill r4-forms-legacy-script-extensions.\n---\n# r4-forms-legacy-script-extensions\n\nUse the files.\n",
+    "a.csh": "setenv X 1\nls\n",
+    "a.tcsh": "ls\n",
+    "a.pyw": "import os\nos.system(\"ls\")\n",
+    "a.vbe": "x\n",
+    "a.wsf": "<job/>\n",
+    "a.jse": "x\n",
+    "a.hta": "<script>1</script>\n",
+    "CMakeLists.txt": "execute_process(COMMAND git describe)\n"
+  },
+  "expect": {},
+  "why": "Script extensions beyond the profile list and CODE_EXTENSIONS leave shell unset.",
+  "note": "by-design: precision-over-recall (round 4 narrowed program sources: strict prompts, indented code only with prompts, data commands only from known structures, recipes and notebook ! lines set shell only)"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "r11-surface-summary-unreadable-workspace-root-prints-an-empty-folder-name",
+  "mode": "r11-surface-summary-unreadable-root-has-no-name",
+  "description": "The workspace root cannot be opened (mode 000): \"#### fail: \" and \"::error ...::: this folder was not searched\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "No fallback name.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=unnamed-heading)",
+  "extra": {
+    "kind": "unnamed-heading",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n"
+    },
+    "chmod": "",
+    "searchPath": "."
+  }
+}

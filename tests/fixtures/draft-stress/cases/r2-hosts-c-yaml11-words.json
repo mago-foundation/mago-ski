@@ -1,0 +1,22 @@
+{
+  "id": "r2-hosts-c-yaml11-words",
+  "mode": "pasted-draft-ok",
+  "description": "Hosts that YAML 1.1 reads as bool, null, float: nan, inf, yes, no, null, y, 1e3.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://nan/ https://inf/ https://yes/ https://no/ https://null/ https://y/ https://1e3/ https://on.off/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "nan",
+      "inf",
+      "yes",
+      "no",
+      "null",
+      "y",
+      "1e3",
+      "on.off"
+    ],
+    "deny_all": false
+  },
+  "why": "Quoted in the draft, so both YAML readings agree."
+}

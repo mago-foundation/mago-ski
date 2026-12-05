@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-eacces-unrelated-dir-aborts-run",
+  "mode": "r6-surface-discovery-eacces-aborts-run",
+  "description": "data/pg is a folder the runner user cannot read (mode 000: a database or docker volume directory created as root by an earlier step). The walk lstat()s data/pg/SKILL.md, gets EACCES (not ENOENT) and throws: the run prints \"could not run: EACCES: permission denied, lstat .../data/pg/SKILL.md\", exits 2 and checks nothing, so skills/b (shell block, undeclared site) is not reported either. Skipped when run as root.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "One unreadable folder that is no Skill disables the whole check. The folder should be reported (fail closed) and the other Skills still checked."
+}

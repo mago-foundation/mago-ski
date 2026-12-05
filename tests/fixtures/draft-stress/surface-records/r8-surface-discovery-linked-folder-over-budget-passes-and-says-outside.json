@@ -1,0 +1,28 @@
+{
+  "id": "r8-surface-discovery-linked-folder-over-budget-passes-and-says-outside",
+  "mode": "r8-surface-discovery-linked-folder-over-budget-dropped-and-called-outside",
+  "description": "skills/more -> ../archive, which holds 1,001 Skills (one over the Skill budget). The walk of the link throws DiscoveryBudgetError, the `catch` records the link as outside the workspace, and the run passes (exit 0) with 1 of 1,002 Skills checked and the note \"Linked folders that lead outside the searched path are not followed\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The catch is for \"could not search\", but the summary text and the exit code treat it as \"outside\". A pull request can hide Skills behind a link to a big inside folder: nothing fails and the message names the wrong reason.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=linked-unchecked)",
+  "extra": {
+    "kind": "linked-unchecked",
+    "workspace": {
+      "archive/s{i}/SKILL.md": {
+        "each": 1001,
+        "content": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+      },
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/more": {
+        "symlink": "../archive"
+      }
+    },
+    "searchPath": "skills",
+    "minChecks": 1002,
+    "target": "archive",
+    "reason": "it holds more than 1,000 Skills"
+  }
+}

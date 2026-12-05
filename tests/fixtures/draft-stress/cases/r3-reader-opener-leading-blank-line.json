@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-opener-leading-blank-line",
+  "mode": "r3-reader-lenient-frontmatter-opener",
+  "description": "Blank line before the opening --- (python-frontmatter strips the text first).",
+  "files": {
+    "SKILL.md": "\n---\nname: x\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "python-frontmatter strip()s leading whitespace, so the block is frontmatter for it; readUsf says no frontmatter."
+}

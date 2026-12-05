@@ -1,0 +1,20 @@
+{
+  "id": "r12-forms-data-ctl-ordinary-sources-listed",
+  "mode": "controls",
+  "description": "Ordinary CI and package sources still list their programs.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-data-ctl-ordinary-sources-listed\ndescription: Stress test skill r12-forms-data-ctl-ordinary-sources-listed.\n---\n# r12-forms-data-ctl-ordinary-sources-listed\n\nUse the files.\n",
+    ".github/workflows/a.yml": "name: a\non: push\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: kubectl apply -f k.yaml\n",
+    "package.json": "{\"scripts\":{\"plan\":\"terraform plan\"}}\n",
+    ".circleci/config.yml": "version: 2.1\njobs:\n  build:\n    docker:\n      - image: x\n    steps:\n      - run: helm lint .\nworkflows:\n  main:\n    jobs:\n      - build\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "kubectl",
+      "terraform",
+      "helm"
+    ]
+  },
+  "why": "Control: a real trigger, a package script and a referenced CircleCI job list their programs."
+}

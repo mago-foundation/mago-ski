@@ -1,0 +1,30 @@
+{
+  "id": "r1-binaries-uppercase-names",
+  "mode": "binaries-missing-after-operator",
+  "description": "Uppercase program names and env-var prefixes.",
+  "files": {
+    "SKILL.md": "---\nname: uppercase-names\ndescription: Stress test skill uppercase-names.\n---\n# uppercase-names\n\n```bash\nRscript analyze.R\nR CMD BATCH run.R\nMAKEFLAGS=-j4 make all\nJAVA_HOME=/opt/jdk java -jar app.jar\nCC=gcc CFLAGS=\"-O2 -g\" ./configure\nNODE_ENV=production PORT=80 node server.js\nFOO=bar\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "Rscript",
+      "R",
+      "make",
+      "java",
+      "node"
+    ],
+    "binaries_excludes": [
+      "MAKEFLAGS=-j4",
+      "JAVA_HOME=/opt/jdk",
+      "CC=gcc",
+      "CFLAGS=\"-O2",
+      "FOO=bar",
+      "configure",
+      "all",
+      "CMD",
+      "BATCH"
+    ]
+  },
+  "why": "Env assignments before a command are not programs, and a bare assignment line runs nothing; uppercase real programs (R, Rscript) are kept."
+}

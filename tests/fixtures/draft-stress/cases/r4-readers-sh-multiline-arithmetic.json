@@ -1,0 +1,18 @@
+{
+  "id": "r4-readers-sh-multiline-arithmetic",
+  "mode": "sh-multiline-arithmetic",
+  "description": "An arithmetic command or expansion that continues on the next line leaves the continuation to be read as a command.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-sh-multiline-arithmetic\ndescription: Stress test skill r4-readers-sh-multiline-arithmetic.\n---\n# r4-readers-sh-multiline-arithmetic\n\n```bash\n(( total = alpha +\n   beta ))\ncount=$(( alpha *\n   gamma ))\nwc -l x\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "beta",
+      "gamma"
+    ]
+  },
+  "why": "Operands of arithmetic are not commands.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

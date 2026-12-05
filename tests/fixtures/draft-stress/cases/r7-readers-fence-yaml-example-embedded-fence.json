@@ -1,0 +1,17 @@
+{
+  "id": "r7-readers-fence-yaml-example-embedded-fence",
+  "mode": "fence-example-markdown-inner-fence",
+  "description": "A YAML example whose block scalar holds a fenced command block.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-fence-yaml-example-embedded-fence\ndescription: Stress test skill r7-readers-fence-yaml-example-embedded-fence.\n---\n# r7-readers-fence-yaml-example-embedded-fence\n\nExample prompt file:\n\n```yaml\nprompt: |\n  Run this:\n  ```bash\n  rsync -a build/ out/\n  ```\n```\n\n```bash\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "rsync"
+    ]
+  },
+  "why": "The yaml fence shows a prompt; the commands inside are text.",
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

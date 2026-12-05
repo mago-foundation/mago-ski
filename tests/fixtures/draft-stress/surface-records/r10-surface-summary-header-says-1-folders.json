@@ -1,0 +1,18 @@
+{
+  "id": "r10-surface-summary-header-says-1-folders",
+  "mode": "r10-surface-summary-cut-notice-counts-folders-as-skills",
+  "description": "One folder not searched: \"1 folders not searched\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "No plural handling in the header.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=header-grammar)",
+  "extra": {
+    "kind": "header-grammar",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/q/d0/d1/d2/d3/d4/d5/d6/d7/d8/d9/d10/d11/d12/d13/d14/d15/d16/f.md": "x"
+    }
+  }
+}

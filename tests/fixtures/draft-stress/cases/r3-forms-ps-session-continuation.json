@@ -1,0 +1,19 @@
+{
+  "id": "r3-forms-ps-session-continuation",
+  "mode": "r3-ps-session-continuation-lines-dropped",
+  "description": "PowerShell transcript with >> continuation prompts.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-ps-session-continuation\ndescription: Stress test skill r3-forms-ps-session-continuation.\n---\n# r3-forms-ps-session-continuation\n\n```powershell\nPS C:\\work> Get-ChildItem *.png |\n>> ForEach-Object {\n>>   magick $_ \"$($_.BaseName).jpg\"\n>> }\nPS C:\\work> docker build `\n>> -t app .\nSending build context\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "magick",
+      "docker"
+    ],
+    "binaries_excludes": [
+      "Sending"
+    ]
+  },
+  "why": "In a transcript only lines after a PS prompt are kept, so commands on >> continuation lines are lost."
+}

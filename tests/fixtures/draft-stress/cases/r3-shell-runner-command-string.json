@@ -1,0 +1,20 @@
+{
+  "id": "r3-shell-runner-command-string",
+  "mode": "r3-shell-runner-command-string",
+  "description": "flock -c, runuser -c and parallel take the command as one quoted shell string; it is read as a program name (not a name) and the programs inside are never listed.",
+  "files": {
+    "SKILL.md": "---\nname: runner-command-string\ndescription: Stress test skill runner-command-string.\n---\n# runner-command-string\n\n```bash\nflock /tmp/deploy.lock -c 'rsync -a src/ dst/'\nparallel 'convert {} out/{/.}.png' ::: *.jpg\nrunuser -l deploy -c 'pg_dump app'\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "flock",
+      "parallel",
+      "runuser",
+      "rsync",
+      "convert",
+      "pg_dump"
+    ]
+  },
+  "why": "flock -c, runuser -c and parallel take the command as one quoted shell string; it is read as a program name (not a name) and the programs inside are never listed."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r4-reader-ctl-anthropic-style",
+  "mode": "r4-reader-controls",
+  "description": "Ordinary frontmatter that must keep producing a pasteable draft.",
+  "files": {
+    "SKILL.md": "---\nname: pdf\ndescription: Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs.\nlicense: Proprietary. LICENSE.txt has complete terms\nallowed-tools: Bash(git:*), Read\nmetadata:\n  author: Jane <jane@example.com>\n  version: \"1.0\"\n  updated: 2025-03-01T10:30:00Z\n---\n# Demo\n\nA Skill that explains things.\n\nSee https://example.com/docs\n\n```bash\ncurl -s https://api.example.com/v1 | jq .\n```\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "api.example.com"
+    ]
+  },
+  "why": "Control: reads fine, draft pastes."
+}

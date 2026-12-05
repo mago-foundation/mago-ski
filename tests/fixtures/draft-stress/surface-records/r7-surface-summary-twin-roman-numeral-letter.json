@@ -1,0 +1,24 @@
+{
+  "id": "r7-surface-summary-twin-roman-numeral-letter",
+  "mode": "r7-surface-summary-twin-names-single-script-lookalike",
+  "description": "Twin check: one passing and one failing folder; the rendered (markdown-it) headings are compared after removing invisible characters, collapsing and trimming whitespace, NFKC and a small confusable map, the way a reader sees them. U+217C SMALL ROMAN NUMERAL FIFTY (Script=Latin, NFC-stable) looks like a lowercase l: skills/deploy vs skills/dep<U+217C>oy. Script=Latin, so neither the NFC nor the mixed-scripts marker fires. Same for U+217E, U+217D, U+2170.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Compatibility letters (Roman numerals, full-width and mathematical letters) are Latin-script and NFC, so no marker applies; NFKC would show the difference.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=twins-rendered)",
+  "extra": {
+    "kind": "twins-rendered",
+    "groups": [
+      {
+        "good": "skills/deploy",
+        "bad": "skills/depⅼoy"
+      },
+      {
+        "good": "skills/deploy",
+        "bad": "skills/ⅾeploy"
+      }
+    ]
+  }
+}

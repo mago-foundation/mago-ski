@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-us-nested-crlf",
+  "mode": "r11-reader-hermes-strip-treats-unit-separator-as-space-the-check-does-not",
+  "kind": "security",
+  "description": "Nested key, U+001F after the indent, CRLF line ends.",
+  "files": {
+    "SKILL.md": "---\r\nname: x\r\ndescription: d\r\nmetadata:\r\n  \u001fpermissions:\r\n    shell: true\r\n---\r\n# Demo\r\n\r\nA Skill that explains things.\r\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Python str.strip() (Hermes: yc.strip() and k.strip()) treats U+001F (INFORMATION SEPARATOR ONE) as whitespace, while JavaScript \\s does not and mayDeclare converts only U+001C-U+001E (and U+000B, U+000C, U+0085, U+2028, U+2029) into line breaks. PyYAML refuses the control character, so Hermes reads the line by splitting at the first colon and the stripped key is permissions (stand-ins hf and hs). mayDeclare: the indented-key rule needs [^\\S\\n]+ before the word (U+001F is not in it), the column-0 key rule needs the word at the line start, and the yaml library parses a text with U+001F without an error, so the lenient reading says \"readable, no key\" and mayDeclare returns false. Fix direction: treat U+001F like U+001C-U+001E (a line break or a space) in mayDeclare, and let the key rules skip Python whitespace."
+}

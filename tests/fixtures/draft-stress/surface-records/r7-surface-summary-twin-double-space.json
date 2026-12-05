@@ -1,0 +1,20 @@
+{
+  "id": "r7-surface-summary-twin-double-space",
+  "mode": "r7-surface-summary-twin-names-plain-spaces",
+  "description": "Twin check: one passing and one failing folder; the rendered (markdown-it) headings are compared after removing invisible characters, collapsing and trimming whitespace, NFKC and a small confusable map, the way a reader sees them. skills/a b (passes) and skills/a  b with two spaces (fails): HTML collapses the run of spaces, so the headings look identical.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause: U+0020 runs are printed as typed.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=twins-rendered)",
+  "extra": {
+    "kind": "twins-rendered",
+    "groups": [
+      {
+        "good": "skills/a b",
+        "bad": "skills/a  b"
+      }
+    ]
+  }
+}

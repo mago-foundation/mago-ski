@@ -1,0 +1,12 @@
+{
+  "id": "r2-hosts-w-star-percent",
+  "mode": "wildcard-literal",
+  "description": "https://%2A/ (percent-encoded star) decodes to host \"*\" and becomes allow [\"*\"]; https://%2A.example.com/ becomes a subdomain wildcard.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nFetch https://%2A/ then https://%2A.example.com/x\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "An address that merely contains an encoded star silently widens allow to every site, with no comment (harness_gap: absence of a comment is not checkable)."
+}

@@ -10,7 +10,7 @@ import { canonicalBytes, parseCanonicalJsonBytes } from '../src/canonical-json.t
 import { loadPrivateKey } from '../src/keys.ts';
 import {
   forbiddenApproverKeys, HostStateFormatError, loadPolicy, loadPolicyRoot, loadPolicyTrust, memoryMinimums, readHostState, recordDocumentVersions,
-  verifyWithPolicy, type Policy,
+  verifyWithPolicy,
 } from '../src/policy.ts';
 import {
   adoptTrustDocuments, appendRootEvent, currentRootState, prepareRootEvent, signPolicyTimestamp, signRootEvent,

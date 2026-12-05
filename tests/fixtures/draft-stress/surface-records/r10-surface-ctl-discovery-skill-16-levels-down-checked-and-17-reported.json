@@ -1,0 +1,14 @@
+{
+  "id": "r10-surface-ctl-discovery-skill-16-levels-down-checked-and-17-reported",
+  "mode": "controls",
+  "description": "Control: a Skill at the depth limit is checked; one level deeper is reported, not passed.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Depth boundary.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=depth-boundary)",
+  "extra": {
+    "kind": "depth-boundary"
+  }
+}

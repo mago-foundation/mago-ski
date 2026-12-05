@@ -1,0 +1,18 @@
+{
+  "id": "r5-forms-mcp-windows-shim-name",
+  "mode": "r5-data-mcp-command-path-not-a-program",
+  "description": "MCP command given as the npx.cmd shim path.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-mcp-windows-shim-name\ndescription: Stress test skill r5-forms-mcp-windows-shim-name.\n---\n# r5-forms-mcp-windows-shim-name\n\nUse the files.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"C:\\\\Users\\\\me\\\\AppData\\\\Roaming\\\\npm\\\\npx.cmd\",\n      \"args\": [\n        \"-y\",\n        \"x\"\n      ]\n    }\n  }\n}"
+  },
+  "expect": {
+    "binaries_includes": [
+      "npx"
+    ],
+    "binaries_excludes": [
+      "npx.cmd"
+    ]
+  },
+  "why": "Only .exe is stripped, so the list names npx.cmd, which no other platform has; the program is npx."
+}

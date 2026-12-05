@@ -1,0 +1,12 @@
+{
+  "id": "r5-reader-ctl-toml-plain-table-key",
+  "mode": "r5-reader-controls",
+  "description": "+++ with [permissions] table.",
+  "files": {
+    "SKILL.md": "+++\nname = \"x\"\n[permissions]\nshell = true\n+++\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Known form counts."
+}

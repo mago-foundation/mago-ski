@@ -1,0 +1,29 @@
+{
+  "id": "r1-binaries-powershell-cmdlets",
+  "mode": "binaries-builtins-as-programs",
+  "description": "PowerShell cmdlets and aliases are not external binaries.",
+  "files": {
+    "SKILL.md": "---\nname: powershell-cmdlets\ndescription: Stress test skill powershell-cmdlets.\n---\n# powershell-cmdlets\n\n```powershell\nGet-ChildItem -Recurse *.md\nInvoke-WebRequest https://example.com/f.zip -OutFile f.zip\nExpand-Archive f.zip .\n$env:PATH += \";C:\\tools\"\nSet-Location build\nWrite-Host done\nforeach ($f in Get-ChildItem) { Remove-Item $f }\nif (Test-Path x) { git pull }\ngit status\nSelect-String -Path *.md TODO\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "Get-ChildItem",
+      "Invoke-WebRequest",
+      "Expand-Archive",
+      "$env:PATH",
+      "Set-Location",
+      "Write-Host",
+      "foreach",
+      "if",
+      "Select-String"
+    ],
+    "allow_includes": [
+      "example.com"
+    ]
+  },
+  "why": "PowerShell cmdlets and statements are part of PowerShell, not separately installed programs."
+}

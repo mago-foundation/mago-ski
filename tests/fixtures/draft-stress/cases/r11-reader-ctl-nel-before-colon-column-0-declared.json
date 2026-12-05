@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-ctl-nel-before-colon-column-0-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Column-0 permissions + U+0085 + colon.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\npermissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "The $ alternative of the column-0 rule matches."
+}

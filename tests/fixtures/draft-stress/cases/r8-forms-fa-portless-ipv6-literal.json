@@ -1,0 +1,16 @@
+{
+  "id": "r8-forms-fa-portless-ipv6-literal",
+  "mode": "r8-hosts-fa-portless-ipv6-adds-star",
+  "description": "https://[::1]/x and https://[2001:db8::1]/api (no port).",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-fa-portless-ipv6-literal\ndescription: Stress test skill r8-forms-fa-portless-ipv6-literal.\n---\n# r8-forms-fa-portless-ipv6-literal\n\nUse the files.\n",
+    "docs/a.md": "Local server at https://[::1]/x and https://[2001:db8::1]/api.\n"
+  },
+  "expect": {},
+  "why": "FALSE ALARM: the decision says an IPv6 literal is a plain site, but the trailing-punctuation strip removes the closing \"]\" so the site is \"[::1\", not plain: \"*\" with a comment, for a Skill whose only site is listed exactly.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

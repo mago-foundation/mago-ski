@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-summary-twin-names-confusable",
+  "mode": "r6-surface-summary-twin-names-confusable",
+  "description": "Twin names: one folder passes, the other fails, and the two headings read the same. Latin deploy vs Cyrillic \"dеploy\" (U+0435); precomposed \"café\" vs \"cafe\"+U+0301 (two different folders on Linux). Headings read the same.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Homoglyphs and normalisation forms cannot be told apart in a heading. Might be accepted as a limit, but the list shows only folder names, so a PR can add skills/dеploy next to skills/deploy and have its fail look like the old Skill."
+}

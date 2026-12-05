@@ -1,0 +1,12 @@
+{
+  "id": "r7-discovery-skills-dot-git-skill",
+  "mode": "r7-discovery-skill-folder-named-node-modules-or-dot-git",
+  "description": "skills/.git/SKILL.md next to skills/ok/SKILL.md.",
+  "files": {
+    "SKILL.md": "---\nname: ok\ndescription: d\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "same",
+  "harness_gap": true,
+  "note": "see probes/probe-discovery.out"
+}

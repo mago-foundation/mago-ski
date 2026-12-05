@@ -1,0 +1,27 @@
+{
+  "id": "r11-surface-discovery-error-link-name-with-a-comma-prints-as-two-folders",
+  "mode": "r11-surface-discovery-error-for-links-only-misreports",
+  "description": "Links \"skills/p, q\" and \"skills/r\" print as \"(skills/p, q, skills/r)\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "No quoting in the join.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=error-list)",
+  "extra": {
+    "kind": "error-list",
+    "workspace": {
+      "out/p, q/readme.md": "x",
+      "out/r/readme.md": "x",
+      "skills/p, q": {
+        "symlink": "../out/p, q"
+      },
+      "skills/r": {
+        "symlink": "../out/r"
+      }
+    },
+    "searchPath": "skills",
+    "mode": "comma",
+    "name": "p, q"
+  }
+}

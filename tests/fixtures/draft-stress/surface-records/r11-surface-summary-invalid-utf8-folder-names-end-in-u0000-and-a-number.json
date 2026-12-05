@@ -1,0 +1,20 @@
+{
+  "id": "r11-surface-summary-invalid-utf8-folder-names-end-in-u0000-and-a-number",
+  "mode": "r11-surface-summary-invalid-folder-names-print-an-internal-counter",
+  "description": "Three folders with invalid UTF-8 names: headings read \"skills/x⟨U+FFFD⟩⟨U+0000⟩2\", \"...3\", \"...4\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The key leaks into names a reader sees.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=internal-marker)",
+  "extra": {
+    "kind": "internal-marker",
+    "workspace": {
+      "skills/ok/SKILL.md": "---\nname: ok\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/x%ff/a.md": "x",
+      "skills/x%fe/b.md": "x",
+      "skills/x%fd/SKILL.md": "---\nname: inv\ndescription: Stress test skill.\n---\nbody\n"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-opener-language-tag-json",
+  "mode": "r3-reader-lenient-frontmatter-opener",
+  "description": "---json frontmatter holding a JSON object.",
+  "files": {
+    "SKILL.md": "---json\n{\"name\": \"x\", \"permissions\": {\"shell\": true}}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "gray-matter parses the block as JSON."
+}

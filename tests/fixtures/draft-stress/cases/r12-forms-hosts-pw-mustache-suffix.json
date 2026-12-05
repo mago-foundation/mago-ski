@@ -1,0 +1,15 @@
+{
+  "id": "r12-forms-hosts-pw-mustache-suffix",
+  "mode": "r12-hosts-template-password-close-not-before-at",
+  "description": "https://deploy:{{ token }}-ci@git.evil.example/o/r.git : a template with text after it in the password.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-pw-mustache-suffix\ndescription: Stress test skill r12-forms-hosts-pw-mustache-suffix.\n---\n# r12-forms-hosts-pw-mustache-suffix\n\nUse the files.\n",
+    "docs/setup.md": "Mirror: https://deploy:{{ token }}-ci@git.evil.example/o/r.git for CI.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "Text between the template close and the @ (a suffix, %40, a second field) is not the @ the r11 test looks for: \"deploy\" is the site, git.evil.example is not covered."
+}

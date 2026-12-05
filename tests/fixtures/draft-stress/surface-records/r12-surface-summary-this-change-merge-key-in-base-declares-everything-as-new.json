@@ -1,0 +1,22 @@
+{
+  "id": "r12-surface-summary-this-change-merge-key-in-base-declares-everything-as-new",
+  "mode": "r12-surface-summary-this-change-claims-new-permissions-for-a-declaration-that-was-only-repaired",
+  "description": "Base declaration uses a << merge key (the reader refuses it); head holds the same values written plainly. \"This change\": declares permission for new websites; asks for permission to run commands.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same values, described as new.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=this-change)",
+  "extra": {
+    "kind": "this-change",
+    "head": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  network:\n    allow: [\"docs.example.com\"]\n  shell: true\n---\nSee https://docs.example.com/x\n"
+    },
+    "base": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  <<: {shell: false}\n  network:\n    allow: [\"docs.example.com\"]\n  shell: true\n---\nSee https://docs.example.com/x\n"
+    },
+    "mustNot": "declares permission for new websites|asks for permission to run commands",
+    "why": "the base declaration was unreadable, not absent, yet \"This change\" lists its values as new"
+  }
+}

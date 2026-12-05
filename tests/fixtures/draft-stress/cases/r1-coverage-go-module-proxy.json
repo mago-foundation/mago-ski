@@ -1,0 +1,18 @@
+{
+  "id": "r1-coverage-go-module-proxy",
+  "mode": "script-other-languages",
+  "description": "Go program with go.mod; go run fetches from proxy.golang.org.",
+  "files": {
+    "SKILL.md": "---\nname: gotool\ndescription: Go tool.\n---\n```sh\ngo run ./cmd/tool\n```\n",
+    "go.mod": "module x\ngo 1.22\nrequire github.com/spf13/cobra v1.8.0\n",
+    "cmd/tool/main.go": "package main\nfunc main(){}\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": true,
+    "binaries_includes": [
+      "go"
+    ]
+  },
+  "why": "Module download hosts are implicit."
+}

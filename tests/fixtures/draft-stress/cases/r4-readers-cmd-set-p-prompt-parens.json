@@ -1,0 +1,19 @@
+{
+  "id": "r4-readers-cmd-set-p-prompt-parens",
+  "mode": "cmd-set-p-prompt-parens",
+  "description": "set /p VAR=Prompt (text): the ( after three tokens opens a block, so the prompt words are commands.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-cmd-set-p-prompt-parens\ndescription: Stress test skill r4-readers-cmd-set-p-prompt-parens.\n---\n# r4-readers-cmd-set-p-prompt-parens\n\n```bat\nset /p ANSWER=Proceed (yes or no)?\nset /p NAME=Your name (first last):\ngit status\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "yes",
+      "first"
+    ]
+  },
+  "why": "The prompt is text."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r9-readers-md-comment-opened-inside-fence",
+  "mode": "r9-readers-md-comment-start-inside-fence-swallows-boundaries",
+  "description": "A bash comment mentioning `<!--` in one fence, then a text fence that holds `-->` and a program name.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-md-comment-opened-inside-fence\ndescription: Stress test skill r9-readers-md-comment-opened-inside-fence.\n---\n# r9-readers-md-comment-opened-inside-fence\n\nWrite the page header:\n\n```bash\nls  # list the HTML files; a comment starts with <!--\n```\n\nThe tool's output (not run):\n\n```text\nwritten\n-->\nterraform apply\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "Comments are removed from the whole file before fences are read, although `<!--` inside a fence is not a comment. Removing from the first fence to the second drops the closing and opening fence lines, so the text block is merged into the bash fence."
+}

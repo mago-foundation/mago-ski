@@ -1,0 +1,13 @@
+{
+  "id": "r1-coverage-prose-fetch-user-url",
+  "mode": "prose-agent-fetch",
+  "description": "Pure prose: tells the agent to fetch whatever URL the user gives.",
+  "files": {
+    "SKILL.md": "---\nname: summarise-page\ndescription: Summarises a web page.\n---\n# Summarise\nWhen the user gives you a link, fetch the page with your web fetch tool and summarise it in five bullets.\n"
+  },
+  "expect": {
+    "deny_all": false,
+    "shell": false
+  },
+  "why": "The agent reaches arbitrary user-supplied sites; deny \"*\" is false, shell false is right."
+}

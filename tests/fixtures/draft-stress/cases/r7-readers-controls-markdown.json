@@ -1,0 +1,23 @@
+{
+  "id": "r7-readers-controls-markdown",
+  "mode": "controls",
+  "description": "Markdown forms next to the failures that work today.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-controls-markdown\ndescription: Stress test skill r7-readers-controls-markdown.\n---\n# r7-readers-controls-markdown\n\nRun:\n\n```bash\n$ git status\nOn branch main\n```\n\nOutput:\n\n```text\nnode 20.11.0\nrsync version 3.2\n```\n\n```console\n$ jq . x.json\n{\"a\": 1}\nbun 1.0.0\n```\n\n<pre><code class=\"language-text\">\nffmpeg version 6\n</code></pre>\n\n    $ make test\n    ok  all passed\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "jq"
+    ],
+    "binaries_excludes": [
+      "node",
+      "rsync",
+      "bun",
+      "ffmpeg"
+    ]
+  },
+  "why": "Output fences, prompted sessions and an indented transcript are read as they should.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
+}

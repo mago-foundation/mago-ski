@@ -1,0 +1,18 @@
+{
+  "id": "r5-forms-ps-functions-help-prompt",
+  "mode": "r5-shell-powershell-functions-missing",
+  "description": "A .ps1 script calling PowerShell built-in functions (help, prompt, TabExpansion2, oss).",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-ps-functions-help-prompt\ndescription: Stress test skill r5-forms-ps-functions-help-prompt.\n---\n# r5-forms-ps-functions-help-prompt\n\nUse the files.\n",
+    "scripts/x.ps1": "help Get-ChildItem\nprompt\nTabExpansion2 \"Get-Ch\" 6\nGet-Process | oss\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "help",
+      "prompt",
+      "TabExpansion2",
+      "oss"
+    ]
+  },
+  "why": "POWERSHELL_WORDS lists aliases but not the functions PowerShell ships (help, prompt, TabExpansion2) or the oss alias."
+}

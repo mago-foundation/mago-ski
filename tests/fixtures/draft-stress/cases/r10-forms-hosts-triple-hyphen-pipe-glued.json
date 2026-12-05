@@ -1,0 +1,14 @@
+{
+  "id": "r10-forms-hosts-triple-hyphen-pipe-glued",
+  "mode": "r10-hosts-scan-lists-triple-hyphen-site-blocks-paste",
+  "description": "https://my---app.example.com|jq : a site with --- cut at |.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-triple-hyphen-pipe-glued\ndescription: Stress test skill r10-forms-hosts-triple-hyphen-pipe-glued.\n---\n# r10-forms-hosts-triple-hyphen-pipe-glued\n\nUse the files.\n",
+    "docs/a.md": "Run `curl` then pipe: https://my---app.example.com|jq .\n"
+  },
+  "expect": {},
+  "why": "The profile loop refuses a --- site (a frontmatter holding --- is refused) and writes \"*\". The scan's own listing has no such guard: allow lists my---app.example.com, pasting is refused, and the draft reports a blocker although \"*\" alone would pass.",
+  "extra": {
+    "no_blockers": true
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "r5-readers-sh-fish-builtins-and-functions",
+  "mode": "sh-fish-only-builtins-listed",
+  "description": "fish builtins/functions missing from SHELL_BUILTINS: random, path, psub, emit, breakpoint, nextd, prevd, dirh, cdh, block.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-fish-builtins-and-functions\ndescription: Stress test skill r5-readers-sh-fish-builtins-and-functions.\n---\n# r5-readers-sh-fish-builtins-and-functions\n\n```fish\nset n (random 1 10)\nset d (path dirname $argv[1])\ndiff (sort a | psub) (sort b | psub)\nemit my_event\nnextd\nprevd\ngit pull\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "random",
+      "path",
+      "psub",
+      "emit",
+      "nextd",
+      "prevd"
+    ]
+  },
+  "why": "These are fish builtins or functions, no program.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

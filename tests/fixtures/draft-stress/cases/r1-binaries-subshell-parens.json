@@ -1,0 +1,27 @@
+{
+  "id": "r1-binaries-subshell-parens",
+  "mode": "binaries-missing-after-operator",
+  "description": "Subshells ( ... ) and brace groups.",
+  "files": {
+    "SKILL.md": "---\nname: subshell-parens\ndescription: Stress test skill subshell-parens.\n---\n# subshell-parens\n\n```bash\n(cd build && cmake ..)\n( cd docs; make html )\n(\n  sleep 1\n  ssh host uptime\n)\n( set -e; rsync -a src/ dst/ )\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "cmake",
+      "make",
+      "ssh",
+      "rsync"
+    ],
+    "binaries_excludes": [
+      "(cd",
+      "(",
+      ")",
+      "cd",
+      "set",
+      "(\n"
+    ]
+  },
+  "why": "A leading ( must not stick to the word; builtins inside are excluded and programs inside are included.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)"
+}

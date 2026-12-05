@@ -1,0 +1,19 @@
+{
+  "id": "r3-surface-perf-invalid-url-candidates",
+  "mode": "perf-invalid-url-exceptions",
+  "description": "99,999 copies of \"https://: \" (1 MB): every candidate throws in collectOrigins; the 100,000-candidate cap still allows 5 s.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r3-surface-perf-invalid-url-candidates\ndescription: Stress test skill r3-surface-perf-invalid-url-candidates.\n---\n# r3-surface-perf-invalid-url-candidates\n\n",
+      "repeat": "https://: ",
+      "times": 99999,
+      "then": "\n"
+    }
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "collectOrigins counts candidates (cap 100,000) but each invalid one costs a thrown TypeError; 100k of them is 5 s of the whole check. URL.canParse (no exception object) would make it a fraction.",
+  "harness_gap": "ph3.ts empty-host-1mib: 5.1 s",
+  "expected": "checkSkill < 2 s"
+}

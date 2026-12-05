@@ -1,0 +1,13 @@
+{
+  "id": "r4-surface-ctl-summary-stdout-commands",
+  "mode": "controls",
+  "description": "Control: folders named \"::error::forged\", \"::stop-commands::x\", \"%0A::add-mask::x\" and files with CR/ESC/VT in the name; no stdout line other than the real ::error annotation starts with \"::\" (file= is escaped).",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: d.\npermissions:\n  shell: false\n---\nsee https://evil.example\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: stdout.ts runs check.ts as a process and looks for lines that start with ::.",
+  "harness_gap": "stdout.ts"
+}

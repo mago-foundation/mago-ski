@@ -1,0 +1,17 @@
+{
+  "id": "r1-yaml-percent-encoded-and-userinfo-hosts",
+  "mode": "pasted-draft-ok",
+  "description": "Percent-encoded host, userinfo, backslash trick.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttps://exa%6Dple.com/ https://user:pw@api.example.net/ https://api.github.com\\@evil.example/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com",
+      "api.example.net",
+      "api.github.com",
+      "evil.example"
+    ]
+  },
+  "why": "Both URL-parser readings declared."
+}

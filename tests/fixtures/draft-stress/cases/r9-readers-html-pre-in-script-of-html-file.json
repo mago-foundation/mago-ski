@@ -1,0 +1,16 @@
+{
+  "id": "r9-readers-html-pre-in-script-of-html-file",
+  "mode": "r9-readers-html-pre-in-script-or-textarea",
+  "description": "viewer/index.html: a script builds `<pre><code class=\"language-bash\">` markup as a string.",
+  "files": {
+    "SKILL.md": "---\nname: r9-readers-html-pre-in-script-of-html-file\ndescription: Stress test skill r9-readers-html-pre-in-script-of-html-file.\n---\n# r9-readers-html-pre-in-script-of-html-file\n\nThe viewer in viewer/ renders results.\n",
+    "viewer/index.html": "<html><body><div id=\"out\"></div><script>\ndocument.getElementById('out').innerHTML = '<pre><code class=\"language-bash\">terraform apply</code></pre>';\n</script></body></html>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "Same bug in an .html file: markup inside a script string is read as a shell block.",
+  "relaxed": "Expectation relaxed by a round-9 decision; see failure-modes.json."
+}

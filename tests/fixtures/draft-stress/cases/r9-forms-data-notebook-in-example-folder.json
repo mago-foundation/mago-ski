@@ -1,0 +1,19 @@
+{
+  "id": "r9-forms-data-notebook-in-example-folder",
+  "mode": "r9-data-notebook-in-example-folder-listed",
+  "description": "examples/demo.ipynb with a %%bash cell and templates/start.ipynb with %pip.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-data-notebook-in-example-folder\ndescription: Stress test skill r9-forms-data-notebook-in-example-folder.\n---\n# r9-forms-data-notebook-in-example-folder\n\nUse the files.\n",
+    "examples/demo.ipynb": "{\"cells\":[{\"cell_type\":\"code\",\"source\":\"%%bash\\ngit clone https://example.com/x.git\\nkubectl get pods\\n\"}],\"metadata\":{},\"nbformat\":4}",
+    "templates/start.ipynb": "{\"cells\":[{\"cell_type\":\"code\",\"source\":\"%pip install requests\\n\"}],\"metadata\":{},\"nbformat\":4}"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "git",
+      "kubectl",
+      "pip"
+    ]
+  },
+  "why": "The example-files-not-read decision says scripts and data files in example, template, fixture and docs folders count as code but list no programs; the notebook branch in draftDeclaration reads notebookPrograms into the real program set and never checks `sample`. git, kubectl and pip are drafted for files that describe other projects."
+}

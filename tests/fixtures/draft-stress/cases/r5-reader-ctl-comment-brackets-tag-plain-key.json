@@ -1,0 +1,12 @@
+{
+  "id": "r5-reader-ctl-comment-brackets-tag-plain-key",
+  "mode": "r5-reader-controls",
+  "description": "Bracket comment, tag, plain permissions key.",
+  "files": {
+    "SKILL.md": "---\nname: x\n# [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\nz: !!str a\npermissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Counted declared."
+}

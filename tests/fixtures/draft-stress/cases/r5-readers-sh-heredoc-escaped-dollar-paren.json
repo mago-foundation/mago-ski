@@ -1,0 +1,17 @@
+{
+  "id": "r5-readers-sh-heredoc-escaped-dollar-paren",
+  "mode": "sh-heredoc-escaped-substitution-read",
+  "description": "Unquoted heredoc with \\$(terraform output): escaped, so literal.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-heredoc-escaped-dollar-paren\ndescription: Stress test skill r5-readers-sh-heredoc-escaped-dollar-paren.\n---\n# r5-readers-sh-heredoc-escaped-dollar-paren\n\n```bash\ncat > run.sh <<EOF\n#!/bin/sh\nexport HOST=\\$(terraform output -raw host)\nEOF\nchmod +x run.sh\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "The substitution is escaped, so the Skill does not run terraform.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

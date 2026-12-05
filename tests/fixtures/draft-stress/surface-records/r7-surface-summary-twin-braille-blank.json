@@ -1,0 +1,24 @@
+{
+  "id": "r7-surface-summary-twin-braille-blank",
+  "mode": "r7-surface-summary-twin-names-blank-glyphs",
+  "description": "Twin check: one passing and one failing folder; the rendered (markdown-it) headings are compared after removing invisible characters, collapsing and trimming whitespace, NFKC and a small confusable map, the way a reader sees them. U+2800 BRAILLE PATTERN BLANK is category So (not Zs, Cf or Default_Ignorable), is not marked, and draws as an empty cell: skills/deploy (passes) vs skills/deploy<U+2800> and skills/<U+2800>deploy (fail).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The marker list is by Unicode property; blank-looking symbols outside those properties (U+2800, and similar) pass through.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=twins-rendered)",
+  "extra": {
+    "kind": "twins-rendered",
+    "groups": [
+      {
+        "good": "skills/deploy",
+        "bad": "skills/deploy⠀"
+      },
+      {
+        "good": "skills/deploy",
+        "bad": "skills/⠀deploy"
+      }
+    ]
+  }
+}

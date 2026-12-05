@@ -1,0 +1,10 @@
+{
+  "id": "r5-reader-ctl-plain-anthropic-style-undeclared",
+  "mode": "r5-reader-controls",
+  "description": "Anthropic-style frontmatter, no declaration.",
+  "files": {
+    "SKILL.md": "---\nname: pdf\ndescription: Use this skill whenever the user wants to do anything with PDF files.\nlicense: Proprietary. LICENSE.txt has complete terms\nmetadata:\n  version: \"1.0\"\n  tags: [a, b]\n---\n# PDF\n\nRead PDFs with pypdf.\n"
+  },
+  "expect": {},
+  "why": "Ordinary Skill passes undeclared."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r7-forms-data-circleci-config-run",
+  "mode": "r7-data-ci-files-not-code",
+  "description": ".circleci/config.yml with run: steps.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-data-circleci-config-run\ndescription: Stress test skill r7-forms-data-circleci-config-run.\n---\n# r7-forms-data-circleci-config-run\n\nUse the files.\n",
+    ".circleci/config.yml": "version: 2.1\njobs:\n  b:\n    docker:\n      - image: cimg/node:20.0\n    steps:\n      - run: npm test\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "A CI configuration whose run: lines are commands is not a known structure, so shell is left unset for a Skill that ships it."
+}

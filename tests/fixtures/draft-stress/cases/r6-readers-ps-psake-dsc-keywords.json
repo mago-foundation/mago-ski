@@ -1,0 +1,22 @@
+{
+  "id": "r6-readers-ps-psake-dsc-keywords",
+  "mode": "ps-dsl-keywords-listed",
+  "description": "psake Task / Properties and DSC Configuration / Node / resource blocks are read as programs.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-ps-psake-dsc-keywords\ndescription: Stress test skill r6-readers-ps-psake-dsc-keywords.\n---\n# r6-readers-ps-psake-dsc-keywords\n\n```powershell\nProperties { $cfg = \"Release\" }\nTask Default -depends Build\nTask Build { dotnet build -c $cfg }\nConfiguration Web {\n  Node localhost {\n    WindowsFeature IIS { Name = \"Web-Server\" }\n  }\n}\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "dotnet"
+    ],
+    "binaries_excludes": [
+      "Task",
+      "Properties",
+      "Configuration",
+      "Node",
+      "WindowsFeature"
+    ]
+  },
+  "why": "Same family: DSL words that open a block are not programs."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "r4-forms-makefile-non-recipes",
+  "mode": "r4-build-file-lines-not-commands",
+  "description": "Makefile: tab-indented variable continuation lines, $(info)/$(error)/$(call) make functions, and a define block.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-makefile-non-recipes\ndescription: Stress test skill r4-forms-makefile-non-recipes.\n---\n# r4-forms-makefile-non-recipes\n\nUse the files.\n",
+    "Makefile": "SRCS = a.c \\\n\tb.c \\\n\tc.c\n\nall:\n\t$(info Building)\n\t$(error nope)\n\t$(call log,done)\n\t@echo ok\n\ndefine HELP\n\tUsage: make target\n\tbuild  compile\nendef\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "b.c",
+      "c.c",
+      "info",
+      "error",
+      "call",
+      "build"
+    ],
+    "binaries_includes": [],
+    "shell": true
+  },
+  "why": "Every tab-indented line is shell; continuation lines, make functions and define bodies are not."
+}

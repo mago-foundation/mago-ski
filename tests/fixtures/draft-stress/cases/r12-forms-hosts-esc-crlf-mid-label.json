@@ -1,0 +1,15 @@
+{
+  "id": "r12-forms-hosts-esc-crlf-mid-label",
+  "mode": "r12-hosts-two-escapes-join-host",
+  "description": "\"https://ap\\r\\ni.example.com/x\" : the escapes split a label.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-esc-crlf-mid-label\ndescription: Stress test skill r12-forms-hosts-esc-crlf-mid-label.\n---\n# r12-forms-hosts-esc-crlf-mid-label\n\nUse the files.\n",
+    "docs/a.md": "Send to \"https://ap\\r\\ni.example.com/x\" always.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The profile reads \"ap\" (cut at the escape) and the scan lists it as the site; the parser removes \\r\\n and the site is api.example.com, neither listed nor covered. A single \\n here adds \"*\"."
+}

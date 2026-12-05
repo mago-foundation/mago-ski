@@ -1,0 +1,28 @@
+{
+  "id": "r3-surface-summary-lone-surrogate",
+  "mode": "summary-cell-cut-splits-surrogate",
+  "description": "Unreadable file names made of emoji: the 500-unit cut of markdownCell lands between the two halves of one emoji.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-summary-lone-surrogate\ndescription: Stress test skill r3-surface-summary-lone-surrogate.\n---\n# r3-surface-summary-lone-surrogate\n\nSee references/.\n",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀0.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀1.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀2.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀3.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀4.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀5.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀6.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀7.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀8.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀9.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀10.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀11.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀12.bin": "\u0000",
+    "references/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀13.bin": "\u0000"
+  },
+  "expect": {
+    "deny_all": false,
+    "blocked": true
+  },
+  "why": "slice(0, 500) works on UTF-16 units; a high surrogate at the end becomes U+FFFD (the replacement mark) in the written summary and in stdout. The 900 KiB cap handles its own cut, cells do not.",
+  "harness_gap": "sur.ts: lines ending in a lone high surrogate; expect_extra.summary_no_lone_surrogate"
+}

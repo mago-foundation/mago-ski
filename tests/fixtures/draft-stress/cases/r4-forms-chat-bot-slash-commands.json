@@ -1,0 +1,18 @@
+{
+  "id": "r4-forms-chat-bot-slash-commands",
+  "mode": "r4-data-command-key-is-identifier",
+  "description": "Slack app manifest, Telegram bot and Discord command definitions: `command` is a slash command or bot command name.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-chat-bot-slash-commands\ndescription: Stress test skill r4-forms-chat-bot-slash-commands.\n---\n# r4-forms-chat-bot-slash-commands\n\nUse the files.\n",
+    "slack/manifest.yml": "features:\n  slash_commands:\n    - command: /deploy\n      description: Deploy it\n",
+    "telegram/commands.json": "[\n  {\n    \"command\": \"start\",\n    \"description\": \"Start the bot\"\n  },\n  {\n    \"command\": \"help\",\n    \"description\": \"Show help\"\n  }\n]"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "deploy",
+      "start",
+      "help"
+    ]
+  },
+  "why": "/deploy is read as an absolute path and its file name is listed; bot commands are listed as programs."
+}

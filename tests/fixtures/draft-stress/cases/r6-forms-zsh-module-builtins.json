@@ -1,0 +1,30 @@
+{
+  "id": "r6-forms-zsh-module-builtins",
+  "mode": "r6-sh-zsh-module-builtins-listed",
+  "description": "zsh builtins that come from zmodload modules, plus zprof and compctl.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-zsh-module-builtins\ndescription: Stress test skill r6-forms-zsh-module-builtins.\n---\n# r6-forms-zsh-module-builtins\n\nUse the files.\n",
+    "scripts/profile.zsh": "zmodload zsh/zprof\nzprof\nstrftime -s now '%Y' $EPOCHSECONDS\nzstat -A st +mtime file\ncompctl -k \"(a b)\" foo\nechoti smkx\nprivate x=1\nzpty -b worker 'cat'\nlog\ngetln line\nzsocket -l /tmp/s\nztcp localhost 80\nzsystem flock /tmp/lock\nsysread -s 10 x\ngit status\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "compctl",
+      "echoti",
+      "getln",
+      "log",
+      "private",
+      "strftime",
+      "sysread",
+      "zprof",
+      "zpty",
+      "zsocket",
+      "zstat",
+      "zsystem",
+      "ztcp"
+    ]
+  },
+  "why": "r5 added zsh functions, not the module builtins (zsh/zprof, zsh/datetime, zsh/stat, zsh/net/tcp ...), which are listed as programs."
+}

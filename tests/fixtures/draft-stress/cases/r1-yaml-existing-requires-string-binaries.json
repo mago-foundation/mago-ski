@@ -1,0 +1,12 @@
+{
+  "id": "r1-yaml-existing-requires-string-binaries",
+  "mode": "existing-usf-keys-break-reading",
+  "description": "requires.binaries is a scalar string (requires: {binaries: gh}).",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\nrequires:\n  binaries: gh\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Not a list: reader rejects once permissions is present."
+}

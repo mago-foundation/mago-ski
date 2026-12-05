@@ -1,0 +1,20 @@
+{
+  "id": "r10-forms-hosts-emoji-inside-label",
+  "mode": "r10-hosts-glued-symbol-inside-label-lists-prefix",
+  "description": "https://a<U+1F4A9>b/x : an emoji inside a label (valid in IDNA).",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-emoji-inside-label\ndescription: Stress test skill r10-forms-hosts-emoji-inside-label.\n---\n# r10-forms-hosts-emoji-inside-label\n\nUse the files.\n",
+    "docs/a.md": "Site: https://a💩b/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "A symbol (\\p{S}) stops the scan; the tail \"b\" has no dot, so \"a\" is listed. The profile lists the real site (xn--ab-8t72a).",
+  "extra": {
+    "allow_excludes": [
+      "a"
+    ]
+  }
+}

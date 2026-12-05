@@ -1,0 +1,16 @@
+{
+  "id": "r5-forms-mermaid-ps-node-arrow",
+  "mode": "r5-prompt-ps-regex-matches-arrow",
+  "description": "A mermaid flowchart with nodes named PS1 and PSU.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-mermaid-ps-node-arrow\ndescription: Stress test skill r5-forms-mermaid-ps-node-arrow.\n---\n# r5-forms-mermaid-ps-node-arrow\n\nUse the files.\n",
+    "references/arch.md": "```mermaid\ngraph LR\n  PS1 --> PS2\n  PSU --> Board\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "PS2",
+      "Board"
+    ]
+  },
+  "why": "hasPrompts() takes `PS...> x` as a PowerShell prompt, so mermaid arrows after a node name starting with PS make a transcript whose \"command\" is the next node."
+}

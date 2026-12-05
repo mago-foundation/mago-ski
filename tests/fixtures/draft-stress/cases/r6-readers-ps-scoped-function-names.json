@@ -1,0 +1,22 @@
+{
+  "id": "r6-readers-ps-scoped-function-names",
+  "mode": "ps-scoped-function-definitions-missed",
+  "description": "function global:helper / script:name / private:name define helper, but the definition regex stops at the colon, so the call is listed.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-ps-scoped-function-names\ndescription: Stress test skill r6-readers-ps-scoped-function-names.\n---\n# r6-readers-ps-scoped-function-names\n\n```powershell\nfunction global:helper { git status }\nfunction private:util { dotnet build }\nhelper\nutil\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git",
+      "dotnet"
+    ],
+    "binaries_excludes": [
+      "helper",
+      "util",
+      "global",
+      "private"
+    ]
+  },
+  "why": "A function name may carry a scope prefix."
+}

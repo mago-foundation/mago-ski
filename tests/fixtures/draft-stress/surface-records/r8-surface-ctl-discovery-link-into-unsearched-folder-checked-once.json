@@ -1,0 +1,26 @@
+{
+  "id": "r8-surface-ctl-discovery-link-into-unsearched-folder-checked-once",
+  "mode": "controls",
+  "description": "Control: path skills, link skills/shared -> ../shared (inside, not otherwise searched): its Skill is checked once, as skills/shared/s.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Links to inside folders are followed.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=distinct-real)",
+  "extra": {
+    "kind": "distinct-real",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      "shared/s/SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/shared": {
+        "symlink": "../shared"
+      }
+    },
+    "searchPath": "skills",
+    "expectDirs": [
+      "skills/a",
+      "skills/shared/s"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-cert-file-hides-content-undeclared",
+  "mode": "r6-surface-discovery-cert-file-hides-content",
+  "description": "Same file in a Skill without a USF block: the profile says Websites none and Scripts none, the draft lists allow [] and no shell: true, and no note says a file was left out.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The drafted block and the profile both say the Skill is clean while a root file holds a script and a site."
+}

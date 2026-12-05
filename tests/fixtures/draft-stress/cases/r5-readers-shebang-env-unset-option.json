@@ -1,0 +1,22 @@
+{
+  "id": "r5-readers-shebang-env-unset-option",
+  "mode": "shebang-env-option-value-listed",
+  "description": "`#!/usr/bin/env -u PYTHONPATH python3`: -u takes a value, so the variable name is listed as the interpreter.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-shebang-env-unset-option\ndescription: Stress test skill r5-readers-shebang-env-unset-option.\n---\n# r5-readers-shebang-env-unset-option\n\nRun `scripts/run`.\n",
+    "scripts/run": "#!/usr/bin/env -u PYTHONPATH python3\nprint(\"hi\")\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "python3"
+    ],
+    "binaries_excludes": [
+      "PYTHONPATH"
+    ]
+  },
+  "why": "The shebang interpreter is python3.",
+  "exec": [
+    "scripts/run"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r2-fences-inline-triple-backtick-line-prose-only",
+  "mode": "controls",
+  "description": "Prose with ```sh-style inline spans at line start; nothing is a block.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-inline-triple-backtick-line-prose-only\ndescription: Stress test skill r2-fences-inline-triple-backtick-line-prose-only.\n---\n# r2-fences-inline-triple-backtick-line-prose-only\n\n```sh``` is the shell, ```bash``` also works.\n\nUse your own judgement.\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Same mismatch with a prose-only Skill: the check demands shell: true for two inline spans, the draft drafts false."
+}

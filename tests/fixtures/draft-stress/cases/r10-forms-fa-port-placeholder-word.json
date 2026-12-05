@@ -1,0 +1,21 @@
+{
+  "id": "r10-forms-fa-port-placeholder-word",
+  "mode": "r10-hosts-fa-placeholder-port-adds-star",
+  "description": "https://localhost:PORT/health and https://example.com:port/x : a placeholder word as the port.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-fa-port-placeholder-word\ndescription: Stress test skill r10-forms-fa-port-placeholder-word.\n---\n# r10-forms-fa-port-placeholder-word\n\nUse the files.\n",
+    "docs/a.md": "Health: https://localhost:PORT/health\nAPI: https://example.com:port/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "localhost",
+      "example.com"
+    ]
+  },
+  "why": "FALSE ALARM (decision-borderline: \"a plain site with a template port is listed\"). A port written as PORT, port, XXXX, NNNN or 80xx is a placeholder, not a template syntax in the PORT pattern: the site is exact but the draft adds \"*\" and the profile lists nothing for these.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

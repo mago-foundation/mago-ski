@@ -1,0 +1,19 @@
+{
+  "id": "r7-readers-ps-icm-remote-parameter-after-block",
+  "mode": "ps-invoke-command-remote-forms",
+  "description": "Invoke-Command with -ComputerName after the script block.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-ps-icm-remote-parameter-after-block\ndescription: Stress test skill r7-readers-ps-icm-remote-parameter-after-block.\n---\n# r7-readers-ps-icm-remote-parameter-after-block\n\n```powershell\nInvoke-Command -ScriptBlock { docker ps } -ComputerName srv1\nInvoke-Command -ScriptBlock {\n  kubectl get pods\n} -ComputerName srv2\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "docker",
+      "kubectl"
+    ]
+  },
+  "why": "Both blocks run on the servers; only git status runs here."
+}

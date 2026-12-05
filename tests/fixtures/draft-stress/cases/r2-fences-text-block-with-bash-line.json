@@ -1,0 +1,12 @@
+{
+  "id": "r2-fences-text-block-with-bash-line",
+  "mode": "controls",
+  "description": "A ```text block whose body has a line ```bash (cannot close the fence).",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-text-block-with-bash-line\ndescription: Stress test skill r2-fences-text-block-with-bash-line.\n---\n# r2-fences-text-block-with-bash-line\n\nOutput looks like:\n\n```text\nexample\n```bash\nls\n```\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Same disagreement: the inner fence line is body text to the draft, a shell block to the check."
+}

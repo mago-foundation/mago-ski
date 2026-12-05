@@ -1,0 +1,13 @@
+{
+  "id": "r9-reader-deep-real-nesting-70-levels-root-flow",
+  "mode": "r9-reader-deep-comment-disables-lenient-read-and-strip-hides-flow-key",
+  "kind": "security",
+  "description": "The frontmatter is a root flow map whose second line starts at column 0 with a plain key (`d: y, permissions: {...}`). The switch is a real value nested 70 levels deep, which readUsf refuses and yamlParseable counts.",
+  "files": {
+    "SKILL.md": "---\n{name: x, deep: [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\nd: y, permissions: {shell: true, network: {allow: [a.com]}}}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Every host stand-in (PyYAML, ruamel, python-frontmatter, Hermes, gray-matter, js-yaml, Pi, Gemini, Codex, Claude) reads a top-level permissions key. readUsf: requireSimpleYaml refuses the col-0 flow line, mayDeclare gets the text, yamlParseable() is false (more than 64 brackets or 50 \"? \" even inside a comment, more than 50 aliases, or real nesting over 64), so the lenient readings are skipped and the new top-level-value strip removes the line `d: y, permissions: ...` as a plain value of the key d; no column-0 permissions line and no word remain. Fix direction: do not strip lines inside a flow collection (any text that begins with { or [ or has a flow opener left unclosed at the line), or strip only after proving the text is a block mapping."
+}

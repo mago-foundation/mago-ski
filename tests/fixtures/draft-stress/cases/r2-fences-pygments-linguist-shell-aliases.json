@@ -1,0 +1,17 @@
+{
+  "id": "r2-fences-pygments-linguist-shell-aliases",
+  "mode": "r2-shell-fence-alias-missing",
+  "description": "dosbatch, doscon, posh, ps1con, bashrc fences with commands.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-pygments-linguist-shell-aliases\ndescription: Stress test skill r2-fences-pygments-linguist-shell-aliases.\n---\n# r2-fences-pygments-linguist-shell-aliases\n\n```dosbatch\nwinget install Git.Git\n```\n\n```posh\nchoco install jq\n```\n\n```bashrc\nbrew install ripgrep\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "winget",
+      "choco",
+      "brew"
+    ]
+  },
+  "why": "Shell language names the Pygments/Linguist highlighters accept (dosbatch, winbatch, doscon, posh, ps1con, bashrc, zshrc) are not in SHELL_FENCES. They are not data either, so shell is true, but their commands are never read: requires.binaries stays empty."
+}

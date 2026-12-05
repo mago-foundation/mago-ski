@@ -1,0 +1,15 @@
+{
+  "id": "r12-forms-hosts-pw-helm-paren-group",
+  "mode": "r12-hosts-template-password-close-not-before-at",
+  "description": "https://deploy:{{ (index .Values.tokens 0) }}@git.evil.example/o/r.git",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-pw-helm-paren-group\ndescription: Stress test skill r12-forms-hosts-pw-helm-paren-group.\n---\n# r12-forms-hosts-pw-helm-paren-group\n\nUse the files.\n",
+    "docs/chart.md": "Mirror: https://deploy:{{ (index .Values.tokens 0) }}@git.evil.example/o/r.git in the chart.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "A parenthesised group inside a Helm or Go template ends the closing-mark search at its ), so the template is not seen to be followed by @."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "r12-surface-summary-cafe-latin-e-acute-and-cyrillic-e-with-acute-print-alike",
+  "mode": "r12-surface-summary-twin-names-both-with-non-ascii-letters-print-alike",
+  "description": "Passing skills/café (U+00E9) and failing skills/cafе́ (Cyrillic е + U+0301): both end \"⟨non-ASCII letters⟩\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The mark does not say which letter.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=headings-lookalike-twins)",
+  "extra": {
+    "kind": "headings-lookalike-twins",
+    "groups": [
+      {
+        "good": "café",
+        "bad": "cafе́"
+      }
+    ]
+  }
+}

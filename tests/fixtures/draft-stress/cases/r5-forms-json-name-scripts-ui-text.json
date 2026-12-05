@@ -1,0 +1,16 @@
+{
+  "id": "r5-forms-json-name-scripts-ui-text",
+  "mode": "r5-data-package-by-keys-only",
+  "description": "A show.json (not package.json) with a name key and a scripts map of screenplay lines.",
+  "files": {
+    "SKILL.md": "---\nname: r5-forms-json-name-scripts-ui-text\ndescription: Stress test skill r5-forms-json-name-scripts-ui-text.\n---\n# r5-forms-json-name-scripts-ui-text\n\nUse the files.\n",
+    "content/show.json": "{\n  \"name\": \"Weekly Show\",\n  \"scripts\": {\n    \"intro\": \"Welcome back to the channel\",\n    \"outro\": \"Thanks for watching everyone\"\n  }\n}"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "Welcome",
+      "Thanks"
+    ]
+  },
+  "why": "dataKind() treats any JSON with a scripts key plus name/version/dependencies as package.json, whatever the file name; its string values are read as shell."
+}

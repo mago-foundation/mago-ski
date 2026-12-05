@@ -1,0 +1,12 @@
+{
+  "id": "r7-discovery-skills-node-modules-skill",
+  "mode": "r7-discovery-skill-folder-named-node-modules-or-dot-git",
+  "description": "skills/node_modules/SKILL.md (a Skill folder whose name is node_modules) next to skills/ok/SKILL.md.",
+  "files": {
+    "SKILL.md": "---\nname: ok\ndescription: d\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {},
+  "why": "findSkillDirs() skips every directory named node_modules or .git by name, before it looks for a SKILL.md inside it, so skills/node_modules/SKILL.md (and skills/.git/SKILL.md) is a Skill folder no check, certificate or admission rule ever sees. Hosts that list skill folders by directory entry (Claude Code <skills>/<name>/SKILL.md, OpenCode **/SKILL.md) load it. Fix direction: test SKILL.md in the directory first, skip only the descent.",
+  "harness_gap": true,
+  "note": "discovery is not part of DraftCase; see probes/probe-discovery.out (found list lacks node_modules and .git)."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-only-comments",
+  "mode": "r2-paste",
+  "description": "frontmatter only comments",
+  "files": {
+    "SKILL.md": "---\n# just a comment\n# another\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "frontmatter only comments"
+}

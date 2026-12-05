@@ -1,0 +1,11 @@
+{
+  "id": "r8-reader-ctl-claude-code-hooks-and-allowed-tools",
+  "mode": "r8-reader-controls",
+  "description": "Claude Code style frontmatter with allowed-tools and a hooks block.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Lints files.\nallowed-tools: Bash(chmod:*), Read\nhooks:\n  PreToolUse:\n    - matcher: \"Bash\"\n      hooks:\n        - type: command\n          command: \"./check.sh\"\n---\n# Lint\n\nRun the linter.\n"
+  },
+  "expect": {},
+  "why": "Ordinary frontmatter; must stay undeclared.",
+  "kind": "control"
+}

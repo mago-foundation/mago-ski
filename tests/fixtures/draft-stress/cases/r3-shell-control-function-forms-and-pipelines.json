@@ -1,0 +1,25 @@
+{
+  "id": "r3-shell-control-function-forms-and-pipelines",
+  "mode": "controls",
+  "description": "Control: function keyword forms, select, until, exec redirection, time pipeline, ! negation, command -v.",
+  "files": {
+    "SKILL.md": "---\nname: control-function-forms-and-pipelines\ndescription: Stress test skill control-function-forms-and-pipelines.\n---\n# control-function-forms-and-pipelines\n\n```bash\nfunction foo { curl -s x; }\nf() ( git a )\nbuild() {\n  make\n}\nselect x in a b; do jq .; done\nuntil curl -s x; do sleep 1; done\nexec >log 2>&1\ntime git a | wc -l\n! grep -q x f && ls\ncommand -v jq >/dev/null && jq .\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "curl",
+      "git",
+      "make",
+      "jq"
+    ],
+    "binaries_excludes": [
+      "foo",
+      "f",
+      "build"
+    ]
+  },
+  "why": "Control: function keyword forms, select, until, exec redirection, time pipeline, ! negation, command -v.",
+  "note": "by-design: known-programs-only (requires.binaries lists only well-known programs; others are left to the publisher)",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

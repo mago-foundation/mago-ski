@@ -1,0 +1,11 @@
+{
+  "id": "r5-surface-discovery-nested-skill-not-reported",
+  "mode": "r5-surface-discovery-nested-skill",
+  "description": "skills/a (declares evil.example and shell:true, passes) holds skills/a/inner/SKILL.md that declares shell:false but has a shell block. Discovery stops at skills/a, so inner is never checked on its own and the summary does not say a nested SKILL.md exists (docs/hosts/claude-code.md: Claude Code also discovers nested Skills; gate install refuses them).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "A nested Skill that hosts load as its own Skill is neither reported nor noted; its own contradictory declaration is invisible. Whole-run, two Skills in one repo.",
+  "harness_gap": "needs runSkillCheck over a whole workspace; run probe.ts in this folder"
+}

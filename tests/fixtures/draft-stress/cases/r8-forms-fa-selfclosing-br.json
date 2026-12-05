@@ -1,0 +1,16 @@
+{
+  "id": "r8-forms-fa-selfclosing-br",
+  "mode": "r8-hosts-fa-glued-closing-and-selfclosing-tags",
+  "description": "| https://docs.example.com<br/> | and <br /> in a table.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-fa-selfclosing-br\ndescription: Stress test skill r8-forms-fa-selfclosing-br.\n---\n# r8-forms-fa-selfclosing-br\n\nUse the files.\n",
+    "docs/a.md": "| Docs | https://docs.example.com<br/> |\n| More | https://more.example.com<br /> |\n"
+  },
+  "expect": {},
+  "why": "FALSE ALARM: <br/> and <br /> end the captured authority at \"<br\" (no following character for the tag lookahead), so \"*\" is added although both sites are exact.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

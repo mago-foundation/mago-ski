@@ -1,0 +1,13 @@
+{
+  "id": "r8-reader-ctl-file-separator-in-comment-before-key",
+  "mode": "r8-reader-controls-as-line-breaks-hide-key",
+  "description": "A comment line ends with U+001C and the permissions key follows on the same line; a splitlines()-based host breaks the line there.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: d\n# note\u001cpermissions:\n  shell: true\n  network:\n    allow: [a.com]\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Control: the frontmatter holds a control character, so it is refused and the word permissions makes it declared (fail closed).",
+  "kind": "control"
+}

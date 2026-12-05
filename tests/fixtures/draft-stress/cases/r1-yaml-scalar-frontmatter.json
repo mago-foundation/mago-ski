@@ -1,0 +1,12 @@
+{
+  "id": "r1-yaml-scalar-frontmatter",
+  "mode": "paste-into-non-block-frontmatter",
+  "description": "Frontmatter is a lone plain scalar line.",
+  "files": {
+    "SKILL.md": "---\njust some text\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Pasted block is a YAML error after a scalar document."
+}

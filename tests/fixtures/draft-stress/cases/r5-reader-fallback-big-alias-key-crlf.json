@@ -1,0 +1,18 @@
+{
+  "id": "r5-reader-fallback-big-alias-key-crlf",
+  "mode": "r5-reader-fallback-misses-alias-block-continuation-keys",
+  "description": "Same with CRLF line ends.",
+  "files": {
+    "SKILL.md": {
+      "before": "---\r\n",
+      "repeat": "# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\n",
+      "times": 1000,
+      "then": "name: x\r\nk: &k permissions\r\n*k : {shell: true}\r\n---\r\n\n# Demo\n\nA Skill that explains things.\n"
+    }
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "With no lenient YAML reading available, mayDeclare() falls back to a mention regex that knows only `key:` line forms, \\x \\u \\U \\N escapes and <<. A key built by an alias, a block-scalar explicit key, or a double-quoted line continuation has none of those; every YAML host (PyYAML, ruamel, js-yaml, python-frontmatter, gray-matter) reads `permissions`.",
+  "harness_gap": false
+}

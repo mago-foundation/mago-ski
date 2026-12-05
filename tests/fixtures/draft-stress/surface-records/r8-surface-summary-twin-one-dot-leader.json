@@ -1,0 +1,23 @@
+{
+  "id": "r8-surface-summary-twin-one-dot-leader",
+  "mode": "r8-surface-summary-twin-separator-lookalike",
+  "description": "U+2024 ONE DOT LEADER in place of the dot of a name.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Punctuation lookalike, no mark.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=lookalike-twin)",
+  "extra": {
+    "kind": "lookalike-twin",
+    "groups": [
+      {
+        "good": "skills/a.b",
+        "bad": "skills/a․b"
+      }
+    ],
+    "map": {
+      "․": "."
+    }
+  }
+}

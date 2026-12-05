@@ -1,0 +1,20 @@
+{
+  "id": "r7-surface-annotation-raw-zero-width-twin-paths",
+  "mode": "r7-surface-annotation-raw-format-characters",
+  "description": "scripts/a.sh and scripts/a<U+200B>.sh are two scripts; the annotation lists \"scripts/a.sh (starts with #!), scripts/a.sh (starts with #!)\" with a raw zero-width space, so it reads as the same file twice. The summary shows \"<U+200B>\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same cause; the annotation is the first thing a pull request author sees.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-raw)",
+  "extra": {
+    "kind": "annotation-raw",
+    "workspace": {
+      "skills/b/SKILL.md": "---\nname: b\ndescription: Stress test skill.\npermissions:\n  shell: false\n---\nbody\n",
+      "skills/b/scripts/a.sh": "#!/bin/sh\necho hi\n",
+      "skills/b/scripts/a​.sh": "#!/bin/sh\necho hi\n"
+    },
+    "where": "message"
+  }
+}

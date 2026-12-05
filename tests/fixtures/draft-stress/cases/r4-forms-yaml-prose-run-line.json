@@ -1,0 +1,16 @@
+{
+  "id": "r4-forms-yaml-prose-run-line",
+  "mode": "r4-data-run-line-pattern-in-text",
+  "description": "YAML whose block-scalar text has lines starting with `run:` or `- run:` (the line fallback fires even when the YAML parsed).",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-yaml-prose-run-line\ndescription: Stress test skill r4-forms-yaml-prose-run-line.\n---\n# r4-forms-yaml-prose-run-line\n\nUse the files.\n",
+    "docs/description.yml": "description: |\n  Usage notes:\n    run: the nightly build\n  - run: it twice\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "it",
+      "the"
+    ]
+  },
+  "why": "commandsInData always applies the `run:` line regex after the parse, so text inside a scalar is read as a command."
+}

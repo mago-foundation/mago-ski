@@ -1,0 +1,21 @@
+{
+  "id": "r9-forms-data-vendored-manifests",
+  "mode": "r9-data-vendored-manifests-listed",
+  "description": "A workflow, an action, a CircleCI config and an MCP config inside vendor/ and third_party/ folders.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-data-vendored-manifests\ndescription: Stress test skill r9-forms-data-vendored-manifests.\n---\n# r9-forms-data-vendored-manifests\n\nUse the files.\n",
+    "vendor/lib/.github/workflows/ci.yml": "name: ci\non: push\njobs:\n  b:\n    runs-on: ubuntu-latest\n    steps:\n      - run: terraform apply\n      - run: kubectl rollout restart x\n",
+    "third_party/x/.circleci/config.yml": "version: 2.1\njobs:\n  a:\n    steps:\n      - run: helm upgrade x\n",
+    "vendor/y/action.yml": "name: y\ndescription: z\nruns:\n  using: composite\n  steps:\n    - run: ansible-playbook site.yml\n      shell: bash\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "terraform",
+      "kubectl",
+      "helm",
+      "ansible-playbook"
+    ]
+  },
+  "why": "Dependencies copied into the Skill (vendor/, third_party/) carry their own CI files, which nothing here runs. Only template/example/sample/fixture/scaffold/skeleton/boilerplate/assets/docs folders are skipped, so terraform, kubectl, helm and ansible-playbook are drafted as required programs. (Judgement call: the decision names the folders it skips; vendored code is the same kind of file.)"
+}

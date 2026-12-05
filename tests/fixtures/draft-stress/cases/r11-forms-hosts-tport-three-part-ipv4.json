@@ -1,0 +1,20 @@
+{
+  "id": "r11-forms-hosts-tport-three-part-ipv4",
+  "mode": "r11-hosts-template-port-lists-numeric-form",
+  "description": "http://1.2.3:{{ port }}/ : three numeric parts.",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-tport-three-part-ipv4\ndescription: Stress test skill r11-forms-hosts-tport-three-part-ipv4.\n---\n# r11-forms-hosts-tport-three-part-ipv4\n\nUse the files.\n",
+    "docs/a.md": "Probe http://1.2.3:{{ port }}/status.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The exception lists \"1.2.3\", which the URL parser reads as 1.2.0.3.",
+  "extra": {
+    "allow_excludes": [
+      "1.2.3"
+    ]
+  }
+}

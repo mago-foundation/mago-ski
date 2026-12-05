@@ -1,0 +1,19 @@
+{
+  "id": "r10-forms-hosts-chinese-copula-glued",
+  "mode": "r10-hosts-cjk-text-glued-lists-junk-site-only",
+  "description": "https://example.com是官网 : Chinese text glued to the address.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-chinese-copula-glued\ndescription: Stress test skill r10-forms-hosts-chinese-copula-glued.\n---\n# r10-forms-hosts-chinese-copula-glued\n\nUse the files.\n",
+    "docs/a.md": "官网是https://example.com是官网请访问\n"
+  },
+  "expect": {},
+  "why": "Same as the Korean case with Chinese text.",
+  "extra": {
+    "allow_groups": [
+      [
+        "*",
+        "example.com"
+      ]
+    ]
+  }
+}

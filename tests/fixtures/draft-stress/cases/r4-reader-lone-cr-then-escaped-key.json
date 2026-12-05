@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-lone-cr-then-escaped-key",
+  "mode": "r4-reader-nel-and-lone-cr-line-breaks",
+  "description": "A lone CR inside a LF file, then an escaped permissions key.",
+  "files": {
+    "SKILL.md": "---\na: b\rc: d\n\"p\\x65rmissions\": {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "PyYAML reads the lone CR as a line break. The yaml library does not: it nests everything under a (parse error, garbage), mayDeclare() finds no top-level permissions key and no mention fallback runs because the reading \"succeeded\"."
+}

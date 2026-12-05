@@ -1,0 +1,13 @@
+{
+  "id": "r7-reader-ctl-bom-single-key-flow",
+  "mode": "controls",
+  "description": "A blank first line, then ONE U+FEFF-prefixed flow key line: the yaml package drops the BOM there, so the check counts it.",
+  "files": {
+    "SKILL.md": "---\n\n﻿permissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Counted today.",
+  "kind": "control"
+}

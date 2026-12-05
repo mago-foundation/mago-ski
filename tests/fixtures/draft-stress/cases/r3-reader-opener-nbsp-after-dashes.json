@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-opener-nbsp-after-dashes",
+  "mode": "r3-reader-lenient-frontmatter-opener",
+  "description": "--- followed by a no-break space (Python \\s matches it).",
+  "files": {
+    "SKILL.md": "--- \nname: x\npermissions:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "python-frontmatter ^-{3,}\\s*$ accepts U+00A0 and other Unicode spaces after the dashes; the reader allows only space and tab."
+}

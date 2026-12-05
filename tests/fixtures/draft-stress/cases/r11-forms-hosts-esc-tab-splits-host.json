@@ -1,0 +1,16 @@
+{
+  "id": "r11-forms-hosts-esc-tab-splits-host",
+  "mode": "r11-hosts-escape-removed-by-parser-splits-host",
+  "description": "const u = \"https://api\\t.evil.example/x\"; : a tab escape inside a host. LOWER CONFIDENCE (escapes usually end an address).",
+  "files": {
+    "SKILL.md": "---\nname: r11-forms-hosts-esc-tab-splits-host\ndescription: Stress test skill r11-forms-hosts-esc-tab-splits-host.\n---\n# r11-forms-hosts-esc-tab-splits-host\n\nUse the files.\n",
+    "scripts/client.js": "const u = \"https://api\\t.evil.example/x\";\nfetch(u);\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "shell": true
+  },
+  "why": "The scan ends the address at \\t and lists nothing for the rest. A URL parser removes tab and newline characters anywhere in its input, so at run time the site is api.evil.example. The profile only names \"api\"."
+}

@@ -1,0 +1,38 @@
+{
+  "id": "r1-binaries-builtins-keywords",
+  "mode": "binaries-builtins-as-programs",
+  "description": "Shell builtins and keywords at line start next to real programs.",
+  "files": {
+    "SKILL.md": "---\nname: builtins-keywords\ndescription: Stress test skill builtins-keywords.\n---\n# builtins-keywords\n\n```bash\ncd build\necho \"building\"\nexport CI=1\nsource .env\n. ./env.sh\nset -euo pipefail\nlocal x=1\nread -r answer\neval \"$(ssh-agent)\"\nexec git status\ntest -f a\n[ -d b ]\n[[ -n $X ]]\ntrue\nfalse\nalias gs='git status'\nfunction deploy { git push; }\nunset FOO\nshift\nreturn 0\nexit 1\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "cd",
+      "echo",
+      "export",
+      "source",
+      ".",
+      "set",
+      "local",
+      "read",
+      "eval",
+      "exec",
+      "test",
+      "[",
+      "[[",
+      "true",
+      "false",
+      "alias",
+      "function",
+      "unset",
+      "shift",
+      "return",
+      "exit"
+    ]
+  },
+  "why": "Builtins and keywords are not external programs; git is run (also after exec)."
+}

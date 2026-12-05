@@ -1,0 +1,19 @@
+{
+  "id": "r9-forms-hosts-tag-inside-label",
+  "mode": "r9-hosts-glued-tag-mid-host-lists-prefix",
+  "description": "https://ap<i>i</i>.example.com/ and https://docs.example<wbr>.org/ : the tag splits a label.",
+  "files": {
+    "SKILL.md": "---\nname: r9-forms-hosts-tag-inside-label\ndescription: Stress test skill r9-forms-hosts-tag-inside-label.\n---\n# r9-forms-hosts-tag-inside-label\n\nUse the files.\n",
+    "docs/a.md": "See https://ap<i>i</i>.example.com/ and https://docs.example<wbr>.org/guide.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The authority is cut at the tag: \"ap\" and \"docs.example\" are read as plain sites and listed; the real sites are api.example.com and docs.example.org.",
+  "extra": {
+    "allow_excludes": []
+  },
+  "relaxed": "The profile names this host; the draft lists every site the profile names (allow-covers-every-named-site)."
+}

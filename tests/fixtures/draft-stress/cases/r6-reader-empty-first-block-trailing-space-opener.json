@@ -1,0 +1,12 @@
+{
+  "id": "r6-reader-empty-first-block-trailing-space-opener",
+  "mode": "r6-reader-empty-first-block-second-block-read",
+  "description": "Opener '--- ' with a trailing space and an empty first block.",
+  "files": {
+    "SKILL.md": "--- \n---\nname: x\ndescription: D.\npermissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Regex-based hosts need a newline BEFORE the closing line: gemini-cli's FRONTMATTER_REGEX /^\\uFEFF?---[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n---[ \\t]*(?:\\r?\\n([\\s\\S]*))?$/ (and the common ^---\\n(.*?)\\n--- shape) cannot close on the line right after the opener, so for '---\\n---\\n<block>\\n---' the group is '---\\n<block>' and the second block is the frontmatter (js-yaml/yaml accept the leading ---). frontmatter() closes at the second line, reads an empty frontmatter and returns 'no declaration'; nothing in nearDeclares() looks at what follows."
+}

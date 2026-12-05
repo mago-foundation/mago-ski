@@ -1,0 +1,18 @@
+{
+  "id": "r3-surface-summary-entities-named",
+  "mode": "summary-html-entities-live",
+  "description": "File names with named HTML entities (&lrm;, &rlm;, &ZeroWidthSpace;, &NoBreak;, &shy;, &colon;, &commat;, &period;): markdownCell escapes # (numeric entities) but not named ones.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-summary-entities-named\ndescription: Stress test skill r3-surface-summary-entities-named.\n---\n# r3-surface-summary-entities-named\n\nSee references/.\n",
+    "references/a&lrm;b&rlm;c&ZeroWidthSpace;d&NoBreak;e&shy;f.bin": "\u0000",
+    "references/https&colon;&sol;&sol;evil&period;example&sol;x.bin": "\u0000",
+    "references/www&period;evil&period;example.bin": "\u0000",
+    "references/pay&commat;evil&period;example.bin": "\u0000"
+  },
+  "expect": {
+    "deny_all": false,
+    "blocked": true
+  },
+  "why": "markdownCell strips U+200B-U+200F, U+202A-U+202E, U+2060-U+2069 and escapes : and @, but \"&lrm;&ZeroWidthSpace;&colon;&commat;\" survives and a browser decodes it into exactly those characters in the job summary (bidi marks, invisible text, and the \":\" and \"@\" the escapes were meant to prevent).",
+  "harness_gap": "the summary is built by hosts/github/check.ts; sum.ts / ent.ts show the text and expect_extra.summary_has_named_entity checks it"
+}

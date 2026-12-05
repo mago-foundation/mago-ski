@@ -1,0 +1,20 @@
+{
+  "id": "r8-readers-sh-zsh-negated-glob-group-listed",
+  "mode": "sh-zsh-glob-group-listed",
+  "description": "zsh ^(a|b) and a bare (a|b) group are glob patterns; the names in them are file names.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-sh-zsh-negated-glob-group-listed\ndescription: Stress test skill r8-readers-sh-zsh-negated-glob-group-listed.\n---\n# r8-readers-sh-zsh-negated-glob-group-listed\n\nClean the build folder:\n\n```zsh\nrm -rf -- ^(make|rake)\nls (git|svn)*\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [],
+    "binaries_excludes": [
+      "make",
+      "rake",
+      "git",
+      "svn"
+    ]
+  },
+  "why": "rm -rf -- ^(make|rake) deletes everything except those names; nothing runs make, rake, git or svn.",
+  "relaxed": "Round-stabilization: ubiquitous POSIX tools are not listed (ubiquitous-tools-not-listed)."
+}

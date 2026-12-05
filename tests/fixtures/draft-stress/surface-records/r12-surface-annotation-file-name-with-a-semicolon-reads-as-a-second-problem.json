@@ -1,0 +1,21 @@
+{
+  "id": "r12-surface-annotation-file-name-with-a-semicolon-reads-as-a-second-problem",
+  "mode": "r12-surface-annotation-problems-joined-with-a-semicolon-a-name-adds-a-problem",
+  "description": "One problem (a file that cannot be searched) whose file is named \"x; contains scripts or shell commands.bin\": the annotation reads as two problems.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The summary has one bullet; the annotation merges all.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-problem-boundary)",
+  "extra": {
+    "kind": "annotation-problem-boundary",
+    "workspace": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  shell: false\n---\nbody\n",
+      "skills/a/x; contains scripts or shell commands.bin": {
+        "repeat": "\u0000",
+        "times": 20
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r11-surface-perf-hundred-nested-skill-md-files-with-1900-keys-each",
+  "mode": "r11-surface-perf-frontmatter-of-nested-skill-md-files",
+  "description": "100 nested SKILL.md files with 1,900 frontmatter keys (2.2 MB in all): well over 10 s (scaled).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "YAML parse cost per byte.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=perf-nested-skill-md)",
+  "extra": {
+    "kind": "perf-nested-skill-md",
+    "files": 100,
+    "keys": 1900,
+    "limitMs": 10000
+  }
+}

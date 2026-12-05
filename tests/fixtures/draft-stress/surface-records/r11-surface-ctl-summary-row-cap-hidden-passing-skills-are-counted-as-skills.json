@@ -1,0 +1,16 @@
+{
+  "id": "r11-surface-ctl-summary-row-cap-hidden-passing-skills-are-counted-as-skills",
+  "mode": "controls",
+  "description": "Control: 200 failing folders fill the rows; 5 passing Skills are hidden and counted as Skills.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Control.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=row-cap-count)",
+  "extra": {
+    "kind": "row-cap-count",
+    "folders": 200,
+    "skills": 5
+  }
+}

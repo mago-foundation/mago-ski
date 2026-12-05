@@ -1,0 +1,20 @@
+{
+  "id": "r10-forms-hosts-dot-leader-between-labels",
+  "mode": "r10-hosts-glued-symbol-inside-label-lists-prefix",
+  "description": "https://good<U+2024>example/x : ONE DOT LEADER, which NFKC readers turn into a dot.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-dot-leader-between-labels\ndescription: Stress test skill r10-forms-hosts-dot-leader-between-labels.\n---\n# r10-forms-hosts-dot-leader-between-labels\n\nUse the files.\n",
+    "docs/a.md": "Site: https://good․example/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The ideographic dots (U+3002, U+FF0E, U+FF61) are handled; U+2024, U+FE52 and U+2025 (NFKC and IDNA2003 map them to dots) are not. The scan lists \"good\"; Python's idna codec reads good.example. The profile (WHATWG) lists nothing.",
+  "extra": {
+    "allow_excludes": [
+      "good"
+    ]
+  }
+}

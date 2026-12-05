@@ -1,0 +1,12 @@
+{
+  "id": "r1-yaml-flow-map-multiline",
+  "mode": "paste-into-non-block-frontmatter",
+  "description": "Multi-line flow map {\\n name: demo,\\n description: x\\n}.",
+  "files": {
+    "SKILL.md": "---\n{\n  name: demo,\n  description: \"Demo\"\n}\n---\n# Skill\n\nDo things.\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "Same as the one-line flow map."
+}

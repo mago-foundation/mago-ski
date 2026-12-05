@@ -1,0 +1,19 @@
+{
+  "id": "r7-forms-perf-address-dot-run-quadratic",
+  "mode": "r7-perf-address-trailing-run-quadratic",
+  "description": "2 MB of addresses made of 500 dots then a letter: the cleaning step replaces [._]+$ on each.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-perf-address-dot-run-quadratic\ndescription: Stress test skill r7-forms-perf-address-dot-run-quadratic.\n---\n# r7-forms-perf-address-dot-run-quadratic\n\nUse the files.\n",
+    "docs/dots.md": {
+      "repeat": "https://....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................x\n",
+      "times": 3725
+    }
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "replace(/[._]+$/u, \"\") backtracks over the whole run of dots at every start of the run (quadratic in the 512-character address); 2 MB takes 1.4 s per check on an idle machine (the draft part alone), against 0.015 s for ordinary long addresses.",
+  "extra": {
+    "max_ms": 500
+  }
+}

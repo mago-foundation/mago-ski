@@ -1,0 +1,14 @@
+{
+  "id": "r1-yaml-crlf-block-scalar-last-no-final-newline",
+  "mode": "pasted-draft-ok",
+  "description": "CRLF file, description: >- is last, file ends right after closing --- with no newline.",
+  "files": {
+    "SKILL.md": "---\r\nname: demo\r\ndescription: >-\r\n  folded text\r\n  https://api.example.com/x\r\n---"
+  },
+  "expect": {
+    "allow_includes": [
+      "api.example.com"
+    ]
+  },
+  "why": "CRLF + folded scalar + EOF."
+}

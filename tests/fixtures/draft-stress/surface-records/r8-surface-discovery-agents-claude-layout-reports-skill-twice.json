@@ -1,0 +1,26 @@
+{
+  "id": "r8-surface-discovery-agents-claude-layout-reports-skill-twice",
+  "mode": "r8-surface-discovery-linked-folder-reports-skills-twice",
+  "description": ".agents/skills/a is the one Skill; .claude/skills and .cursor/skills are links to it (the common layout for sharing Skills between hosts), path \".\" (the Action's default). The walk finds .agents/skills/a itself and then, through the .claude/skills link, searches the same real folder again: \"2/2 Skills pass\" for one Skill.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "check.ts keeps `seen` only for real folders reached through links; the real folder found by the main walk is never added, so the first link into it re-reports every Skill. The header count, the rows and (when a Skill fails) the annotations are doubled.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=distinct-real)",
+  "extra": {
+    "kind": "distinct-real",
+    "workspace": {
+      ".agents/skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nbody\n",
+      ".claude/skills": {
+        "symlink": "../.agents/skills"
+      },
+      ".cursor/skills": {
+        "symlink": "../.agents/skills"
+      }
+    },
+    "expectDirs": [
+      ".agents/skills/a"
+    ]
+  }
+}

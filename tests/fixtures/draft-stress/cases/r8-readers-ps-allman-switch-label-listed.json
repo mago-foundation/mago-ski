@@ -1,0 +1,19 @@
+{
+  "id": "r8-readers-ps-allman-switch-label-listed",
+  "mode": "ps-allman-switch-label-listed",
+  "description": "A switch label on its own line, with the { on the next line (Allman style), is read as a command.",
+  "files": {
+    "SKILL.md": "---\nname: r8-readers-ps-allman-switch-label-listed\ndescription: Stress test skill r8-readers-ps-allman-switch-label-listed.\n---\n# r8-readers-ps-allman-switch-label-listed\n\n```powershell\nswitch ($tool)\n{\n    git\n    {\n        'vcs'\n    }\n    docker\n    {\n        'containers'\n    }\n}\nnpm test\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm"
+    ],
+    "binaries_excludes": [
+      "git",
+      "docker"
+    ]
+  },
+  "why": "In a switch body a bare word followed by a script block is a string label; r6 covered the one-line form (label {)."
+}

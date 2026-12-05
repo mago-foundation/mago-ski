@@ -1,0 +1,17 @@
+{
+  "id": "r8-forms-data-circleci-job-shell-python",
+  "mode": "r8-data-circleci-shell-key-ignored",
+  "description": "CircleCI job-level shell: /usr/bin/python3; the run command is Python assignments.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-data-circleci-job-shell-python\ndescription: Stress test skill r8-forms-data-circleci-job-shell-python.\n---\n# r8-forms-data-circleci-job-shell-python\n\nUse the files.\n",
+    ".circleci/config.yml": "version: 2.1\njobs:\n  a:\n    shell: /usr/bin/python3\n    steps:\n      - run: |\n          git = 1\n          curl = 2\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "git",
+      "curl"
+    ]
+  },
+  "why": "A job-level shell: key is ignored as well: git and curl are listed from Python assignments."
+}

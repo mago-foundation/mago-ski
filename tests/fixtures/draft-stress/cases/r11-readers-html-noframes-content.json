@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-html-noframes-content",
+  "mode": "r11-readers-html-text-containers-not-blanked",
+  "description": "<noframes> content is raw text.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-html-noframes-content\ndescription: Stress test skill r11-readers-html-noframes-content.\n---\n# r11-readers-html-noframes-content\n\nSee the notes.\n",
+    "notes/page.html": "<html><body><noframes><pre class=\"language-bash\">terraform destroy</pre></noframes></body></html>\n"
+  },
+  "why": "<noframes> (and <noembed>) are RAWTEXT elements like <xmp>, which r10 handled; they were not added to the list.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "r4-readers-ps-more-builtin-aliases",
+  "mode": "ps-aliases-missing-from-list",
+  "description": "Common default aliases missing from POWERSHELL_WORDS: ii, ren, ac, chdir, erase, gwmi, clv, mp.",
+  "files": {
+    "SKILL.md": "---\nname: r4-readers-ps-more-builtin-aliases\ndescription: Stress test skill r4-readers-ps-more-builtin-aliases.\n---\n# r4-readers-ps-more-builtin-aliases\n\n```powershell\nii .\nren old.txt new.txt\nac log.txt 'done'\nchdir C:\\work\nerase tmp.txt\ngwmi Win32_OperatingSystem\nnpm ci\n```\n\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm"
+    ],
+    "binaries_excludes": [
+      "ii",
+      "ren",
+      "ac",
+      "chdir",
+      "erase",
+      "gwmi"
+    ]
+  },
+  "why": "These are Windows PowerShell aliases of cmdlets, not installed programs."
+}

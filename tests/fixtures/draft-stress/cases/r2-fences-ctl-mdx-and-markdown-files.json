@@ -1,0 +1,18 @@
+{
+  "id": "r2-fences-ctl-mdx-and-markdown-files",
+  "mode": "controls",
+  "description": "bash fences in references/*.mdx and *.markdown.",
+  "files": {
+    "SKILL.md": "---\nname: r2-fences-ctl-mdx-and-markdown-files\ndescription: Stress test skill r2-fences-ctl-mdx-and-markdown-files.\n---\n# r2-fences-ctl-mdx-and-markdown-files\n\nSee references.\n",
+    "references/a.mdx": "```bash\nrsync -a x y\n```\n",
+    "references/b.markdown": "```bash\nunzip a.zip\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "rsync",
+      "unzip"
+    ]
+  },
+  "why": "Control."
+}

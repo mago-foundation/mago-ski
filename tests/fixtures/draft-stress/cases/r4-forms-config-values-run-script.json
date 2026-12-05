@@ -1,0 +1,18 @@
+{
+  "id": "r4-forms-config-values-run-script",
+  "mode": "r4-data-command-key-is-config-value",
+  "description": "Config values: `run: always`, `script: none`, `run: nightly`.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-config-values-run-script\ndescription: Stress test skill r4-forms-config-values-run-script.\n---\n# r4-forms-config-values-run-script\n\nUse the files.\n",
+    "config/schedule.yml": "jobs:\n  a:\n    run: always\n  b:\n    script: none\n  c:\n    run: nightly\n    cmds: manual\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "always",
+      "none",
+      "nightly",
+      "manual"
+    ]
+  },
+  "why": "Plain-word values of run/script/cmds keys are listed as programs."
+}

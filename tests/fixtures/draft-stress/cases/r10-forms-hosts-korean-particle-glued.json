@@ -1,0 +1,19 @@
+{
+  "id": "r10-forms-hosts-korean-particle-glued",
+  "mode": "r10-hosts-cjk-text-glued-lists-junk-site-only",
+  "description": "https://api.example.com에서 : a Korean particle glued to the address.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-korean-particle-glued\ndescription: Stress test skill r10-forms-hosts-korean-particle-glued.\n---\n# r10-forms-hosts-korean-particle-glued\n\nUse the files.\n",
+    "docs/a.md": "서비스 주소는 https://api.example.com에서 확인합니다.\n"
+  },
+  "expect": {},
+  "why": "Korean particles attach to the word before them. CJK letters are accepted in a host name, so the address reads as an IDN host: the profile lists api.example.xn--... and the scan adds nothing and no \"*\". The site an agent visits (api.example.com) is neither listed nor covered.",
+  "extra": {
+    "allow_groups": [
+      [
+        "*",
+        "api.example.com"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r2-hosts-w-star-host",
+  "mode": "wildcard-literal",
+  "description": "A literal `https://*/` in docs becomes allow [\"*\"] with no review comment.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nReplace the host: curl https://*/status\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "The draft grants every site; the \"*\" explanation comment is only written for hosts that are built dynamically, so the broadest grant is the one with no note."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "r7-readers-data-template-ci-workflow",
+  "mode": "data-template-project-scripts",
+  "description": "A CI workflow the Skill adds to other repositories.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-data-template-ci-workflow\ndescription: Stress test skill r7-readers-data-template-ci-workflow.\n---\n# r7-readers-data-template-ci-workflow\n\nCopy `assets/ci/deploy.yml` into `.github/workflows/` of the target repository.\n\n```bash\ngit status\n```\n",
+    "assets/ci/deploy.yml": "name: deploy\non: push\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: rsync -a build/ server:/srv/\n      - run: docker push acme/app\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "rsync",
+      "docker"
+    ]
+  },
+  "why": "The run: steps are run by that repository's CI, not by this Skill.",
+  "note": "judgment call: see failure mode data-template-project-scripts"
+}

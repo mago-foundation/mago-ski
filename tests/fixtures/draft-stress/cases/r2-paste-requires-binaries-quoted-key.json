@@ -1,0 +1,10 @@
+{
+  "id": "r2-paste-requires-binaries-quoted-key",
+  "mode": "r2-paste",
+  "description": "requires with quoted key binaries merge",
+  "files": {
+    "SKILL.md": "---\nname: d\ndescription: x\n\"requires\":\n  \"binaries\": [curl]\n---\n# Demo\n\nRun `curl https://example.com/x`.\n\n```bash\njq . data.json\n```\n"
+  },
+  "expect": {},
+  "why": "requires with quoted key binaries merge"
+}

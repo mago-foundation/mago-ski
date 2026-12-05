@@ -1,0 +1,11 @@
+{
+  "id": "r8-reader-ctl-quoted-colon-description-mentions-permissions",
+  "mode": "r8-reader-controls",
+  "description": "Valid YAML: quoted description with a colon and the word permissions.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: \"Use when: auditing file permissions on shared drives.\"\n---\n# Audit\n\nCheck ACLs.\n"
+  },
+  "expect": {},
+  "why": "Ordinary frontmatter; must stay undeclared.",
+  "kind": "control"
+}

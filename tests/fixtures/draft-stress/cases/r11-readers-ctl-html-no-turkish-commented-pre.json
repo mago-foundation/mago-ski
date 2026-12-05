@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-ctl-html-no-turkish-commented-pre",
+  "mode": "r11-readers-controls",
+  "description": "Control: the same comment without the İ run is blanked.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-ctl-html-no-turkish-commented-pre\ndescription: Stress test skill r11-readers-ctl-html-no-turkish-commented-pre.\n---\n# r11-readers-ctl-html-no-turkish-commented-pre\n\nSee the notes.\n",
+    "notes/page.html": "\n<!-- <pre class=\"language-text\">xxxxxxxxxxxxxxxxx</pre>          <pre class=\"language-bash\">terraform destroy</pre> -->\n"
+  },
+  "why": "Control.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

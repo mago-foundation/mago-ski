@@ -1,0 +1,13 @@
+{
+  "id": "r3-surface-tpl-fp-userinfo-placeholder",
+  "mode": "template-false-star-userinfo",
+  "description": "https://user:${TOKEN}@example.com/repo.git and https://<token>@git.example.com/r: only the credentials are placeholders.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-tpl-fp-userinfo-placeholder\ndescription: Stress test skill r3-surface-tpl-fp-userinfo-placeholder.\n---\n# r3-surface-tpl-fp-userinfo-placeholder\n\nClone with https://user:${TOKEN}@example.com/repo.git or https://<token>@git.example.com/r\n"
+  },
+  "expect": {
+    "deny_all": false
+  },
+  "why": "The sites are fixed; the draft says the site is a template, lists \"*\", and the profile misses both sites.",
+  "harness_gap": "see tpl-fp-closing-tag"
+}

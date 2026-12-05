@@ -1,0 +1,20 @@
+{
+  "id": "r5-readers-sh-case-comment-between-branches",
+  "mode": "sh-case-comment-before-pattern",
+  "description": "A comment line between case branches (or right after `in`) hides the next pattern from casePattern, so `build)` and `run)` are read as commands.",
+  "files": {
+    "SKILL.md": "---\nname: r5-readers-sh-case-comment-between-branches\ndescription: Stress test skill r5-readers-sh-case-comment-between-branches.\n---\n# r5-readers-sh-case-comment-between-branches\n\n```bash\ncase \"$1\" in\n  # build the project\n  build) make ;;\n  # run the tests\n  run) pytest ;;\nesac\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "make",
+      "pytest"
+    ],
+    "binaries_excludes": [
+      "build",
+      "run"
+    ]
+  },
+  "why": "A case pattern is not a command; comments between branches are everywhere in real scripts."
+}

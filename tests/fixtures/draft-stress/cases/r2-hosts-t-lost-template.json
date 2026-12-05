@@ -1,0 +1,15 @@
+{
+  "id": "r2-hosts-t-lost-template",
+  "mode": "template-host-lost",
+  "description": "Templates that leave no host at all: https://<tenant>.example.com, https://%s.example.com, https://%(host)s/x.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nGET https://<tenant>.example.com/v1 and fetch(\"https://%s.example.com/v1\") and https://%(host)s/x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ],
+    "deny_all": false
+  },
+  "why": "The files name URLs the profile cannot parse; the draft says allow: [] as if no site were named. Lower confidence: profile is fixed, the draft could scan texts itself."
+}

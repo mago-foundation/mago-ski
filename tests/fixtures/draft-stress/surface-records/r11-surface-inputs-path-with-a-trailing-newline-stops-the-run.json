@@ -1,0 +1,15 @@
+{
+  "id": "r11-surface-inputs-path-with-a-trailing-newline-stops-the-run",
+  "mode": "r11-surface-inputs-path-whitespace-stops-the-run",
+  "description": "path \"skills\\n\" (a YAML block scalar) gives exit 2: \"the path input skills is not a folder\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Only the empty value is trimmed.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=inputs-path-whitespace)",
+  "extra": {
+    "kind": "inputs-path-whitespace",
+    "path": "skills\n"
+  }
+}

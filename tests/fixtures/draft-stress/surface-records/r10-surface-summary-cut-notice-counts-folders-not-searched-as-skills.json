@@ -1,0 +1,18 @@
+{
+  "id": "r10-surface-summary-cut-notice-counts-folders-not-searched-as-skills",
+  "mode": "r10-surface-summary-cut-notice-counts-folders-as-skills",
+  "description": "150 failing and 30 passing Skills plus 3 folders not searched: the header says \"30/180 Skills pass, 3 folders not searched\", the cut notice says \"116 of 183 Skills are not shown\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The header keeps folders apart from Skills; the cut notice uses checks.length, which includes them.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=cut-notice-folders)",
+  "extra": {
+    "kind": "cut-notice-folders",
+    "failing": 150,
+    "passing": 30,
+    "hosts": 120,
+    "folders": 3
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r4-forms-openapi-example-command",
+  "mode": "r4-data-command-key-is-api-value",
+  "description": "OpenAPI example payload: `command: restart`, `script: Restart the service now`.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-openapi-example-command\ndescription: Stress test skill r4-forms-openapi-example-command.\n---\n# r4-forms-openapi-example-command\n\nUse the files.\n",
+    "openapi.yaml": "openapi: 3.0.0\npaths:\n  /exec:\n    post:\n      requestBody:\n        content:\n          application/json:\n            example:\n              command: restart\n              script: Restart the service now\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "restart",
+      "Restart"
+    ]
+  },
+  "why": "API example values under command/script are read as programs."
+}

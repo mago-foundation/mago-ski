@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-quote-tab-indented-code-fence",
+  "mode": "r12-readers-md-quote-indented-code-forms-read-as-fence",
+  "description": "A quote line with two tabs after > is indented code.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-quote-tab-indented-code-fence\ndescription: Stress test skill r12-readers-md-quote-tab-indented-code-fence.\n---\n# r12-readers-md-quote-tab-indented-code-fence\n\nSee the notes.\n",
+    "notes/guide.md": "> Example:\n>\n>\t\t```bash\n>\t\tterraform destroy\n>\t\t```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "The container-indentation rules count spaces only; the second tab alone is 4 columns past the quote content."
+}

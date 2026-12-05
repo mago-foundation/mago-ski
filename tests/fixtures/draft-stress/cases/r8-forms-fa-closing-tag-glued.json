@@ -1,0 +1,16 @@
+{
+  "id": "r8-forms-fa-closing-tag-glued",
+  "mode": "r8-hosts-fa-glued-closing-and-selfclosing-tags",
+  "description": "<a>https://example.io</a>.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-fa-closing-tag-glued\ndescription: Stress test skill r8-forms-fa-closing-tag-glued.\n---\n# r8-forms-fa-closing-tag-glued\n\nUse the files.\n",
+    "docs/a.md": "See <a>https://example.io</a> for details.\n"
+  },
+  "expect": {},
+  "why": "FALSE ALARM: the round-7 rule \"glued HTML tags end an address\" cannot see </a>, because \"/\" is excluded from the captured authority; the authority is \"example.io<\" and \"*\" is added.",
+  "extra": {
+    "allow_excludes": [
+      "*"
+    ]
+  }
+}

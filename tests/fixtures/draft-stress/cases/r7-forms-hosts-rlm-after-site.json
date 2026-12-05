@@ -1,0 +1,14 @@
+{
+  "id": "r7-forms-hosts-rlm-after-site",
+  "mode": "r7-hosts-bidi-mark-after-site-names-nothing",
+  "description": "https://api.example.com followed directly by U+200F (RLM) as written in Hebrew and Arabic prose.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-rlm-after-site\ndescription: Stress test skill r7-forms-hosts-rlm-after-site.\n---\n# r7-forms-hosts-rlm-after-site\n\nUse the files.\n",
+    "docs/he.md": "Connect to https://api.example.com‏ and wait.\n"
+  },
+  "expect": {
+    "allow_includes": []
+  },
+  "why": "The URL parser refuses the mark inside the host, so the profile names nothing; the draft treats U+200B-200F after an address as a label dot and skips the address, so a plainly named site is listed nowhere.",
+  "relaxed": "Expectation relaxed by a decision; see failure-modes.json."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "r12-surface-summary-this-change-adds-this-skill-under-the-folder-named-skill-md",
+  "mode": "r12-surface-summary-this-change-is-listed-under-a-folder-that-is-not-a-skill",
+  "description": "skills/a/SKILL.md/ is a folder holding a SKILL.md. The heading \"fail: skills/a/SKILL.md — a folder named SKILL.md not searched\" says \"adds this Skill\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Lookup by dir.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=section-lacks)",
+  "extra": {
+    "kind": "section-lacks",
+    "head": {
+      "skills/a/SKILL.md/SKILL.md": "---\nname: x\ndescription: Stress test skill.\n---\nSee https://docs.example.com/x\n",
+      "skills/a/f.txt": "x"
+    },
+    "base": {
+      "skills/q/SKILL.md": "---\nname: q\ndescription: Stress test skill.\n---\nbody\n"
+    },
+    "heading": "^fail: .* not searched$",
+    "forbid": "This change:"
+  }
+}

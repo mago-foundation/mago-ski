@@ -1,0 +1,22 @@
+{
+  "id": "r6-readers-sh-heredoc-to-shell-script-argument",
+  "mode": "sh-heredoc-fed-to-script-file-read-as-code",
+  "description": "bash install.sh <<EOF / sh ./configure <<EOF: the heredoc is the script's stdin (answers), but any heredoc fed to a shell is read as shell code, so the answers are listed.",
+  "files": {
+    "SKILL.md": "---\nname: r6-readers-sh-heredoc-to-shell-script-argument\ndescription: Stress test skill r6-readers-sh-heredoc-to-shell-script-argument.\n---\n# r6-readers-sh-heredoc-to-shell-script-argument\n\n```bash\nbash install.sh <<EOF\naccept\nalice-admin\nhunter2\nEOF\nsh ./configure <<'EOF'\nyes-please\nEOF\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "bash",
+      "sh"
+    ],
+    "binaries_excludes": [
+      "accept",
+      "alice-admin",
+      "hunter2",
+      "yes-please"
+    ]
+  },
+  "why": "The body is read as code only when the shell has no script file argument (bash -s, bash with only options); with a file argument the body is stdin data."
+}

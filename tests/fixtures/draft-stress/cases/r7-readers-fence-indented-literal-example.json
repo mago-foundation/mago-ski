@@ -1,0 +1,18 @@
+{
+  "id": "r7-readers-fence-indented-literal-example",
+  "mode": "fence-indented-literal-block",
+  "description": "An indented code block that shows how to write a fence.",
+  "files": {
+    "SKILL.md": "---\nname: r7-readers-fence-indented-literal-example\ndescription: Stress test skill r7-readers-fence-indented-literal-example.\n---\n# r7-readers-fence-indented-literal-example\n\nFormat commands for the reader like this (the four spaces keep the markers literal):\n\n    ```bash\n    rsync -a build/ out/\n    ```\n\nThen:\n\n```bash\ngit status\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "git"
+    ],
+    "binaries_excludes": [
+      "rsync"
+    ]
+  },
+  "why": "An indented block is code text showing a fence; its content is not a command block."
+}

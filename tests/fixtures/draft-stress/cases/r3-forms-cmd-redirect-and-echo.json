@@ -1,0 +1,21 @@
+{
+  "id": "r3-forms-cmd-redirect-and-echo",
+  "mode": "r3-cmd-redirects-and-echo-text-as-programs",
+  "description": "cmd 2>&1, echo. and parentheses in echo text.",
+  "files": {
+    "SKILL.md": "---\nname: r3-forms-cmd-redirect-and-echo\ndescription: Stress test skill r3-forms-cmd-redirect-and-echo.\n---\n# r3-forms-cmd-redirect-and-echo\n\n```bat\n@echo off\nnpm ci >nul 2>&1\necho.\necho Installing (this may take a while) ...\ndotnet build > build.log 2>&1\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm",
+      "dotnet"
+    ],
+    "binaries_excludes": [
+      "1",
+      "echo.",
+      "this"
+    ]
+  },
+  "why": "Splitting on & turns 2>&1 into a command named 1, echo. is not the builtin, and text inside parentheses after echo is read as a command."
+}

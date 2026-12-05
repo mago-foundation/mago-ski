@@ -1,0 +1,12 @@
+{
+  "id": "r3-reader-toml-frontmatter-without-yaml",
+  "mode": "r3-reader-non-yaml-frontmatter",
+  "description": "+++ TOML frontmatter (python-frontmatter with toml installed).",
+  "files": {
+    "SKILL.md": "+++\nname = \"x\"\n[permissions]\nshell = true\n+++\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "python-frontmatter ships a TOML handler (active when tomli/toml is installed); the reader only knows ---."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r11-readers-md-script-block-indented-prompt",
+  "mode": "r11-readers-md-indented-transcript-inside-html-block-with-blank-lines",
+  "description": "Same inside a <script> block.",
+  "files": {
+    "SKILL.md": "---\nname: r11-readers-md-script-block-indented-prompt\ndescription: Stress test skill r11-readers-md-script-block-indented-prompt.\n---\n# r11-readers-md-script-block-indented-prompt\n\nSee the notes.\n",
+    "notes/old.md": "# Notes\n\n<script>\n\n    $ terraform destroy\n\n</script>\n"
+  },
+  "why": "<script> is an HTML block ended only by </script>.",
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  }
+}

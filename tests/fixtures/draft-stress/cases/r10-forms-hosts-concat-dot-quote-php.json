@@ -1,0 +1,15 @@
+{
+  "id": "r10-forms-hosts-concat-dot-quote-php",
+  "mode": "r10-hosts-address-continued-after-quote-no-star",
+  "description": "$u = \"https://api.\" . $env . \".example.com\"; in PHP.",
+  "files": {
+    "SKILL.md": "---\nname: r10-forms-hosts-concat-dot-quote-php\ndescription: Stress test skill r10-forms-hosts-concat-dot-quote-php.\n---\n# r10-forms-hosts-concat-dot-quote-php\n\nUse the files.\n",
+    "scripts/client.php": "<?php\n$u = \"https://api.\" . $env . \".example.com\";\n"
+  },
+  "expect": {
+    "allow_includes": [],
+    "shell": true
+  },
+  "why": "Same as the JavaScript form with PHP concatenation: dot then closing quote.",
+  "relaxed": "Expectation relaxed by a round-10 decision; see failure-modes.json."
+}

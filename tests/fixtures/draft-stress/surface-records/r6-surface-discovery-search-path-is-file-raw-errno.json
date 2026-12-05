@@ -1,0 +1,10 @@
+{
+  "id": "r6-surface-discovery-search-path-is-file-raw-errno",
+  "mode": "r6-surface-discovery-search-path-file-raw-errno",
+  "description": "path: skills/a/SKILL.md (a common slip: pointing at the file). The run prints \"could not run: ENOTDIR: not a directory, lstat '/home/runner/work/r/r/skills/a/SKILL.md/SKILL.md'\" with the runner's absolute path.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "A raw errno with a doubled SKILL.md instead of \"path must be a folder\"; a missing folder gets a plain-word message, so this one is inconsistent."
+}

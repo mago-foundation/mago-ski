@@ -1,0 +1,18 @@
+{
+  "id": "r4-forms-fence-suffix-output",
+  "mode": "r4-fence-language-suffix-is-output",
+  "description": "Fences labelled sh-output, bash+output, ps-aux, cli-output: the label says the content is output.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-fence-suffix-output\ndescription: Stress test skill r4-forms-fence-suffix-output.\n---\n# r4-forms-fence-suffix-output\n\nUse the files.\n",
+    "references/out.md": "```sh-output\nhello there\n```\n\n```bash+output\nx y\n```\n\n```ps-aux\nroot 1\n```\n\n```cli-output\nname ok\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "hello",
+      "x",
+      "root",
+      "name"
+    ]
+  },
+  "why": "dialectOf falls back to the first part of the label, so *-output / *+output labels are read as shell."
+}

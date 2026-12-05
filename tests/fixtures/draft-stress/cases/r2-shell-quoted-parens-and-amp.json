@@ -1,0 +1,27 @@
+{
+  "id": "r2-shell-quoted-parens-and-amp",
+  "mode": "r2-quoted-arg-metachar-split",
+  "description": "r2-shell-quoted-parens-and-amp",
+  "files": {
+    "SKILL.md": "---\nname: shell-quoted-parens-and-amp\ndescription: Stress test skill r2-shell-quoted-parens-and-amp.\n---\n# r2-shell-quoted-parens-and-amp\n\n```bash\nnode -e 'console.log(1)'\njq 'map(.x)' data.json\npython3 -c 'foo(1)'\nrg 'a(b)c' src\ncurl 'https://x.test/?q&z' -o out\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "node",
+      "jq",
+      "python3",
+      "rg",
+      "curl"
+    ],
+    "binaries_excludes": [
+      "1",
+      "c",
+      "data.json",
+      "src",
+      "z",
+      "b"
+    ]
+  },
+  "why": "Quoted one-word arguments with parentheses or & (console.log(1), map(.x), a(b)c, a URL with &b) are cut into pieces and the text after the cut is read as a command."
+}

@@ -1,0 +1,40 @@
+{
+  "id": "r1-binaries-own-scripts-vs-installed",
+  "mode": "binaries-non-commands-as-programs",
+  "description": "Paths to the Skill's own scripts are not installed programs.",
+  "files": {
+    "SKILL.md": "---\nname: own-scripts-vs-installed\ndescription: Stress test skill own-scripts-vs-installed.\n---\n# own-scripts-vs-installed\n\n```bash\n./scripts/run.sh --fast\nbash scripts/build.sh\nsh ./scripts/lint.sh\nscripts/check.sh\npython scripts/report.py\nnode ./scripts/gen.js\n../shared/tool.sh\n/abs/skill/bin/helper\n```\n",
+    "scripts/run.sh": "#!/bin/sh\necho hi\n",
+    "scripts/build.sh": "echo b\n",
+    "scripts/lint.sh": "echo l\n",
+    "scripts/check.sh": "echo c\n",
+    "scripts/report.py": "print(1)\n",
+    "scripts/gen.js": "1\n"
+  },
+  "exec": [
+    "scripts/run.sh",
+    "scripts/check.sh"
+  ],
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "bash",
+      "sh",
+      "python",
+      "node"
+    ],
+    "binaries_excludes": [
+      "run.sh",
+      "build.sh",
+      "lint.sh",
+      "check.sh",
+      "report.py",
+      "gen.js",
+      "tool.sh",
+      "helper",
+      "./scripts/run.sh",
+      "scripts/check.sh"
+    ]
+  },
+  "why": "The interpreters are required binaries; the Skill's own files are not."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r5-reader-fa-leading-blank-body-yaml-example",
+  "mode": "r5-reader-fa-leading-blank-line-body-example-counts-as-declared",
+  "description": "Leading blank line, plain frontmatter, body shows a permissions: example for another tool.",
+  "files": {
+    "SKILL.md": "\n---\nname: chmod-guide\ndescription: Explains file modes.\n---\n# Modes\n\n```yaml\npermissions:\n  mode: \"0644\"\n```\n"
+  },
+  "expect": {
+    "blocked": true
+  },
+  "why": "KEY_ANYWHERE scans the whole file, beyond the frontmatter closer, for a line starting with permissions:. A skill with a leading blank line and such an example in its body counts as declared and fails.",
+  "kind": "false-alarm"
+}

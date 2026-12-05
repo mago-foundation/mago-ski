@@ -1,0 +1,21 @@
+{
+  "id": "r6-forms-ctl-mcp-real-commands",
+  "mode": "controls",
+  "description": "MCP servers started with real programs and with the Skill's own files.",
+  "files": {
+    "SKILL.md": "---\nname: r6-forms-ctl-mcp-real-commands\ndescription: Stress test skill r6-forms-ctl-mcp-real-commands.\n---\n# r6-forms-ctl-mcp-real-commands\n\nUse the files.\n",
+    ".mcp.json": "{\n  \"mcpServers\": {\n    \"a\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"pkg\"\n      ]\n    },\n    \"b\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"tool\"\n      ]\n    },\n    \"c\": {\n      \"command\": \"docker\",\n      \"args\": [\n        \"run\",\n        \"-i\",\n        \"img\"\n      ]\n    },\n    \"d\": {\n      \"command\": \"./bin/server\"\n    },\n    \"e\": {\n      \"command\": \"/absolute/path/to/server\"\n    },\n    \"f\": {\n      \"command\": \"${CLAUDE_PLUGIN_ROOT}/bin/x\"\n    }\n  }\n}"
+  },
+  "expect": {
+    "binaries_includes": [
+      "npx",
+      "uvx",
+      "docker"
+    ],
+    "binaries_excludes": [
+      "server",
+      "x"
+    ]
+  },
+  "why": "Control: these already pass."
+}

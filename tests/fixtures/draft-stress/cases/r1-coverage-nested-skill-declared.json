@@ -1,0 +1,19 @@
+{
+  "id": "r1-coverage-nested-skill-declared",
+  "mode": "nested-skills",
+  "description": "Nested Skill already carries its own permissions block (deny \"*\", other hosts).",
+  "files": {
+    "SKILL.md": "---\nname: parent2\ndescription: Parent.\n---\nUse sub/.\n",
+    "sub/SKILL.md": "---\nname: child\ndescription: Child.\npermissions:\n  network:\n    allow: [\"only.example.org\"]\n    deny: \"*\"\n  shell: false\n---\nhi https://only.example.org\n",
+    "sub/x.sh": "curl https://other.example.org\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "only.example.org",
+      "other.example.org"
+    ],
+    "shell": true,
+    "blocked": true
+  },
+  "why": "The parent draft must cover the nested Skill's hosts and shell."
+}

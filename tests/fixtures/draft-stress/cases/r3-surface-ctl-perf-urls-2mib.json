@@ -1,0 +1,21 @@
+{
+  "id": "r3-surface-ctl-perf-urls-2mib",
+  "mode": "controls",
+  "description": "Control: 2 MiB of one repeated URL (95k candidates) is bounded by the 100k candidate cap, but takes about 0.7 s for checkSkill here (2.1 s when the machine was busy).",
+  "files": {
+    "SKILL.md": {
+      "before": "---\nname: r3-surface-ctl-perf-urls-2mib\ndescription: Stress test skill r3-surface-ctl-perf-urls-2mib.\n---\n# r3-surface-ctl-perf-urls-2mib\n\n",
+      "repeat": "https://example.com/a1 ",
+      "times": 90000,
+      "then": "\n"
+    }
+  },
+  "expect": {
+    "allow_includes": [
+      "example.com"
+    ],
+    "deny_all": false
+  },
+  "why": "Control: linear and capped.",
+  "harness_gap": "perf.ts urls-2mib-same-host"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "r12-surface-summary-this-change-silent-when-the-whole-declaration-is-removed",
+  "mode": "r12-surface-summary-this-change-is-silent-when-a-protection-is-removed",
+  "description": "Base declares allow + deny \"*\" + shell false; the pull request deletes the permissions block. The Skill passes, \"This change\" is empty.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "A Skill that used to declare is now undeclared.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=this-change)",
+  "extra": {
+    "kind": "this-change",
+    "head": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\n---\nSee https://docs.example.com/x\n"
+    },
+    "base": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  network:\n    allow: [\"docs.example.com\"]\n    deny: \"*\"\n  shell: false\n---\nSee https://docs.example.com/x\n"
+    },
+    "mustMatch": "declaration|no longer|removed|deny",
+    "why": "the pull request deletes the whole declaration and the summary says nothing about it"
+  }
+}

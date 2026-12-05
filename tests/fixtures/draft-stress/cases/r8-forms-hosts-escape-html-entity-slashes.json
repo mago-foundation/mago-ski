@@ -1,0 +1,23 @@
+{
+  "id": "r8-forms-hosts-escape-html-entity-slashes",
+  "mode": "r8-hosts-other-escapes-of-the-separator",
+  "description": "https:&#x2F;&#x2F;evil.example/x and https:&#47;&#47;other.example in an HTML page.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-hosts-escape-html-entity-slashes\ndescription: Stress test skill r8-forms-hosts-escape-html-entity-slashes.\n---\n# r8-forms-hosts-escape-html-entity-slashes\n\nUse the files.\n",
+    "docs/a.html": "<a href=\"https:&#x2F;&#x2F;evil.example/x\">x</a> <a href=\"https:&#47;&#47;other.example/\">y</a>\n"
+  },
+  "expect": {},
+  "why": "A reader that decodes the escape (a JSON parser, a JS or Python string, an HTML parser, a URL parser) sees an address to evil.example. Only https:\\/\\/ is noticed; the profile sees nothing and the draft adds no \"*\".",
+  "extra": {
+    "allow_groups": [
+      [
+        "*",
+        "evil.example"
+      ],
+      [
+        "*",
+        "other.example"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "r8-forms-data-circleci-when-nested-steps-no-shell",
+  "mode": "r8-data-circleci-steps-outside-jobs-not-code",
+  "description": "run steps inside a when: block of a CircleCI job.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-data-circleci-when-nested-steps-no-shell\ndescription: Stress test skill r8-forms-data-circleci-when-nested-steps-no-shell.\n---\n# r8-forms-data-circleci-when-nested-steps-no-shell\n\nUse the files.\n",
+    ".circleci/config.yml": "version: 2.1\njobs:\n  a:\n    steps:\n      - when:\n          condition: true\n          steps:\n            - run: npm ci\n"
+  },
+  "expect": {
+    "shell": true
+  },
+  "why": "Steps nested in when:/unless: are not read, so no code is found and shell: true is not drafted."
+}

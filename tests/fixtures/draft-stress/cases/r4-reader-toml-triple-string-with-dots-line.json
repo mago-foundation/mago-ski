@@ -1,0 +1,12 @@
+{
+  "id": "r4-reader-toml-triple-string-with-dots-line",
+  "mode": "r4-reader-near-cut-at-closer-lookalike",
+  "description": "TOML +++ block; a multi-line string holds a line of three dots, permissions table follows.",
+  "files": {
+    "SKILL.md": "+++\ndescription = \"\"\"\n...\n\"\"\"\n[permissions]\nshell = true\n+++\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Same cut: the near text ends at the ... line inside the TOML string; python-frontmatter closes only at +++ and reads [permissions]."
+}

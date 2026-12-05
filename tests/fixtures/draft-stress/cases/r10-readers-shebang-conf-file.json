@@ -1,0 +1,17 @@
+{
+  "id": "r10-readers-shebang-conf-file",
+  "mode": "r10-readers-shebang-in-text-file",
+  "description": "A .conf file whose first line is #!/bin/sh followed by example commands.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-shebang-conf-file\ndescription: Stress test skill r10-readers-shebang-conf-file.\n---\n# r10-readers-shebang-conf-file\n\nSee the notes.\n",
+    "references/hook.conf": "#!/bin/sh\ndocker compose up -d\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "sh",
+      "docker"
+    ]
+  },
+  "why": "A configuration file is data; the shebang makes it a shell script for the draft."
+}

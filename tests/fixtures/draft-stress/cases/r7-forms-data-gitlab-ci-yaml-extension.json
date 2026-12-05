@@ -1,0 +1,17 @@
+{
+  "id": "r7-forms-data-gitlab-ci-yaml-extension",
+  "mode": "r7-data-ci-files-not-code",
+  "description": ".gitlab-ci.yaml (the .yaml spelling GitLab also reads) with a script list.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-data-gitlab-ci-yaml-extension\ndescription: Stress test skill r7-forms-data-gitlab-ci-yaml-extension.\n---\n# r7-forms-data-gitlab-ci-yaml-extension\n\nUse the files.\n",
+    ".gitlab-ci.yaml": "build:\n  script:\n    - npm ci\n    - git status\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "npm",
+      "git"
+    ]
+  },
+  "why": "dataKind compares the file name with \".gitlab-ci.yml\" only, so the .yaml spelling is data and no code is found."
+}

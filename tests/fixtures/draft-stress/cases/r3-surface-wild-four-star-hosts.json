@@ -1,0 +1,17 @@
+{
+  "id": "r3-surface-wild-four-star-hosts",
+  "mode": "wildcard-comment-names-three",
+  "description": "Five literal-star hosts (https://*.a.example ...) give five wildcard entries; the comment names the first three.",
+  "files": {
+    "SKILL.md": "---\nname: r3-surface-wild-four-star-hosts\ndescription: Stress test skill r3-surface-wild-four-star-hosts.\n---\n# r3-surface-wild-four-star-hosts\n\nMirrors: https://*.a.example/ https://*.b.example/ https://*.c.example/ https://*.d.example/ https://*.e.example/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*.a.example",
+      "*.d.example",
+      "*.e.example"
+    ],
+    "deny_all": false
+  },
+  "why": "shown() lists only 3 wildcard entries, so *.d.example and *.e.example sit in allow with no comment (I5)."
+}

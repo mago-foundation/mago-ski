@@ -1,0 +1,15 @@
+{
+  "id": "r7-forms-hosts-ideographic-dot-before-template",
+  "mode": "r7-hosts-ideographic-dot-hides-template",
+  "description": "https://api。<env>。example.com/ written with U+3002 as the label dot.",
+  "files": {
+    "SKILL.md": "---\nname: r7-forms-hosts-ideographic-dot-before-template\ndescription: Stress test skill r7-forms-hosts-ideographic-dot-before-template.\n---\n# r7-forms-hosts-ideographic-dot-before-template\n\nUse the files.\n",
+    "docs/ph.md": "Use https://api。<env>。example.com/v1\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*"
+    ]
+  },
+  "why": "The address ends at U+3002, so the template test sees only \"api\"; endsAtDot then skips it. The profile lists \"api.\" from its own cut, so allow is [\"api\"] with no \"*\"."
+}

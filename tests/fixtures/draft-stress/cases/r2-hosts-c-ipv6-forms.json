@@ -1,0 +1,18 @@
+{
+  "id": "r2-hosts-c-ipv6-forms",
+  "mode": "pasted-draft-ok",
+  "description": "IPv4-mapped, uppercase, long-zero, userinfo and port IPv6 hosts.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\nhttp://[::ffff:127.0.0.1]/ http://[::FFFF:7f00:1]:8080/ https://u:p@[2001:DB8:0:0:0:0:0:1]/x https://[0::1]/ https://[::]/\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "[::ffff:7f00:1]",
+      "[2001:db8::1]",
+      "[::1]",
+      "[::]"
+    ],
+    "deny_all": false
+  },
+  "why": "Every IPv6 spelling reduces to one allow entry that the reader accepts."
+}

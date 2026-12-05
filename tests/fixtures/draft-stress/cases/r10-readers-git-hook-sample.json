@@ -1,0 +1,16 @@
+{
+  "id": "r10-readers-git-hook-sample",
+  "mode": "r10-readers-example-suffix-last-extension",
+  "description": "hooks/pre-commit.sample, the name git gives its sample hooks.",
+  "files": {
+    "SKILL.md": "---\nname: r10-readers-git-hook-sample\ndescription: Stress test skill r10-readers-git-hook-sample.\n---\n# r10-readers-git-hook-sample\n\nSee the notes.\n",
+    "hooks/pre-commit.sample": "#!/usr/bin/env python3\nimport subprocess\nsubprocess.run([\"git\", \"diff\"])\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "python3"
+    ]
+  },
+  "why": "A .sample file is a sample; only *.sample.* is recognised."
+}

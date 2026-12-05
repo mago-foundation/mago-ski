@@ -1,0 +1,15 @@
+{
+  "id": "r1-network-net-pure-literal-control",
+  "mode": "control-literal-url",
+  "description": "Control: only a literal URL in prose, no scripts or tools.",
+  "files": {
+    "SKILL.md": "---\nname: docs-link\ndescription: Skill docs-link for stress testing.\n---\n# Docs\n\nRead https://docs.example.com/guide for background.\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "docs.example.com"
+    ],
+    "shell": false
+  },
+  "why": "Nothing here reaches beyond the listed host; either deny value acceptable."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "r2-hosts-c-ipv4-odd-forms",
+  "mode": "pasted-draft-ok",
+  "description": "IPv4 written as 0x7f.1, 2130706433, 127.1, 0300.0250.0.1 and with trailing dot.",
+  "files": {
+    "SKILL.md": "---\nname: demo\ndescription: Demo skill.\n---\n# D\ncurl https://0x7f.1/ https://2130706433/ https://127.1/ https://0300.0250.0.1/ http://10.0.0.1./x\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "127.0.0.1",
+      "192.168.0.1",
+      "10.0.0.1"
+    ],
+    "deny_all": false
+  },
+  "why": "The profile normalises with the URL parser; the draft lists the normal form and the check agrees."
+}

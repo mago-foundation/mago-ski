@@ -1,0 +1,22 @@
+{
+  "id": "r12-surface-summary-this-change-broken-flow-list-in-base-declares-everything-as-new",
+  "mode": "r12-surface-summary-this-change-claims-new-permissions-for-a-declaration-that-was-only-repaired",
+  "description": "Base has \"permissions: [\" (cannot be read); head is the repaired declaration.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Same.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=this-change)",
+  "extra": {
+    "kind": "this-change",
+    "head": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  network:\n    allow: [\"docs.example.com\"]\n  shell: true\n---\nSee https://docs.example.com/x\n"
+    },
+    "base": {
+      "skills/a/SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions: [\n---\nSee https://docs.example.com/x\n"
+    },
+    "mustNot": "declares permission for new websites|asks for permission to run commands",
+    "why": "the base declaration was unreadable, not absent, yet \"This change\" lists its values as new"
+  }
+}

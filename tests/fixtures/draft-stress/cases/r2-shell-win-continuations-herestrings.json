@@ -1,0 +1,25 @@
+{
+  "id": "r2-shell-win-continuations-herestrings",
+  "mode": "r2-windows-continuations-herestrings",
+  "description": "r2-win-continuations-herestrings",
+  "files": {
+    "SKILL.md": "---\nname: win-continuations-herestrings\ndescription: Stress test skill r2-win-continuations-herestrings.\n---\n# r2-win-continuations-herestrings\n\n# Build\n\n```powershell\ndocker run --rm `\n  myimage `\n  node build.js\n$x = @\"\nfake run\n\"@\n$y = @'\nother fake\n'@\n<#\ncurl https://evil.test\n#>\ngit status\n```\n\n```bat\nnpm run ^\n  build\n```\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "docker",
+      "git",
+      "npm"
+    ],
+    "binaries_excludes": [
+      "myimage",
+      "fake",
+      "other",
+      "curl",
+      "build"
+    ]
+  },
+  "why": "PowerShell backtick and cmd ^ continuations are not joined (the image name and the script name become programs); @\" \"@ here-string bodies and <# #> comments are read as commands.",
+  "note": "by-design: commands-elsewhere-not-listed"
+}

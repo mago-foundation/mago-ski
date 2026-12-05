@@ -1,0 +1,13 @@
+{
+  "id": "r11-reader-ctl-unit-separator-with-colon-noise-column-0-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "Column-0 U+001F key after unreadable description: the value strip keeps the key.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: Use when: you audit things\n\u001fpermissions: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Retained by the pair rule."
+}

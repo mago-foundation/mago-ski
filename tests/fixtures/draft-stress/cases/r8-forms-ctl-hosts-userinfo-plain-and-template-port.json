@@ -1,0 +1,17 @@
+{
+  "id": "r8-forms-ctl-hosts-userinfo-plain-and-template-port",
+  "mode": "r8-forms-controls",
+  "description": "user:pw@site, a plain template port and a template host.",
+  "files": {
+    "SKILL.md": "---\nname: r8-forms-ctl-hosts-userinfo-plain-and-template-port\ndescription: Stress test skill r8-forms-ctl-hosts-userinfo-plain-and-template-port.\n---\n# r8-forms-ctl-hosts-userinfo-plain-and-template-port\n\nUse the files.\n",
+    "docs/a.md": "a https://u:pw@api.example.com/x b https://api.example.org:{{port}}/y c https://{{host}}/z\n"
+  },
+  "expect": {
+    "allow_includes": [
+      "*",
+      "api.example.com",
+      "api.example.org"
+    ]
+  },
+  "why": "Control: these already pass."
+}

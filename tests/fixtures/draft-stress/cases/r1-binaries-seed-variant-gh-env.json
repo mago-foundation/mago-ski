@@ -1,0 +1,16 @@
+{
+  "id": "r1-binaries-seed-variant-gh-env",
+  "mode": "unsafe-deny-cli-host",
+  "description": "gh api inside a pipeline after an assignment, with only docs links.",
+  "files": {
+    "SKILL.md": "---\nname: seed-variant-gh-env\ndescription: Stress test skill seed-variant-gh-env.\n---\n# seed-variant-gh-env\n\n```bash\nTAG=$(gh api repos/o/r/releases/latest --jq .tag_name)\ngh release download \"$TAG\"\n```\n\nDocs: https://docs.github.com/rest\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_includes": [
+      "gh"
+    ],
+    "deny_all": false
+  },
+  "why": "gh runs inside a command substitution and on its own line; api.github.com is never written as a URL, so deny \"*\" is unsafe and gh must be required."
+}

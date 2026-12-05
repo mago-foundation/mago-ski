@@ -1,0 +1,17 @@
+{
+  "id": "r4-forms-data-fence-run-line",
+  "mode": "r4-data-run-line-pattern-in-text",
+  "description": "log, text, toml and output fences with `run: ...` lines.",
+  "files": {
+    "SKILL.md": "---\nname: r4-forms-data-fence-run-line\ndescription: Stress test skill r4-forms-data-fence-run-line.\n---\n# r4-forms-data-fence-run-line\n\nUse the files.\n",
+    "references/log.md": "```log\n  run: starting server\n```\n\n```output\nrun: ok\n```\n\n```toml\nrun: nope here\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "starting",
+      "ok",
+      "nope"
+    ]
+  },
+  "why": "Every data fence (log, output, toml, text) goes through the yaml line fallback."
+}

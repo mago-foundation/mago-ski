@@ -12,10 +12,10 @@ export const PROFILE_FORMAT = 'mago.observed-profile/v1';
 export const MAX_SEARCHED_BYTES = 2 * 1024 * 1024;
 const MAX_PROGRAMS = 200;
 
-const SCRIPT_EXTENSIONS = new Set(['.sh', '.bash', '.zsh', '.fish', '.ksh', '.py', '.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.rb', '.pl', '.php', '.lua', '.ps1', '.psm1', '.bat', '.cmd',
+export const SCRIPT_EXTENSIONS = new Set(['.sh', '.bash', '.zsh', '.fish', '.ksh', '.py', '.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.rb', '.pl', '.php', '.lua', '.ps1', '.psm1', '.bat', '.cmd',
   '.go', '.rs', '.java', '.kt', '.kts', '.swift', '.c', '.cc', '.cpp', '.cs', '.vbs', '.awk', '.tcl', '.r', '.jl', '.ex', '.exs', '.groovy', '.scala', '.applescript', '.scpt', '.jar', '.wasm', '.exe', '.dll', '.so', '.dylib']);
 const SCRIPT_NAMES = new Set(['makefile', 'gnumakefile', 'justfile', 'rakefile', 'dockerfile', 'containerfile']);
-const MARKDOWN_EXTENSIONS = new Set(['.md', '.markdown', '.mdx']);
+export const MARKDOWN_EXTENSIONS = new Set(['.md', '.markdown', '.mdx']);
 /** Binary formats that hold no instructions or code for an agent; they are not searched and are not a gap. */
 const MEDIA_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.bmp', '.ico', '.tif', '.tiff', '.heic', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.mp3', '.wav', '.ogg', '.flac', '.m4a', '.mp4', '.webm', '.mov']);
 /** Shell languages, compared on the info string's first part: `bash-session`, `zsh_session`, `sh+x` count as their shell. */
@@ -41,7 +41,10 @@ const plainHostPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/u;
  */
 function backslashHost(candidate: string): string | null {
   if (!candidate.includes('\\')) return null;
-  candidate = candidate.replace(/[.,;:!?]+$/u, ''); // sentence punctuation, as the origin scan trims it
+  // Sentence punctuation, as the origin scan trims it (a loop: a regex anchored at the end is quadratic on long runs).
+  let trimmed = candidate.length;
+  while (trimmed > 0 && '.,;:!?'.includes(candidate[trimmed - 1]!)) trimmed -= 1;
+  candidate = candidate.slice(0, trimmed);
   const rest = candidate.slice(candidate.indexOf('://') + 3);
   const end = rest.search(/[/?#]/u);
   const authority = end < 0 ? rest : rest.slice(0, end);
@@ -90,6 +93,11 @@ export interface ObservedProfile {
 
 const extension = (file: string) => path.posix.extname(file).toLowerCase();
 
+/** The file's text when the profile searches it (UTF-8, no NUL, at most 2 MiB); null otherwise. */
+export function searchableText(content: Buffer): string | null {
+  return content.length <= MAX_SEARCHED_BYTES && !content.includes(0) && isUtf8(content) ? content.toString('utf8') : null;
+}
+
 /** Counts lines that open a shell code block. No open/close tracking: a crafted pairing can never hide a block. */
 function shellFenceCount(text: string): number {
   let count = 0;
@@ -108,9 +116,11 @@ function shellPrograms(text: string, into: Set<string>): void {
       const close = fenceClosePattern.exec(line);
       if (close && close[1]![0] === open.char && close[1]!.length >= open.length) { open = null; continue; }
       if (!open.shell) continue;
-      let words = line.replace(/^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*/u, '').replace(/^(?:\$|PS>|>|%)[ \t]+/u, '').split(/[ \t]+/u).filter(Boolean);
-      while (words.length > 0 && (PREFIX_WORDS.has(words[0]!) || /^[A-Za-z_][A-Za-z0-9_]*=/u.test(words[0]!))) words = words.slice(1);
-      const first = words[0];
+      const words = line.replace(/^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*/u, '').replace(/^(?:\$|PS>|>|%)[ \t]+/u, '').split(/[ \t]+/u).filter(Boolean);
+      // An index, not words.slice(1) per prefix word (quadratic on x= x= x= …); the result is the same.
+      let at = 0;
+      while (at < words.length && (PREFIX_WORDS.has(words[at]!) || /^[A-Za-z_][A-Za-z0-9_]*=/u.test(words[at]!))) at += 1;
+      const first = words[at];
       if (first === undefined || first.startsWith('#')) continue;
       const name = path.posix.basename(first);
       if (programPattern.test(name) && into.size < MAX_PROGRAMS) into.add(name);
@@ -145,10 +155,9 @@ export function profileTree(tree: SkillTree & { contents?: Map<string, Buffer> }
   const programs = new Set<string>();
   for (const file of tree.files) {
     const content = contents.get(file.path)!;
-    const searchable = content.length <= MAX_SEARCHED_BYTES && !content.includes(0) && isUtf8(content);
-    if (!searchable) (MEDIA_EXTENSIONS.has(extension(file.path)) ? media : unreadable).push(file.path);
-    if (searchable) searched.set(file.path, content);
-    const text = searchable ? content.toString('utf8') : null;
+    const text = searchableText(content);
+    if (text === null) (MEDIA_EXTENSIONS.has(extension(file.path)) ? media : unreadable).push(file.path);
+    else searched.set(file.path, content);
     const reason = scriptReason(file.path, file.exec, content, text);
     if (reason) scripts.push({ path: file.path, reason });
     if (text !== null && MARKDOWN_EXTENSIONS.has(extension(file.path))) shellPrograms(text, programs);
@@ -168,6 +177,8 @@ export function profileTree(tree: SkillTree & { contents?: Map<string, Buffer> }
       }
     }
     for (const match of text.matchAll(ipv6UrlPattern)) {
+      // An IPv6 literal has a colon; without one the URL parser throws anyway, so skip it without the cost of an exception.
+      if (!match[0].slice(match[0].indexOf('[')).includes(':')) continue;
       let host: string;
       try {
         host = new URL(match[0]).hostname;
