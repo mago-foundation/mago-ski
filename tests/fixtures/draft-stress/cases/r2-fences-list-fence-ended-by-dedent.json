@@ -7,10 +7,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "cargo",
-      "rm"
-    ]
+    "binaries_includes": []
   },
-  "why": "The list item ends at the dedent, closing its json fence. The bash block that follows is real; the draft reads it as json body and the trailing ``` as the close."
+  "why": "The list item ends at the dedent, closing its json fence. The bash block that follows is real; the draft reads it as json body and the trailing ``` as the close.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
 }

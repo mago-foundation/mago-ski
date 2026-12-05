@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-transcript-in-fence-indented-4-in-list-item",
+  "mode": "r12-readers-md-indented-transcript-fence-state-wrong",
+  "description": "A fence indented 4 spaces inside an ordered item (content offset 3) is a real fence; its content holds an indented \"$ \" line.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-transcript-in-fence-indented-4-in-list-item\ndescription: Stress test skill r12-readers-md-transcript-in-fence-indented-4-in-list-item.\n---\n# r12-readers-md-transcript-in-fence-indented-4-in-list-item\n\nSee the notes.\n",
+    "notes/guide.md": "1. Show the output:\n\n    ```text\n    out\n\n        $ terraform destroy\n    ```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "The scan only sees fences at 0-3 spaces; a fence 4+ spaces in a list item is not tracked, so its content is read."
+}

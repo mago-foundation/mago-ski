@@ -1,0 +1,16 @@
+{
+  "id": "r12-forms-data-circleci-workflow-when-false",
+  "mode": "r12-data-config-that-cannot-trigger-listed",
+  "description": "CircleCI workflow with when: false.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-data-circleci-workflow-when-false\ndescription: Stress test skill r12-forms-data-circleci-workflow-when-false.\n---\n# r12-forms-data-circleci-workflow-when-false\n\nUse the files.\n",
+    ".circleci/config.yml": "version: 2.1\njobs:\n  deploy:\n    docker:\n      - image: cimg/base:stable\n    steps:\n      - run: kubectl apply -f k.yaml\nworkflows:\n  main:\n    when: false\n    jobs:\n      - deploy\n"
+  },
+  "expect": {
+    "shell": true,
+    "binaries_excludes": [
+      "kubectl"
+    ]
+  },
+  "why": "r11 skips steps under a literal false when:/unless: inside a job. A workflow that is itself when: false (or unless: true) never starts its jobs, and the jobs' programs are listed (kubectl) although nothing runs them. LOWER CONFIDENCE."
+}

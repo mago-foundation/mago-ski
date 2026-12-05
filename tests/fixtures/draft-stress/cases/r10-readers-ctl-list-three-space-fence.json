@@ -7,9 +7,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "git"
-    ]
+    "binaries_includes": []
   },
-  "why": "A real fence in a list item."
+  "why": "A real fence in a list item.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
 }

@@ -205,15 +205,22 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
 /** What a pull request adds to a Skill, in plain words, compared with the base revision. */
 export function describeAdditions(base: SkillCheck | null, head: SkillCheck): string[] {
   if (base === null) return ['adds this Skill'];
+  // A base declaration that could not be read says nothing about what was declared before.
+  const baseUnknown = base.declared && base.manifest === null;
   const added = (before: readonly string[], after: readonly string[]) => { const known = new Set(before); return after.filter((value) => !known.has(value)); }; // a Set: includes() per item was quadratic
   const lines: string[] = [];
   const before = base.manifest;
   const after = head.manifest;
   const newSites = added(base.profile?.web_hosts ?? [], head.profile?.web_hosts ?? []);
   if (newSites.length > 0) lines.push(`uses new websites: ${list(newSites)}`);
-  const newAllowed = added(before?.network.allow ?? [], after?.network.allow ?? []);
+  if (base.manifest !== null && head.manifest === null) lines.push(head.declared ? 'its USF declaration can no longer be read' : 'removes its USF declaration');
+  if (baseUnknown && head.manifest !== null) lines.push('the earlier declaration could not be read, so the declared permissions are not compared');
+  const denyList = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : typeof x === 'string' ? [x] : []);
+  const removedDeny = added(denyList(after?.network.deny), denyList(before?.network.deny));
+  if (removedDeny.length > 0 && after !== null) lines.push(`no longer denies: ${list(removedDeny)}`);
+  const newAllowed = baseUnknown ? [] : added(before?.network.allow ?? [], after?.network.allow ?? []);
   if (newAllowed.length > 0) lines.push(`declares permission for new websites: ${list(newAllowed)}`);
-  if (before?.shell !== true && after?.shell === true) lines.push('asks for permission to run commands (shell: true)');
+  if (!baseUnknown && before?.shell !== true && after?.shell === true) lines.push('asks for permission to run commands (shell: true)');
   const newScripts = added((base.profile?.scripts ?? []).map((script) => script.path), (head.profile?.scripts ?? []).map((script) => script.path));
   if (newScripts.length > 0) lines.push(`adds scripts or shell commands: ${list(newScripts)}`);
   const newPrograms = added(base.profile?.programs ?? [], head.profile?.programs ?? []);

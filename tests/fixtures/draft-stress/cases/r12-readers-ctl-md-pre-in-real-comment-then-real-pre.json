@@ -1,0 +1,18 @@
+{
+  "id": "r12-readers-ctl-md-pre-in-real-comment-then-real-pre",
+  "mode": "controls",
+  "description": "A commented-out <pre> then a real one.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-ctl-md-pre-in-real-comment-then-real-pre\ndescription: Stress test skill r12-readers-ctl-md-pre-in-real-comment-then-real-pre.\n---\n# r12-readers-ctl-md-pre-in-real-comment-then-real-pre\n\nSee the notes.\n",
+    "notes/guide.md": "<!-- <pre class=\"language-bash\">\nmake it\n</pre> -->\n\n<pre class=\"language-bash\">\nterraform destroy\n</pre>\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "terraform"
+    ],
+    "binaries_excludes": [
+      "make"
+    ]
+  },
+  "why": "Control."
+}

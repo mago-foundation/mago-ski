@@ -1,0 +1,13 @@
+{
+  "id": "r12-reader-ctl-explicit-plain-key-declared",
+  "mode": "controls",
+  "kind": "control",
+  "description": "An ? key with the plain word is caught.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: A demo\n? permissions\n: {shell: true}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "keyLine allows a leading ?."
+}

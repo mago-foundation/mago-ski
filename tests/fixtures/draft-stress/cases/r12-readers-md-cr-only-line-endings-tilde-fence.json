@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-cr-only-line-endings-tilde-fence",
+  "mode": "r12-readers-md-cr-only-line-endings",
+  "description": "A Markdown file with old Mac line endings (CR only); the ~~~md fence holds a <pre> example.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-cr-only-line-endings-tilde-fence\ndescription: Stress test skill r12-readers-md-cr-only-line-endings-tilde-fence.\n---\n# r12-readers-md-cr-only-line-endings-tilde-fence\n\nSee the notes.\n",
+    "notes/guide.md": "Intro.\r\r~~~md\r<pre class=\"language-bash\">\rterraform destroy\r</pre>\r~~~\r"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "fences() splits on \\r?\\n|\\r but withoutCode splits on \\n only, so for a CR-only file it sees one line and blanks no fence, indented code or quote."
+}

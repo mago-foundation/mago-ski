@@ -143,6 +143,16 @@
       "id": "pre-at-line-start",
       "decision": "<pre> blocks are read only in Markdown and HTML files, and only when <pre starts its line (or, in HTML, follows a tag), outside what the page shows as text.",
       "why": "Rounds 9-11 found <pre> examples inside every kind of text container; requiring the block form removes the class (precision-over-recall)."
+    },
+    {
+      "id": "clean-fences-only",
+      "decision": "A Markdown fence is read only when its opener has no container prefix and at most three spaces of indent, it closes at a bare closing line, and no body line is indented less than the opener. HTML at a line start (also after list or quote markers) hides fences.",
+      "why": "Rounds 7-12 found CommonMark container rules (lists, quotes, lazy lines, HTML block ends) a new source of failures each round; reading only the clean form removes the class. Fences in quotes or opened on a list-marker line are recall losses (precision-over-recall)."
+    },
+    {
+      "id": "no-indented-transcripts",
+      "decision": "Indented code (including $-prompted transcripts) in Markdown is not read.",
+      "why": "Indented code inside HTML, lists and fences kept being misread; prompted transcripts in fences are still read."
     }
   ],
   "rounds": [
@@ -222,6 +232,13 @@
       "cases": 133,
       "failing_before_fix": null,
       "new_modes": 37
+    },
+    {
+      "round": 12,
+      "agents": 4,
+      "cases": 125,
+      "failing_before_fix": null,
+      "new_modes": 43
     }
   ],
   "modes": [
@@ -8084,6 +8101,601 @@
         "r11-reader-ctl-nested-skill-md-upper-ext-declared-fails",
         "r11-reader-ctl-ordinary-mentions-no-declaration",
         "r11-reader-ctl-unit-separator-with-colon-noise-column-0-declared"
+      ]
+    },
+    {
+      "id": "r12-readers-html-noembed-not-blanked",
+      "round": 12,
+      "title": "<pre> inside <noembed> is read as a code block (residual of r11-readers-html-text-containers-not-blanked)",
+      "description": "The r11 mode title names <noframes>/<noembed>, but blankHtml blanks only comments, script, style, textarea, xmp, template, title, iframe, noframes, noscript and plaintext. <noembed> is RAWTEXT in the HTML parser like <noframes>, so a <pre class=\"language-bash\"> in it is text, yet its programs are listed (HTML and Markdown files).",
+      "status": "fixed",
+      "resolution": "<noembed> is blanked.",
+      "cases": [
+        "r12-readers-html-noembed-element",
+        "r12-readers-md-noembed-block"
+      ]
+    },
+    {
+      "id": "r12-readers-html-pre-end-tag-with-space",
+      "round": 12,
+      "title": "</pre > (and </pre\\n>, </pre/>) does not close a <pre>; the body runs to the next </pre> and the prose in between is read as shell",
+      "description": "The <pre> reader closes only at the literal </pre>. HTML also ends a pre at </pre >, so text after it is outside the block; the reader keeps going to the next </pre> (or drops the block when none follows) and reads paragraphs as command lines (make sure ..., find the logs ... list make and find).",
+      "status": "fixed",
+      "resolution": "</pre > closes a <pre>.",
+      "cases": [
+        "r12-readers-html-pre-end-tag-with-space",
+        "r12-readers-md-pre-end-tag-with-space"
+      ]
+    },
+    {
+      "id": "r12-readers-html-pre-prefix-custom-element",
+      "round": 12,
+      "title": "<pre-view>, <pre-code> or any <pre\\b...> custom element is read as <pre>, with </pre> as its end tag",
+      "description": "/<pre\\b/ matches before - . : so custom elements named pre-something open a block; their end tag is not </pre>, so the block runs to the next real </pre> past the prose in between.",
+      "status": "fixed",
+      "resolution": "Only <pre followed by a space or > opens a block.",
+      "cases": [
+        "r12-readers-md-pre-prefix-custom-element"
+      ]
+    },
+    {
+      "id": "r12-readers-md-indented-code-in-list-item-read-as-fence",
+      "round": 12,
+      "title": "An indented code block inside a list item (4 spaces past the content offset) that shows a fence or <pre> is read as real",
+      "description": "fences() and withoutCode switch the indented-code rule off for any indented line in a list (fenceListOpen / listOpen) and never track the item content offset (2 for \"- \", 3 for \"1. \"), so a fence or <pre> written 4 past the offset is read, although CommonMark makes it indented code.",
+      "status": "fixed",
+      "resolution": "Decision clean-fences-only: an opener indented four or more is not a fence.",
+      "cases": [
+        "r12-readers-md-list-bullet-indented-code-fence",
+        "r12-readers-md-list-indented-code-pre",
+        "r12-readers-md-list-ordered-indented-code-fence"
+      ]
+    },
+    {
+      "id": "r12-readers-md-indented-code-after-list-lookalike-read-as-fence",
+      "round": 12,
+      "title": "The list heuristic is also true for thematic breaks (\"* * *\", \"- - -\") and stays true after a list that CommonMark has ended",
+      "description": "fenceListOpen matches any line starting with a list marker and a space, and any later indented line, so an indented code block that follows a spaced thematic break or an under-indented paragraph (which ends the item) is read as a fence.",
+      "status": "fixed",
+      "resolution": "Same decision: no list heuristics.",
+      "cases": [
+        "r12-readers-md-list-ended-by-underindented-paragraph",
+        "r12-readers-md-thematic-break-then-indented-fence"
+      ]
+    },
+    {
+      "id": "r12-readers-md-quote-indented-code-forms-read-as-fence",
+      "round": 12,
+      "title": "Indented code in a nested quote (\"> >     ```\") or after tabs (\"> TAB TAB ```\") is read as a fence",
+      "description": "The r10 fix for indented code in a quote is /^[ ]{0,3}>[ ]{5,}/ (one quote, spaces only). Two quote levels and tab columns are indented code in CommonMark but open a fence here.",
+      "status": "fixed",
+      "resolution": "Same decision: fences in quotes are not read.",
+      "cases": [
+        "r12-readers-md-nested-quote-indented-code-fence",
+        "r12-readers-md-quote-tab-indented-code-fence"
+      ]
+    },
+    {
+      "id": "r12-readers-md-fence-closed-by-prefixed-line",
+      "round": 12,
+      "title": "A line like \"> ```\" or \"1. ```\" inside an open fence closes it (and withoutCode closes at a 4-space \"```\"), so nested example code after it is read",
+      "description": "fences() tests the closer after stripping any container prefix, ignoring that the open fence is not in that container; withoutCode strips all leading spaces, so even a 4-space-indented \"```\" ends the fence for the <pre> scan (fences() already refuses it, r8). The rest of a documented Markdown example is then read as code.",
+      "status": "fixed",
+      "resolution": "Same decision: a fence closes only at a bare closing line.",
+      "cases": [
+        "r12-readers-md-fence-closed-by-list-prefixed-fence",
+        "r12-readers-md-fence-closed-by-quote-prefixed-fence",
+        "r12-readers-md-pre-after-indented-fence-lookalike"
+      ]
+    },
+    {
+      "id": "r12-readers-md-indented-opener-fence-ended-by-flush-content",
+      "round": 12,
+      "title": "A top-level fence opened 1-3 spaces in ends at the first flush-left line",
+      "description": "The dedent rule meant for list items (o.indent > 0 and a less indented non-blank line ends the fence) also ends a plain top-level fence whose opener is merely indented; CommonMark keeps it open and strips up to that many spaces if present. A nested fence example in it is then read.",
+      "status": "fixed",
+      "resolution": "Same decision: a body line indented less than the opener makes the fence ambiguous; it is not read.",
+      "cases": [
+        "r12-readers-md-indented-opener-flush-content-ends-fence"
+      ]
+    },
+    {
+      "id": "r12-readers-md-html-block-ended-by-gt-only-line",
+      "round": 12,
+      "title": "A line of only \">\" ends an HTML block, but it is html text outside a quote (multi-line tag: <details\\n open\\n>)",
+      "description": "The html block end test strips [ \\t>]* before trim(): \">\" alone is \"blank\". In CommonMark a blank line ends type 6/7 blocks; \">\" does not. The html-context-is-text claim (the broader rule can only leave code unread) does not hold when the end rule is narrower.",
+      "status": "fixed",
+      "resolution": "HTML blocks end only at an empty line (spaces and tabs).",
+      "cases": [
+        "r12-readers-md-details-multiline-tag-gt-line-fence",
+        "r12-readers-md-div-attribute-gt-line-text-then-fence"
+      ]
+    },
+    {
+      "id": "r12-readers-md-unicode-space-line-counts-as-blank",
+      "round": 12,
+      "title": "A line of U+00A0 (or other trim() whitespace) is read as blank; CommonMark blank is only space and tab",
+      "description": "previousBlank, the html-block end test and the transcript scan use trim() === \"\", which strips NBSP, U+3000, U+FEFF, form feed and more. An NBSP line then ends an html block, lets \"2. ```\" start a list, and lets a 4-space \"$ \" line start indented code.",
+      "status": "fixed",
+      "resolution": "Blank means spaces and tabs only.",
+      "cases": [
+        "r12-readers-md-nbsp-line-ends-html-block",
+        "r12-readers-md-nbsp-line-then-indented-prompt",
+        "r12-readers-md-nbsp-line-then-ordered-item-fence"
+      ]
+    },
+    {
+      "id": "r12-readers-adoc-indented-lines-read-as-listing",
+      "round": 12,
+      "title": "Indented [source,bash] and ---- lines (a literal paragraph) are read as a listing block in AsciiDoc",
+      "description": "The AsciiDoc scan calls trim() on every line before testing the attribute line and the delimiter. In AsciiDoc both must start at column 0; indented they are a literal paragraph.",
+      "status": "fixed",
+      "resolution": "AsciiDoc block lines must start their line.",
+      "cases": [
+        "r12-readers-adoc-indented-attribute-and-delimiter"
+      ]
+    },
+    {
+      "id": "r12-readers-md-indented-transcript-in-html-blocks-not-blanked",
+      "round": 12,
+      "title": "An indented \"$ cmd\" after a blank line inside <pre>, <?php ?> or <![CDATA[ ]]> (HTML blocks that run past blank lines) is read as a console transcript",
+      "description": "r11 blanked comments, script, style and textarea for the transcript scan. HTML block types 1, 3 and 5 (<pre>, <?...?>, <![CDATA[) also run past blank lines and are not blanked.",
+      "status": "fixed",
+      "resolution": "Decision no-indented-transcripts: indented code is not read.",
+      "cases": [
+        "r12-readers-md-php-block-with-indented-prompt",
+        "r12-readers-md-pre-plain-with-indented-prompt"
+      ]
+    },
+    {
+      "id": "r12-readers-md-indented-transcript-fence-state-wrong",
+      "round": 12,
+      "title": "The transcript scan toggles \"in fence\" on any fence-looking line (any char, length or info) and misses fences indented 4+ spaces in a list item",
+      "description": "inFence = !inFence on /^[ \\t]{0,3}(```|~~~)/ does not compare character, length or closing rules, and ignores fences deeper than three spaces. A 4-backtick fence with a 3-backtick line inside, or a fence at 4 spaces in an ordered item, leaves its indented \"$ cmd\" lines read.",
+      "status": "fixed",
+      "resolution": "Same decision.",
+      "cases": [
+        "r12-readers-md-transcript-in-fence-indented-4-in-list-item",
+        "r12-readers-md-transcript-in-longer-fence-with-inner-fence"
+      ]
+    },
+    {
+      "id": "r12-readers-html-attribute-value-with-gt-before-pre",
+      "round": 12,
+      "title": "A \">\" inside a quoted attribute value followed by <pre class=\"language-bash\"> is read as a tag end and a code block",
+      "description": "The HTML pre opener accepts any \">\" before <pre. r11 handled a <pre> that starts an attribute value; a \">\" earlier in the value (data-example=\"a><pre ...>\") is not a tag end.",
+      "status": "fixed",
+      "resolution": "In HTML, a > before <pre must end a tag (balanced quotes).",
+      "cases": [
+        "r12-readers-html-attribute-value-with-gt-before-pre"
+      ]
+    },
+    {
+      "id": "r12-readers-md-cr-only-line-endings",
+      "round": 12,
+      "title": "withoutCode splits on \\n only: in a CR-only file nothing is blanked (fences, indented code, quotes), so <pre> examples in them are read",
+      "description": "fences() splits on \\r?\\n|\\r, withoutCode on \\n. A classic-Mac file is one line for withoutCode (a ~~~ fence or indented block is not blanked; a ``` fence only by chance through the inline-code pattern).",
+      "status": "fixed",
+      "resolution": "CR-only line endings are line breaks in every scan.",
+      "cases": [
+        "r12-readers-md-cr-only-line-endings-tilde-fence"
+      ]
+    },
+    {
+      "id": "r12-readers-md-dependency-folder-readme-listed",
+      "round": 12,
+      "title": "LOWER CONFIDENCE (design-adjacent): fences in README.md files under node_modules, vendor, site-packages and similar dependency folders are listed",
+      "description": "example-files-not-read and r9-r11 skip scripts and data in node_modules, vendor, third_party, site-packages and the like, but Markdown only skips templates/examples/samples/fixtures (sampleDocs). Dependency docs (install steps, git, npm, make) are listed although the Skill never runs them.",
+      "status": "fixed",
+      "resolution": "Markdown in vendored and dependency folders is code but its programs are not listed.",
+      "cases": [
+        "r12-readers-md-node-modules-readme-fences",
+        "r12-readers-md-vendor-readme-fences"
+      ]
+    },
+    {
+      "id": "r12-readers-html-offsets-drift-after-astral-in-blanked-region",
+      "round": 12,
+      "title": "blankHtml shrinks the text by one per astral character (emoji) in a blanked region, so the <pre> reader indexes the original text at shifted offsets",
+      "description": "blank() uses /[^\\n]/gu: a surrogate pair is one match, one space. withoutCode promises same length, and otherBlocks indexes text with offsets found in the blanked copy. After an emoji in a comment, script or style, a real <pre> is usually missed (recall), and with the right distance a commented-out <pre class=\"language-bash\"> is read in its place (case: exactly k characters before a visible <pre>, k = emoji count).",
+      "status": "fixed",
+      "resolution": "Blanking keeps one space per UTF-16 unit.",
+      "cases": [
+        "r12-readers-md-astral-chars-in-comment-shift-pre-offsets"
+      ]
+    },
+    {
+      "id": "r12-readers-controls",
+      "round": 12,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r12-readers-ctl-html-pre-normal-end-tag",
+        "r12-readers-ctl-md-list-item-fence-real",
+        "r12-readers-ctl-md-nested-quote-fence-real",
+        "r12-readers-ctl-md-pre-in-real-comment-then-real-pre"
+      ]
+    },
+    {
+      "id": "r12-hosts-template-password-close-not-before-at",
+      "round": 12,
+      "title": "A template password whose close is not directly before the @ (two templates, text after it, a call with parentheses inside {{ }} or <%= %>, a nested $( )) is read as a port: the user name is listed (or named by the profile) and the real host adds no \"*\"",
+      "description": "r11 fixed the case where @ follows the template close. The close is found by a lazy search for }} , %> or the FIRST \")\", and the test is only \"is the next character @\". So {{ a }}{{ b }}@host, {{ token }}-ci@host, {{ lookup('env','T') }}@host (the ) ends the match before the real close), <%= ENV.fetch('T') %>@host, {{ (index .Values.t 0) }}@host, #{ a }#{ b }@host and $(cat $(dirname x)/t)@host are all read as user \"deploy\" with a template port. The profile names \"deploy\" (it cuts at {), the $( forms are even LISTED by the template-port exception, and the real site after the @ is not covered. Fix: read the template to its real close (balanced parentheses/braces) and add \"*\" when an @ follows anywhere before the next / ? # or space; or treat any \"user:\" + template port as unreadable unless the address ends with / or the end.",
+      "status": "fixed",
+      "resolution": "A template port with an @ later on the line is a password: \"*\".",
+      "cases": [
+        "r12-forms-hosts-pw-erb-fetch-call",
+        "r12-forms-hosts-pw-hash-two-spaced",
+        "r12-forms-hosts-pw-helm-paren-group",
+        "r12-forms-hosts-pw-jinja-lookup-call",
+        "r12-forms-hosts-pw-mustache-suffix",
+        "r12-forms-hosts-pw-subst-nested-lists-user",
+        "r12-forms-hosts-pw-subst-two-lists-user",
+        "r12-forms-hosts-pw-two-mustache"
+      ]
+    },
+    {
+      "id": "r12-hosts-two-escapes-join-host",
+      "round": 12,
+      "title": "Two or more string escapes in a row (\\r\\n, \\t\\t, \\r\\n\\t) inside a host are removed by the URL parser, and the host is read as the cut prefix with no \"*\"",
+      "description": "r11 adds \"*\" for ONE escape (\\r, \\n, \\t) followed by a dot or @. The continuation test looks at the text right after the first escape, which for \\r\\n starts with the second backslash, so \"https://api.example.com\\r\\n.evil.example\" lists api.example.com, \"https://ap\\r\\ni.example.com\" lists \"ap\" and \"https://api.\\r\\nexample.com\" lists \"api\" (not an address site) with no \"*\". A CRLF pair is the commonest pair. Fix: skip any run of escapes (and raw tab/newline) when testing what follows.",
+      "status": "fixed",
+      "resolution": "Several escapes or raw line breaks after a stop are removed before the host-continues check.",
+      "cases": [
+        "r12-forms-hosts-esc-crlf-after-dot",
+        "r12-forms-hosts-esc-crlf-before-dot",
+        "r12-forms-hosts-esc-crlf-mid-label",
+        "r12-forms-hosts-esc-triple-in-code-span",
+        "r12-forms-hosts-esc-tt-before-dot"
+      ]
+    },
+    {
+      "id": "r12-perf-address-glue-window-two-byte-text",
+      "round": 12,
+      "title": "BORDERLINE: per-address glue regex over a 513-character window is 5-7 times slower on two-byte text; 100,000 addresses take 1-1.5 s per check",
+      "description": "The scan runs a case-insensitive Unicode regex with \\p classes over the address plus up to 512 following characters, for each of up to 100,000 addresses (about 50 million characters). A single character outside Latin-1 makes the file a two-byte string and the cost per character rises from about 10 ns to 67 ns. Measured per check 1.2-1.5 s at load 3 (0.7 s with ASCII text only); the cap bounds the work but not below 1 s. Not superlinear. Fix: look for the glue stop with indexOf / a char-code loop over the window, or cap the window at the first whitespace before running the regex (the window is already cut there, so a whitespace-free chain is the worst case).",
+      "status": "fixed",
+      "resolution": "The glue window is 128 characters (was 512).",
+      "cases": [
+        "r12-forms-perf-cjk-chain-2mib",
+        "r12-forms-perf-lt-chain-two-byte-2mib"
+      ]
+    },
+    {
+      "id": "r12-hosts-fa-bracket-text-after-bare-host",
+      "round": 12,
+      "title": "FALSE ALARM (decision-borderline): bracketed text glued to a bare host (AsciiDoc https://host[text], org-mode [[url][text]], LaTeX \\href{url}{text}, a footnote or citation mark [^1] [1]) adds \"*\"",
+      "description": "The profile cuts at [ ] { } and names the site exactly. The scan keeps ][API] or }{text} in the site, which is not plain, and adds \"*\". AsciiDoc https://host[text] is the standard link macro (with a path before the [ no \"*\" is added). r3 and r5 marked citation marks \"fixed\" but their cases only check that the site is listed. Fix: a [...] group right after a plain site, or a } followed by a { group, is markup, as for </a>.",
+      "status": "fixed",
+      "resolution": "[ (not at the start) ends an address.",
+      "cases": [
+        "r12-forms-hosts-fa-adoc-link-macro",
+        "r12-forms-hosts-fa-footnote-and-citation",
+        "r12-forms-hosts-fa-org-and-latex-links"
+      ]
+    },
+    {
+      "id": "r12-hosts-fa-trailing-backslash-after-address",
+      "round": 12,
+      "title": "FALSE ALARM (lower): a line-final backslash after an address (Markdown hard line break, shell line continuation) adds \"*\"",
+      "description": "\"https://api.example.com\\\" at the end of a line keeps the backslash in the site, which is not plain. The profile names the site (backslashHost reads it as the same host). Mid-line escapes (\\n) are handled; a backslash before a line break is not.",
+      "status": "fixed",
+      "resolution": "A backslash at a line end ends an address.",
+      "cases": [
+        "r12-forms-hosts-fa-hard-break-backslash"
+      ]
+    },
+    {
+      "id": "r12-hosts-fa-html-tag-outside-whitelist-glued",
+      "round": 12,
+      "title": "FALSE ALARM (lower): an opening HTML tag outside the 24-name list (dt, ul, h2, table, option, ...) glued to an address adds \"*\"",
+      "description": "r5 declared this fixed (case only checks the sites are listed). The glue pattern knows br p b i a em strong code span div sup sub img li td th tr hr u s small kbd wbr; any other tag after the site is read as part of it. The profile cuts at < and names each site exactly.",
+      "status": "fixed",
+      "resolution": "Any tag ends an address; inline tags followed by word text add \"*\".",
+      "cases": [
+        "r12-forms-hosts-fa-html-tags-not-listed"
+      ]
+    },
+    {
+      "id": "r12-data-config-that-cannot-trigger-listed",
+      "round": 12,
+      "title": "LOWER CONFIDENCE: a CircleCI workflow with when: false, a CircleCI job no workflow runs, and a GitHub workflow with on: {} still list their programs",
+      "description": "r11 skips literal-false steps inside a job. A whole workflow that is when: false / unless: true, a job missing from a non-empty workflows: section, and a workflow without triggers never run their steps, but kubectl is listed in requires.binaries. CircleCI dynamic configuration can run any job, hence lower confidence.",
+      "status": "fixed",
+      "resolution": "CircleCI jobs only through workflows that can run; GitHub workflows with on: {} are skipped.",
+      "cases": [
+        "r12-forms-data-circleci-job-not-in-workflow",
+        "r12-forms-data-circleci-workflow-when-false",
+        "r12-forms-data-workflow-empty-triggers"
+      ]
+    },
+    {
+      "id": "r12-data-constant-false-other-spellings-listed",
+      "round": 12,
+      "title": "LOWER CONFIDENCE: constant-false conditions other than false / \"false\" / ${{ false }} (${{ !true }}, 0, ${{ 1 == 2 }}, false && x) still list their programs",
+      "description": "The never-runs test is a literal match. These spellings are as certain not to run; full expression evaluation is out of scope, so a small set of constant forms (0, !true, false && ...) is the whole fix.",
+      "status": "by-design",
+      "resolution": "Constant expressions are unbounded; only false, 0, !true and false && … are recognised. Programs listed are well-known ones the Skill ships code for.",
+      "cases": [
+        "r12-forms-data-constant-false-spellings"
+      ]
+    },
+    {
+      "id": "r12-data-test-and-dependency-folders-listed",
+      "round": 12,
+      "title": "LOWER CONFIDENCE (open set, as r11 said): __fixtures__, testdata, test-data, test_data, demo, Carthage, elm-stuff, .terraform/modules, _deps manifests are read as the Skill's own",
+      "description": "The example-files-not-read list is fixed words. These folders hold other projects' manifests; docker, kubectl and terraform are listed from package.json scripts in them.",
+      "status": "fixed",
+      "resolution": "More folder names (Carthage, elm-stuff, .terraform, _deps, __fixtures__, testdata, test-data, demo); the list is best effort.",
+      "cases": [
+        "r12-forms-data-test-data-and-install-folders"
+      ]
+    },
+    {
+      "id": "r12-forms-controls",
+      "round": 12,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r12-forms-data-ctl-ordinary-sources-listed",
+        "r12-forms-hosts-ctl-ordinary-forms",
+        "r12-forms-hosts-ctl-perf-spaced-30k",
+        "r12-forms-hosts-ctl-single-escape-and-template-still-star",
+        "r12-forms-hosts-ctl-two-escapes-after-path",
+        "r12-forms-hosts-ctl-wildcard-and-localhost"
+      ]
+    },
+    {
+      "id": "r12-surface-discovery-link-to-a-skill-in-node-modules-verdict-depends-on-the-links-name",
+      "round": 12,
+      "title": "A link to a Skill in a folder named node_modules passes or fails depending on whether its name sorts before the folder",
+      "description": "findSkillDirs finds skills/node_modules (it has a SKILL.md) and the link skills/<x>. The loop marks the first one it reaches as seen. A link that sorts first is checked (and fails: linked root) and the real Skill is skipped as already seen; a link that sorts after is skipped as already seen and the Skill is checked. searched() calls a path through node_modules \"not searched\", so the r9 fix (checked where it is) does not apply.",
+      "status": "fixed",
+      "resolution": "A link to a Skill the walk found (node_modules included) is skipped, whatever its name.",
+      "cases": [
+        "r12-surface-discovery-passing-skill-in-node-modules-fails-when-a-link-to-it-sorts-first",
+        "r12-surface-discovery-failing-skill-in-node-modules-is-never-checked-when-a-link-to-it-sorts-first"
+      ]
+    },
+    {
+      "id": "r12-surface-annotation-file-of-a-linked-skill-md-is-the-links-target",
+      "round": 12,
+      "title": "An annotation for a Skill whose SKILL.md is a link is attached to the link target, another file of the repository",
+      "description": "annotationLine is given realpath(<dir>/SKILL.md). For a real folder whose SKILL.md is a tracked link, skills/a/SKILL.md exists in the repository, but the annotation lands on the target (another Skill, a README), with a message that names only skills/a.",
+      "status": "fixed",
+      "resolution": "file= is the folder's own SKILL.md path when the folder is reached without links.",
+      "cases": [
+        "r12-surface-annotation-linked-skill-md-lands-on-the-other-skills-file",
+        "r12-surface-annotation-linked-skill-md-lands-on-readme"
+      ]
+    },
+    {
+      "id": "r12-surface-annotation-names-that-differ-print-alike-no-nfc-mark-or-cut-hash",
+      "round": 12,
+      "title": "Annotations of two folders that print differently in the summary read the same",
+      "description": "The summary marks a decomposed (NFD) name with \"not NFC\" and cuts a long name with a fingerprint. The annotation has neither: it keeps the folder name up to 1000 characters and adds only \"non-ASCII letters\". Entries with no file property (not searched) are then the same line.",
+      "status": "fixed",
+      "resolution": "Annotations carry ⟨not NFC⟩ and cut hashes.",
+      "cases": [
+        "r12-surface-annotation-nfc-and-nfd-folders-not-searched-read-alike",
+        "r12-surface-annotation-two-long-folders-not-searched-read-alike-after-the-cut"
+      ]
+    },
+    {
+      "id": "r12-surface-annotation-look-alike-letters-in-problem-names-are-not-marked",
+      "round": 12,
+      "title": "Annotations print look-alike letters in file names inside problems unmarked; the summary marks them",
+      "description": "markdownCell appends \"non-ASCII letters\" to every problem text; the annotation marks only the folder name. A binary file named paypal.bin and one named pаypal.bin (Cyrillic а) print the same in the annotation.",
+      "status": "fixed",
+      "resolution": "The non-ASCII mark covers the whole message, with a hash.",
+      "cases": [
+        "r12-surface-annotation-cyrillic-letter-in-an-unsearched-file-name-is-not-marked"
+      ]
+    },
+    {
+      "id": "r12-surface-annotation-mark-is-rewritten-by-its-own-escaping",
+      "round": 12,
+      "title": "The \"non-ASCII letters\" mark in an annotation is printed as \"⟨U+27E8⟩non-ASCII letters⟩\"",
+      "description": "check.ts builds [in <dir> ⟨non-ASCII letters⟩] and passes it through escapeAnnotation, which replaces the opening ⟨ with its own code point marker. The runner shows a mark that is not the summary's.",
+      "status": "fixed",
+      "resolution": "Marks are added after escaping.",
+      "cases": [
+        "r12-surface-annotation-non-ascii-mark-reads-u-27e8-non-ascii-letters"
+      ]
+    },
+    {
+      "id": "r12-surface-annotation-folder-is-cut-away-when-there-is-no-file-property",
+      "round": 12,
+      "title": "A long reason pushes the folder name out of an annotation that has no file property",
+      "description": "The reason comes first, the folder last, and the whole message is cut at 1,000 characters. A Skill whose annotation has no file property (a space at the end of a folder name) and ten long hosts plus script names loses \"[in <folder>]\": the annotation names neither a file nor a folder.",
+      "status": "fixed",
+      "resolution": "Each part is cut at 600 characters, so the folder is always there.",
+      "cases": [
+        "r12-surface-annotation-no-file-and-long-reasons-name-no-folder"
+      ]
+    },
+    {
+      "id": "r12-surface-annotation-problems-joined-with-a-semicolon-a-name-adds-a-problem",
+      "round": 12,
+      "title": "A file name holding \"; \" reads as an extra problem in the annotation",
+      "description": "The annotation joins the problems with \"; \". list() quotes a name only for a comma, a quote or \"and N more\", so a file name with \"; contains scripts or shell commands\" prints as a second problem the Skill does not have.",
+      "status": "fixed",
+      "resolution": "Problems are escaped one by one and joined with —, which a name prints as a code point.",
+      "cases": [
+        "r12-surface-annotation-file-name-with-a-semicolon-reads-as-a-second-problem"
+      ]
+    },
+    {
+      "id": "r12-surface-summary-twin-names-both-with-non-ascii-letters-print-alike",
+      "round": 12,
+      "title": "Two folders whose names both hold non-ASCII letters print the same heading, because one generic mark covers them",
+      "description": "Every non-ASCII letter adds one \"non-ASCII letters\" mark, so café (U+00E9) and cafе́ (Cyrillic е + U+0301), föö and fӧӧ, or Cyrillic о and Greek ο in one name look the same; a passing and a failing Skill share a heading text.",
+      "status": "fixed",
+      "resolution": "The non-ASCII mark carries a short hash of the name.",
+      "cases": [
+        "r12-surface-summary-cafe-latin-e-acute-and-cyrillic-e-with-acute-print-alike",
+        "r12-surface-summary-o-diaeresis-and-cyrillic-o-diaeresis-print-alike",
+        "r12-surface-summary-cyrillic-o-and-greek-omicron-print-alike"
+      ]
+    },
+    {
+      "id": "r12-surface-summary-this-change-is-silent-when-a-protection-is-removed",
+      "round": 12,
+      "title": "\"This change\" does not mention a removed network.deny \"*\" or a removed declaration",
+      "description": "describeAdditions lists only what is added. A pull request that deletes deny: \"*\" (or the whole permissions block) shows no \"This change\" at all; the check passes because a Skill without a declaration passes by default.",
+      "status": "fixed",
+      "resolution": "\"This change\" reports removed deny entries and a removed or unreadable declaration.",
+      "cases": [
+        "r12-surface-summary-this-change-silent-when-deny-is-removed",
+        "r12-surface-summary-this-change-silent-when-the-whole-declaration-is-removed"
+      ]
+    },
+    {
+      "id": "r12-surface-summary-this-change-claims-new-permissions-for-a-declaration-that-was-only-repaired",
+      "round": 12,
+      "title": "A pull request that only makes an unreadable declaration readable is described as asking for new sites and shell",
+      "description": "When the base copy has a declaration the check cannot read (a << merge key, a broken flow list), base.manifest is null and describeAdditions treats it as an empty declaration: every allow entry is \"new\" and shell: true is \"asks for permission to run commands\".",
+      "status": "fixed",
+      "resolution": "An unreadable base declaration is not compared.",
+      "cases": [
+        "r12-surface-summary-this-change-merge-key-in-base-declares-everything-as-new",
+        "r12-surface-summary-this-change-broken-flow-list-in-base-declares-everything-as-new"
+      ]
+    },
+    {
+      "id": "r12-surface-summary-this-change-is-listed-under-a-folder-that-is-not-a-skill",
+      "round": 12,
+      "title": "A folder named SKILL.md that holds a Skill gets the Skill's \"This change\" list on its own not-searched heading",
+      "description": "additions is keyed by dir, and the not-searched entry for skills/a/SKILL.md (a folder) has the same dir as the Skill skills/a/SKILL.md/SKILL.md. Both sections say \"This change: adds this Skill\".",
+      "status": "fixed",
+      "resolution": "\"This change\" only under a Skill's own heading.",
+      "cases": [
+        "r12-surface-summary-this-change-adds-this-skill-under-the-folder-named-skill-md"
+      ]
+    },
+    {
+      "id": "r12-surface-inputs-path-edge-spaces-search-another-folder",
+      "round": 12,
+      "title": "A path input with a space at its end is trimmed, so the run searches a different folder than the one named",
+      "description": "main() trims the path input (a block scalar's newline). When the repository holds both skills and \"skills \" (a name with a trailing space), the input \"skills \" selects skills, and the run passes although \"skills \" holds a failing Skill.",
+      "status": "fixed",
+      "resolution": "Only line breaks are trimmed from the path input.",
+      "cases": [
+        "r12-surface-inputs-path-with-a-trailing-space-searches-the-folder-without-it"
+      ]
+    },
+    {
+      "id": "r12-surface-publish-table-prints-different-paths-alike",
+      "round": 12,
+      "title": "The publish summary prints different Skill paths as one text, and bidi controls and look-alike letters raw",
+      "description": "publish.ts writes each path in a code span after replacing ` | \\ with _: a_b, a|b, a`b and a\\b are the same row text. It does not mark non-ASCII letters or show invisible characters as Skill Check does.",
+      "status": "fixed",
+      "resolution": "The publish table prints names like Skill Check (markdownCell).",
+      "cases": [
+        "r12-surface-publish-four-skill-folders-print-as-one-path",
+        "r12-surface-publish-table-prints-a-bidi-override-and-a-look-alike-letter-raw"
+      ]
+    },
+    {
+      "id": "r12-surface-inputs-publish-does-not-read-inputs-like-the-skill-check",
+      "round": 12,
+      "title": "The publish Action prints an internal usage line (or stops) for inputs the Skill check Action accepts",
+      "description": "check.ts trims the path, treats an empty path as \".\", and reads require-manifest in any letter case (r7, r11 fixes). publish.ts does none of it: path \"\" and require-manifest \"True\" give \"usage: publish.ts WORKSPACE PATH true|false OUT_DIR\".",
+      "status": "fixed",
+      "resolution": "The publish wrapper reads inputs like Skill Check.",
+      "cases": [
+        "r12-surface-inputs-publish-empty-path-prints-script-usage",
+        "r12-surface-inputs-publish-require-manifest-in-capitals-prints-script-usage"
+      ]
+    },
+    {
+      "id": "r12-surface-controls",
+      "round": 12,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r12-surface-ctl-annotation-plain-failing-skill-names-its-own-file",
+        "r12-surface-ctl-discovery-link-to-a-plain-skill-has-one-verdict-in-both-orders",
+        "r12-surface-ctl-summary-this-change-same-declaration-says-nothing",
+        "r12-surface-ctl-publish-table-distinct-names-print-distinct-rows",
+        "r12-surface-ctl-summary-ascii-and-cyrillic-names-print-differently",
+        "r12-surface-ctl-annotation-different-names-not-searched-read-differently",
+        "r12-surface-ctl-inputs-check-reads-a-path-with-a-trailing-newline"
+      ]
+    },
+    {
+      "id": "r12-reader-js-yaml-reads-a-one-item-list-key-as-permissions-and-the-check-catches-only-the-bare-form",
+      "round": 12,
+      "title": "SECURITY (medium): js-yaml (3.x in gray-matter, 4.1.0 in many hosts) reads a key that is a one-item list ([ permissions ], [\"permissions\"], [permissions,], ? [permissions], ? - permissions, &k [permissions], an alias to such a list, or any of these on an indented first line) as the key permissions; PyYAML refuses it. The check refuses the list key, and mayDeclare then answers false because its key-line rule knows only a column-0 [permissions] and the lenient readings read without errors, so the Skill is undeclared and passes while js-yaml hosts read the declaration.",
+      "description": "SECURITY (medium): js-yaml (3.x in gray-matter, 4.1.0 in many hosts) reads a key that is a one-item list ([ permissions ], [\"permissions\"], [permissions,], ? [permissions], ? - permissions, &k [permissions], an alias to such a list, or any of these on an indented first line) as the key permissions; PyYAML refuses it. The check refuses the list key, and mayDeclare then answers false because its key-line rule knows only a column-0 [permissions] and the lenient readings read without errors, so the Skill is undeclared and passes while js-yaml hosts read the declaration.",
+      "status": "fixed",
+      "resolution": "A frontmatter with a list, map or alias key is searched whole when PyYAML refuses it.",
+      "cases": [
+        "r12-reader-lk-alias-key",
+        "r12-reader-lk-anchored-key",
+        "r12-reader-lk-crlf-explicit-key",
+        "r12-reader-lk-double-quoted-item",
+        "r12-reader-lk-explicit-key-block-seq",
+        "r12-reader-lk-explicit-key-first-line",
+        "r12-reader-lk-explicit-key-flow-seq",
+        "r12-reader-lk-hides-shell-claim-next-to-script",
+        "r12-reader-lk-indented-sole-first-line",
+        "r12-reader-lk-multiline-flow-key",
+        "r12-reader-lk-single-quoted-item",
+        "r12-reader-lk-spaced-list-key-col0",
+        "r12-reader-lk-trailing-comma"
+      ]
+    },
+    {
+      "id": "r12-reader-front-matter-strips-leading-unicode-space-so-an-indented-first-line-key-is-top-level",
+      "round": 12,
+      "title": "SECURITY (low, front-matter npm package only): that package strips JS whitespace (U+00A0, U+2003, U+3000, ...) from both ends of the frontmatter block before loading it, so a first line led by one of them is a column-0 permissions key there; PyYAML and the check read a key spelled with that character in it. mayDeclare's indented-key rule runs only when PyYAML refuses the text.",
+      "description": "SECURITY (low, front-matter npm package only): that package strips JS whitespace (U+00A0, U+2003, U+3000, ...) from both ends of the frontmatter block before loading it, so a first line led by one of them is a column-0 permissions key there; PyYAML and the check read a key spelled with that character in it. mayDeclare's indented-key rule runs only when PyYAML refuses the text.",
+      "status": "by-design",
+      "resolution": "The front-matter npm package is not a host this check models (Claude Code, Codex, Gemini CLI, Pi, Hermes, python-frontmatter, gray-matter).",
+      "cases": [
+        "r12-reader-fmstrip-em-space-first-line",
+        "r12-reader-fmstrip-ideographic-space-first-line",
+        "r12-reader-fmstrip-nbsp-first-line-block"
+      ]
+    },
+    {
+      "id": "r12-reader-front-matter-opener-found-on-any-line-after-a-first-line-containing-three-dashes",
+      "round": 12,
+      "title": "SECURITY (low, front-matter npm package only): that package accepts any file whose first line merely contains --- or `= yaml =`, then takes the first later line that is exactly --- (or the marker) as the opener and cuts at the next ---, ... or marker; the check, nearDeclares and hermesDeclares read none of this. Out of scope if that package is not a host.",
+      "description": "SECURITY (low, front-matter npm package only): that package accepts any file whose first line merely contains --- or `= yaml =`, then takes the first later line that is exactly --- (or the marker) as the opener and cuts at the next ---, ... or marker; the check, nearDeclares and hermesDeclares read none of this. Out of scope if that package is not a host.",
+      "status": "by-design",
+      "resolution": "Same: the front-matter npm package is not a modelled host.",
+      "cases": [
+        "r12-reader-fmopener-title-line-with-dashes",
+        "r12-reader-fmopener-yaml-marker-lines"
+      ]
+    },
+    {
+      "id": "r12-reader-controls",
+      "round": 12,
+      "title": "Controls and cases that already passed",
+      "description": "Kept as regression tests.",
+      "status": "control",
+      "resolution": "Must keep passing.",
+      "cases": [
+        "r12-reader-ctl-bare-list-key-col0-declared",
+        "r12-reader-ctl-explicit-plain-key-declared",
+        "r12-reader-ctl-flow-list-value-with-word",
+        "r12-reader-ctl-ideographic-blank-lines-then-column-0-key-declared",
+        "r12-reader-ctl-later-line-ideographic-space-key",
+        "r12-reader-ctl-list-key-with-sibling-error-declared",
+        "r12-reader-ctl-ordinary-list-key-no-word",
+        "r12-reader-ctl-real-world-frontmatter",
+        "r12-reader-ctl-title-with-dashes-no-block",
+        "r12-reader-ctl-valid-full-manifest-passes",
+        "r12-reader-ctl-valid-manifest-quoted-key"
       ]
     }
   ]

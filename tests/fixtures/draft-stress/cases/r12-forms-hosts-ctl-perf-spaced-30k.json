@@ -1,0 +1,21 @@
+{
+  "id": "r12-forms-hosts-ctl-perf-spaced-30k",
+  "mode": "controls",
+  "description": "About 30,000 plain addresses with a space after each: fast.",
+  "files": {
+    "SKILL.md": "---\nname: r12-forms-hosts-ctl-perf-spaced-30k\ndescription: Stress test skill r12-forms-hosts-ctl-perf-spaced-30k.\n---\n# r12-forms-hosts-ctl-perf-spaced-30k\n\nUse the files.\n",
+    "docs/a.md": {
+      "repeat": "https://a.example.com ",
+      "times": 30000
+    }
+  },
+  "expect": {
+    "allow_includes": [
+      "a.example.com"
+    ]
+  },
+  "why": "Control (time): a third of the cap, ASCII text.",
+  "extra": {
+    "max_ms": 2000
+  }
+}

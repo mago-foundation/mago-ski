@@ -1,0 +1,24 @@
+{
+  "id": "r12-surface-annotation-linked-skill-md-lands-on-the-other-skills-file",
+  "mode": "r12-surface-annotation-file-of-a-linked-skill-md-is-the-links-target",
+  "description": "skills/a/SKILL.md links to skills/b/SKILL.md (a passing Skill). The error about skills/a is annotated on skills/b/SKILL.md.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "The runner shows an error on a passing Skill's SKILL.md.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-file)",
+  "extra": {
+    "kind": "annotation-file",
+    "workspace": {
+      "skills/a/SKILL.md": {
+        "symlink": "../b/SKILL.md"
+      },
+      "skills/b/SKILL.md": "---\nname: b\ndescription: Stress test skill.\n---\nbody\n"
+    },
+    "allowed": [
+      "skills/a/SKILL.md",
+      "none"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "r12-readers-ctl-html-pre-normal-end-tag",
+  "mode": "controls",
+  "description": "A <pre class=\"language-bash\"> with a plain </pre> followed by prose.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-ctl-html-pre-normal-end-tag\ndescription: Stress test skill r12-readers-ctl-html-pre-normal-end-tag.\n---\n# r12-readers-ctl-html-pre-normal-end-tag\n\nSee the notes.\n",
+    "notes/page.html": "<pre class=\"language-bash\">\nterraform destroy\n</pre>\n<p>\nmake sure you have a backup first.\n</p>\n"
+  },
+  "expect": {
+    "binaries_includes": [
+      "terraform"
+    ],
+    "binaries_excludes": [
+      "make"
+    ]
+  },
+  "why": "Control."
+}

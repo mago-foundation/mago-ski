@@ -1,0 +1,19 @@
+{
+  "id": "r12-surface-publish-table-prints-a-bidi-override-and-a-look-alike-letter-raw",
+  "mode": "r12-surface-publish-table-prints-different-paths-alike",
+  "description": "Paths with U+202E and with a Cyrillic а are printed as is in the publish table (Skill Check shows code points and a mark).",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Different helper than the check summary.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=publish-table)",
+  "extra": {
+    "kind": "publish-table",
+    "check": "raw",
+    "workspace": {
+      "skills/a‮b/SKILL.md": "---\nname: v\ndescription: Stress test skill.\n---\nbody\n",
+      "skills/pаypal/SKILL.md": "---\nname: u\ndescription: Stress test skill.\n---\nbody\n"
+    }
+  }
+}

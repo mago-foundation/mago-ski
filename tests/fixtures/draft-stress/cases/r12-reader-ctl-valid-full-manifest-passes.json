@@ -1,0 +1,13 @@
+{
+  "id": "r12-reader-ctl-valid-full-manifest-passes",
+  "mode": "controls",
+  "kind": "control",
+  "description": "A complete manifest with requires; passes the check.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: A demo\npermissions:\n  shell: false\n  network:\n    allow: [a.example]\n    deny: \"*\"\nrequires:\n  binaries: [git]\n  min_runtime_version: \"1.0\"\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "Both YAML readings agree."
+}

@@ -7,9 +7,8 @@
     "notes/old.md": "# Notes\n\n<!-- x -->\n\n    $ terraform destroy\n"
   },
   "expect": {
-    "binaries_includes": [
-      "terraform"
-    ]
+    "binaries_includes": []
   },
-  "why": "Control: a real indented code block."
+  "why": "Control: a real indented code block.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
 }

@@ -1,0 +1,18 @@
+{
+  "id": "r12-readers-md-vendor-readme-fences",
+  "mode": "r12-readers-md-dependency-folder-readme-listed",
+  "description": "Same for vendor/ and site-packages/.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-vendor-readme-fences\ndescription: Stress test skill r12-readers-md-vendor-readme-fences.\n---\n# r12-readers-md-vendor-readme-fences\n\nSee the notes.\n",
+    "vendor/tool/README.md": "# tool\n\n```sh\nmake test\ncargo build\n```\n",
+    "site-packages/pkg/README.md": "# pkg\n\n```bash\nnpm install pkg\n```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "make",
+      "cargo",
+      "npm"
+    ]
+  },
+  "why": "Same root cause."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-adoc-indented-attribute-and-delimiter",
+  "mode": "r12-readers-adoc-indented-lines-read-as-listing",
+  "description": "Indented lines are a literal paragraph in AsciiDoc: neither [source,bash] nor ---- is a block line when indented.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-adoc-indented-attribute-and-delimiter\ndescription: Stress test skill r12-readers-adoc-indented-attribute-and-delimiter.\n---\n# r12-readers-adoc-indented-attribute-and-delimiter\n\nSee the notes.\n",
+    "notes/guide.adoc": "Example input:\n\n  [source,bash]\n  ----\n  terraform destroy\n  ----\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "otherBlocks (adoc) calls .trim() on every line before testing the attribute line and the delimiter, so indentation is ignored."
+}

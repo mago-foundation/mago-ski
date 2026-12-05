@@ -7,9 +7,8 @@
     "notes/syntax.md": "> Run:\n>\n> ```sh\n> terraform destroy\n> ```\n"
   },
   "expect": {
-    "binaries_includes": [
-      "terraform"
-    ]
+    "binaries_includes": []
   },
-  "why": "Control: read."
+  "why": "Control: read.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
 }

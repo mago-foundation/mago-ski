@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-nbsp-line-then-ordered-item-fence",
+  "mode": "r12-readers-md-unicode-space-line-counts-as-blank",
+  "description": "After a paragraph, an NBSP-only line is more paragraph text, so \"2. ```bash\" cannot start a list item (it cannot interrupt a paragraph) and is text.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-nbsp-line-then-ordered-item-fence\ndescription: Stress test skill r12-readers-md-nbsp-line-then-ordered-item-fence.\n---\n# r12-readers-md-nbsp-line-then-ordered-item-fence\n\nSee the notes.\n",
+    "notes/guide.md": "Text.\n \n2. ```bash\n   terraform destroy\n   ```\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "previousBlank = line.trim() === \"\" treats the NBSP line as blank, so orderedInText is false."
+}

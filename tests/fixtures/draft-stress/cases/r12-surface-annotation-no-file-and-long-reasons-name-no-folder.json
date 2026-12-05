@@ -1,0 +1,23 @@
+{
+  "id": "r12-surface-annotation-no-file-and-long-reasons-name-no-folder",
+  "mode": "r12-surface-annotation-folder-is-cut-away-when-there-is-no-file-property",
+  "description": "Folder \"skills/a \" (trailing space: file= is left out), ten 80-character hosts and five long script names: the 1,000-character cut ends before \"[in skills/a ]\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Neither file nor folder.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-names-folder)",
+  "extra": {
+    "kind": "annotation-names-folder",
+    "workspace": {
+      "skills/a /SKILL.md": "---\nname: a\ndescription: Stress test skill.\npermissions:\n  shell: false\n---\nhttps://host0-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/\nhttps://host1-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/\nhttps://host2-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/\nhttps://host3-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/\nhttps://host4-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/\nhttps://host5-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/\nhttps://host6-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/\nhttps://host7-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/\nhttps://host8-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/\nhttps://host9-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example/\n",
+      "skills/a /scripts/ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss0.sh": "#!/bin/bash\necho hi\n",
+      "skills/a /scripts/ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss1.sh": "#!/bin/bash\necho hi\n",
+      "skills/a /scripts/ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss2.sh": "#!/bin/bash\necho hi\n",
+      "skills/a /scripts/ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss3.sh": "#!/bin/bash\necho hi\n",
+      "skills/a /scripts/ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss4.sh": "#!/bin/bash\necho hi\n"
+    },
+    "folderText": "skills/a "
+  }
+}

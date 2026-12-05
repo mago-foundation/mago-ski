@@ -193,7 +193,7 @@ export function yamlParseable(text: string): boolean {
 function pyyamlRefuses(text: string): boolean {
   try { requireSimpleYaml(text); } catch { return true; }
   if (!yamlParseable(text)) return true;
-  try { return parseDocument(text, { version: '1.1', uniqueKeys: false }).errors.length > 0; } catch { return true; }
+  try { return parseDocument(text, { version: '1.1', uniqueKeys: false, logLevel: 'error' }).errors.length > 0; } catch { return true; }
 }
 
 /** `pyyamlFails`: PyYAML refuses the text, so a host may fall back to splitting lines (Hermes). */
@@ -216,6 +216,9 @@ function mayDeclare(raw: string, pyyamlFails = true): boolean {
     const hermesKey = new RegExp(`^(?:${space})*["']?permissions["']?(?:${space})*:`, 'mu');
     if (hermesKey.test(raw.replace(/\r\n?/gu, '\n').replace(/\ufeff/gu, ''))) return true;
   }
+  // A list, map or alias used as a key ([ permissions ]:, ? - permissions, *k :): js-yaml reads a one-item list key
+  // as its item, so such a frontmatter is searched whole.
+  if (/^[ \t]*(?:\?[ \t]*)?(?:[&!][^\s]*[ \t]+)*(?:[[{]|-[ \t])|^[ \t]*\?[ \t]*$|^[ \t]*\*[^\s:]+[ \t]*:/mu.test(text.replace(/^[ \t]*-[ \t].*$/gmu, (line) => (/^[ \t]*\?/u.test(line) ? line : '')))) return namesPermissions(text);
   // Lenient YAML readings cost more than linear time: above 64 KiB, the decoded word decides (fail closed).
   if (text.length > 64 * 1024) return namesPermissions(text);
   const hasKey = (value: unknown) => isMap(value) && Object.keys(value).some((key) => key.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu, '').trim().toLowerCase() === 'permissions');
@@ -229,7 +232,7 @@ function mayDeclare(raw: string, pyyamlFails = true): boolean {
     if (!yamlParseable(part)) continue;
     for (const version of ['1.1', '1.2'] as const) {
       try {
-        const doc = parseDocument(part, { version, merge: version === '1.1', uniqueKeys: false, strict: false });
+        const doc = parseDocument(part, { version, merge: version === '1.1', uniqueKeys: false, strict: false, logLevel: 'error' });
         const value = doc.toJS({ maxAliasCount: MAX_ALIASES }) as unknown;
         if (hasKey(value)) return true;
         if (doc.errors.length === 0 && whole) readable = true;
@@ -336,7 +339,7 @@ function nearDeclares(skillMd: string): boolean {
 
 function readYaml(text: string, version: '1.1' | '1.2'): unknown {
   // Duplicate keys are an error: readers keep different copies (PyYAML the last, others the first or none).
-  const doc = parseDocument(text, { version, uniqueKeys: true, prettyErrors: false });
+  const doc = parseDocument(text, { version, uniqueKeys: true, prettyErrors: false, logLevel: 'error' });
   const error = doc.errors[0];
   if (error) throw new UsfError(`the frontmatter is not valid YAML ${version}: ${error.message.split('\n')[0]}`);
   try {

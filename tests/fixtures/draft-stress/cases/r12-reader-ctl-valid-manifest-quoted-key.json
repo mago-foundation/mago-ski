@@ -1,0 +1,13 @@
+{
+  "id": "r12-reader-ctl-valid-manifest-quoted-key",
+  "mode": "controls",
+  "kind": "control",
+  "description": "A valid quoted-key manifest reads the same everywhere.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: A demo\n\"permissions\":    {shell: false, network: {allow: [a.example], deny: \"*\"}}\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "js-yaml, PyYAML, ruamel, the yaml library and gray-matter read the same values."
+}

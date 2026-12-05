@@ -9,8 +9,7 @@
     "shell": true,
     "binaries_includes": [
       "git",
-      "jq",
-      "make"
+      "jq"
     ],
     "binaries_excludes": [
       "node",
@@ -19,5 +18,6 @@
       "ffmpeg"
     ]
   },
-  "why": "Output fences, prompted sessions and an indented transcript are read as they should."
+  "why": "Output fences, prompted sessions and an indented transcript are read as they should.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
 }

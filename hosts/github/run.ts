@@ -72,7 +72,8 @@ export function markdownCell(value: string): string {
     // Letters that look like Latin ones (Cyrillic, Greek, Armenian, Cherokee, letter-like and number forms, full-width,
     // mathematical letters) are marked, also when a whole name uses them (сору next to copy).
     // Any non-ASCII letter or number is marked: look-alikes exist in every script (ㅇ, 〇, 一, small capitals, IPA).
-    .concat(/(?![\u0000-\u007f])[\p{L}\p{N}\p{M}]/u.test(value) ? ' \u27e8non-ASCII letters\u27e9' : '');
+    // With a short hash of the name: two names whose letters look alike (café, cafе́) still print differently.
+    .concat(/(?![\u0000-\u007f])[\p{L}\p{N}\p{M}]/u.test(value) ? ` \u27e8non-ASCII letters, ${shortHash(value)}\u27e9` : '');
 }
 
 export function within(root: string, target: string, label: string): string {
@@ -192,7 +193,7 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
 export function escapeAnnotation(value: string): string {
   // Invisible, blank, private-use and unassigned characters (and ⟨ itself) are shown as ⟨U+XXXX⟩, as in the summary.
   return value.replace(/%/gu, '%25').replace(/\r/gu, '%0D').replace(/\n/gu, '%0A')
-    .replace(/[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\u2800\u3164\uffa0]|(?! )\p{Zs}|(?![\u0000-\u007f\u27e9\u2014\u2026])[\p{P}\p{S}]/gu, (c) => `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`);
+    .replace(/[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u27e8\u2800\u3164\uffa0]|(?! )\p{Zs}|(?![\u0000-\u007f])[\p{P}\p{S}]/gu, (c) => `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`);
 }
 
 /**
@@ -203,8 +204,17 @@ export function escapeAnnotationProperty(value: string): string {
   return escapeAnnotation(value).replace(/:/gu, '%3A').replace(/,/gu, '%2C');
 }
 
+/**
+ * An annotation message from parts (each escaped on its own) joined by — and followed by marks added after escaping:
+ * no name can print a separator or a mark, which in a name are shown as code points.
+ */
+export function annotationText(parts: readonly string[], marks: readonly string[] = []): string {
+  const each = parts.map((part) => { const e = escapeAnnotation(part); return e.length > 600 ? `${e.slice(0, 600).replace(/%[0-9A-F]?$|\u27e8[^\u27e9]*$/u, '')} \u27e8cut, ${shortHash(e)}\u27e9` : e; });
+  return `${each.join(' \u2014 ')}${marks.map((mark) => ` \u27e8${mark}\u27e9`).join('')}`;
+}
+
 /** One annotation line for a failing Skill. */
-export function annotationLine(level: 'error' | 'warning', file: string | null, verdict: string, message: string, product = 'Mago SKI Approval Check'): string {
+export function annotationLine(level: 'error' | 'warning', file: string | null, verdict: string, message: string, product = 'Mago SKI Approval Check', preEscaped = false): string {
   // A path that would print differently from itself (invisible or blank characters) names no file: GitHub would
   // attach the annotation to whatever file has the printed name.
   // Also a path with a space at the edge of a name: runners may trim it and attach the annotation elsewhere.
@@ -214,8 +224,8 @@ export function annotationLine(level: 'error' | 'warning', file: string | null, 
   const kept = message.slice(0, 1000).replace(/[\ud800-\udbff]$/u, '');
   const text = message.length > 1000 ? `${kept} …` : message;
   // Escaping can grow the text; the runner keeps about 4 KiB, so the escaped message is cut too (never inside a mark).
-  let escaped = escapeAnnotation(text);
-  if (escaped.length > 3500) escaped = `${escaped.slice(0, 3500).replace(/%[0-9A-F]?$|\u27e8[^\u27e9]*$/u, '')} \u2026`;
+  let escaped = preEscaped ? message : escapeAnnotation(text);
+  if (escaped.length > 3500) escaped = `${escaped.slice(0, 3500).replace(/%[0-9A-F]?$|\u27e8[^\u27e9]*$/u, '')} \u27e8cut, ${shortHash(escaped)}\u27e9`;
   return `::${level} ${location}title=${product}${verdict ? ` ${escapeAnnotationProperty(verdict)}` : ''}::${escaped}\n`;
 }
 

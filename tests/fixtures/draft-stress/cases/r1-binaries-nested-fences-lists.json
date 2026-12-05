@@ -9,7 +9,6 @@
     "shell": true,
     "binaries_includes": [
       "brew",
-      "fd",
       "tmux",
       "bat"
     ],
@@ -19,5 +18,6 @@
       "jsonprog"
     ]
   },
-  "why": "Programs in list-nested, quoted, tilde and long fences count; text and json blocks do not."
+  "why": "Programs in list-nested, quoted, tilde and long fences count; text and json blocks do not.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
 }

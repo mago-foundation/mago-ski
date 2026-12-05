@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-pre-plain-with-indented-prompt",
+  "mode": "r12-readers-md-indented-transcript-in-html-blocks-not-blanked",
+  "description": "A plain <pre> (read as data) holding a blank line and an indented \"$ \" line: the transcript scan reads it.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-pre-plain-with-indented-prompt\ndescription: Stress test skill r12-readers-md-pre-plain-with-indented-prompt.\n---\n# r12-readers-md-pre-plain-with-indented-prompt\n\nSee the notes.\n",
+    "notes/guide.md": "<pre>\nOutput of the tool:\n\n    $ terraform destroy\n</pre>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "The r11 fix blanked comments, script, style, textarea for the transcript scan; <pre>, <?...?> and <![CDATA[ blocks (HTML block types 1, 3, 5 that run past blank lines) are not blanked."
+}

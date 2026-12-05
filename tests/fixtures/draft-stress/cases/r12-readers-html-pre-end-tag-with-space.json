@@ -1,0 +1,16 @@
+{
+  "id": "r12-readers-html-pre-end-tag-with-space",
+  "mode": "r12-readers-html-pre-end-tag-with-space",
+  "description": "</pre > (space before >) is a valid end tag; the <pre> reader only knows </pre>, so prose after it is read as shell lines up to the next </pre>.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-html-pre-end-tag-with-space\ndescription: Stress test skill r12-readers-html-pre-end-tag-with-space.\n---\n# r12-readers-html-pre-end-tag-with-space\n\nSee the notes.\n",
+    "notes/page.html": "<pre class=\"language-bash\">\nls -la\n</pre >\n<p>\nmake sure you have a backup first.\nfind the logs afterwards.\n</p>\n<pre>\nplain\n</pre>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "make",
+      "find"
+    ]
+  },
+  "why": "closes = /<\\/pre>/giu: </pre >, </pre\\n> and </pre/> do not close, so the body runs to the next </pre> and its text lines are read as commands (make, find)."
+}

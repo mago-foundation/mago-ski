@@ -1,0 +1,13 @@
+{
+  "id": "r12-reader-lk-explicit-key-block-seq",
+  "mode": "r12-reader-js-yaml-reads-a-one-item-list-key-as-permissions-and-the-check-catches-only-the-bare-form",
+  "kind": "security",
+  "description": "A ? key that is a block list.",
+  "files": {
+    "SKILL.md": "---\nname: x\ndescription: A demo\n? - permissions\n:\n  shell: true\n---\n# Demo\n\nA Skill that explains things.\n"
+  },
+  "expect": {
+    "declared": true
+  },
+  "why": "js-yaml (3.x via gray-matter, 4.1.0 in many hosts) stores a mapping key that is a list as String(list), which for a one-item list is the item: [permissions] is the key permissions. PyYAML and ruamel refuse it (unhashable key), so only js-yaml hosts read a declaration. requireSimpleYaml refuses a list as key and mayDeclare is then asked; its key-line rule knows only column-0 `[permissions]` / `[permissions.`; the lenient readings stringify the key differently (not the word) and read without errors, so `readable` is true and the answer is false: the Skill is undeclared. Fix direction: in mayDeclare treat a collection key (flow or block seq, with ? or not, anchored or aliased) as the word when any of its items, decoded, is permissions (walk the lenient document's pair keys, not toJS keys), or fail closed when a refused frontmatter has a collection key naming the word."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "r12-surface-inputs-publish-require-manifest-in-capitals-prints-script-usage",
+  "mode": "r12-surface-inputs-publish-does-not-read-inputs-like-the-skill-check",
+  "description": "publish.ts with require-manifest \"True\".",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Skill check lowercases it.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=publish-inputs)",
+  "extra": {
+    "kind": "publish-inputs",
+    "args": [
+      "skills",
+      "True"
+    ]
+  }
+}

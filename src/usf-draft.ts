@@ -83,72 +83,44 @@ function dialectOf(language: string): Dialect | null {
 const isSession = (language: string, body: string) => /session|console|transcript|con$|^term/u.test(language) || hasPrompts(body);
 
 /** Fenced code blocks of a Markdown file: language and body. Linear in the text. */
-function fences(text: string, nested = false): Array<{ language: string; body: string }> {
+function fences(text: string): Array<{ language: string; body: string }> {
+  // Decision clean-fences-only: a fence is read only when its opener has no container prefix (no >, no list marker
+  // on that line) and at most three spaces of indent; it closes only at a bare closing line; a body line indented less
+  // than the opener makes it ambiguous, and it is not read. HTML at a line start hides fences (html-context-is-text).
+  // Each rule can only leave code unread (precision-over-recall).
   const blocks: Array<{ language: string; body: string }> = [];
-  let open: { char: string; length: number; language: string; prefix: string; quoted: boolean; indent: number; lines: string[] } | null = null;
-  const prefixOf = (line: string) => /^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*/u.exec(line)![0];
-  const end = () => { blocks.push({ language: open!.language, body: open!.lines.join('\n') }); open = null; };
+  let open: { char: string; length: number; language: string; indent: number; lines: string[]; ambiguous: boolean } | null = null;
   let htmlEnd: string | null = null;
-  let previousBlank = true;
-  let paragraphEnded = false;
-  let fenceListOpen = false; // the last text line was a list item or its continuation // the last line was a heading or a rule: no paragraph is open
-  for (const line of text.split(/\r?\n|\r/u)) {
+  const blank = (line: string) => /^[ \t]*$/u.test(line);
+  for (const line of text.split(/\r\n?|\n/u)) {
     if (open !== null) {
-      const o: { char: string; length: number; language: string; prefix: string; quoted: boolean; indent: number; lines: string[] } = open;
-      // A fence also ends with its container: a blockquote line without >, or a list item's dedented line.
-      const leftQuote = o.quoted && line.trim() !== '' && !/^[ \t]*>/u.test(line);
-      const dedented = o.indent > 0 && line.trim() !== '' && /^[ \t]*/u.exec(line)![0].length < o.indent;
-      if (leftQuote || dedented) end();
-      else {
-        const close = /^(`{3,}|~{3,})[ \t]*$/u.exec(line.slice(prefixOf(line).length));
-        // A closing fence is indented at most three spaces more than its block (CommonMark); deeper it is text.
-        const lead = /^[ \t]*/u.exec(line.replace(/^(?:[ \t]{0,3}>[ ]?)+/u, ''))![0].length;
-        if (close && close[1]![0] === o.char && close[1]!.length >= o.length && lead - o.indent < 4) { end(); paragraphEnded = true; previousBlank = false; continue; }
-        o.lines.push(line.startsWith(o.prefix) ? line.slice(o.prefix.length) : line.replace(/^[ \t>]+/u, ''));
-        continue;
-      }
+      const o: { char: string; length: number; language: string; indent: number; lines: string[]; ambiguous: boolean } = open;
+      const close = /^ {0,3}(`{3,}|~{3,})[ \t]*$/u.exec(line);
+      if (close && close[1]![0] === o.char && close[1]!.length >= o.length) { if (!o.ambiguous) blocks.push({ language: o.language, body: o.lines.join('\n') }); open = null; continue; }
+      const lead = /^ */u.exec(line)![0].length;
+      if (o.indent > 0 && !blank(line) && lead < o.indent) o.ambiguous = true;
+      o.lines.push(line.slice(Math.min(lead, o.indent)));
+      continue;
     }
-    // An empty line outside a fence: no pattern work (most of a long file can be empty lines).
-    if (line === '' && htmlEnd === null) { previousBlank = true; paragraphEnded = false; continue; }
-    // HTML (decision html-context-is-text): a line starting with < and a letter, /, ! or ? opens HTML that runs to a blank
-    // line; <pre>, <script>, <style>, <textarea> run to their closing tag, <!-- to -->, <? to ?>, <![CDATA[ to ]]>.
-    // Fences in it are text. Broader than CommonMark's tag lists on purpose: it can only leave code unread.
     if (htmlEnd !== null) {
-      if (htmlEnd === '' ? line.replace(/^[ \t>]*/u, '').trim() === '' : line.toLowerCase().includes(htmlEnd)) htmlEnd = null;
+      if (htmlEnd === '' ? blank(line) : line.toLowerCase().includes(htmlEnd)) htmlEnd = null;
       continue;
     }
-    // In a quote or list item too: the container's markers come first.
-    const inner = line.replace(/^(?:[ ]{0,3}>[ ]?|[ ]{0,3}(?:[-*+]|[0-9]{1,9}[.)])[ ]{1,4})*/u, '');
-    const html = /^ {0,3}<(?:(pre|script|style|textarea)(?:[\s>]|$)|(!--)|(\?)|(!\[CDATA\[)|[A-Za-z/!])/iu.exec(inner);
+    if (blank(line)) continue;
+    // Also after list or quote markers on the line: HTML in a list item or quote hides what follows it too.
+    const html = /^ {0,3}(?:(?:[-*+]|[0-9]{1,9}[.)])[ \t]+|>[ ]?)*<(?:(pre|script|style|textarea)(?:[\s>]|$)|(!--)|(\?)|(!\[CDATA\[)|[A-Za-z/!])/iu.exec(line);
     if (html) {
-      const until = html[1] ? `</${html[1].toLowerCase()}>` : html[2] ? '-->' : html[3] ? '?>' : html[4] ? ']]>' : '';
-      const rest = inner.slice(html.index + html[0].length);
-      if (until === '' ? inner.trim() !== '' : !rest.toLowerCase().includes(until)) htmlEnd = until;
-      previousBlank = false;
+      const until = html[1] ? `</${html[1].toLowerCase()}` : html[2] ? '-->' : html[3] ? '?>' : html[4] ? ']]>' : '';
+      const rest = line.slice(html.index + html[0].length);
+      if (until !== '' && rest.toLowerCase().includes(until)) continue;
+      htmlEnd = until;
       continue;
     }
-    const previousBlankBefore = previousBlank || paragraphEnded;
-    paragraphEnded = /^ {0,3}(?:#{1,6}(?:[ \t]|$)|(?:[-*_][ \t]*){3,}$)/u.test(line);
-    previousBlank = line.trim() === '';
-    const prefix = prefixOf(line);
-    const start = /^(`{3,}|~{3,})[ \t]*(.*)$/u.exec(line.slice(prefix.length));
-    // CommonMark: four or more spaces before a fence (not in a list or quote) make it indented text, not a fence.
-    // Also in a container: four or more spaces after > (and its optional space), or five or more after a list marker.
-    // Four or more spaces before anything (outside a list), or five or more after a quote marker: indented code.
-    const indentedText = !fenceListOpen && (/^(?: {4}|\t)/u.test(line) || /^[ ]{0,3}>[ ]{5,}/u.test(line) || /^[ ]{0,3}(?:[-*+]|[0-9]{1,9}[.)])[ ]{5,}(?:`{3}|~{3})/u.test(line));
-    if (line.trim() !== '') fenceListOpen = /^[ \t>]*(?:[-*+]|[0-9]{1,9}[.)])[ \t]/u.test(line) || (fenceListOpen && /^[ \t]/u.test(line));
-    // An ordered item not numbered 1 cannot interrupt a paragraph: right after a text line it is text too.
-    const orderedInText = !previousBlankBefore && /^ {0,3}(?:[2-9]|[1-9][0-9]{1,8}|0)[.)][ \t]/u.test(line);
-    if (start && !indentedText && !orderedInText && !(start[1]![0] === '`' && start[2]!.includes('`'))) {
-      const body = prefix.replace(/[-*+]|[0-9]{1,9}[.)]/gu, (marker) => ' '.repeat(marker.length));
-      open = { char: start[1]![0]!, length: start[1]!.length, language: fenceLanguage(start[2]!), prefix: body, quoted: prefix.includes('>'), indent: /^[ \t]*/u.exec(body)![0].length, lines: [] };
-    }
+    const start = /^( {0,3})(`{3,}|~{3,})[ \t]*(.*)$/u.exec(line);
+    if (start && !(start[2]![0] === '`' && start[3]!.includes('`'))) open = { char: start[2]![0]!, length: start[2]!.length, language: fenceLanguage(start[3]!), indent: start[1]!.length, lines: [], ambiguous: false };
   }
-  // An unclosed fence runs to the end (CommonMark); fences inside other blocks are their text, not blocks of their own.
-  if (open !== null) {
-    const o: { language: string; lines: string[] } = open;
-    blocks.push({ language: o.language, body: o.lines.join('\n') });
-  }
+  // An unclosed fence runs to the end (CommonMark).
+  if (open !== null && !(open as { ambiguous: boolean }).ambiguous) blocks.push({ language: (open as { language: string }).language, body: (open as { lines: string[] }).lines.join('\n') });
   return blocks;
 }
 
@@ -160,17 +132,13 @@ function fences(text: string, nested = false): Array<{ language: string; body: s
 function withoutCode(text: string, markdown: boolean): string {
   let out = text;
   if (markdown) {
+    // The same fences as fences(): no container prefix; indented lines (4+ spaces) and inline code are text too.
     let fence: string | null = null;
-    let listOpen = false; // the last text line was a list item or its continuation: indentation is not code there
-    out = out.split('\n').map((line) => {
-      const body = line.replace(/^(?:[ \t>]|[-*+][ \t]|[0-9]{1,9}[.)][ \t])*/u, '');
-      const marker = /^(`{3,}|~{3,})/u.exec(body);
-      if (fence !== null) { if (marker && marker[1]![0] === fence[0] && marker[1]!.length >= fence.length && /^[`~]+[ \t]*\r?$/u.test(body)) fence = null; return ' '.repeat(line.length); }
-      if (line.trim() === '') return line;
-      // Four or more spaces before anything (outside a list), or after a quote marker: indented code, shown as text.
-      if (!listOpen && (/^(?: {4}|\t)/u.test(line) || /^[ ]{0,3}>[ ]{5,}/u.test(line))) return ' '.repeat(line.length);
-      listOpen = /^[ \t>]*(?:[-*+]|[0-9]{1,9}[.)])[ \t]/u.test(line) || (listOpen && /^[ \t]/u.test(line));
+    out = out.replace(/\r(?!\n)/gu, '\n').split('\n').map((line) => {
+      const marker = /^ {0,3}(`{3,}|~{3,})/u.exec(line);
+      if (fence !== null) { if (marker && marker[1]![0] === fence[0] && marker[1]!.length >= fence.length && /^ {0,3}[`~]+[ \t]*\r?$/u.test(line)) fence = null; return ' '.repeat(line.length); }
       if (marker) { fence = marker[1]!; return ' '.repeat(line.length); }
+      if (/^(?: {4}|\t)/u.test(line)) return ' '.repeat(line.length);
       return line.replace(/(`+)[^`]*?\1/gu, (span) => ' '.repeat(span.length));
     }).join('\n');
   }
@@ -180,9 +148,10 @@ function withoutCode(text: string, markdown: boolean): string {
 /** Text with the HTML a page does not show as markup blanked (same length): comments, scripts, styles, text-only elements. */
 function blankHtml(text: string): string {
   let out = text;
-  const blank = (s: string) => s.replace(/[^\n]/gu, ' ');
+  // One space per UTF-16 unit (an astral character is two), so offsets stay those of the original text.
+  const blank = (s: string) => s.replace(/[^\n]/g, ' ');
   // Searched without changing case (toLowerCase can change lengths: İ), with a case-insensitive pattern.
-  for (const [open, close] of [['<!--', '-->'], ['<script', '</script>'], ['<style', '</style>'], ['<textarea', '</textarea>'], ['<xmp', '</xmp>'], ['<template', '</template>'], ['<title', '</title>'], ['<iframe', '</iframe>'], ['<noframes', '</noframes>'], ['<noscript', '</noscript>'], ['<plaintext', null]] as const) {
+  for (const [open, close] of [['<!--', '-->'], ['<script', '</script>'], ['<style', '</style>'], ['<textarea', '</textarea>'], ['<xmp', '</xmp>'], ['<template', '</template>'], ['<title', '</title>'], ['<iframe', '</iframe>'], ['<noframes', '</noframes>'], ['<noscript', '</noscript>'], ['<noembed', '</noembed>'], ['<plaintext', null]] as const) {
     const opens = new RegExp(open, 'giu'); // < ! - / are no pattern syntax
     const closes = close === null ? null : new RegExp(close, 'giu');
     let result = '';
@@ -222,10 +191,15 @@ function otherBlocks(text: string, ext: string): Array<{ language: string; body:
   // each is closed by the next </pre>; once none is left, no later block can close either.
   const shown = MARKDOWN_EXTENSIONS.has(ext) || ext === '.html' || ext === '.htm' ? withoutCode(text, MARKDOWN_EXTENSIONS.has(ext)) : '';
   // In HTML files also right after a tag's > (not inside a quoted attribute value).
-  const opens = MARKDOWN_EXTENSIONS.has(ext) ? /^[ \t]*(<pre\b)/gimu : /(?:^|>)[ \t]*(<pre\b)/gimu;
-  const closes = /<\/pre>/giu;
+  const opens = MARKDOWN_EXTENSIONS.has(ext) ? /^[ \t]*(<pre)(?=[\s>])/gimu : /(?:^|>)[ \t]*(<pre)(?=[\s>])/gimu;
+  const closes = /<\/pre\s*>/giu;
   for (let m = opens.exec(shown); m !== null; m = opens.exec(shown)) {
     const at = m.index + m[0].length - 4;
+    // In HTML, the > before it must end a tag: the quotes since that tag's < are balanced (not a > inside a value).
+    if (!MARKDOWN_EXTENSIONS.has(ext) && shown[m.index] === '>') {
+      const tagText = shown.slice(shown.lastIndexOf('<', m.index) + 1, m.index);
+      if ((tagText.split('"').length - 1) % 2 === 1 || (tagText.split("'").length - 1) % 2 === 1) continue;
+    }
     const open = /^<pre\b([^>]{0,200})>/iu.exec(text.slice(at, at + 256));
     if (!open) continue;
     closes.lastIndex = at + open[0].length;
@@ -241,41 +215,13 @@ function otherBlocks(text: string, ext: string): Array<{ language: string; body:
     blocks.push({ language, body: html(inner) });
     opens.lastIndex = close + 6;
   }
-  // Only indented transcripts are read, so the line scan runs only when an indented $ prompt exists at all.
-  if (MARKDOWN_EXTENSIONS.has(ext) && /^(?: {4}|\t)[ \t>]*\$[ \t]/mu.test(text)) {
-    // Indented code blocks: four spaces (or a tab) more than the list item they are in, after a blank line or a
-    // heading; blockquote markers are removed first.
-    let current: string[] | null = null;
-    let base = 0;
-    let previousOpen = true; // blank line or heading before
-    let listIndent = 0;
-    let inFence = false;
-    // Only an indented transcript (prompted lines) is read: other indented text may be a letter, a poem or a quote.
-    const flush = () => { if (current !== null && hasPrompts(current.join('\n'))) blocks.push({ language: 'console', body: current.join('\n') }); current = null; };
-    // Comments, scripts and other HTML the page does not show are blanked first: a transcript in them is text.
-    for (const raw of blankHtml(text).split(/\r?\n/u)) {
-      // An empty line (most of a long file can be): no pattern work.
-      if (raw === '' || raw === '\r') { if (current !== null) current.push(''); previousOpen = true; continue; }
-      const line = raw.replace(/^(?:[ \t]{0,3}>[ ]?)+/u, '').replace(/\t/gu, '    ');
-      if (/^[ \t]{0,3}(?:`{3,}|~{3,})/u.test(line)) inFence = !inFence;
-      const blank = line.trim() === '';
-      const indent = /^ */u.exec(line)![0].length;
-      if (current !== null) {
-        if (blank || indent >= base + 4) { current.push(line.slice(Math.min(indent, base + 4))); continue; }
-        flush();
-      }
-      if (!inFence && previousOpen && !blank && indent >= listIndent + 4) { base = listIndent; current = [line.slice(base + 4)]; continue; }
-      const item = /^( *)(?:[-*+]|[0-9]{1,9}[.)])( +)/u.exec(line);
-      if (item) listIndent = item[0].length;
-      else if (!blank && indent === 0) listIndent = 0;
-      previousOpen = blank || /^ {0,3}#{1,6}(?:[ \t]|$)/u.test(line) || /^ {0,3}(?:=+|-+)[ \t]*$/u.test(line);
-    }
-    flush();
-  }
+  // Indented code (transcripts included) is not read (decision no-indented-transcripts).
   if (ext === '.adoc' || ext === '.asciidoc') {
     // [source], [source,lang] or [,lang], then a ---- (or ....) line, up to the same line again; .... literal blocks too.
     const lines = text.split(/\r?\n/u);
     for (let k = 0; k < lines.length; k += 1) {
+      // Block lines start their line: an indented line is a literal paragraph (text).
+      if (/^[ \t]/u.test(lines[k]!)) continue;
       const line = lines[k]!.trim();
       // A //// comment block is not shown: skipped to its closing line.
       // [comment] before a delimited block makes it a comment too.
@@ -324,7 +270,7 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
   // A literal if: false (or 'false', ${{ false }}) never runs: its job or step is skipped.
-  const neverRuns = (x: unknown) => x === false || (typeof x === 'string' && /^\s*(?:\$\{\{\s*)?false(?:\s*\}\})?\s*$/u.test(x));
+  const neverRuns = (x: unknown) => x === false || x === 0 || (typeof x === 'string' && /^\s*(?:\$\{\{\s*)?(?:false|0|!\s*true|false\s*&&[^}]*)(?:\s*\}\})?\s*$/u.test(x));
   const asMap = (x: unknown) => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
   const strings = (x: unknown) => (Array.isArray(x) ? x : [x]).filter((s): s is string => typeof s === 'string');
   let found = false;
@@ -336,7 +282,10 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
   if (kind === 'workflow') {
     const workflowShell = asMap(asMap(v['defaults'])['run'])['shell'];
     const never = neverRuns;
-    for (const job of Object.values(asMap(v['jobs']))) {
+    // on: {} or on: [] never triggers the workflow.
+    const triggers = v['on'];
+    const noTrigger = (Array.isArray(triggers) && triggers.length === 0) || (triggers !== null && typeof triggers === 'object' && !Array.isArray(triggers) && Object.keys(triggers).length === 0);
+    for (const job of noTrigger ? [] : Object.values(asMap(v['jobs']))) {
       if (never(asMap(job)['if'])) continue;
       // Per job, not per step (a JSON workflow could repeat a huge runs-on for each step).
       const runsOn = asMap(job)['runs-on'];
@@ -404,7 +353,18 @@ function commandsInValue(value: unknown, kind: DataKind, programs: Set<string>):
         else found = true;
       }
     };
-    for (const job of Object.values(asMap(v['jobs']))) walk(asMap(job)['steps'], asMap(job)['shell'], 0);
+    // With workflows, only jobs a workflow that can run uses (when not false, unless not true) run.
+    const workflows = asMap(v['workflows']);
+    const used = new Set<string>();
+    for (const wf of Object.values(workflows)) {
+      if (asMap(wf)['when'] === false || asMap(wf)['unless'] === true) continue;
+      for (const entry of Array.isArray(asMap(wf)['jobs']) ? (asMap(wf)['jobs'] as unknown[]) : []) {
+        if (typeof entry === 'string') used.add(entry);
+        else for (const name of Object.keys(asMap(entry))) used.add(name);
+      }
+    }
+    const hasWorkflows = Object.keys(workflows).some((k) => k !== 'version');
+    for (const [name, job] of Object.entries(asMap(v['jobs']))) if (!hasWorkflows || used.has(name)) walk(asMap(job)['steps'], asMap(job)['shell'], 0); else found = true;
     for (const command of Object.values(asMap(v['commands']))) walk(asMap(command)['steps'], undefined, 0);
   }
   if (kind === 'taskfile') for (const task of Object.values(asMap(v['tasks']))) for (const cmd of Array.isArray(asMap(task)['cmds']) ? (asMap(task)['cmds'] as unknown[]) : []) {
@@ -448,7 +408,7 @@ function commandsInData(text: string, file: string, programs: Set<string>): bool
     try {
       const affordable = text.length <= yamlBudget;
       if (affordable) yamlBudget -= text.length;
-      value = affordable && yamlParseable(text) ? parseDocument(text, { uniqueKeys: false, strict: false }).toJS({ maxAliasCount: 50 }) : undefined;
+      value = affordable && yamlParseable(text) ? parseDocument(text, { uniqueKeys: false, strict: false, logLevel: 'error' }).toJS({ maxAliasCount: 50 }) : undefined;
     } catch {
       value = undefined;
     }
@@ -533,12 +493,12 @@ function frontmatterBlocker(skillMd: string, reading: UsfReading): string | null
     return null;
   }
   if (reading.error) return `fix the SKILL.md frontmatter first: the USF reader refuses it (${reading.error})`;
-  const doc = parseDocument(text);
+  const doc = parseDocument(text, { logLevel: 'error' });
   if (doc.contents === null) return null; // empty, or only comments
   if (!isMap(doc.contents)) return 'the SKILL.md frontmatter is not a block of keys; write it as one "key: value" per line before adding the draft';
   if (doc.contents.flow) return 'the SKILL.md frontmatter is written as { ... }; write it as one "key: value" per line before adding the draft';
   const firstKeyLine = text.split('\n').find((line) => line.trim() !== '' && !line.trimStart().startsWith('#'));
-  if (firstKeyLine !== undefined && /^\s/u.test(firstKeyLine)) return 'the SKILL.md frontmatter keys are indented; start each top-level key at the beginning of its line before adding the draft';
+  if (firstKeyLine !== undefined && /^[ \t]/u.test(firstKeyLine)) return 'the SKILL.md frontmatter keys are indented; start each top-level key at the beginning of its line before adding the draft';
   return null;
 }
 
@@ -556,7 +516,7 @@ function existingRequires(skillMd: string): { present: false } | { present: true
     let value: unknown;
     try {
       if (!yamlParseable(text)) continue;
-      value = parseDocument(text, { version, merge: version === '1.1' }).toJS({ maxAliasCount: 50 });
+      value = parseDocument(text, { version, merge: version === '1.1', logLevel: 'error' }).toJS({ maxAliasCount: 50 });
     } catch {
       continue; // aliases that cannot be resolved: the frontmatter is a blocker already
     }
@@ -631,15 +591,17 @@ export function draftDeclaration(input: DraftInput): Draft {
       if (/https?:/iu.test(m[1]!)) { note(m[0]); continue; }
       // The address ends at a glued HTML tag (</a>, <br/>), at > or | (never in a site), or at an escape such as \n in a
       // string. When host text follows (api<wbr>.example.com, x</b>@evil.example), the site is not read exactly.
-      const wide = m[1]! + text.slice(end, end + 512).replace(/\s[\s\S]*$/u, '');
-      const stop = /<(?:\/|(?:br|p|b|i|a|em|strong|code|span|div|sup|sub|img|li|td|th|tr|hr|u|s|small|kbd|wbr)(?=[\s/>]))|[>|]|\\[nrt"'`]|(?![\u0000-\u007f])[\p{P}\p{S}]/iu.exec(wide);
+      const wide = m[1]! + text.slice(end, end + 128).replace(/\s[\s\S]*$/u, '');
+      const stop = /<\/?[A-Za-z][A-Za-z0-9-]*(?=[\s/>])|[>|]|(?<=.)\[|\\(?:[nrt"'`]|$)|(?![\u0000-\u007f])[\p{P}\p{S}]/iu.exec(wide);
       const glued = stop !== null && stop.index < m[1]!.length;
       const isTag = glued && stop[0].startsWith('<');
-      const tail = !glued ? '' : isTag ? wide.slice(stop.index).replace(/^<[^<>]*>?/u, '') : wide.slice(stop.index + stop[0].length);
+      // Escapes and raw line breaks right after the stop are removed or decoded before a URL parser reads the text.
+      const tail = (!glued ? '' : isTag ? wide.slice(stop.index).replace(/^<[^<>]*>?/u, '') : wide.slice(stop.index + stop[0].length)).replace(/^(?:\\[nrt]|[\t\r\n])+/u, '');
       // > and | end an address (shell redirections and pipes; never in a site): what follows is a file or a command.
       // A line-break tag (<br>, a block tag) ends it too, unless a dot or @ goes on. An inline tag inside a word
       // (<wbr>, <b>, <i>, …), or a symbol that closes nothing (· ・ emoji ․), followed by host text: the site goes on.
-      const blockTag = isTag && /^<\/?(?:br|p|div|li|td|th|tr|hr|img)\b/iu.test(stop[0] + wide.slice(stop.index + stop[0].length, stop.index + stop[0].length + 4));
+      // Inline tags (inside a word) let the word go on; any other tag ends it.
+      const blockTag = isTag && !/^<\/?(?:wbr|b|i|em|strong|span|code|u|s|small|kbd|a|sub|sup|mark|abbr|q|bdi|bdo)\b/iu.test(stop[0] + wide.slice(stop.index + stop[0].length, stop.index + stop[0].length + 4));
       const closer = glued && !isTag && /^[”’」』】》〉〕）。．、，»›…]$/u.test(stop[0]);
       const continues = /^[\p{L}\p{N}_-]*(?:<[^<>\s]*>[\p{L}\p{N}_-]*)*[.@。．｡][\p{L}\p{N}]/u.test(tail) || (/^[。．｡]$/u.test(glued ? stop[0] : '') && /^[A-Za-z0-9-]+(?:$|[.。．｡/:])/u.test(tail));
       const wordGoesOn = /^[\p{L}\p{N}_]/u.test(tail);
@@ -655,7 +617,7 @@ export function draftDeclaration(input: DraftInput): Draft {
       const core = authority.slice(0, cut);
       // A site ending in . : or - right before code (#{env}, (env), ?, ${…}, a backtick) goes on in that code.
       // (:#{port} is a template port, not code.)
-      if (!glued && /[.:-]$/u.test(authority) && /^[#({$`?]/u.test(text[end] ?? '') && !(authority.endsWith(':') && /^#\{[^{}\n]{1,80}\}(?!@)/u.test(text.slice(end, end + 90)))) { note(m[0]); continue; }
+      if (!glued && /[.:-]$/u.test(authority) && /^[#({$`?]/u.test(text[end] ?? '') && !(authority.endsWith(':') && /^#\{[^{}\n]{1,80}\}/u.test(text.slice(end, end + 90)) && !/@[\p{L}\p{N}]/u.test(text.slice(end, end + 300).split('\n')[0]!))) { note(m[0]); continue; }
       // A line break right after a trailing . or - in an attribute value: the host goes on on the next line.
       if (!glued && /[.-]$/u.test(authority) && /^[\t\r\n]+[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}]|["'>/])/u.test(text.slice(end, end + 300))) { note(m[0]); continue; }
       // "https://" alone (prose) names no site; before a quote, backtick or paren it may be code that adds one.
@@ -668,7 +630,8 @@ export function draftDeclaration(input: DraftInput): Draft {
       if (port !== null && /^(?:\{\{|<%|\$\(?)$|^\{\{|^<%|^\$\(/u.test(port)) {
         const closing = /^[^\n]{0,80}?(?:\}\}|%>|\))/u.exec(text.slice(end, end + 100));
         // Followed by @, the template was a password (user:{{ token }}@host): the site is after the @.
-        if (closing && text[end + closing[0].length] === '@') { note(m[0]); continue; }
+        // An @ later on the line (user:{{ a }}{{ b }}@host, user:<%= f('x') %>@host): the template was a password.
+        if (/@[\p{L}\p{N}]/u.test(text.slice(end, end + 300).split('\n')[0]!)) { note(m[0]); continue; }
         if (closing) port = 'template';
       }
       const after = glued || core !== authority || port === 'template' ? '' : text[end] ?? '';
@@ -705,7 +668,7 @@ export function draftDeclaration(input: DraftInput): Draft {
     const ext = path.posix.extname(file.path).toLowerCase();
     // Files in template, example or fixture folders, or named as examples (mcp.example.json), describe other projects:
     // they still mean the Skill holds code, but their programs are not listed (precision-over-recall).
-    const sample = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|scaffold|skeleton|boilerplate|assets|docs?|node_modules|bower_components|jspm_packages|site-packages|dist-packages|Pods|_?vendors?|vendored|third[_-]?party|3rdparty|deps|external|extern|asset)\/|(?:^|[\/._-])(?:examples?|samples?|templates?|dist)[._-][^\/]*$|[._-](?:examples?|samples?|templates?|dist)\.[a-z0-9]+$|\.(?:examples?|samples?|templates?|dist|tmpl|tpl|j2|jinja2?|erb|in)$/iu.test(file.path);
+    const sample = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|scaffold|skeleton|boilerplate|assets|docs?|node_modules|bower_components|jspm_packages|site-packages|dist-packages|Pods|Carthage|elm-stuff|\.terraform|_deps|_?vendors?|vendored|third[_-]?party|3rdparty|deps|external|extern|asset|__fixtures__|testdata|test[-_]data|demos?)\/|(?:^|[\/._-])(?:examples?|samples?|templates?|dist)[._-][^\/]*$|[._-](?:examples?|samples?|templates?|dist)\.[a-z0-9]+$|\.(?:examples?|samples?|templates?|dist|tmpl|tpl|j2|jinja2?|erb|in)$/iu.test(file.path);
     const into = sample ? new Set<string>() : programs;
     // A #! line makes a script only of a file without an extension or with a code extension (not .txt, .md, .conf).
     const interpreter = ext === '' || file.exec || SCRIPT_EXTENSIONS.has(ext) || CODE_EXTENSIONS.has(ext) || SHELL_EXTENSIONS.has(ext) ? shebangInterpreter(text) : null;
@@ -722,7 +685,7 @@ export function draftDeclaration(input: DraftInput): Draft {
       // The frontmatter is data, not Markdown: its indented description lines are not code.
       const markdown = (text.replace(/^\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u, ''));
       const blocks: Array<{ language: string; body: string; nested?: boolean }> = [...(MARKDOWN_EXTENSIONS.has(ext) ? fences(markdown) : []), ...otherBlocks(markdown, ext)];
-      const sampleDocs = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?)\//iu.test(file.path);
+      const sampleDocs = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|__fixtures__|testdata|test[-_]data|node_modules|bower_components|jspm_packages|site-packages|dist-packages|Pods|_?vendors?|vendored|third[_-]?party|3rdparty|deps|external|extern)\//iu.test(file.path);
       for (const block of blocks) {
         // Bounded work: past MAX_BLOCKS blocks a file only decides whether it holds code (bounded-work).
         if (++read > MAX_BLOCKS) { if (dialectOf(block.language) || !DATA_FENCES.has(block.language)) code = true; continue; }

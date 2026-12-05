@@ -8,9 +8,9 @@
   "expect": {
     "shell": true,
     "binaries_includes": [
-      "make",
       "cargo"
     ]
   },
-  "why": "Control."
+  "why": "Control.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
 }

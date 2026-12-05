@@ -7,7 +7,8 @@ import path from 'node:path';
 import { isMainModule } from '../../src/main-module.ts';
 import { findSkillDirs } from '../../src/policy.ts';
 import { checkSkill, describeAdditions, type SkillCheck } from '../../src/usf-check.ts';
-import { annotationLine, escapeAnnotation, markdownCell, MAX_ANNOTATIONS, MAX_SUMMARY_ROWS, withinReal } from './run.ts';
+import { createHash } from 'node:crypto';
+import { annotationLine, annotationText, escapeAnnotation, markdownCell, MAX_ANNOTATIONS, MAX_SUMMARY_ROWS, withinReal } from './run.ts';
 
 /** A list for one summary line, cut between items (never inside a name), saying how many were left out. */
 function listCell(values: readonly string[], max = 480): string {
@@ -100,9 +101,13 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   const baseExists = baseRoot !== undefined && (await isDirectory(path.resolve(baseRoot)));
   // A link's target counts as searched only when the walk went there: inside the path, and not through node_modules or .git.
   const searched = (real: string) => (real === realSearch || real.startsWith(`${realSearch}${path.sep}`)) && !/(?:^|[\\/])(?:node_modules|\.git)(?:[\\/]|$)/u.test(real.slice(realSearch.length));
+  // Real folders the walk found (node_modules and .git Skills too): a link to one is checked there, whatever its name.
+  const walked = new Set<string>();
+  for (const skillDir of skillDirs) if (!(await lstat(skillDir).catch(() => null))?.isSymbolicLink()) walked.add(await realpath(skillDir).catch(() => skillDir));
   for (const skillDir of skillDirs) {
     const real = await realpath(skillDir).catch(() => skillDir);
     if (seen.has(real)) continue;
+    if (walked.has(real) && (await lstat(skillDir).catch(() => null))?.isSymbolicLink()) continue;
     // A linked folder (with or without SKILL.md) is never checked through the link: its target is checked where it is.
     const hasSkillMd = await lstat(path.join(skillDir, 'SKILL.md')).then(() => true, () => false);
     if ((await lstat(skillDir).catch(() => null))?.isSymbolicLink()) {
@@ -168,7 +173,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
       if (p.programs.length > 0) lines.push(`- Programs named in shell code: ${listCell(p.programs)}`);
       lines.push(`- Declared in USF: ${check.manifest ? 'yes' : check.declared ? 'unreadable' : 'no'}`);
     }
-    const added = additions.get(check.dir);
+    const added = labels.has(check) ? undefined : additions.get(check.dir); // only under a Skill's own heading
     if (added && added.length > 0) {
       lines.push('', 'This change:');
       for (const line of added) lines.push(`- ${markdownCell(line)}`);
@@ -202,7 +207,7 @@ async function main(): Promise<void> {
   const [workspace, rawPath, rawRequire, baseRoot] = process.argv.slice(2);
   // The Action's inputs: an empty path is the repository root; require-manifest is true or false in any letter case.
   // Surrounding whitespace (a YAML block scalar's newline) is not part of the path.
-  const searchPath = rawPath === undefined || rawPath.trim() === '' ? '.' : rawPath.trim();
+  const searchPath = rawPath === undefined || rawPath.trim() === '' ? '.' : rawPath.replace(/^[\r\n]+|[\r\n]+$/gu, '');
   const requireManifest = (rawRequire === undefined || rawRequire.trim() === '' ? 'false' : rawRequire).trim().toLowerCase();
   if (!workspace) throw new Error('usage: check.ts WORKSPACE PATH true|false [BASE_ROOT]');
   if (requireManifest !== 'true' && requireManifest !== 'false') throw new Error(`the require-manifest input must be true or false, not ${JSON.stringify(rawRequire).slice(0, 40)}`);
@@ -220,13 +225,19 @@ async function main(): Promise<void> {
     // by its real path in the workspace, or not at all.
     let file: string | null = null;
     if (!result.notSearched?.has(check)) {
-      const real = await realpath(path.join(workspace, check.dir, 'SKILL.md')).catch(() => null);
+      // Its own SKILL.md (a tracked link too), when the folder itself is reached without links.
+      const realFolder = await realpath(path.join(workspace, check.dir)).catch(() => null);
       const realWorkspace = await realpath(workspace).catch(() => path.resolve(workspace));
-      if (real !== null && real.startsWith(`${realWorkspace}${path.sep}`)) file = path.relative(realWorkspace, real);
+      if (realFolder !== null && realFolder === path.join(realWorkspace, check.dir)) file = path.join(check.dir, 'SKILL.md');
     }
-    // The reason first (a long folder name cannot push it out), then the folder, marked as in the summary.
-    const marked = `${check.dir}${/(?![\u0000-\u007f])[\p{L}\p{N}\p{M}]/u.test(check.dir) ? ' \u27e8non-ASCII letters\u27e9' : ''}${result.labels?.has(check) ? ` \u2014 ${result.labels.get(check)} not searched` : ''}`;
-    process.stdout.write(annotationLine('error', file, '', `${check.problems.join('; ')} [in ${marked}]`, 'Mago SKI Skill Check'));
+    // Each problem, then the folder, escaped on their own and joined by —; marks as in the summary follow.
+    const text = [...check.problems, `in ${check.dir}`].join('');
+    const marks = [
+      ...(result.labels?.has(check) ? [`${result.labels.get(check)} not searched`] : []),
+      ...(text !== text.normalize('NFC') ? ['not NFC'] : []),
+      ...(/(?![\u0000-\u007f])[\p{L}\p{N}\p{M}]/u.test(text) ? [`non-ASCII letters, ${createHash('sha256').update(text).digest('hex').slice(0, 16)}`] : []),
+    ];
+    process.stdout.write(annotationLine('error', file, '', annotationText([...check.problems, `in ${check.dir}`], marks), 'Mago SKI Skill Check', true));
   }
   process.stdout.write(`${result.summary}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${result.summary}\n${brandFooter()}`);

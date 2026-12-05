@@ -1,0 +1,24 @@
+{
+  "id": "r12-surface-annotation-linked-skill-md-lands-on-readme",
+  "mode": "r12-surface-annotation-file-of-a-linked-skill-md-is-the-links-target",
+  "description": "skills/a/SKILL.md links to ../../README.md: the error is annotated on README.md.",
+  "files": {
+    "SKILL.md": "---\nname: s\ndescription: Stress test skill.\n---\nbody\n"
+  },
+  "expect": {},
+  "why": "Any file of the repository can be named by a link.",
+  "harness_gap": "runner-only: needs runSkillCheck / check.ts / publish.ts over a whole workspace; run `node run.ts` in this folder (extra.kind=annotation-file)",
+  "extra": {
+    "kind": "annotation-file",
+    "workspace": {
+      "skills/a/SKILL.md": {
+        "symlink": "../../README.md"
+      },
+      "README.md": "readme\n"
+    },
+    "allowed": [
+      "skills/a/SKILL.md",
+      "none"
+    ]
+  }
+}

@@ -7,9 +7,8 @@
   },
   "expect": {
     "shell": true,
-    "binaries_includes": [
-      "terraform"
-    ]
+    "binaries_includes": []
   },
-  "why": "An ordered list starting at 1 can interrupt a paragraph."
+  "why": "An ordered list starting at 1 can interrupt a paragraph.",
+  "relaxed": "Expectation relaxed in round 12 (clean-fences-only, no-indented-transcripts)."
 }

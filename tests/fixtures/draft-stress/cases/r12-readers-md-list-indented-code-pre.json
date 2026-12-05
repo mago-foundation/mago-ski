@@ -1,0 +1,15 @@
+{
+  "id": "r12-readers-md-list-indented-code-pre",
+  "mode": "r12-readers-md-indented-code-in-list-item-read-as-fence",
+  "description": "A <pre class=\"language-bash\"> shown as indented code inside a list item.",
+  "files": {
+    "SKILL.md": "---\nname: r12-readers-md-list-indented-code-pre\ndescription: Stress test skill r12-readers-md-list-indented-code-pre.\n---\n# r12-readers-md-list-indented-code-pre\n\nSee the notes.\n",
+    "notes/guide.md": "- Show the markup like this:\n\n      <pre class=\"language-bash\">\n      terraform destroy\n      </pre>\n"
+  },
+  "expect": {
+    "binaries_excludes": [
+      "terraform"
+    ]
+  },
+  "why": "withoutCode keeps listOpen true for indented lines in a list and blanks no indented code there, so the <pre> in the indented code is read."
+}
