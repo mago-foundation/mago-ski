@@ -10,11 +10,14 @@
     }
   },
   "expect": {
-    "blocked": true
+    "allow_includes": [
+      "*"
+    ]
   },
   "why": "The IPv6 scan builds a URL per match; the limit only counts distinct hosts, so one repeated host is unbounded: about 4 s of profile time for 2 MiB.",
   "extra": {
     "max_ms": 2000,
     "no_blockers": false
-  }
+  },
+  "note": "by-design: limit-means-any-site (0.5.2: a stopped address scan allows \"*\" instead of blocking)"
 }

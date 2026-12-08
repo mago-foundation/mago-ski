@@ -32,7 +32,7 @@ test('an unchanged approved Skill passes', async (t) => {
   const result = await check(base, pr);
   assert.equal(result.exitCode, 0);
   assert.equal(result.results[0]?.verdict, 'VERIFIED');
-  assert.match(result.summary, /1\/1 Skills verified \(enforce mode\)/u);
+  assert.match(result.summary, /1\/1 Skills VERIFIED \(enforce mode\)/u);
 });
 
 test('a PR that edits a Skill without a new certificate fails', async (t) => {

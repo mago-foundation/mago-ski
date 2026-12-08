@@ -1,4 +1,4 @@
-// Every stress case for the drafted USF block must pass: tests/fixtures/draft-stress/failure-modes.json lists the
+// Every stress case for the drafted USF declaration must pass: tests/fixtures/draft-stress/failure-modes.json lists the
 // failure modes the cases were written for, and how each was fixed or decided.
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
@@ -20,7 +20,7 @@ test('every case in the failure-mode catalogue exists, and every case belongs to
   for (const id of ids) assert.ok(listed.has(id), `case ${id} is in no failure mode`);
 });
 
-test(`the drafted USF block survives all ${files.length} stress cases`, async () => {
+test(`the drafted USF declaration survives all ${files.length} stress cases`, async () => {
   const failed: string[] = [];
   for (const file of files) {
     const c = JSON.parse(await readFile(new URL(`cases/${file}`, dir), 'utf8')) as DraftCase;

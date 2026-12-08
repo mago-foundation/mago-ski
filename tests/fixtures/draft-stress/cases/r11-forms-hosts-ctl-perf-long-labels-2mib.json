@@ -12,11 +12,11 @@
   "expect": {
     "allow_includes": [
       "*"
-    ],
-    "blocked": true
+    ]
   },
   "why": "Control (time): the plain-host check backtracks over 61-character labels but stays linear.",
   "extra": {
     "max_ms": 1000
-  }
+  },
+  "note": "by-design: limit-means-any-site (0.5.2: a stopped address scan allows \"*\" instead of blocking)"
 }

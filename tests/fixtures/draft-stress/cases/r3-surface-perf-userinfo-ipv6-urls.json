@@ -12,12 +12,13 @@
   },
   "expect": {
     "allow_includes": [
+      "*",
       "[::1]"
     ],
-    "deny_all": false,
-    "blocked": true
+    "deny_all": false
   },
   "why": "Same cause as perf-invalid-url-candidates: 1.9 s at 95k copies, ~2.6 s at 130k, for a file that names one site (without userinfo: 0.2 s).",
   "harness_gap": "ph2.ts v6u",
-  "expected": "checkSkill < 2 s"
+  "expected": "checkSkill < 2 s",
+  "note": "by-design: limit-means-any-site (0.5.2: a stopped address scan allows \"*\" instead of blocking)"
 }

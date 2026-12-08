@@ -7,7 +7,10 @@
   },
   "expect": {
     "deny_all": false,
-    "blocked": true
+    "allow_includes": [
+      "*"
+    ]
   },
-  "why": "The profile is incomplete (limit hit) so some hosts are not listed; the pasted draft fails the check and deny \"*\" is wrong."
+  "why": "The profile is incomplete (limit hit) so some hosts are not listed; the pasted draft fails the check and deny \"*\" is wrong.",
+  "note": "by-design: limit-means-any-site (0.5.2: a stopped address scan allows \"*\" instead of blocking)"
 }

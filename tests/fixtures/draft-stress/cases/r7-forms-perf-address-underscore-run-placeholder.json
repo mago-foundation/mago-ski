@@ -10,10 +10,13 @@
     }
   },
   "expect": {
-    "blocked": true
+    "allow_includes": [
+      "*"
+    ]
   },
   "why": "The placeholder branch trims with /[._-]+$/ after splitting at $, with the same quadratic backtracking over the run.",
   "extra": {
     "max_ms": 500
-  }
+  },
+  "note": "by-design: limit-means-any-site (0.5.2: a stopped address scan allows \"*\" instead of blocking)"
 }

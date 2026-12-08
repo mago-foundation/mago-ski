@@ -1,10 +1,11 @@
 // Sigstore/Cosign adapter, kept from the skill-pki preview. Not on the Phase 1 critical path:
 // the certificate verifier does not use it. It verifies blobs with a checksum-pinned Cosign binary.
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { constants as fsConstants } from 'node:fs';
-import { lstat, open, realpath } from 'node:fs/promises';
-import { endianness } from 'node:os';
+import { chmod, lstat, mkdir, open, realpath, rename, unlink, writeFile } from 'node:fs/promises';
+import os, { endianness } from 'node:os';
+import path from 'node:path';
 import { promisify } from 'node:util';
 
 export const COSIGN_PINNED_VERSION = 'v3.1.3';
@@ -142,27 +143,71 @@ export async function verifySigstoreBlob(options: {
 }
 
 export function buildCosignVerifyAttestationArgs(options: {
-  bundlePath: string; trustedRootPath: string; digestHex: string; predicateType: string; identityRegexp: string; issuer: string;
+  bundlePath: string; trustedRootPath?: string; digestHex: string; predicateType: string; identityRegexp: string; issuer: string;
 }): string[] {
   return [
-    'verify-blob-attestation', '--bundle', options.bundlePath, '--trusted-root', options.trustedRootPath,
+    // Without a trusted root file, Cosign fetches Sigstore's through TUF, checked against the root built into Cosign.
+    'verify-blob-attestation', '--bundle', options.bundlePath, ...(options.trustedRootPath === undefined ? [] : ['--trusted-root', options.trustedRootPath]),
     '--digest', options.digestHex, '--digestAlg', 'sha256', '--type', options.predicateType, '--check-claims=true',
     '--certificate-identity-regexp', options.identityRegexp, '--certificate-oidc-issuer', options.issuer,
   ];
 }
 
 /**
- * Verifies an in-toto attestation in a Sigstore bundle for a subject known only by its sha256 digest, offline against
- * the given trusted root: the signature, the certificate chain, the transparency-log proof, the signer identity and
- * that the statement names this digest. The caller reads the statement from the same bundle bytes afterwards.
+ * Verifies an in-toto attestation in a Sigstore bundle for a subject known only by its sha256 digest, against the given
+ * trusted root (offline) or, without one, the one Cosign fetches through Sigstore's TUF repository: the signature, the
+ * certificate chain, the transparency-log proof, the signer identity and that the statement names this digest. The
+ * caller reads the statement from the same bundle bytes afterwards.
  */
 export async function verifySigstoreAttestation(options: {
-  binaryPath: string; bundlePath: string; trustedRootPath: string; digestHex: string; predicateType: string; identityRegexp: string; issuer: string;
+  binaryPath: string; bundlePath: string; trustedRootPath?: string; digestHex: string; predicateType: string; identityRegexp: string; issuer: string;
 }): Promise<{ valid: true }> {
   const bundlePath = await requireRegularFile(options.bundlePath, 'Sigstore bundle');
-  const trustedRootPath = await requireRegularFile(options.trustedRootPath, 'Sigstore trusted root');
+  const trustedRootPath = options.trustedRootPath === undefined ? undefined : await requireRegularFile(options.trustedRootPath, 'Sigstore trusted root');
   if (!/^[0-9a-f]{64}$/u.test(options.digestHex)) throw new Error('subject digest must be 64 lowercase hex characters');
   if (!options.identityRegexp || !options.issuer) throw new Error('a certificate identity and OIDC issuer are required');
-  await runCosign(options.binaryPath, buildCosignVerifyAttestationArgs({ ...options, bundlePath, trustedRootPath }), 60_000, verificationEnv(process.env));
+  await runCosign(options.binaryPath, buildCosignVerifyAttestationArgs({ ...options, bundlePath, ...(trustedRootPath === undefined ? {} : { trustedRootPath }) }), 120_000, verificationEnv(process.env));
   return { valid: true };
+}
+
+/** A URL's body, at most `maxBytes`, within two minutes; an error names the host and the HTTP status. */
+export async function fetchCapped(url: string, maxBytes: number, headers: Record<string, string> = {}): Promise<Buffer> {
+  const response = await fetch(url, { headers, redirect: 'follow', signal: AbortSignal.timeout(120_000) });
+  if (!response.ok || response.body === null) throw new Error(`${new URL(url).host} answered HTTP ${response.status}`);
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for await (const chunk of response.body) {
+    total += chunk.length;
+    if (total > maxBytes) throw new Error(`${new URL(url).host} sent more than ${maxBytes} bytes`);
+    chunks.push(Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
+}
+
+/** Release asset names (cosign-OS-ARCH) by platform key. */
+const COSIGN_ASSETS: Readonly<Record<string, string>> = {
+  'darwin-arm64': 'darwin-arm64', 'darwin-x64': 'darwin-amd64', 'linux-arm': 'linux-arm', 'linux-arm64': 'linux-arm64', 'linux-ppc64le': 'linux-ppc64le',
+  'linux-riscv64': 'linux-riscv64', 'linux-s390x': 'linux-s390x', 'linux-x64': 'linux-amd64',
+};
+
+/**
+ * The pinned Cosign, downloaded from its GitHub release once and kept in the user's cache folder (XDG_CACHE_HOME or
+ * ~/.cache, then mago-ski/). Only bytes with the pinned checksum are kept, and assertPinnedCosignBinary checks them
+ * again on every run.
+ */
+export async function pinnedCosign(cacheRoot = process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache')): Promise<string> {
+  const key = platformKey();
+  const asset = COSIGN_ASSETS[key];
+  const expected = COSIGN_BINARY_SHA256[key];
+  if (!asset || !expected) throw new Error(`Cosign ${COSIGN_PINNED_VERSION} has no pinned release for ${key}; pass --cosign`);
+  const folder = path.join(cacheRoot, 'mago-ski');
+  const target = path.join(folder, `cosign-${COSIGN_PINNED_VERSION}-${asset}`);
+  if (await hashFile(target).catch(() => null) === expected) { await chmod(target, 0o755); return target; }
+  const bytes = await fetchCapped(`https://github.com/sigstore/cosign/releases/download/${COSIGN_PINNED_VERSION}/cosign-${asset}`, Number(MAX_BINARY_BYTES));
+  if (createHash('sha256').update(bytes).digest('hex') !== expected) throw new Error(`the downloaded Cosign does not match the official ${COSIGN_PINNED_VERSION} checksum`);
+  await mkdir(folder, { recursive: true, mode: 0o700 });
+  const temporary = `${target}.${randomBytes(8).toString('hex')}.tmp`;
+  await writeFile(temporary, bytes, { mode: 0o755, flag: 'wx' });
+  await rename(temporary, target).catch(async (error: unknown) => { await unlink(temporary).catch(() => {}); throw error; });
+  return target;
 }

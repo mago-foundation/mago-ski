@@ -257,7 +257,7 @@ test('the GitHub Action summary lists a bounded number of rows and notes the tru
   assert.equal(rows.length, MAX_SUMMARY_ROWS);
   assert.ok(rows.every((row) => row.startsWith('| fail ')), 'failures are listed first');
   assert.match(result.summary, /21 more Skills not listed/u);
-  assert.match(result.summary, new RegExp(`1/${extra + 1} Skills verified`, 'u'));
+  assert.match(result.summary, new RegExp(`1/${extra + 1} Skills VERIFIED`, 'u'));
 });
 
 test('mago-ski verify-all exits non-zero with a clear message when discovery exceeds its budget', async (t) => {

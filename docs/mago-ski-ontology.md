@@ -806,7 +806,7 @@ change `VERIFIED` without an Approver.
 **HostOperator (engine end user)** — the developer or administrator who runs an agent host with
 mago-ski installed: installs the Pi extension, places the Policy and trust documents in
 `~/.mago-ski/`, chooses shadow or enforce mode, and reads notifications and the status bar
-(`mago-ski enforce: 3/4 Skills verified`). The GUI adds an ordinary PersonalSkillUser role (§19): that user can observe changes
+(`mago-ski enforce: 3/4 Skills VERIFIED`). The GUI adds an ordinary PersonalSkillUser role (§19): that user can observe changes
 without first becoming a RootKeyHolder or Approver.
 
 **CIMaintainer** — adds the GitHub Action to a repository's workflow, pins it to a full
@@ -1327,7 +1327,7 @@ advertised, and file and shell tools touching any Skill path are blocked for tha
 check nothing), `loaded`, `failed` (a policy exists but cannot be loaded, or its path was
 refused: every Skill is blocked).
 
-**StatusIndicator** — the Pi status bar text, e.g. `mago-ski enforce: 3/4 Skills verified`.
+**StatusIndicator** — the Pi status bar text, e.g. `mago-ski enforce: 3/4 Skills VERIFIED`.
 
 ### GitHub-specific entities
 
