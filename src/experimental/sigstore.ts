@@ -3,7 +3,7 @@
 import { execFile } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { constants as fsConstants } from 'node:fs';
-import { chmod, lstat, mkdir, open, realpath, rename, unlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, open, realpath, rename, unlink, writeFile } from 'node:fs/promises';
 import os, { endianness } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -202,7 +202,12 @@ export async function pinnedCosign(cacheRoot = process.env.XDG_CACHE_HOME || pat
   if (!asset || !expected) throw new Error(`Cosign ${COSIGN_PINNED_VERSION} has no pinned release for ${key}; pass --cosign`);
   const folder = path.join(cacheRoot, 'mago-ski');
   const target = path.join(folder, `cosign-${COSIGN_PINNED_VERSION}-${asset}`);
-  if (await hashFile(target).catch(() => null) === expected) { await chmod(target, 0o755); return target; }
+  if (await hashFile(target).catch(() => null) === expected) {
+    // A cached copy that lost its execute bit is repaired through a handle opened without following links.
+    const handle = await open(target, fsConstants.O_RDONLY | noFollow);
+    try { await handle.chmod(0o755); } finally { await handle.close(); }
+    return target;
+  }
   const bytes = await fetchCapped(`https://github.com/sigstore/cosign/releases/download/${COSIGN_PINNED_VERSION}/cosign-${asset}`, Number(MAX_BINARY_BYTES));
   if (createHash('sha256').update(bytes).digest('hex') !== expected) throw new Error(`the downloaded Cosign does not match the official ${COSIGN_PINNED_VERSION} checksum`);
   await mkdir(folder, { recursive: true, mode: 0o700 });

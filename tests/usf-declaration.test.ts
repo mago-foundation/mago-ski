@@ -66,7 +66,7 @@ test('the updated declaration handles block lists, flow maps, an empty permissio
     const applied = applyDeclaration(md, draft.text);
     assert.match(applied, expected, applied);
     const after = readUsf(applied).manifest!;
-    assert.ok(after.network.allow.includes('new.example.net') && after.shell === true, applied);
+    assert.deepEqual([after.network.allow.at(-1), after.shell], ['new.example.net', true], applied);
     assert.match(applied, /name: x/u);
   }
 });
