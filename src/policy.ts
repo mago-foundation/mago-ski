@@ -3,7 +3,7 @@ import { homedir, hostname } from 'node:os';
 import path from 'node:path';
 import { StaleDocumentError } from './admin.ts';
 import { canonicalBytes, exactKeys, isRecord, parseCanonicalJsonBytes, requireArray, requireString } from './canonical-json.ts';
-import { FileChangedError, appendToRegularFile, isInside, readRegularFile, realpathAllowingMissing, resolveInsideDirectory, writeFileAtomic } from './fs-safe.ts';
+import { FileChangedError, appendToRegularFile, isInside, readRegularFile, realpathAllowingMissing, resolveInsideDirectory, withFileLock, writeFileAtomic } from './fs-safe.ts';
 import { validateKeyId } from './keys.ts';
 import { readRevocationsForUpdate } from './revocations.ts';
 import { readTrustRootForUpdate } from './trust-root.ts';
@@ -438,7 +438,8 @@ function applyProgress(state: HostState, pinned: string, progress: RootProgress)
 }
 
 /**
- * Merges `state` with the state file as it is now and writes the result, as a compare-and-swap: the raw bytes are read
+ * Merges `state` with the state file as it is now and writes the result, holding `<state>.lock` (`withFileLock`) so
+ * that no other process writes between the check and the rename, and as a compare-and-swap: the raw bytes are read
  * once, the merge is written only if the file still has those bytes, and a change in between (another process) means
  * re-read, merge and retry, up to 5 times with 10 to 80 ms jittered waits. A counter is never lowered within that
  * budget; when it runs out the write fails closed. A file that cannot be read or parsed fails the write.
@@ -449,7 +450,8 @@ const persistChains = new Map<string, Promise<unknown>>();
 async function persistState(statePath: string, state: HostState): Promise<{ state: HostState } | { error: string }> {
   const key = await canonicalOrLexical(statePath);
   const previous = persistChains.get(key) ?? Promise.resolve();
-  const run = previous.then(() => persistStateNow(statePath, state));
+  const run = previous.then(() => withFileLock(statePath, () => persistStateNow(statePath, state)).catch((error: unknown) =>
+    ({ error: `cannot record trust versions in ${statePath}: ${(error as Error).message}` })));
   const tail = run.catch(() => undefined);
   persistChains.set(key, tail);
   try {

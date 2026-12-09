@@ -2,7 +2,7 @@
 
 All notable changes to mago-ski are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, minor releases may change formats and commands.
 
-## [Unreleased]
+## [0.5.2] - 2026-12-09
 
 Accepting a USF declaration now takes one command, and checking a published Skill does too. Includes fixes for what the scan of 1,330 public Skills (100 repositories, mago-ski 0.5.1) found.
 
@@ -23,6 +23,7 @@ Accepting a USF declaration now takes one command, and checking a published Skil
 
 ### Fixed
 
+- Writes to the host state file (the GUI memory of document versions) from two processes could both pass the compare-and-swap check and then both replace the file, so the later replace could drop the other's higher version. Writes now hold a lock file (`<state file>.lock`) while they check and replace; a lock left by a process that ended is removed after 30 s.
 - The `attestation verify` help and docs no longer suggest `cosign trusted-root create --with-default-services`, which Cosign v3.1.3 does not have.
 
 ## [0.5.1] - 2026-12-06
@@ -251,7 +252,8 @@ First release, published to npm as `@mago-foundation/mago-ski`.
 - Specifications, threat model, test vectors for other implementations, and demos.
 - Linux and macOS support. Windows is not supported in 0.1.
 
-[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/mago-foundation/mago-ski/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0-beta.1...v0.5.0
 [0.5.0-beta.1]: https://github.com/mago-foundation/mago-ski/compare/v0.4.1...v0.5.0-beta.1
