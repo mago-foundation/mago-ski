@@ -5,7 +5,7 @@ A GitHub Action for any repository that publishes Skills. It works on the Skills
 For every Skill (a folder with a `SKILL.md`) it does two things:
 
 1. **Shows what the Skill's files contain**: the websites they name, the files that are code (scripts, executables, shell code blocks) and the programs that shell code calls. This is the Skill's [observed profile](../spec/observed-profile-v1.md). It is computed from the bytes alone and never from what the Skill says about itself.
-2. **Checks a declaration, if the Skill has one.** A Skill may declare its needs in the `permissions` block of the [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF) v1.0, in its `SKILL.md` frontmatter. If it does, the check fails when the declaration does not cover what the files contain.
+2. **Checks a declaration, if the Skill has one.** A Skill may declare its needs in a USF declaration (the `permissions` key) of the [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF) v1.0, in its `SKILL.md` frontmatter. If it does, the check fails when the declaration does not cover what the files contain.
 
 The check does not say that a Skill is safe. It states what the files contain and whether the Skill's own declaration covers it.
 
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.1
+      - uses: mago-foundation/skill-check@v0.5.2
 ```
 
 `mago-foundation/skill-check` is the GitHub Marketplace listing; it runs `mago-foundation/mago-ski/check` at the same release, which you can also use directly. Pin the Action to a full commit SHA if your repository pins its Actions. Use `pull_request`, not `pull_request_target`: the check needs no secrets and no write access. The Action installs its single dependency (`yaml`) from mago-ski's lockfile, with install scripts turned off.
@@ -34,18 +34,19 @@ Inputs:
 - `path` (default `.`): the folder to search for Skills. The contents of `.git` and `node_modules` folders are not searched (a Skill folder with either name is still checked). Linked folders are never followed: a link to a folder inside `path` is checked where it is, a linked Skill folder elsewhere fails as unreadable, and other links leading elsewhere are named at the top of the summary.
 - `require-manifest` (default `false`): when `true`, a Skill without a readable USF declaration fails.
 
-Run the same check locally with `mago-ski check SKILL_DIR [--require-manifest]`.
+Run the same check locally with `mago-ski check SKILL_DIR [--require-manifest]`. Add `--write-declaration` to write the USF declaration the summary shows into `SKILL.md` (see [Accepting a USF declaration](#accepting-a-usf-declaration)). A folder that is a git repository (its `.git` has `HEAD` and `objects/`) is treated as the repository root, as the Action treats the repository: its own `.git` is not searched, and a note says so. Any other `.git` folder inside a Skill is a gap.
 
 ## Results
 
 | Situation | Result |
 |---|---|
-| No `permissions` block | **Pass**, with the profile shown and a block to paste. Fails only with `require-manifest: true`. |
+| No USF declaration | **Pass**, with the profile shown and a drafted USF declaration to paste. Fails only with `require-manifest: true`. |
 | The declaration covers the profile | **Pass.** |
 | A web address (`http://` or `https://`) in any file has a host that `permissions.network.allow` does not cover | **Fail** |
 | Scripts or shell code exist and `permissions.shell` is not `true` | **Fail** |
-| A `permissions` block exists but cannot be read one way only (see below) | **Fail** |
-| A `permissions` block exists and some files could not be searched (binary, not UTF-8, over 2 MiB, or left out by `.skilldigestignore`; images, fonts and media are fine) | **Fail**: the declaration cannot be checked against them |
+| Either of the two above | The summary also shows the updated USF declaration (see below) |
+| A USF declaration exists but cannot be read one way only (see below) | **Fail** |
+| A USF declaration exists and some files could not be searched (binary, not UTF-8, over 2 MiB, or left out by `.skilldigestignore`; images, fonts and media are fine) | **Fail**: the declaration cannot be checked against them |
 | The frontmatter is not valid YAML and declares nothing | **Pass**, with a note that hosts may not read the Skill's name and description |
 | The frontmatter cannot be read one way only and another host could see a `permissions` key in it | **Fail** (counted as declared: a hidden declaration never passes as undeclared) |
 | A folder could not be searched (too deep, unreadable, a name that is not UTF-8, a `skill.md` in another case) | **Fail**, listed apart from Skills in the header |
@@ -71,16 +72,29 @@ requires:
 ---
 ```
 
-The job summary shows a block filled in from the profile. Read it before you paste it: it lists what the files contain, not what the Skill should be allowed to do.
+The job summary shows a USF declaration drafted from the profile. Read it before you paste it: it lists what the files contain, not what the Skill should be allowed to do.
 
-## The drafted block
+## Accepting a USF declaration
+
+The Action only shows USF declarations; it never edits your files. To accept one, paste it, or run this in your clone and review the change with `git diff` before you commit it:
+
+```sh
+npx @mago-foundation/mago-ski check path/to/skill --write-declaration
+```
+
+- **A Skill without a declaration**: the drafted USF declaration is added at the end of the frontmatter.
+- **A declared Skill that fails** because its files name a site `network.allow` does not list, or hold scripts or shell code while `shell` is not `true`: the summary shows the updated USF declaration, your `permissions` with those sites added and `shell: true`. Your comments, other keys and formatting are kept. `--write-declaration` replaces `permissions` in `SKILL.md` with it.
+
+Nothing is written when the result would not pass (the reasons are listed under the declaration in the summary, and in `not_written`), when `SKILL.md` is not UTF-8, or when it changed while the command ran. After writing, the command checks the Skill again and prints that result.
+
+## The drafted USF declaration
 
 The draft is built so that pasting it never breaks the Skill:
 
 - It never contains `deny: "*"` or `shell: false`: programs, code that builds addresses and instructions in plain words can reach sites and run commands no file names. A comment asks you to add them after review.
-- `network.allow` lists every site the profile names. Where the files hold an address whose site cannot be read exactly (a template such as `https://api.<env>.example.com`, text glued to the address, an escaped `://`), the draft adds `"*"` with a comment naming the address, and asks you to list the real sites instead.
+- `network.allow` lists every site the profile names. Where the files hold an address whose site cannot be read exactly (a template such as `https://api.<env>.example.com`, text glued to the address, an escaped `://`), or more sites than the check reads (128), the draft adds `"*"` with a comment, and asks you to list the real sites instead. Reserved example and local names (`example.com`, `localhost`, `127.0.0.1`, `.test`) get a comment too: they are listed because the files name them, not because the Skill contacts them.
 - `requires.binaries` lists only well-known programs (a curated list that leaves out tools every system has, such as `cat`, `ls`, `grep` and `tar`) found in command position: in shell, PowerShell and cmd code in scripts, clean fenced code blocks (an opener with no quote or list marker on its line), `<pre>` blocks that start their line, `package.json` scripts, GitHub workflow and composite Action steps, CircleCI and GitLab CI jobs, Taskfile tasks, MCP servers and notebook cells. Files in example, template, fixture and vendored folders count as code, but their programs are not listed. Other programs are left to you, as the comment says.
-- When pasting cannot pass yet (files the check cannot search, a frontmatter the reader refuses, an existing `requires` in another shape), the summary says so under the block.
+- When pasting cannot pass yet (files the check cannot search, a frontmatter the reader refuses, an existing `requires` in another shape), the summary says so under the USF declaration.
 
 ## How the frontmatter is read
 

@@ -2,14 +2,38 @@
 
 All notable changes to mago-ski are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, minor releases may change formats and commands.
 
+## [0.5.2] - 2026-12-09
+
+Accepting a USF declaration now takes one command, and checking a published Skill does too. Includes fixes for what the scan of 1,330 public Skills (100 repositories, mago-ski 0.5.1) found.
+
+### Added
+
+- `mago-ski check SKILL_DIR --write-declaration` writes the USF declaration the check shows into `SKILL.md`, for the publisher to review with `git diff` and commit. Nothing is written when the result would not pass, when `SKILL.md` is not UTF-8, or when it changed while the command ran; the Skill is checked again after writing. The Actions still never edit files.
+- When a declared Skill fails because its files name a site `network.allow` does not list, or hold scripts or shell code while `shell` is not `true`, Skill Check shows the updated USF declaration: the Skill's own `permissions` with those sites added and `shell: true`, comments and other keys kept. It is applied and read back before it is shown; anything else that fails stays listed under it.
+- `mago-ski attestation verify SKILL_DIR --repo OWNER/NAME` works in one command: without `--bundle` it fetches the repository's published-by attestations for the Skill's digest from GitHub's attestations API (the first 100) and checks each in full, preferring one whose record matches the bytes; without `--trusted-root` Cosign fetches Sigstore's trusted root through TUF; without `--cosign` the pinned Cosign v3.1.3 is downloaded once into `~/.cache/mago-ski` and kept only when its checksum matches. The output's `fetched` list says what came from the network. With all three options the check stays offline.
+- A test keeps "safe", "trusted" and "verified" from being said of a Skill without a negation in the CLI, GUI and Action texts (`tests/wording-guard.test.ts`).
+
+### Changed
+
+- Everything about the YAML a publisher pastes is called a **USF declaration** (not a "USF block" or "permissions block").
+- `mago-ski check` treats a folder that is a git repository (`.git` with `HEAD` and `objects/`) as the repository root, as the Action treats the repository: its own `.git` is no longer a gap, and a note says it was not searched. In the scan, this blocked the draft for 14 Skills kept at a repository's root. Any other `.git` folder inside a Skill is still a gap.
+- When the address scan stops at its limit (more than 128 origins or 100,000 addresses), the draft allows `"*"` with a comment instead of being blocked, and a declaration that allows `"*"` no longer fails on that limit.
+- The draft comments on reserved example and local names (`example.com`, `localhost`, `127.0.0.1`, `.test`) in `network.allow`: they are listed because the files name them.
+- Counts of the `VERIFIED` verdict read "N/M Skills VERIFIED" (CLI `verify-all`, Approval Check, Pi status bar), naming the verdict rather than describing the Skills.
+
+### Fixed
+
+- Writes to the host state file (the GUI memory of document versions) from two processes could both pass the compare-and-swap check and then both replace the file, so the later replace could drop the other's higher version. Writes now hold a lock file (`<state file>.lock`) while they check and replace; a lock left by a process that ended is removed after 30 s.
+- The `attestation verify` help and docs no longer suggest `cosign trusted-root create --with-default-services`, which Cosign v3.1.3 does not have.
+
 ## [0.5.1] - 2026-12-06
 
-The USF block Skill Check drafts can no longer break a Skill when pasted, and the USF reader can no longer be made to miss a declaration that other hosts read. Found by adversarial stress rounds; every case is a regression test (`tests/draft-stress.test.ts`, catalogue in `tests/fixtures/draft-stress/failure-modes.json`).
+The USF declaration Skill Check drafts can no longer break a Skill when pasted, and the USF reader can no longer be made to miss a declaration that other hosts read. Found by adversarial stress rounds; every case is a regression test (`tests/draft-stress.test.ts`, catalogue in `tests/fixtures/draft-stress/failure-modes.json`).
 
 ### Changed
 
 - The three Actions are named **Mago SKI Skill Check**, **Mago SKI Skill Publish** and **Mago SKI Approval Check** (the organisation Action, formerly "mago-ski verify"), in their job summaries and annotations too. `uses:` paths are unchanged.
-- The drafted USF block never contains `deny: "*"` or `shell: false`: programs, code that builds addresses and instructions in plain words can reach sites and run commands no file names, and a host enforcing a too-narrow draft would break the Skill. A comment says why and asks the publisher to add them after review.
+- The drafted USF declaration never contains `deny: "*"` or `shell: false`: programs, code that builds addresses and instructions in plain words can reach sites and run commands no file names, and a host enforcing a too-narrow draft would break the Skill. A comment says why and asks the publisher to add them after review.
 - The draft adds `requires.binaries`: well-known programs (a curated list) that it finds in command position in shell, PowerShell and cmd code (fenced blocks with an exact language name, shell scripts, `$`-prompted transcripts, `package.json` scripts, GitHub workflow steps, MCP servers, Taskfile tasks, GitLab CI scripts, composite Action steps, CircleCI steps in jobs and commands (with their `shell`), `%%bash` notebook cells). Fences are read only in their clean form (an opener with no quote or list marker on its line and at most three spaces of indent, closed by a bare closing line); indented code, transcripts included, is not read. Beyond that, fences follow CommonMark: fences inside other blocks, inside HTML comments or indented as text, and fences marked as output are not read; HTML in Markdown (any line starting with a tag, comment, `<?` or `<![CDATA[`, up to a blank line or its closing mark) hides the fences in it; `<pre>` blocks are read only in Markdown and HTML files and only where `<pre` starts a line (or follows a tag), never inside code, comments, scripts or text-only elements, nor when marked as output; AsciiDoc comment and passthrough blocks, `<xmp>` and `<template>` contents, HTML and indented code inside quotes and list items, ordered items that cannot start a list, and closing fences indented as text are not read as code. Programs are not listed from scripts, notebooks and data files in template, example, asset, docs, vendored (`node_modules`, `vendor`, `third_party` and similar) folders or named as examples (`*.example`, `*.template`, `*.j2`, …), from text files with a `#!` line, from jobs and steps that never run (`if: false` in workflows and composite Actions, CircleCI `when`/`unless` conditions, GitLab `when: never` rules), from Markdown in example folders, from disabled MCP servers or relative MCP command paths, remote `Invoke-Command` blocks, PowerShell labels and comma-continued lists, zsh glob groups and `for x (list)` word lists, case patterns of any length or form, fish `command -s`, `foreach` word lists, `sudo -l`, `runuser USER`, and `env -a` values (also in shebangs). A name that is not a program is never listed, nor are tools every system has (POSIX utilities and coreutils such as `cat`, `ls`, `grep`, `sed`, `tar`); other programs are left to the publisher, as the comment says. The note on programs missing from a declared `requires.binaries` uses the same list.
 - The draft lists every site the profile names; its own address scan lists no site (except an exact site whose only template is the port, such as `http://localhost:{{port}}`) and only decides `"*"`, for any address whose site the profile did not name exactly: templates such as `https://api.<env>.example.com` or `{{ host }}`, glued markup, invisible characters, user or password parts that are not plain text, a second address or a tag glued inside a host, escaped, percent-encoded, entity or one-slash forms of `://`, more addresses than the scan reads), explains every wildcard in a comment, and says when pasting cannot pass yet (files the check cannot search, a frontmatter the reader refuses, an existing `requires` in another shape, size limits).
 - Skill Check's job summary: text from a Skill cannot form links, mentions, math or HTML entities (`$` is shown as `＄`; invisible and bidirectional characters are shown as `⟨U+…⟩`, so two names never look the same); lists are cut between items; the summary stays under GitHub's 1 MiB limit, dropping a Skill section cut by the limit whole and saying how many Skills are not shown.
@@ -228,7 +252,8 @@ First release, published to npm as `@mago-foundation/mago-ski`.
 - Specifications, threat model, test vectors for other implementations, and demos.
 - Linux and macOS support. Windows is not supported in 0.1.
 
-[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/mago-foundation/mago-ski/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0-beta.1...v0.5.0
 [0.5.0-beta.1]: https://github.com/mago-foundation/mago-ski/compare/v0.4.1...v0.5.0-beta.1

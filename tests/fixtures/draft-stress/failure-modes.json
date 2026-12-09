@@ -90,6 +90,11 @@
       "why": "Six rounds showed that words in command position that are not programs (shell functions, DSL keywords, file names, placeholders, option values) form an unbounded set. With the list, no reader mistake can list a non-program; niche programs are left to the publisher, as the draft says."
     },
     {
+      "id": "limit-means-any-site",
+      "decision": "When the profile's address scan stops at a limit (more than 128 origins, 100,000 addresses, or an address too long to be a site), the draft allows \"*\" with a comment instead of being blocked; a declaration that allows \"*\" does not fail on the limit (0.5.2).",
+      "why": "What the scan did not read may name any site, which is what \"*\" covers. Blocking left the publisher with no declaration that could pass (4 of 1,330 public Skills in the 0.5.1 scan)."
+    },
+    {
       "id": "unreadable-address-means-any-site",
       "decision": "An address whose site is not exactly a plain host name (after credentials, an IPv6 literal, the port and trailing punctuation) adds \"*\" with a comment; the draft never lists a cut part of it. A plain site with a template port or trailing punctuation is listed.",
       "why": "Round 7 showed that ways to write a template or glue text to an address are unbounded, and every rescue of a partial site listed a site no reader sees. \"*\" can never break the Skill; the comment asks the reviewer to narrow it.",

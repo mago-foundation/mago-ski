@@ -177,7 +177,7 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
     return `| ${result.verdict === 'VERIFIED' ? 'pass' : 'fail'} | ${markdownCell(result.skillName)} | ${markdownCell(relative)} | ${result.verdict} | ${markdownCell(result.reason)} |`;
   });
   const summary = [
-    `### Mago SKI Approval Check: ${results.length - failures.length}/${results.length} Skills verified (${policy.mode} mode)`,
+    `### Mago SKI Approval Check: ${results.length - failures.length}/${results.length} Skills VERIFIED (${policy.mode} mode)`,
     '',
     '| | Skill | Path | Verdict | Detail |',
     '|---|---|---|---|---|',

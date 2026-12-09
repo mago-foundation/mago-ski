@@ -1,13 +1,17 @@
 #!/usr/bin/env node
+import { isUtf8 } from 'node:buffer';
+import { createHash } from 'node:crypto';
+import { lstat } from 'node:fs/promises';
 import path from 'node:path';
 import { addApprover, approveSkill, initRoot, removeApprover, renewTrustRoot, updateRevocations } from './admin.ts';
 import { parseCertificate } from './certificate.ts';
 import { diffSkillTrees } from './diff.ts';
-import { checkSkill } from './usf-check.ts';
-import { verifyPublishedBy } from './published-by.ts';
+import { checkSkill, type SkillCheck } from './usf-check.ts';
+import { applyDeclaration } from './usf-draft.ts';
+import { verifyPublishedBy, type VerifyPublishedByOptions } from './published-by.ts';
 import { AdmissionRulesError, evaluate, parseRules, replay, type AdmissionRecord, type Facts } from './admission.ts';
 import { collectSkillFacts } from './admission-evidence.ts';
-import { appendToRegularFile, readRegularFile } from './fs-safe.ts';
+import { appendToRegularFile, readRegularFile, writeFileAtomic } from './fs-safe.ts';
 import { generateKeyPair, validateKeyId } from './keys.ts';
 import {
   appendDecision, decisionRecord, defaultPolicyPath, effectiveMode, findSkillDirs, forbiddenApproverKeys, loadPolicy, loadPolicyTrust, tooDeepResult,
@@ -371,7 +375,7 @@ Exits 1 if any Skill is not VERIFIED, in shadow mode too (shadow mode affects ho
 /* ******************************************************************************************  */
 /** Per-command: digest                                                                        */
 /* ******************************************************************************************  */
-  attestation: `Usage: mago-ski attestation verify SKILL_DIR --bundle FILE --trusted-root FILE --cosign FILE --repo OWNER/NAME
+  attestation: `Usage: mago-ski attestation verify SKILL_DIR --repo OWNER/NAME [--bundle FILE] [--trusted-root FILE] [--cosign FILE]
 
 Checks a published-by attestation for a Skill. Run mago-ski attestation verify --help for the options.`,
   admission: `Usage: mago-ski admission <check | diff> [options]
@@ -380,14 +384,17 @@ Checks a published-by attestation for a Skill. Run mago-ski attestation verify -
   diff OLD NEW --against-log FILE  list the logged decisions NEW would change
 
 Run mago-ski admission check --help or mago-ski admission diff --help for details.`,
-  'attestation verify': `Usage: mago-ski attestation verify SKILL_DIR --bundle FILE --trusted-root FILE --cosign FILE --repo OWNER/NAME
-                                   [--workflow .github/workflows/FILE.yml] [--repo-id ID]
+  'attestation verify': `Usage: mago-ski attestation verify SKILL_DIR --repo OWNER/NAME [--workflow .github/workflows/FILE.yml]
+                                   [--repo-id ID] [--bundle FILE] [--trusted-root FILE] [--cosign FILE]
 
 Checks a published-by attestation (made by the Skill Publish Action through actions/attest) for the
-Skill's exact current bytes, offline:
+Skill's exact current bytes. With only --repo it fetches what it needs: the repository's published-by
+attestations for this digest from GitHub (GITHUB_TOKEN or GH_TOKEN, when set, raises the rate limit),
+Sigstore's trusted root through TUF (by Cosign), and the pinned Cosign (downloaded once into
+~/.cache/mago-ski, kept only when its checksum matches). With --bundle, --trusted-root and --cosign it
+fetches nothing. It checks:
 
-  - the Sigstore signature, certificate chain and transparency-log proof, against --trusted-root
-    (make one with: cosign trusted-root create --with-default-services --out trusted_root.json);
+  - the Sigstore signature, certificate chain and transparency-log proof;
   - that the signer is a GitHub Actions workflow of --repo (and --workflow, when given);
   - that the statement names this Skill's tree digest.
 
@@ -395,10 +402,10 @@ It then recomputes the observed profile and the USF declaration from the bytes a
 from what the publisher recorded. It prints who published these bytes, from which repository (with its
 numeric id), workflow and commit. It does not say that the Skill is safe.
 
-  --bundle FILE        the Sigstore bundle (the publish Action's bundle-path, or from the GitHub attestations API)
-  --trusted-root FILE  Sigstore trusted root JSON; nothing is fetched during the check
-  --cosign FILE        Cosign v3.1.3; its SHA-256 must match the official release checksum
   --repo OWNER/NAME    the repository that must have signed (as GitHub spells it)
+  --bundle FILE        the Sigstore bundle (the publish Action's bundle-path); default: fetched from GitHub
+  --trusted-root FILE  Sigstore trusted root JSON, for an offline check; default: fetched through TUF
+  --cosign FILE        Cosign v3.1.3; its SHA-256 must match the official release checksum; default: downloaded
   --workflow PATH      also require this workflow file
   --repo-id ID         also require this numeric repository id (survives renames; a fork or a new
                        repository with the same name has a different id)
@@ -435,7 +442,7 @@ Re-evaluates every decision in a log written by "mago-ski admit --log" under bot
 time it was made, and lists the decisions whose action would change. Run it before switching rules.
 Exit 0 when nothing changes, 1 when something would, 2 for usage errors.`,
 
-  check: `Usage: mago-ski check SKILL_DIR [--require-manifest]
+  check: `Usage: mago-ski check SKILL_DIR [--require-manifest] [--write-declaration]
 
 Prints the Skill's observed profile (mago.observed-profile/v1: websites, scripts and shell code, programs
 named in shell code, files not searched) and, when SKILL.md declares its needs in an OWASP Universal Skill
@@ -443,6 +450,10 @@ Format manifest, whether the declaration covers the profile. The same check as t
 It states what the files contain; it does not say that a Skill is safe.
 
   --require-manifest   fail when SKILL.md has no readable USF declaration
+  --write-declaration  write the USF declaration the check shows into SKILL.md: the drafted one for a Skill
+                       without a declaration, the updated one (sites and shell: true added, comments and
+                       other keys kept) for a declared Skill that fails. Review it with git diff before you
+                       commit it. Nothing is written when it would not pass; then not_written says why.
 
 Exit 0 when the check passes, 1 when it fails, 2 for usage or input errors.`,
 
@@ -606,11 +617,11 @@ interface Parsed {
 }
 
 /* The actual boolean flags that should take no value. */
-const BOOLEAN_FLAGS = new Set(['--require-manifest', '--json', '--explain', '--help', '--force', '--print', '--no-deny-read', '--lock-user-skill-folders', '--new-root']);
+const BOOLEAN_FLAGS = new Set(['--require-manifest', '--write-declaration', '--json', '--explain', '--help', '--force', '--print', '--no-deny-read', '--lock-user-skill-folders', '--new-root']);
 /* Only `gate init` takes these; everywhere else they are refused, as before 0.4.0. */
 const GATE_INIT_ONLY = new Set(['--force', '--print', '--no-deny-read', '--lock-user-skill-folders', '--new-root']);
 /* Accepted only by commands that list them (--json and --help stay accepted everywhere). */
-const LISTED_ONLY = new Set([...GATE_INIT_ONLY, '--require-manifest', '--explain']);
+const LISTED_ONLY = new Set([...GATE_INIT_ONLY, '--require-manifest', '--write-declaration', '--explain']);
 
 /* flags Map: A map of flags to their values. */
 function addFlag(flags: Map<string, string[]>, flag: string, value: string): void {
@@ -1177,7 +1188,7 @@ async function runVerifyAll(
     if (parsed.booleans.has('--json'))
       process.stdout.write(`${JSON.stringify({ event, verdict: trust.verdict, reason: trust.reason, skills: skillDirs.length + tooDeep.length })}\n`);
     else
-      process.stdout.write(`FAIL ${event.toUpperCase()}  ${trust.reason}\n0/${skillDirs.length + tooDeep.length} Skills verified (mode: ${effectiveMode(policy.mode, trust)})\n`);
+      process.stdout.write(`FAIL ${event.toUpperCase()}  ${trust.reason}\n0/${skillDirs.length + tooDeep.length} Skills VERIFIED (mode: ${effectiveMode(policy.mode, trust)})\n`);
     return 1;
   }
   
@@ -1199,7 +1210,7 @@ async function runVerifyAll(
   }
   
   if (!parsed.booleans.has('--json'))
-    process.stdout.write(`${results.length - failures}/${results.length} Skills verified (mode: ${policy.mode})\n`);
+    process.stdout.write(`${results.length - failures}/${results.length} Skills VERIFIED (mode: ${policy.mode})\n`);
   
   return failures === 0 ? 0 : 1;
 }
@@ -1586,15 +1597,14 @@ export async function runCli(
     }
     
     case 'attestation': {
-      if (maybeSub !== 'verify') throw new UsageError('Usage: mago-ski attestation verify SKILL_DIR --bundle FILE --trusted-root FILE --cosign FILE --repo OWNER/NAME');
+      if (maybeSub !== 'verify') throw new UsageError('Usage: mago-ski attestation verify SKILL_DIR --repo OWNER/NAME [--bundle FILE] [--trusted-root FILE] [--cosign FILE]');
       allow(parsed, ['--bundle', '--trusted-root', '--cosign', '--repo', '--workflow', '--repo-id'], 1);
-      const workflow = parsed.flags.get('--workflow')?.[0];
-      const repositoryId = parsed.flags.get('--repo-id')?.[0];
       // Missing options are usage errors (exit 2), read before the try that turns failures into NOT_VERIFIED.
-      const options = {
-        bundlePath: one(parsed, '--bundle'), trustedRootPath: one(parsed, '--trusted-root'), cosignPath: one(parsed, '--cosign'), repository: one(parsed, '--repo'),
-        ...(workflow ? { workflow } : {}), ...(repositoryId ? { repositoryId } : {}),
-      };
+      const options: VerifyPublishedByOptions = { repository: one(parsed, '--repo') };
+      for (const [key, flag] of [['bundlePath', '--bundle'], ['trustedRootPath', '--trusted-root'], ['cosignPath', '--cosign'], ['workflow', '--workflow'], ['repositoryId', '--repo-id']] as const) {
+        const value = optional(parsed, flag);
+        if (value !== undefined) options[key] = value;
+      }
       let facts;
       try {
         facts = await verifyPublishedBy(parsed.positional[0]!, options);
@@ -1603,7 +1613,8 @@ export async function runCli(
         print({ result: 'NOT_VERIFIED', reason: (error as Error).message });
         return 1;
       }
-      print({ result: facts.differences.length === 0 ? 'PUBLISHED_BY' : 'RECORD_MISMATCH', digest: facts.digest, publisher: facts.publisher, differences: facts.differences, declaration: facts.recorded.declaration, profile: facts.recorded.profile });
+      const fetched = [...(options.bundlePath ? [] : ['bundle (GitHub attestations API)']), ...(options.trustedRootPath ? [] : ['trusted root (Sigstore TUF, by Cosign)']), ...(options.cosignPath ? [] : ['cosign (pinned v3.1.3, cached or downloaded)'])];
+      print({ result: facts.differences.length === 0 ? 'PUBLISHED_BY' : 'RECORD_MISMATCH', digest: facts.digest, publisher: facts.publisher, differences: facts.differences, declaration: facts.recorded.declaration, profile: facts.recorded.profile, fetched });
       return facts.differences.length === 0 ? 0 : 1;
     }
 
@@ -1651,12 +1662,30 @@ export async function runCli(
     }
 
     case 'check': {
-      allow(parsed, ['--require-manifest'], 1);
+      allow(parsed, ['--require-manifest', '--write-declaration'], 1);
       const skillDir = path.resolve(parsed.positional[0]!);
-      const result = await checkSkill(skillDir, path.dirname(skillDir), { requireManifest: parsed.booleans.has('--require-manifest') });
-      const { format: _format, dir: _dir, ...rest } = result;
-      print({ skill_dir: skillDir, usf_format: result.format, ...rest });
-      return result.ok ? 0 : 1;
+      const options = { requireManifest: parsed.booleans.has('--require-manifest') };
+      const show = (check: SkillCheck, extra: Record<string, unknown> = {}) => { const { format: _format, dir: _dir, ...rest } = check; print({ skill_dir: skillDir, usf_format: check.format, ...rest, ...extra }); };
+      const skillMdPath = path.join(skillDir, 'SKILL.md');
+      const write = parsed.booleans.has('--write-declaration');
+      // Read before the check: the file is replaced only if it is still these bytes when the new one is in place.
+      const before = write ? await readRegularFile(skillMdPath, 'SKILL.md', 8 * 1024 * 1024).catch(() => null) : null;
+      // A folder that is a git repository (.git with HEAD and objects/) is the root, as the repository is in the Action:
+      // its own .git is not a gap (a note says it was not searched). Any other .git stays a gap.
+      const isRepository = await lstat(path.join(skillDir, '.git', 'HEAD')).then((s) => s.isFile(), () => false) && await lstat(path.join(skillDir, '.git', 'objects')).then((s) => s.isDirectory(), () => false);
+      const root = isRepository ? skillDir : path.dirname(skillDir);
+      const result = await checkSkill(skillDir, root, options);
+      if (!write) { show(result); return result.ok ? 0 : 1; }
+      const refusal = before === null ? 'SKILL.md is not a regular file this command can read'
+        : !isUtf8(before) ? 'SKILL.md is not UTF-8 text'
+        : result.draft === null ? (result.ok ? 'the Skill passes with its USF declaration; there is nothing to write' : `${result.manifest ? 'an updated USF declaration would not fix this' : 'there is no USF declaration to write'}: ${result.problems[0] ?? 'see problems'}`)
+        : result.draft.blockers.length > 0 ? `the USF declaration would not pass yet: ${result.draft.blockers[0]}` : null;
+      if (refusal !== null || before === null || result.draft === null) { show(result, { written: null, not_written: refusal }); return result.ok && result.draft === null ? 0 : 1; }
+      const mode = (await lstat(skillMdPath)).mode & 0o777;
+      await writeFileAtomic(skillMdPath, Buffer.from(applyDeclaration(before.toString('utf8'), result.draft.text)), mode, { expectSha256: `sha256:${createHash('sha256').update(before).digest('hex')}` });
+      const after = await checkSkill(skillDir, root, options);
+      show(after, { written: 'SKILL.md' });
+      return after.ok ? 0 : 1;
     }
 
     case 'diff': {

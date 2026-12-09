@@ -1,5 +1,5 @@
-// Stress-test harness for the drafted USF block (suggestedManifest). A case is a Skill written as JSON plus what a
-// safe draft must look like; evaluateCase materialises the Skill, drafts the block, and checks it.
+// Stress-test harness for the drafted USF declaration (suggestedManifest). A case is a Skill written as JSON plus what a
+// safe draft must look like; evaluateCase materialises the Skill, drafts the USF declaration, and checks it.
 //
 //   node tests/draft-stress/eval.ts CASE.json [CASE.json ...]    prints one JSON result per case
 //

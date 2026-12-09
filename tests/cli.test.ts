@@ -74,7 +74,7 @@ test('end to end: root, approver, approve, verify, change, re-approve, revoke', 
   const after = run(['verify-all', '--policy', policyFile], dir);
   assert.equal(after.code, 1);
   assert.match(after.stdout, /REVOKED/u);
-  assert.match(after.stdout, /0\/1 Skills verified \(mode: enforce\)/u);
+  assert.match(after.stdout, /0\/1 Skills VERIFIED \(mode: enforce\)/u);
 
   const log = (await readFile(path.join(policyDir, 'decisions.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
   assert.ok(log.length >= 5);

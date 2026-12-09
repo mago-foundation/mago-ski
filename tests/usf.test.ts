@@ -224,7 +224,7 @@ test('a Skill without a manifest passes with its profile, unless a manifest is r
   const plain = await checkSkill(dir, root);
   assert.equal(plain.ok, true);
   assert.deepEqual(plain.profile?.web_hosts, ['x.example']);
-  assert.match(plain.notes.join('\n'), /no USF "permissions" block/u);
+  assert.match(plain.notes.join('\n'), /has no USF declaration/u);
   assert.equal((await checkSkill(dir, root, { requireManifest: true })).ok, false);
   // Broken YAML without a declaration is a note: hosts may fail to read it, but nothing was declared.
   const broken = await checkSkill(await writeSkill(root, 'broken', { 'SKILL.md': '---\nname: x\ndescription: [unclosed\n---\n' }), root);
@@ -302,7 +302,9 @@ test('the Action runner: summary, exit code, base comparison and suggested block
   assert.deepEqual(result.additions.get('skills/good'), []);
   assert.match(result.summary, /2\/3 Skills pass/u);
   assert.match(result.summary, /Websites in its files: x\.example/u);
-  const block = /```yaml\n([\s\S]*?)\n```/u.exec(result.summary)?.[1] ?? '';
+  // Failures come first: the declared Skill that fails shows its updated USF declaration, the undeclared one a draft.
+  assert.match(/```yaml\n([\s\S]*?)\n```/u.exec(result.summary)?.[1] ?? '', /^permissions:\n {2}shell: false\n {2}network:\n {4}allow: \[ y\.example \]$/u);
+  const block = /```yaml\n([\s\S]*?)\n```/u.exec(result.summary.slice(result.summary.indexOf('skills/plain')))?.[1] ?? '';
   assert.match(block, /^# Drafted by Mago SKI Skill Check/u);
   assert.match(block, /^permissions:\n {2}network:\n {4}allow: \["x\.example"\]$/mu);
   assert.doesNotMatch(block, /^ {4}deny:/mu, 'deny "*" is never drafted');

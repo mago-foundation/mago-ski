@@ -174,9 +174,15 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     // Notes are their own list, not part of "This change".
     if (check.notes.length > 0) lines.push('', 'Notes:', ...check.notes.slice(0, 20).map((note) => `- ${markdownCell(note)}`), ...(check.notes.length > 20 ? [`- and ${check.notes.length - 20} more notes`] : []));
     if ((check.profile !== null && !check.declared) || (!check.ok && check.manifest !== null)) {
-      // The draft holds only plain host names, program names and fixed comments, which cannot close this fence.
       if (check.draft) {
-        lines.push('', 'To declare what was found, add this to the SKILL.md frontmatter (review it first: it lists what the files contain, not what the Skill should be allowed to do):', '', '```yaml', check.draft.text, '```');
+        lines.push('', check.manifest === null
+          ? 'To declare what was found, add this USF declaration to the SKILL.md frontmatter, or run `mago-ski check --write-declaration` on the Skill\'s folder to write it there. Review it first: it lists what the files contain, not what the Skill should be allowed to do.'
+          : 'To accept what the files now show, replace `permissions:` in the SKILL.md frontmatter with this updated USF declaration, or run `mago-ski check --write-declaration` on the Skill\'s folder. Review it first: it adds what the files contain, not what the Skill should be allowed to do.');
+        // An updated declaration keeps the author's comments: invisible characters are shown as code points, and the
+        // fence is longer than any run of backticks in it, so the text cannot close it.
+        const text = check.draft.text.replace(/[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]|(?! )\p{Zs}/gu, (c) => (c === '\n' ? c : `\u27e8U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}\u27e9`));
+        const fence = '`'.repeat(Math.max(3, ...[...text.matchAll(/`+/gu)].map((run) => run[0].length + 1)));
+        lines.push('', `${fence}yaml`, text, fence);
         if (check.draft.blockers.length > 0) lines.push('', 'Pasting it will not pass yet:', ...check.draft.blockers.map((blocker) => `- ${markdownCell(blocker)}`));
       }
     }

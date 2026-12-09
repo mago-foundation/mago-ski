@@ -225,6 +225,45 @@ export async function writeNewFile(
   return target;
 }
 
+/** A lock older than this was left by a process that ended without releasing it. Holders keep it for milliseconds. */
+const LOCK_STALE_MS = 30_000;
+
+/**
+ * Runs `fn` while holding `<filePath>.lock`, a file created with O_EXCL, so cooperating processes never run `fn` for
+ * one file at the same time. Waits with 5 to 25 ms jittered retries, up to `timeoutMs`, then throws. A lock older than
+ * 30 s is removed as stale. The lock is advisory: a process that does not take it is not stopped.
+ */
+export async function withFileLock<T>(filePath: string, fn: () => Promise<T>, timeoutMs = 10_000): Promise<T> {
+  const lockPath = `${path.resolve(filePath)}.lock`;
+  const flags    = fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | noFollow;
+  const deadline = Date.now() + timeoutMs;
+  let handle: FileHandle;
+  while (true) {
+    try {
+      handle = await open(lockPath, flags, 0o600);
+      break;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code !== 'EEXIST')
+        throw error;
+    }
+    const held = await lstat(lockPath).catch(() => null);
+    if (held && Date.now() - held.mtimeMs > LOCK_STALE_MS) {
+      await unlink(lockPath).catch(() => {});
+      continue;
+    }
+    if (Date.now() >= deadline)
+      throw new Error(`${filePath} is locked by another process (${lockPath})`);
+    await new Promise((resolve) => setTimeout(resolve, 5 + Math.random() * 20));
+  }
+  try {
+    await handle.writeFile(`${process.pid}\n`);
+    return await fn();
+  } finally {
+    await handle.close().catch(() => {});
+    await unlink(lockPath).catch(() => {});
+  }
+}
+
 /** The file a write was meant to replace was no longer the one that was read (see `writeFileAtomic`'s `expectSha256`). */
 export class FileChangedError extends Error {
   constructor(message = 'File changed before it could be replaced') {

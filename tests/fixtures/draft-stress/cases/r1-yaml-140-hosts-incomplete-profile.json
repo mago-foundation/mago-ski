@@ -7,7 +7,10 @@
   },
   "expect": {
     "deny_all": false,
-    "blocked": true
+    "allow_includes": [
+      "*"
+    ]
   },
-  "why": "Pasted declaration can never pass (gap), yet the draft is offered as if pasting would work, with a partial host list."
+  "why": "Pasted declaration can never pass (gap), yet the draft is offered as if pasting would work, with a partial host list.",
+  "note": "by-design: limit-means-any-site (0.5.2: a stopped address scan allows \"*\" instead of blocking)"
 }

@@ -404,7 +404,7 @@ test('CLI: verify-all reports a revoked root once and logs one block record, in 
   const output = chunks.join('');
   assert.equal(output.match(/FAIL/gu)?.length, 1);
   assert.match(output, /ROOT-REVOKED/u);
-  assert.match(output, /0\/2 Skills verified \(mode: enforce\)/u);
+  assert.match(output, /0\/2 Skills VERIFIED \(mode: enforce\)/u);
   const records = await readJsonLines(org.logPath);
   assert.equal(records.length, 1);
   assert.deepEqual([records[0]!.event, records[0]!.action, records[0]!.mode, records[0]!.skill, records[0]!.digest], ['root-revoked', 'block', 'shadow', '', null]);
