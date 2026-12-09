@@ -50,21 +50,25 @@ The badge states the claim, who published, and links to the repository's attesta
 
 ## Verifying
 
-Anyone can check an attestation for the bytes they have, offline:
+Anyone can check an attestation for the bytes they have, in one command:
 
 ```sh
-cosign trusted-root create --with-default-services --out trusted_root.json   # once; this step uses the network
-mago-ski attestation verify ./skills/release-notes \
-  --bundle release-notes.sigstore.json --trusted-root trusted_root.json --cosign ./cosign \
+npx @mago-foundation/mago-ski attestation verify ./skills/release-notes \
   --repo acme/skills --workflow .github/workflows/publish-skills.yml --repo-id 123456789
 ```
 
-The bundle comes from the Action's `bundle-path` output, or from GitHub (`gh attestation download`, or the `/repos/OWNER/NAME/attestations/sha256:DIGEST` API, where DIGEST is the Skill's tree digest from `mago-ski digest`).
+With only `--repo` (and the optional `--workflow` and `--repo-id`), the command fetches what it needs:
+
+- the repository's published-by attestations for this Skill's tree digest, from GitHub's attestations API (`/repos/OWNER/NAME/attestations/sha256:DIGEST`). Each one is checked in full; the first that passes is reported. No token is needed for public repositories; `GITHUB_TOKEN` or `GH_TOKEN`, when set, is sent to `api.github.com` only, for its higher rate limit;
+- Sigstore's trusted root, which Cosign fetches through Sigstore's TUF repository and checks against the root built into Cosign;
+- Cosign v3.1.3, downloaded once from its GitHub release into `~/.cache/mago-ski` (or `$XDG_CACHE_HOME/mago-ski`) and kept only when its SHA-256 matches the official release checksum.
+
+The output's `fetched` list says which of these came from the network. To check offline, pass them yourself: `--bundle` (the Action's `bundle-path` output, or `gh attestation download`), `--trusted-root` (after one online run, Cosign keeps the TUF-checked one at `~/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json`) and `--cosign`.
 
 The command:
 
 - recomputes the Skill's tree digest from the bytes;
-- runs Cosign v3.1.3 (its SHA-256 must match the official release) against the trusted root, with no network access needed. Cosign checks the signature, the certificate chain, the transparency-log proof, that the signer is a GitHub Actions workflow of `--repo` (and `--workflow`), that the statement is a published-by statement, and that it names this digest;
+- runs Cosign v3.1.3 (its SHA-256 must match the official release) against the trusted root. Cosign checks the signature, the certificate chain, the transparency-log proof, that the signer is a GitHub Actions workflow of `--repo` (and `--workflow`), that the statement is a published-by statement, and that it names this digest;
 - reads the signer's identity from the certificate: repository, numeric repository id, owner id, workflow, commit, ref, trigger and runner. `--repo` must match both the signing workflow's repository and the repository whose code ran (with a reusable workflow from another repository they differ, and the attestation is refused, with or without `--repo`; `admit` applies the same rule), and `--workflow` the top-level workflow. `--repo-id` pins the numeric id. The id survives renames, and a fork or a new repository with the same name cannot have it;
 - recomputes the observed profile and the declaration, and reports any difference from what the publisher recorded.
 

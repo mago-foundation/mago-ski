@@ -11,5 +11,5 @@ test('examples/demo.sh shows demos 1-3 with the expected verdicts', { skip: proc
   assert.match(out, /ok {3}VERIFIED +docs-helper/u);
   assert.match(out, /Demo 1[\s\S]*FAIL UNAPPROVED_CHANGE docs-helper[\s\S]*diff: CONTENT_CHANGED, recertification_required=true/u);
   assert.match(out, /Demo 2[\s\S]*UNTRUSTED_SIGNER +docs-helper +signer [\s\S]*UNTRUSTED_SIGNER +deploy-prod +approver "Alice" is not authorized/u);
-  assert.match(out, /Demo 3[\s\S]*2\/2 Skills verified[\s\S]*REVOKED +docs-helper[\s\S]*REVOKED +docs-index[\s\S]*0\/2 Skills verified/u);
+  assert.match(out, /Demo 3[\s\S]*2\/2 Skills VERIFIED[\s\S]*REVOKED +docs-helper[\s\S]*REVOKED +docs-index[\s\S]*0\/2 Skills VERIFIED/u);
 });

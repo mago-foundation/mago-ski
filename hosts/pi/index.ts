@@ -294,7 +294,7 @@ export function createMagoSkiExtension(options: MagoSkiPiOptions = {}) {
           }
           ctx.ui.setStatus('mago-ski', trustFailure.rootRevoked
             ? 'mago-ski: ROOT KEY REVOKED - all Skills blocked'
-            : `mago-ski ${mode()}: trust unavailable - 0/${fresh.length} Skills verified`);
+            : `mago-ski ${mode()}: trust unavailable - 0/${fresh.length} Skills VERIFIED`);
         }
         return fresh;
       }
@@ -309,7 +309,7 @@ export function createMagoSkiExtension(options: MagoSkiPiOptions = {}) {
       }
       if (ctx.hasUI) {
         const ok = fresh.filter((entry) => entry.result.verdict === 'VERIFIED').length;
-        ctx.ui.setStatus('mago-ski', `mago-ski ${mode()}: ${ok}/${fresh.length} Skills verified`);
+        ctx.ui.setStatus('mago-ski', `mago-ski ${mode()}: ${ok}/${fresh.length} Skills VERIFIED`);
       }
       return fresh;
     }

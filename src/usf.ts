@@ -46,7 +46,13 @@ const ipv6Pattern = /^\[[0-9a-f:.]+\]$/u;
  * Lines end at LF or CRLF, as in the Markdown frontmatter convention hosts follow.
  */
 export function frontmatter(skillMd: string): string | null {
-  const text = skillMd.startsWith('\ufeff') ? skillMd.slice(1) : skillMd;
+  return frontmatterSpan(skillMd)?.body ?? null;
+}
+
+/** The frontmatter as frontmatter() reads it, with where its lines start and end in SKILL.md (end: the closing --- line). */
+export function frontmatterSpan(skillMd: string): { start: number; end: number; body: string } | null {
+  const bom = skillMd.startsWith('\ufeff') ? 1 : 0;
+  const text = skillMd.slice(bom);
   const open = /^---[ \t]*\r?\n/u.exec(text);
   if (!open) return null;
   // Line by line from the opening line, never past the size limit: a huge SKILL.md is not split into lines first.
@@ -64,7 +70,7 @@ export function frontmatter(skillMd: string): string | null {
   }
   const body = text.slice(start, pos).replace(/\r?\n$/u, '').replace(/\r\n/gu, '\n');
   if (Buffer.byteLength(body) > MAX_FRONTMATTER_BYTES) throw new UsfError(`SKILL.md frontmatter is larger than ${MAX_FRONTMATTER_BYTES} bytes`);
-  return body;
+  return { start: bom + start, end: bom + pos, body };
 }
 
 /**

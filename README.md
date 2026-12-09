@@ -59,12 +59,13 @@ jobs:
 
 The [Skill Publish Action](docs/hosts/publish.md) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity. On public repositories this is free and the statement goes into the public Sigstore log. The job summary then offers a README badge, `Mago SKI | published-by owner/repo`, linked to your attestations.
 
-**Verify a published Skill**, offline:
+**Verify a published Skill** in one command (it fetches the attestation from GitHub, Sigstore's trusted root through TUF, and the checksum-pinned Cosign):
 
 ```sh
-mago-ski attestation verify ./skills/release-notes --bundle release-notes.sigstore.json \
-  --trusted-root trusted_root.json --cosign ./cosign --repo acme/skills --repo-id 123456789
+npx @mago-foundation/mago-ski attestation verify ./skills/release-notes --repo acme/skills --repo-id 123456789
 ```
+
+Add `--bundle`, `--trusted-root` and `--cosign` to check offline.
 
 Both say what the files contain and who published them. Neither says a Skill is safe.
 
@@ -181,7 +182,7 @@ mago-ski 0.5 supports **Linux and macOS** (Node.js 22.23.4, 24.22.1 or 26.12.1 o
 |---|---|---|
 | **Skill Check Action** (free, no keys) | For any Skill repository: shows what each Skill's files contain (websites, scripts, shell code) and, for Skills that declare their needs in an [OWASP USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) manifest, fails when the declaration does not cover it. Lists what a pull request adds | [docs/hosts/skill-check.md](docs/hosts/skill-check.md) |
 | **Skill Publish Action** (keyless) | Signs a published-by statement for each Skill with the repository's own GitHub identity (`actions/attest`, public Sigstore log); `mago-ski attestation verify` checks it offline | [docs/hosts/publish.md](docs/hosts/publish.md) |
-| **CLI** | `mago-ski check` (the same check locally) and `mago-ski attestation verify` (checks a published-by statement offline). Run `mago-ski --help` | |
+| **CLI** | `mago-ski check` (the same check locally) and `mago-ski attestation verify` (checks a published-by statement, in one command or offline). Run `mago-ski --help` | |
 
 ### For organisations
 

@@ -1,5 +1,6 @@
-// The USF declaration Skill Check drafts for a Skill that has none. It is shown, never written: the publisher reviews
-// it and pastes it into SKILL.md's frontmatter, which is what makes it their declaration.
+// The USF declaration Skill Check drafts for a Skill that has none, and the updated one it shows when a declared Skill
+// fails. The Action only shows them; the publisher reviews one and pastes it (or runs `mago-ski check
+// --write-declaration` locally), which is what makes it their declaration.
 //
 // Rules, from the stress cases in tests/fixtures/draft-stress (failure-modes.json says why each exists):
 // - network.allow lists every site the observed profile lists, so the pasted draft passes the check. A site that
@@ -16,11 +17,11 @@
 //   that is not a plain block of keys, an existing `requires` in another shape, the size limits), `blockers` says why.
 import path from 'node:path';
 import { domainToASCII } from 'node:url';
-import { parseDocument, isMap } from 'yaml';
+import { Document, isAlias, isMap, isScalar, isSeq, parseDocument, YAMLMap, type Pair } from 'yaml';
 import { KNOWN_PROGRAMS } from './known-programs.ts';
 import { MARKDOWN_EXTENSIONS, MAX_SEARCHED_BYTES, type ObservedProfile, SCRIPT_EXTENSIONS } from './profile.ts';
 import { cmdPrograms, hasPrompts, powershellPrograms, shellDefinitions, shellPrograms } from './usf-draft-shell.ts';
-import { frontmatter, normalizeHostEntry, readUsf, UsfError, yamlParseable, type UsfReading } from './usf.ts';
+import { frontmatter, frontmatterSpan, hostAllowed, normalizeHostEntry, readUsf, UsfError, yamlParseable, type UsfManifest, type UsfReading } from './usf.ts';
 
 export interface Draft {
   /** The YAML to add to the SKILL.md frontmatter, with comments for the reviewer. */
@@ -38,6 +39,8 @@ export interface DraftInput {
   reading: UsfReading;
   /** Plain-word reasons the profile is incomplete; each one blocks a passing declaration. */
   gaps: readonly string[];
+  /** The profile's address scan stopped at a limit: the files may name more sites, so the draft allows "*". */
+  limited?: boolean;
 }
 
 type Dialect = 'sh' | 'powershell' | 'cmd';
@@ -667,7 +670,7 @@ export function draftDeclaration(input: DraftInput): Draft {
       if (!named) note(m[0]);
     }
   }
-  if (unwritable.length > 0 || templated.length > 0) allow.add('*');
+  if (unwritable.length > 0 || templated.length > 0 || input.limited) allow.add('*');
   // More sites than a reviewer can read: "*" alone, with a comment (the profile also stops at 128 sites).
   const tooMany = allow.size > MAX_ALLOW;
   if (tooMany) { allow.clear(); allow.add('*'); wildcards.length = 0; wildcardSet.clear(); }
@@ -731,6 +734,10 @@ export function draftDeclaration(input: DraftInput): Draft {
   if (unwritable.length > 0) lines.push(`    # "*": the files name sites that cannot be written as an allow entry (${shown(unwritable)}). List the real sites instead if you know them.`);
   if (tooMany) lines.push(`    # "*": the files name more than ${MAX_ALLOW} sites. List the ones the Skill needs instead.`);
   if (templated.length > 0) lines.push(`    # "*": the files name addresses whose site the check cannot read exactly (${shown(templated)}). List the real sites instead if you know them.`);
+  if (input.limited) lines.push('    # "*": the files name more sites than the check reads (128), so not every site is listed. List the ones the Skill needs instead.');
+  // Reserved example and local names (RFC 2606, RFC 6761) are listed so the check passes; they are rarely sites the Skill contacts.
+  const reserved = [...allow].filter((host) => /(?:^|\.)(?:example(?:\.(?:com|net|org))?|test|invalid|localhost)$|^127\.[0-9.]+$|^\[::1\]$/u.test(host)).sort();
+  if (reserved.length > 0) lines.push(`    # ${reserved.slice(0, 8).join(', ')}${reserved.length > 8 ? ` and ${reserved.length - 8} more` : ''}: example or local names; listed because the files name them.`);
   lines.push(
     '    # deny: "*" is left out: programs (such as gh or npm), code that builds addresses and instructions in plain words',
     '    # reach sites no file names. Add it once allow lists every site the Skill reaches.',
@@ -776,4 +783,88 @@ export function pasteDraft(skillMd: string, draft: string): string {
   const body = rest.slice(0, at.index);
   const sep = body === '' || body.endsWith('\n') ? '' : eol;
   return `${bom}${open[0]}${body}${sep}${draft.split('\n').join(eol)}${eol}${rest.slice(at.index)}`;
+}
+
+/** The top-level `permissions` pair of a frontmatter, read as YAML 1.2, with its place in the text; null when there is none. */
+function permissionsPair(body: string): { doc: Document; pair: Pair; start: number; end: number } | null {
+  const doc = parseDocument(body, { logLevel: 'error' });
+  if (!isMap(doc.contents)) return null;
+  const pair = doc.contents.items.find((item) => isScalar(item.key) && item.key.value === 'permissions');
+  const keyRange = (pair?.key as { range?: [number, number, number] } | undefined)?.range;
+  const valueRange = (pair?.value as { range?: [number, number, number] } | null | undefined)?.range;
+  if (!pair || !keyRange || !valueRange) return null;
+  return { doc, pair, start: keyRange[0], end: valueRange[2] };
+}
+
+/**
+ * SKILL.md with a USF declaration in place: a draft (or an updated declaration) replaces the frontmatter's top-level
+ * `permissions` key when there is one, and is added at the end of the frontmatter otherwise. Every other byte is kept,
+ * except that the frontmatter's line ends become the ones its first line uses.
+ */
+export function applyDeclaration(skillMd: string, text: string): string {
+  let span: ReturnType<typeof frontmatterSpan> = null;
+  try { span = frontmatterSpan(skillMd); } catch { /* pasteDraft adds to what is there */ }
+  const found = span === null ? null : permissionsPair(span.body);
+  if (span === null || found === null) return pasteDraft(skillMd, text);
+  const { body } = span;
+  const keepBreak = body.slice(found.start, found.end).endsWith('\n') ? '\n' : '';
+  const next = `${body.slice(0, found.start)}${text}${keepBreak}${body.slice(found.end)}`;
+  const eol = skillMd[span.start - 2] === '\r' ? '\r\n' : '\n'; // the opening --- line's end
+  return `${skillMd.slice(0, span.start)}${next.split('\n').join(eol)}${eol}${skillMd.slice(span.end)}`;
+}
+
+/**
+ * For a declared Skill that fails the check: its `permissions` with the sites it does not list added to
+ * network.allow and, when it has scripts or shell code, shell: true. Comments and every other key are kept. The result
+ * is applied and read back; `blockers` says when it would not pass or would change anything else.
+ */
+export function updateDeclaration(skillMd: string, manifest: UsfManifest, missingHosts: readonly string[], needsShell: boolean): Draft {
+  const failed = (why: string): Draft => ({ text: '# The check could not update the USF declaration; edit permissions in SKILL.md by hand.', blockers: [why] });
+  let span: ReturnType<typeof frontmatterSpan>;
+  try { span = frontmatterSpan(skillMd); } catch (error) { return failed(`the frontmatter cannot be read (${(error as Error).message})`); }
+  const found = span === null ? null : permissionsPair(span.body);
+  if (span === null || found === null) return failed('the frontmatter has no top-level permissions key this check can edit');
+  const entries: string[] = [];
+  for (const host of missingHosts) {
+    try { entries.push(normalizeHostEntry(host)); } catch { return failed(`the site ${host.slice(0, 80)} cannot be written as an allow entry; add the site to permissions.network.allow by hand`); }
+  }
+  const { doc, pair } = found;
+  try {
+    // An alias would be replaced, not extended (its other users and its entries lost): left to the author.
+    if (isAlias(pair.value) || isAlias(doc.getIn(['permissions', 'network'], true)) || isAlias(doc.getIn(['permissions', 'network', 'allow'], true))) return failed('permissions uses a YAML alias (*name); edit it by hand');
+    if (!isMap(pair.value)) pair.value = doc.createNode({}); // `permissions:` with no value (read as {}): start its map
+    const allow = doc.getIn(['permissions', 'network', 'allow'], true);
+    if (isSeq(allow)) for (const entry of entries) allow.add(doc.createNode(entry));
+    else if (entries.length > 0) doc.setIn(['permissions', 'network', 'allow'], doc.createNode(entries, { flow: true }));
+    if (needsShell) doc.setIn(['permissions', 'shell'], true);
+  } catch (error) {
+    return failed(`permissions could not be edited (${String((error as Error).message).slice(0, 120)})`);
+  }
+  // A comment above `permissions:` lies before the replaced range, so the file keeps it: not printed again.
+  if (isScalar(pair.key)) { pair.key.commentBefore = null; pair.key.spaceBefore = false; }
+  const out = new Document();
+  out.contents = new YAMLMap();
+  out.contents.items.push(pair);
+  const text = out.toString().replace(/\n$/u, '');
+
+  // Read back: it must pass for these sites and shell, and change nothing else in the declaration or the frontmatter.
+  const after = applyDeclaration(skillMd, text);
+  const reading = readUsf(after);
+  if (!reading.manifest) return { text, blockers: [`with the update applied, the declaration cannot be read: ${reading.error ?? 'no permissions found'}`] };
+  const rest = (m: UsfManifest) => JSON.stringify({ ...m, network: { ...m.network, allow: [] }, shell: needsShell ? null : m.shell });
+  // The whole frontmatter in both YAML readings, without the two fields the update may change: nothing else may differ
+  // (a value the editor rewrote, such as 012 to 12, reads differently in YAML 1.1).
+  const others = (md: string, version: '1.1' | '1.2') => {
+    const value = (parseDocument(frontmatter(md) ?? '', { version, logLevel: 'error' }).toJS({ maxAliasCount: 50 }) ?? {}) as { permissions?: { network?: { allow?: unknown }; shell?: unknown } | null };
+    const permissions = value.permissions ?? {}; // `permissions:` with no value reads as {} too
+    if (permissions.network) { delete permissions.network.allow; if (Object.keys(permissions.network).length === 0) delete permissions.network; }
+    if (needsShell) delete permissions.shell;
+    return JSON.stringify({ ...value, permissions });
+  };
+  const kept = manifest.network.allow.every((entry) => reading.manifest!.network.allow.includes(entry));
+  const blockers: string[] = [];
+  if (missingHosts.some((host) => !hostAllowed(reading.manifest!.network.allow, host)) || (needsShell && reading.manifest.shell !== true)) blockers.push('with the update applied, the declaration still does not cover what the files show');
+  else if (!kept || rest(reading.manifest) !== rest(manifest) || (['1.1', '1.2'] as const).some((version) => others(after, version) !== others(skillMd, version))) blockers.push('the update would change more than network.allow and shell; edit permissions in SKILL.md by hand');
+  if (Buffer.byteLength(after) > MAX_SEARCHED_BYTES) blockers.push(`with the update applied, SKILL.md is larger than ${MAX_SEARCHED_BYTES} bytes, which the check cannot search; shorten it first`);
+  return { text, blockers };
 }

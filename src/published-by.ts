@@ -8,7 +8,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
-import { verifySigstoreAttestation } from './experimental/sigstore.ts';
+import { fetchCapped, pinnedCosign, verifySigstoreAttestation } from './experimental/sigstore.ts';
 import { readRegularFile } from './fs-safe.ts';
 import { profileTree, type ObservedProfile } from './profile.ts';
 import { collectSkillTree, SKILL_FILENAME } from './tree-digest.ts';
@@ -167,9 +167,12 @@ export function fulcioIdentity(certificateDer: Buffer): Record<string, string> {
 /* ********************************************  */
 
 export interface VerifyPublishedByOptions {
-  bundlePath: string;
-  trustedRootPath: string;
-  cosignPath: string;
+  /** Without it, the repository's published-by attestations for this digest are fetched from GitHub (needs `repository`). */
+  bundlePath?: string;
+  /** Without it, Cosign fetches Sigstore's trusted root through TUF. */
+  trustedRootPath?: string;
+  /** Without it, the pinned Cosign is downloaded once into the user's cache folder. */
+  cosignPath?: string;
   /** The publishing repository, `OWNER/NAME`; the signer's workflow must belong to it. Without it any GitHub repository is accepted and reported. */
   repository?: string;
   /** Optional workflow file inside it, e.g. `.github/workflows/publish.yml`. */
@@ -211,11 +214,53 @@ export async function verifyPublishedBy(skillDir: string, options: VerifyPublish
   if (options.workflow !== undefined && !/^\.github\/workflows\/[A-Za-z0-9_.\-/]+\.ya?ml$/u.test(options.workflow)) throw new RangeError('--workflow must be a path such as .github/workflows/publish.yml');
   if (options.repositoryId !== undefined && !/^[0-9]{1,20}$/u.test(options.repositoryId)) throw new RangeError('--repo-id must be the numeric repository id');
 
-  const mine = await describeSkill(skillDir, path.dirname(path.resolve(skillDir)));
-  const digestHex = mine.digest.slice('sha256:'.length);
+  if (options.bundlePath === undefined && options.repository === undefined) throw new RangeError('--repo is required to fetch the attestation (or pass --bundle)');
 
+  const mine = await describeSkill(skillDir, path.dirname(path.resolve(skillDir)));
+  if (options.bundlePath !== undefined) return await verifyBundle(mine, await readRegularFile(options.bundlePath, 'Sigstore bundle', MAX_BUNDLE_BYTES), options);
+  // Every bundle GitHub lists is checked as if given with --bundle: a wrong or forged one is refused like any other.
+  const bundles = await githubAttestations(options.repository!, mine.digest);
+  if (bundles.length === 0) throw new Error(`GitHub lists no published-by attestation by ${options.repository} for this Skill's digest ${mine.digest}`);
+  const reasons: string[] = [];
+  let mismatch: PublishedByFacts | null = null;
+  for (const bytes of bundles) {
+    try {
+      const facts = await verifyBundle(mine, bytes, options);
+      if (facts.differences.length === 0) return facts;
+      mismatch ??= facts; // a later bundle may record these bytes exactly
+    } catch (error) {
+      reasons.push((error as Error).message);
+    }
+  }
+  if (mismatch) return mismatch;
+  throw new Error(`none of the ${bundles.length} published-by attestations GitHub lists for this digest verifies: ${[...new Set(reasons)].slice(0, 3).join('; ')}`);
+}
+
+/**
+ * The published-by bundles GitHub's attestations API lists for a repository and a digest (public repositories need no
+ * token; GITHUB_TOKEN or GH_TOKEN, when set, is sent to api.github.com only, for the higher rate limit).
+ */
+async function githubAttestations(repository: string, digest: string): Promise<Buffer[]> {
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  const url = `https://api.github.com/repos/${repository}/attestations/${digest}?per_page=100&predicate_type=${encodeURIComponent(PUBLISHED_BY_PREDICATE_TYPE)}`;
+  let body: Buffer;
+  try {
+    body = await fetchCapped(url, 64 * 1024 * 1024, { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', ...(token ? { authorization: `Bearer ${token}` } : {}) });
+  } catch (error) {
+    // 404: no attestation for this digest in this repository (or no such public repository).
+    if (/HTTP 404$/u.test((error as Error).message)) return [];
+    throw new Error(`the attestation could not be fetched from GitHub: ${(error as Error).message}`);
+  }
+  const list = (parseJson(body, 'the GitHub attestations answer') as { attestations?: unknown }).attestations;
+  if (!Array.isArray(list)) throw new Error('the GitHub attestations answer has no list of attestations');
+  // A bundle GitHub only links (bundle: null, a compressed download) is not read; one in the answer is.
+  return list.flatMap((item) => (typeof item?.bundle === 'object' && item.bundle !== null ? [Buffer.from(JSON.stringify(item.bundle))] : []));
+}
+
+async function verifyBundle(mine: PublishedSkill, bytes: Buffer, options: VerifyPublishedByOptions): Promise<PublishedByFacts> {
+  const digestHex = mine.digest.slice('sha256:'.length);
   // Cosign checks a private copy, and the statement is read from the same bytes: the file cannot change in between.
-  const bytes = await readRegularFile(options.bundlePath, 'Sigstore bundle', MAX_BUNDLE_BYTES);
+  if (bytes.length > MAX_BUNDLE_BYTES) throw new Error('the Sigstore bundle is too large');
   const parts = bundleParts(parseJson(bytes, 'the Sigstore bundle'));
   // Plain-words reasons for the common refusals, read before Cosign runs. Cosign still decides; these only explain.
   if (!parts.statement.subject.some((subject) => subject?.digest?.sha256 === digestHex))
@@ -231,7 +276,7 @@ export async function verifyPublishedBy(skillDir: string, options: VerifyPublish
     await writeFile(copy, bytes, { mode: 0o600, flag: 'wx' });
     const workflow = options.workflow === undefined ? '\\.github/workflows/[^@]+' : escapeRegexp(options.workflow);
     await verifySigstoreAttestation({
-      binaryPath: options.cosignPath, bundlePath: copy, trustedRootPath: options.trustedRootPath, digestHex,
+      binaryPath: options.cosignPath ?? await pinnedCosign(), bundlePath: copy, ...(options.trustedRootPath === undefined ? {} : { trustedRootPath: options.trustedRootPath }), digestHex,
       predicateType: PUBLISHED_BY_PREDICATE_TYPE, issuer: GITHUB_OIDC_ISSUER,
       identityRegexp: `^https://github\\.com/${options.repository === undefined ? '[^/]+/[^/]+' : escapeRegexp(options.repository)}/${workflow}@`,
     });

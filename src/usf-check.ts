@@ -4,7 +4,7 @@
 // A Skill without a manifest passes with its profile shown, unless the repository requires a manifest.
 import path from 'node:path';
 import { profileTree, searchableText, type ObservedProfile } from './profile.ts';
-import { draftDeclaration, type Draft } from './usf-draft.ts';
+import { draftDeclaration, updateDeclaration, type Draft } from './usf-draft.ts';
 import { opendir } from 'node:fs/promises';
 import { parseCertificate } from './certificate.ts';
 import { CERTIFICATE_FILENAME, collectSkillTree, isSkillMdName, SKILL_FILENAME } from './tree-digest.ts';
@@ -68,7 +68,7 @@ export interface SkillCheck {
   /** Null only when the Skill folder could not be read at all. */
   profile: ObservedProfile | null;
   manifest: UsfManifest | null;
-  /** Whether SKILL.md has a `permissions` block, readable or not. */
+  /** Whether SKILL.md has a `permissions` key (a USF declaration), readable or not. */
   declared: boolean;
   manifestError: string | null;
   undeclaredHosts: string[];
@@ -76,7 +76,7 @@ export interface SkillCheck {
   problems: string[];
   /** Plain-word remarks that do not fail the check. */
   notes: string[];
-  /** For a Skill without a declaration: the USF block to review and paste (src/usf-draft.ts). */
+  /** The USF declaration to review and paste (src/usf-draft.ts): drafted for a Skill without one, updated for a declared Skill that fails. */
   draft: Draft | null;
 }
 
@@ -130,8 +130,11 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   if (profile.not_searched.unreadable.length > 0) gaps.push(`files that cannot be searched (binary, not UTF-8 text, or larger than 2 MiB): ${list(profile.not_searched.unreadable)}`);
   // A .git folder inside a Skill that is not the repository root is never searched (built-in exclusion): a gap.
   if (path.resolve(skillDir) !== path.resolve(root) && tree.excluded.includes('.git/')) gaps.push('the .git folder inside this Skill (it is never searched; a Skill folder has no .git of its own unless it is a repository)');
+  else if (tree.excluded.includes('.git/')) result.notes.push('the .git folder here was not searched: it is read as the repository\'s own');
   if (profile.not_searched.ignored.length > 0) gaps.push(`files left out by .skilldigestignore: ${list(profile.not_searched.ignored)}`);
-  if (!profile.complete && gaps.length === 0) gaps.push('every web address, because the scan stopped at a limit (more than 128 different origins, counting scheme, site and port; more than 100,000 addresses; or an address too long to be a site)');
+  // Not a gap for a declaration that allows any site ("*"): nothing the scan missed could be undeclared.
+  const limited = !profile.complete && gaps.length === 0;
+  const limitGap = 'every web address, because the scan stopped at a limit (more than 128 different origins, counting scheme, site and port; more than 100,000 addresses; or an address too long to be a site)';
   if (profile.not_searched.media.length > 0) result.notes.push(`images, fonts and media files were not searched: ${list(profile.not_searched.media)}`);
 
   // A SKILL.md deeper in the folder is checked here as part of this Skill; a host may load it as its own Skill, so a
@@ -164,12 +167,25 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   const manifest = reading.manifest;
   if (manifest) {
     // A declaration is only worth something when it covers everything: gaps fail here.
-    result.problems.push(...gaps.map((gap) => `the declaration cannot be checked against ${gap}`));
+    result.problems.push(...[...(limited && !manifest.network.allow.includes('*') ? [limitGap] : []), ...gaps].map((gap) => `the declaration cannot be checked against ${gap}`));
+    const fixable: string[] = [];
     result.undeclaredHosts = profile.web_hosts.filter((host) => !hostAllowed(manifest.network.allow, host));
     if (result.undeclaredHosts.length > 0)
-      result.problems.push(`uses web addresses on sites it does not declare in permissions.network.allow: ${list(result.undeclaredHosts)}`);
-    if (manifest.shell !== true && profile.scripts.length > 0)
-      result.problems.push(`contains scripts or shell commands, but permissions.shell is ${manifest.shell === false ? 'false' : 'not set'}: ${list(profile.scripts.map((script) => `${script.path} (${script.reason})`), 5)}`);
+      fixable.push(`uses web addresses on sites it does not declare in permissions.network.allow: ${list(result.undeclaredHosts)}`);
+    const needsShell = manifest.shell !== true && profile.scripts.length > 0;
+    if (needsShell)
+      fixable.push(`contains scripts or shell commands, but permissions.shell is ${manifest.shell === false ? 'false' : 'not set'}: ${list(profile.scripts.map((script) => `${script.path} (${script.reason})`), 5)}`);
+    result.problems.push(...fixable);
+    // The updated declaration: what the files show added, so accepting a reviewed change is one paste. Every other
+    // problem (gaps, the certificate, the encoding) stays a blocker.
+    if (fixable.length > 0) {
+      try {
+        result.draft = updateDeclaration(skillMd, manifest, result.undeclaredHosts, needsShell);
+      } catch (error) {
+        result.draft = { text: '# The check could not update the USF declaration.', blockers: [`the update could not be built (${String((error as Error).message).slice(0, 120)})`] };
+      }
+      result.draft.blockers.push(...result.problems.filter((problem) => !fixable.includes(problem)));
+    }
     // Only programs the draft itself would list (known-programs-only): the note never asks for a name the draft leaves out.
     const undeclaredPrograms = profile.programs.filter((program) => KNOWN_PROGRAMS.has(program) && !manifest.requires.binaries.includes(program));
     if (manifest.requires.binaries.length > 0 && undeclaredPrograms.length > 0)
@@ -182,16 +198,20 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
     result.problems.push(`the USF declaration in ${SKILL_FILENAME} cannot be read reliably: ${reading.error}`);
   } else {
     if (reading.error) result.notes.push(`${SKILL_FILENAME} frontmatter: ${reading.error}. Hosts may not read this Skill's name and description`);
-    const missing = `${SKILL_FILENAME} has no USF "permissions" block, so only what its files show is reported`;
-    if (options.requireManifest) result.problems.push(missing, ...gaps.map((gap) => `the check cannot search ${gap}`));
-    else result.notes.push(missing, ...gaps.map((gap) => `the check cannot search ${gap}`));
+    const missing = `${SKILL_FILENAME} has no USF declaration, so only what its files show is reported`;
+    const reported = [...gaps, ...(limited ? [limitGap] : [])].map((gap) => `the check cannot search ${gap}`);
+    if (options.requireManifest) result.problems.push(missing, ...reported);
+    else result.notes.push(missing, ...reported);
     const texts = new Map<string, string>();
     for (const [file, content] of tree.contents!) {
       const text = searchableText(content);
       if (text !== null) texts.set(file, text);
     }
     try {
-      result.draft = draftDeclaration({ profile, files: tree.files, texts, skillMd, reading, gaps });
+      result.draft = draftDeclaration({ profile, files: tree.files, texts, skillMd, reading, gaps, limited });
+      // Problems a pasted declaration does not fix (the certificate, the encoding) block it too; the missing
+      // declaration itself and the gaps (already blockers, in other words) do not count twice.
+      result.draft.blockers.push(...result.problems.filter((problem) => problem !== missing && !reported.includes(problem)));
     } catch (error) {
       // The draft is advice: a failure to build it never fails or crashes the check.
       result.draft = { text: '# The check could not draft a declaration for this Skill.', blockers: [`the draft could not be built (${String((error as Error).message).slice(0, 120)})`] };

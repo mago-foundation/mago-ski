@@ -10,11 +10,14 @@
     }
   },
   "expect": {
-    "blocked": true
+    "allow_includes": [
+      "*"
+    ]
   },
   "why": "Each candidate the profile cannot parse throws inside collectOrigins (about 30 microseconds each); the cap of 100,000 candidates still costs about 3 s in the profile plus about 2 s in the draft scan. One check takes over 5 s (the case runs it twice).",
   "extra": {
     "max_ms": 2000,
     "no_blockers": false
-  }
+  },
+  "note": "by-design: limit-means-any-site (0.5.2: a stopped address scan allows \"*\" instead of blocking)"
 }
