@@ -23,6 +23,7 @@ Accepting a USF declaration now takes one command, and checking a published Skil
 
 ### Fixed
 
+- Writes to the host state file (the GUI memory of document versions) from two processes could both pass the compare-and-swap check and then both replace the file, so the later replace could drop the other's higher version. Writes now hold a lock file (`<state file>.lock`) while they check and replace; a lock left by a process that ended is removed after 30 s.
 - The `attestation verify` help and docs no longer suggest `cosign trusted-root create --with-default-services`, which Cosign v3.1.3 does not have.
 
 ## [0.5.1] - 2026-12-06
