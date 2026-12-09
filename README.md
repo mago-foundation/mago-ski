@@ -9,7 +9,7 @@ Agent Skills (a `SKILL.md` plus scripts and references) change. A Skill that was
 - **[For Skill publishers](#for-skill-publishers-free-no-keys)** (free, no keys, no account): a GitHub Action that shows what each Skill's files contain and checks it against the Skill's own declaration on every pull request, and one that signs what you release with your repository's GitHub identity.
 - **[For organisations](#for-organisations)**: approve exact Skill versions with your own keys, and block everything else on supported agent hosts.
 
-> Status: **0.5.1** on npm (`npm install @mago-foundation/mago-ski`). Formats and commands may still change before 1.0. Linux and macOS only; the company gate is Linux only.
+> Status: **0.5.2** on npm (`npm install @mago-foundation/mago-ski`). Formats and commands may still change before 1.0. Linux and macOS only; the company gate is Linux only.
 
 ## For Skill publishers (free, no keys)
 
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.1
+      - uses: mago-foundation/skill-check@v0.5.2
 ```
 
 Every run drafts each Skill's [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF) `permissions` block from its files: the websites they name, the scripts and shell code, and the programs that code runs, computed from the bytes alone. The draft is shown in the job summary and never written into your files; read it and paste it into `SKILL.md` to declare. From then on, the check fails when a change needs more than the Skill declares. Skills without a declaration pass.
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.5.1
+      - uses: mago-foundation/skill-publish@v0.5.2
 ```
 
 The [Skill Publish Action](docs/hosts/publish.md) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity. On public repositories this is free and the statement goes into the public Sigstore log. The job summary then offers a README badge, `Mago SKI | published-by owner/repo`, linked to your attestations.
