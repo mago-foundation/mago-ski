@@ -156,3 +156,10 @@ test('reader: tags and anchors with any characters keep a list-key or flow decla
     assert.ok(performance.now() - started < 500, JSON.stringify(unit));
   }
 });
+
+test('job summary clarifies which USF fields are drafted and which stay untouched', async (t) => {
+  const ws = await workspace(t, { 'skills/a/SKILL.md': fm() });
+  const { summary } = await runSkillCheck({ workspace: ws, searchPath: 'skills' });
+  assert.match(summary, /Only observable capabilities \(`permissions\.network\.allow`, `permissions\.shell`, `requires\.binaries`\) are drafted/u);
+  assert.match(summary, /existing frontmatter fields \(such as `name` and `description`\) stay untouched/u);
+});

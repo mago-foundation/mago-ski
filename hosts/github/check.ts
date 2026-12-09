@@ -176,7 +176,7 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
     if ((check.profile !== null && !check.declared) || (!check.ok && check.manifest !== null)) {
       if (check.draft) {
         lines.push('', check.manifest === null
-          ? 'To declare what was found, add this USF declaration to the SKILL.md frontmatter, or run `mago-ski check --write-declaration` on the Skill\'s folder to write it there. Review it first: it lists what the files contain, not what the Skill should be allowed to do.'
+          ? 'To declare what was found, add this USF declaration to the SKILL.md frontmatter, or run `mago-ski check --write-declaration` on the Skill\'s folder to write it there. Only observable capabilities (`permissions.network.allow`, `permissions.shell`, `requires.binaries`) are drafted; existing frontmatter fields (such as `name` and `description`) stay untouched, and author, metadata, and integrity fields (`version`, `author`, `files`, `tools`, `signature`) are left to you. Review it first: it lists what the files contain, not what the Skill should be allowed to do.'
           : 'To accept what the files now show, replace `permissions:` in the SKILL.md frontmatter with this updated USF declaration, or run `mago-ski check --write-declaration` on the Skill\'s folder. Review it first: it adds what the files contain, not what the Skill should be allowed to do.');
         // An updated declaration keeps the author's comments: invisible characters are shown as code points, and the
         // fence is longer than any run of backticks in it, so the text cannot close it.
