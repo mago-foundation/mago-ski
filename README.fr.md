@@ -13,7 +13,7 @@ Les Agent Skills (un `SKILL.md` avec des scripts et des références) changent. 
 - **[Pour les éditeurs de Skills](#pour-les-éditeurs-de-skills-gratuit-sans-clé)** (gratuit, sans clé, sans compte) : une GitHub Action qui, à chaque pull request, montre ce que contiennent les fichiers de chaque Skill et le compare à la déclaration de la Skill elle-même, et une autre qui signe ce que vous publiez avec l'identité GitHub de votre dépôt.
 - **[Pour les organisations](#pour-les-organisations)** : approuvez des versions exactes de Skills avec vos propres clés et bloquez tout le reste sur les hôtes d'agents pris en charge.
 
-> Statut : **0.5.2** sur npm (`npm install @mago-foundation/mago-ski`). Les formats et les commandes peuvent encore changer avant la 1.0. Linux et macOS uniquement ; la passerelle d'entreprise (gate) est Linux uniquement.
+> Statut : **0.5.3** sur npm (`npm install @mago-foundation/mago-ski`). Les formats et les commandes peuvent encore changer avant la 1.0. Linux et macOS uniquement ; la passerelle d'entreprise (gate) est Linux uniquement.
 
 ## Pour les éditeurs de Skills (gratuit, sans clé)
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.2
+      - uses: mago-foundation/skill-check@v0.5.3
 ```
 
 Chaque exécution rédige, à partir de ses fichiers, une déclaration USF pour chaque Skill au format [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF) : les sites web qu'ils nomment, les scripts et le code shell, et les programmes que ce code exécute, calculés à partir des seuls octets. Le brouillon s'affiche dans le résumé du job et n'est jamais écrit dans vos fichiers ; lisez-le et collez-le dans `SKILL.md` pour déclarer. Ensuite, la vérification échoue dès qu'un changement demande plus que ce que la Skill déclare. Les Skills sans déclaration passent.
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.5.2
+      - uses: mago-foundation/skill-publish@v0.5.3
 ```
 
 La [Skill Publish Action](docs/hosts/publish.md) lance la même vérification et, si toutes les Skills passent, signe un énoncé published-by portant sur les octets exacts de la Skill avec l'identité GitHub propre à votre dépôt. Sur les dépôts publics, c'est gratuit et l'énoncé est inscrit dans le journal public Sigstore. Le résumé du job propose ensuite un badge pour le README, `Mago SKI | published-by owner/repo`, qui renvoie vers vos attestations.

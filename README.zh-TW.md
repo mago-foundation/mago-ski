@@ -13,7 +13,7 @@ Agent Skill（一個 `SKILL.md` 加上指令碼與參考資料）會改變。上
 - **[給 Skill 發布者](#給-skill-發布者免費不需金鑰)**（免費，不需金鑰，不需帳號）：一個 GitHub Action 會在每個提取要求中呈現每個 Skill 的檔案包含什麼，並與該 Skill 自己的宣告比對；另一個 GitHub Action 以存放庫的 GitHub 身分為你發布的內容簽章。
 - **[給組織](#給組織)**：以你自己的金鑰核准確切的 Skill 版本，並在支援的代理主機上封鎖其他一切。
 
-> 狀態：npm 上的 **0.5.2**（`npm install @mago-foundation/mago-ski`）。1.0 之前格式與指令仍可能改變。僅支援 Linux 與 macOS；公司閘道僅支援 Linux。
+> 狀態：npm 上的 **0.5.3**（`npm install @mago-foundation/mago-ski`）。1.0 之前格式與指令仍可能改變。僅支援 Linux 與 macOS；公司閘道僅支援 Linux。
 
 ## 給 Skill 發布者（免費，不需金鑰）
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.2
+      - uses: mago-foundation/skill-check@v0.5.3
 ```
 
 每次執行都會根據檔案為每個 Skill 草擬一份 [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)（USF）格式的 USF 宣告：檔案中提到的網站、指令碼與 shell 程式碼，以及這些程式碼執行的程式，全部僅從位元組計算而得。草稿顯示在工作摘要（job summary）中，絕不會寫入你的檔案；閱讀後將其貼到 `SKILL.md` 即完成宣告。此後，當某個變更需要的超出 Skill 所宣告的內容時，檢查就會失敗。沒有宣告的 Skill 會通過。
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.5.2
+      - uses: mago-foundation/skill-publish@v0.5.3
 ```
 
 [Skill Publish Action](docs/hosts/publish.md) 會執行相同的檢查，若所有 Skill 都通過，就以存放庫自己的 GitHub 身分為確切的 Skill 位元組簽署一份 published-by 陳述（statement）。在公開存放庫上這是免費的，陳述會寫入公開的 Sigstore 記錄。接著工作摘要會提供一個 README 徽章 `Mago SKI | published-by owner/repo`，連結到你的證明（attestation）。
