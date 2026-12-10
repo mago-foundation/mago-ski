@@ -13,7 +13,7 @@ Le Agent Skill (un `SKILL.md` più script e riferimenti) cambiano. Una Skill che
 - **[Per chi pubblica Skill](#per-chi-pubblica-skill-gratis-senza-chiavi)** (gratis, senza chiavi, senza account): una GitHub Action che, a ogni pull request, mostra cosa contengono i file di ogni Skill e lo confronta con la dichiarazione della Skill stessa, e un'altra che firma ciò che pubblichi con l'identità GitHub del tuo repository.
 - **[Per le organizzazioni](#per-le-organizzazioni)**: approva versioni esatte delle Skill con le tue chiavi e blocca tutto il resto sugli host di agenti supportati.
 
-> Stato: **0.5.2** su npm (`npm install @mago-foundation/mago-ski`). Formati e comandi possono ancora cambiare prima della 1.0. Solo Linux e macOS; il gate aziendale è solo Linux.
+> Stato: **0.5.3** su npm (`npm install @mago-foundation/mago-ski`). Formati e comandi possono ancora cambiare prima della 1.0. Solo Linux e macOS; il gate aziendale è solo Linux.
 
 ## Per chi pubblica Skill (gratis, senza chiavi)
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.2
+      - uses: mago-foundation/skill-check@v0.5.3
 ```
 
 Ogni esecuzione redige, a partire dai file, una dichiarazione USF per ogni Skill nel formato [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF): i siti web che nominano, gli script e il codice shell, e i programmi che quel codice esegue, calcolati solo dai byte. La bozza viene mostrata nel riepilogo del job e non viene mai scritta nei tuoi file; leggila e incollala in `SKILL.md` per dichiarare. Da quel momento il controllo fallisce quando una modifica richiede più di quanto la Skill dichiara. Le Skill senza dichiarazione passano.
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.5.2
+      - uses: mago-foundation/skill-publish@v0.5.3
 ```
 
 La [Skill Publish Action](docs/hosts/publish.md) esegue lo stesso controllo e, se tutte le Skill passano, firma un'asserzione published-by sui byte esatti della Skill con l'identità GitHub del tuo repository. Sui repository pubblici è gratis e l'asserzione finisce nel log pubblico di Sigstore. Il riepilogo del job offre poi un badge per il README, `Mago SKI | published-by owner/repo`, collegato alle tue attestazioni.

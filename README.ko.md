@@ -13,7 +13,7 @@ Agent Skill(`SKILL.md`와 스크립트, 참고 자료)은 바뀝니다. 지난�
 - **[Skill 게시자용](#skill-게시자용-무료-키-불필요)**(무료, 키·계정 불필요): 모든 풀 리퀘스트에서 각 Skill의 파일에 무엇이 들어 있는지 보여 주고 Skill 자체의 선언과 대조해 검사하는 GitHub Action, 그리고 릴리스하는 내용을 저장소의 GitHub ID로 서명하는 GitHub Action.
 - **[조직용](#조직용)**: 조직의 키로 정확한 Skill 버전을 승인하고, 지원되는 에이전트 호스트에서 나머지는 모두 차단합니다.
 
-> 상태: npm에 **0.5.2** 게시(`npm install @mago-foundation/mago-ski`). 1.0 이전에는 형식과 명령이 바뀔 수 있습니다. Linux와 macOS만 지원하며, 회사 게이트는 Linux만 지원합니다.
+> 상태: npm에 **0.5.3** 게시(`npm install @mago-foundation/mago-ski`). 1.0 이전에는 형식과 명령이 바뀔 수 있습니다. Linux와 macOS만 지원하며, 회사 게이트는 Linux만 지원합니다.
 
 ## Skill 게시자용 (무료, 키 불필요)
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.2
+      - uses: mago-foundation/skill-check@v0.5.3
 ```
 
 실행할 때마다 각 Skill의 파일에서 [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)(USF)에 따른 USF 선언의 초안을 만듭니다. 파일이 언급하는 웹사이트, 스크립트와 셸 코드, 그 코드가 실행하는 프로그램을 바이트만으로 계산합니다. 초안은 작업 요약(job summary)에 표시될 뿐 파일에는 절대 기록되지 않습니다. 읽어 보고 `SKILL.md`에 붙여 넣으면 선언이 됩니다. 그 뒤로는 변경이 Skill이 선언한 것보다 더 많은 것을 필요로 하면 검사가 실패합니다. 선언이 없는 Skill은 통과합니다.
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.5.2
+      - uses: mago-foundation/skill-publish@v0.5.3
 ```
 
 [Skill Publish Action](docs/hosts/publish.md)은 같은 검사를 실행하고, 모든 Skill이 통과하면 저장소 자체의 GitHub ID로 정확한 Skill 바이트에 대한 published-by 진술(statement)에 서명합니다. 공개 저장소에서는 무료이며, 진술은 공개 Sigstore 로그에 기록됩니다. 그러면 작업 요약에서 증명(attestation) 목록으로 연결되는 README 배지 `Mago SKI | published-by owner/repo`를 제공합니다.

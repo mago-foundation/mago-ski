@@ -2,6 +2,19 @@
 
 All notable changes to mago-ski are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, minor releases may change formats and commands.
 
+## [0.5.3] - 2026-12-10
+
+Drafted USF declarations now show where each website appears in a Skill's files, and the Skill Check job summary explains which fields are drafted. Adds 10 README translations.
+
+### Added
+
+- Drafted `permissions.network.allow` lists non-empty hosts one per line with an inline `# path/to/file:line` (and `(+N more)`) comment in deterministic sorted-file order, so publishers can inspect or prune documentation and citation domains before pasting. Paths in comments are sanitized (control, bidi, non-ASCII space and tab characters, `:`, `---`, and an 80-character cap) so pasted declarations always read cleanly. Empty lists stay `allow: []`; `mago.observed-profile/v1` and updated declarations on failing Skills are unchanged.
+- Ten README translations (`README.ko.md`, `README.zh-CN.md`, `README.zh-TW.md`, `README.ja.md`, `README.es.md`, `README.fr.md`, `README.de.md`, `README.pt-BR.md`, `README.ru.md`, `README.it.md`) and a language switcher at the top of `README.md`.
+
+### Changed
+
+- Skill Check's job summary now states above each drafted USF declaration that only observable capabilities (`permissions.network.allow`, `permissions.shell`, `requires.binaries`) are drafted, existing frontmatter fields (`name`, `description`) stay untouched, and author, metadata and integrity fields (`version`, `author`, `files`, `tools`, `signature`) are left to the publisher.
+
 ## [0.5.2] - 2026-12-09
 
 Accepting a USF declaration now takes one command, and checking a published Skill does too. Includes fixes for what the scan of 1,330 public Skills (100 repositories, mago-ski 0.5.1) found.
@@ -252,7 +265,8 @@ First release, published to npm as `@mago-foundation/mago-ski`.
 - Specifications, threat model, test vectors for other implementations, and demos.
 - Linux and macOS support. Windows is not supported in 0.1.
 
-[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/mago-foundation/mago-ski/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/mago-foundation/mago-ski/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0-beta.1...v0.5.0
