@@ -115,7 +115,7 @@ test('stabilization: empty frontmatter with prose, IPv6 after @, IDN sites, foot
   assert.equal(readUsf('---\n \n---\npermissions:\n  shell: true\n---\n# x\n').declared, true);
   const ws = await workspace(t, { 's/SKILL.md': `${fm()}Use https://user@[::1]/x, https://bücher.de/k, https://docs.example.com[1]. and https://more.example.com<br />\n` });
   const check = await checkSkill(path.join(ws, 's'), ws);
-  assert.doesNotMatch(check.draft!.text, /allow: \["\*"/u, check.draft!.text);
+  assert.doesNotMatch(check.draft!.text, /^ {6}- "\*"$/mu, check.draft!.text);
 });
 
 test('stabilization: the programs note names only programs the draft would list', async (t) => {
@@ -127,7 +127,7 @@ test('stabilization: the programs note names only programs the draft would list'
 test('real-Skill validation: regex-escaped hosts, elided addresses and a scheme in a code span add no "*"', async (t) => {
   const ws = await workspace(t, { 's/SKILL.md': `${fm()}Links must match \`^https://github\\.com/\`; see https://github.com/x.\nPreview: https://... and \`https://…/api\`. Protocol: \`http://\` or \`https://\`.\n` });
   const check = await checkSkill(path.join(ws, 's'), ws);
-  assert.doesNotMatch(check.draft!.text, /allow: \["\*"/u, check.draft!.text);
+  assert.doesNotMatch(check.draft!.text, /^ {6}- "\*"$/mu, check.draft!.text);
 });
 
 test('code scanning fixes: many tags in a frontmatter stay fast; --!> ends an HTML comment', async () => {
