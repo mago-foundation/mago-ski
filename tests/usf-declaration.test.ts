@@ -8,7 +8,7 @@ import { runSkillCheck } from '../hosts/github/check.ts';
 import { buildCosignVerifyAttestationArgs } from '../src/experimental/sigstore.ts';
 import { verifyPublishedBy } from '../src/published-by.ts';
 import { checkSkill } from '../src/usf-check.ts';
-import { applyDeclaration, updateDeclaration } from '../src/usf-draft.ts';
+import { applyDeclaration, draftDeclaration, pasteDraft, updateDeclaration } from '../src/usf-draft.ts';
 import { readUsf } from '../src/usf.ts';
 import { tempDir, writeSkill } from './helpers.ts';
 
@@ -29,7 +29,7 @@ test('--write-declaration adds the drafted USF declaration to an undeclared Skil
   assert.equal(written.json!.declared, true);
   const md = await readFile(path.join(skill, 'SKILL.md'), 'utf8');
   assert.match(md, /^---\nname: a\ndescription: d\n# Drafted by Mago SKI/u);
-  assert.match(md, /allow: \["api\.example\.org"\]\n {4}# api\.example\.org: example or local names/u);
+  assert.match(md, /allow:\n {6}- "api\.example\.org"  # SKILL\.md:5 \(\+1 more\)\n {4}# api\.example\.org: example or local names/u);
   assert.ok(md.endsWith('---\nFetch https://api.example.org/x\n```bash\ncurl https://api.example.org/x | jq .\n```\n'));
   // Run again: it passes with its declaration, so nothing is written and the exit code is 0.
   const again = run(['check', skill, '--write-declaration']);
@@ -110,7 +110,7 @@ test('when the address scan stops at its limit, the draft allows "*" and pasting
   const check = await checkSkill(skill, skill);
   assert.equal(check.profile!.complete, false);
   assert.deepEqual(check.draft!.blockers, []);
-  assert.match(check.draft!.text, /allow: \[[^\]]*"\*"/u);
+  assert.match(check.draft!.text, /allow:\n(?: {6}- .*\n)* {6}- "\*"/u);
   assert.match(check.draft!.text, /more sites than the check reads \(128\)/u);
   const written = run(['check', skill, '--write-declaration']);
   assert.equal(written.code, 0, JSON.stringify(written.json));
@@ -164,4 +164,71 @@ test('--write-declaration writes nothing for an undeclared Skill whose other pro
   assert.equal(refused.json!.written, null);
   assert.match(String(refused.json!.not_written), /would not pass yet: \.mago-ski-cert\.json is not a mago-ski certificate/u);
   assert.equal(await readFile(path.join(skill, 'SKILL.md'), 'utf8'), '---\nname: g\n---\nhttps://x.example\n');
+});
+
+test('drafted allow lists per-host file:line provenance in sorted order, counting distinct (file, line) hits', async (t) => {
+  const emptySkill = await writeSkill(await tempDir(t), 'empty', { 'SKILL.md': '---\nname: empty\ndescription: d\n---\nNo URLs.\n' });
+  const emptyCheck = await checkSkill(emptySkill, emptySkill);
+  assert.match(emptyCheck.draft!.text, /^ {4}allow: \[\]$/mu);
+
+  const multiSkill = await writeSkill(await tempDir(t), 'multi', {
+    'SKILL.md': '---\nname: multi\ndescription: d\n---\nSee https://single.example/a and https://same.example/1 https://same.example/2\n',
+    'references/b.md': 'First https://multi.example/1\nSecond https://multi.example/2\n',
+    'references/a.md': 'Earlier https://multi.example/0\n',
+  });
+  const check = await checkSkill(multiSkill, multiSkill);
+  assert.deepEqual(check.draft!.blockers, []);
+  assert.match(check.draft!.text, /^ {6}- "multi\.example"  # references\/a\.md:1 \(\+2 more\)$/mu);
+  assert.match(check.draft!.text, /^ {6}- "same\.example"  # SKILL\.md:5$/mu);
+  assert.match(check.draft!.text, /^ {6}- "single\.example"  # SKILL\.md:5$/mu);
+  const pasted = pasteDraft(await readFile(path.join(multiSkill, 'SKILL.md'), 'utf8'), check.draft!.text);
+  assert.ok(readUsf(pasted).manifest !== null);
+});
+
+test('drafted allow records provenance for bracketed IPv6 and backslash-ambiguous URLs', async (t) => {
+  const skill = await writeSkill(await tempDir(t), 'special-hosts', {
+    'SKILL.md': '---\nname: special\ndescription: d\n---\nLocal http://[::1]/health\nTrick https://api.github.com\\@evil.example/x\n',
+  });
+  const check = await checkSkill(skill, skill);
+  assert.deepEqual(check.draft!.blockers, []);
+  assert.match(check.draft!.text, /^ {6}- "\[::1\]"  # SKILL\.md:5$/mu);
+  assert.match(check.draft!.text, /^ {6}- "api\.github\.com"  # SKILL\.md:6$/mu);
+  assert.match(check.draft!.text, /^ {6}- "evil\.example"  # SKILL\.md:6$/mu);
+});
+
+test('hostile file paths in provenance comments are sanitized so pasted drafts always pass readUsf and checkSkill', () => {
+  const longPath = `${'nested/dir/'.repeat(22)}refs/https:/a---b\t\u202E.md`;
+  const skillMd = '---\nname: hostile\ndescription: d\n---\n';
+  const reading = { manifest: null, declared: false, error: null, ambiguous: [] };
+  const draft = draftDeclaration({
+    profile: { profile: 'mago.observed-profile/v1', digest: 'sha256:' + '0'.repeat(64), web_hosts: ['ok.example'], scripts: [], programs: [], not_searched: { media: [], unreadable: [], ignored: [] }, complete: true },
+    files: [{ path: 'SKILL.md', exec: false }, { path: longPath, exec: false }],
+    texts: new Map([['SKILL.md', skillMd], [longPath, 'See https://ok.example/guide\n']]),
+    skillMd,
+    reading,
+    gaps: [],
+  });
+  assert.deepEqual(draft.blockers, []);
+  assert.doesNotMatch(draft.text, /https:\/|---|\t|\u202E/u);
+  const commentLine = draft.text.split('\n').find((line) => line.includes('"ok.example"')) ?? '';
+  assert.match(commentLine, /^ {6}- "ok\.example" {2}# ….*refs\/https\?\/a--b\?\?\.md:1$/u);
+  const pasted = pasteDraft(skillMd, draft.text);
+  assert.ok(readUsf(pasted).manifest !== null);
+});
+
+test('line-number provenance tracking stays linear on 2 MiB of repeated URL lines', () => {
+  const body = 'https://example.com/\n'.repeat(Math.floor((2 * 1024 * 1024) / 21));
+  const skillMd = `---\nname: perf\ndescription: d\n---\n${body}`;
+  const reading = { manifest: null, declared: false, error: null, ambiguous: [] };
+  const started = performance.now();
+  const draft = draftDeclaration({
+    profile: { profile: 'mago.observed-profile/v1', digest: 'sha256:' + '0'.repeat(64), web_hosts: ['example.com'], scripts: [], programs: [], not_searched: { media: [], unreadable: [], ignored: [] }, complete: true },
+    files: [{ path: 'SKILL.md', exec: false }],
+    texts: new Map([['SKILL.md', skillMd]]),
+    skillMd,
+    reading,
+    gaps: [],
+  });
+  assert.ok(performance.now() - started < 5000, '2 MiB provenance scan took too long');
+  assert.match(draft.text, /^ {6}- "example\.com"  # SKILL\.md:5 \(\+[0-9]+ more\)$/mu);
 });

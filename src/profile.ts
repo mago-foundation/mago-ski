@@ -39,7 +39,7 @@ const plainHostPattern = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/u;
  * `https://api.github.com\@evil.example/` is api.github.com there; Python's urlparse and others read evil.example.
  * Both are listed.
  */
-function backslashHost(candidate: string): string | null {
+export function backslashHost(candidate: string): string | null {
   if (!candidate.includes('\\')) return null;
   // Sentence punctuation, as the origin scan trims it (a loop: a regex anchored at the end is quadratic on long runs).
   let trimmed = candidate.length;

@@ -19,7 +19,7 @@ import path from 'node:path';
 import { domainToASCII } from 'node:url';
 import { Document, isAlias, isMap, isScalar, isSeq, parseDocument, YAMLMap, type Pair } from 'yaml';
 import { KNOWN_PROGRAMS } from './known-programs.ts';
-import { MARKDOWN_EXTENSIONS, MAX_SEARCHED_BYTES, type ObservedProfile, SCRIPT_EXTENSIONS } from './profile.ts';
+import { backslashHost, MARKDOWN_EXTENSIONS, MAX_SEARCHED_BYTES, type ObservedProfile, SCRIPT_EXTENSIONS } from './profile.ts';
 import { cmdPrograms, hasPrompts, powershellPrograms, shellDefinitions, shellPrograms } from './usf-draft-shell.ts';
 import { frontmatter, frontmatterSpan, hostAllowed, normalizeHostEntry, readUsf, UsfError, yamlParseable, type UsfManifest, type UsfReading } from './usf.ts';
 
@@ -486,6 +486,16 @@ function runTasks(tasks: readonly Task[], into: Set<string>): void {
 
 const yamlList = (values: readonly string[]) => `[${values.map((value) => JSON.stringify(value)).join(', ')}]`;
 
+/** File path made safe for a YAML comment in SKILL.md frontmatter: no control/bidi/tab chars, colons, `---`, or long paths. */
+function safeCommentPath(file: string): string {
+  const sanitized = file
+    .replace(/[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\t]|(?! )\p{Zs}/gu, '?')
+    .replace(/:/gu, '?')
+    .replace(/-{3,}/gu, '--');
+  const chars = [...sanitized];
+  return chars.length > 80 ? `\u2026${chars.slice(-79).join('')}` : sanitized;
+}
+
 /** Why the frontmatter cannot take the draft as it is, or null. */
 function frontmatterBlocker(skillMd: string, reading: UsfReading): string | null {
   let text: string | null;
@@ -581,20 +591,72 @@ export function draftDeclaration(input: DraftInput): Draft {
   const COLON = String.raw`(?::|\\+:|\\u003a|\\x3a|&(?:amp;)?#0*58;|&(?:amp;)?#x0*3a;|%3a|&(?:amp;)?colon;)`;
   const SLASH = String.raw`(?:\/|\\+\/?|\\u002f|\\x2f|&(?:amp;)?#0*47;|&(?:amp;)?#x0*2f;|%2f|&(?:amp;)?sol;)`;
   const SEPARATOR = new RegExp(String.raw`https?${COLON}${SLASH}${SLASH}?`, 'giu');
-  for (const text of input.texts.values()) {
+  const hostSources = new Map<string, { firstFile: string; firstLine: number; lastFile: string; lastLine: number; extra: number }>();
+  const recordSource = (host: string, file: string, line: number): void => {
+    const existing = hostSources.get(host);
+    if (existing === undefined) {
+      hostSources.set(host, { firstFile: file, firstLine: line, lastFile: file, lastLine: line, extra: 0 });
+    } else if (existing.lastFile !== file || existing.lastLine !== line) {
+      existing.lastFile = file;
+      existing.lastLine = line;
+      existing.extra += 1;
+    }
+  };
+  const recordRawMatch = (raw: string, file: string, line: number): void => {
+    if (allow.size === 0) return;
+    if (raw.includes('\\')) {
+      const back = backslashHost(raw);
+      if (back !== null) {
+        try {
+          const entry = normalizeHostEntry(back);
+          if (allow.has(entry)) recordSource(entry, file, line);
+        } catch { /* not writable */ }
+      }
+    }
+    const slice = /^https?:\/\/(?:[^\s"'`<>()[\]{}@/\\?#]+@)?\[[0-9A-Fa-f:.]{2,45}\](?::[0-9]{1,5})?/iu.exec(raw)?.[0]
+      ?? /^https?:\/\/[^\s"'`<>()[\]{}]+/iu.exec(raw)?.[0];
+    if (!slice) return;
+    let cut = slice.length;
+    while (cut > 0 && '.,;:!?'.includes(slice[cut - 1]!)) cut -= 1;
+    try {
+      const parsed = new URL(slice.slice(0, cut));
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
+      const entry = normalizeHostEntry(parsed.hostname);
+      if (allow.has(entry)) recordSource(entry, file, line);
+    } catch { /* not a URL */ }
+  };
+  const skip = (raw: string, file: string, line: number): void => {
+    note(raw);
+    recordRawMatch(raw, file, line);
+  };
+  for (const file of [...input.texts.keys()].sort()) {
+    const text = input.texts.get(file)!;
     if (addresses > 100_000) break; // the cap holds for the whole Skill, not each file
     // Any address whose :// is written another way (https:\/\/, https:/\, %3A%2F%2F, &colon;&sol;, https:/host): not read.
     for (const s of text.matchAll(SEPARATOR)) if (!/^https?:\/\/$/iu.test(s[0])) { note('an escaped or one-slash address'); break; }
+    let cursor = 0;
+    let line = 1;
+    const lineAt = (index: number): number => {
+      while (cursor < index) {
+        const code = text.charCodeAt(cursor);
+        if (code === 10) { line += 1; cursor += 1; }
+        else if (code === 13) { line += 1; cursor += text.charCodeAt(cursor + 1) === 10 ? 2 : 1; }
+        else { cursor += 1; }
+      }
+      return line;
+    };
     for (const m of text.matchAll(/https?:\/\/([^\s/?#"'`()]{0,512})/giu)) {
       // The scan stops at a limit: what it did not see may name any site.
       if (++addresses > 100_000) { note('more than 100,000 addresses'); break; }
+      const matchLine = lineAt(m.index);
+      if (m[0].includes('\\')) recordRawMatch(m[0], file, matchLine);
       const end = m.index + m[0].length;
       // User and password: everything up to the last @ before the path, even characters the address pattern stops at
       // ((pw), 'x', <b>): when the part before @ is not plain, the site after it is not read exactly.
       const rest = /^[^\s/?#\\]{0,512}/u.exec(text.slice(end - m[1]!.length, end - m[1]!.length + 512))![0];
-      if (rest.includes('@') && !/^[A-Za-z0-9._~%!$&+,;=:-]*$/u.test(rest.slice(0, rest.lastIndexOf('@')))) { note(m[0]); continue; }
+      if (rest.includes('@') && !/^[A-Za-z0-9._~%!$&+,;=:-]*$/u.test(rest.slice(0, rest.lastIndexOf('@')))) { skip(m[0], file, matchLine); continue; }
       // Another address glued inside this one (good.example.https://evil.example): the site is not read.
-      if (/https?:/iu.test(m[1]!)) { note(m[0]); continue; }
+      if (/https?:/iu.test(m[1]!)) { skip(m[0], file, matchLine); continue; }
       // The address ends at a glued HTML tag (</a>, <br/>), at > or | (never in a site), or at an escape such as \n in a
       // string. When host text follows (api<wbr>.example.com, x</b>@evil.example), the site is not read exactly.
       const wide = m[1]! + text.slice(end, end + 128).replace(/\s[\s\S]*$/u, '');
@@ -614,9 +676,9 @@ export function draftDeclaration(input: DraftInput): Draft {
       // An escape (\t, \r, \n, \") is removed or decoded before a URL parser sees the text: host text after it that
       // leads to a dot or @ goes on the same site. So does a raw tab or line break before . or @.
       // [ (a footnote, a link label) ends the address unless the host goes on past its ] (db.[env].internal).
-      if (glued && stop[0] === '[' && /^[^\s\]]*\](?:[.@-][\p{L}\p{N}]|[\p{L}\p{N}])/u.test(wide.slice(stop.index + 1))) { note(m[0]); continue; }
-      if (glued && stop[0] !== '>' && stop[0] !== '|' && (continues || (!stop[0].startsWith('\\') && stop[0] !== '[' && wordGoesOn && !blockTag && !closer))) { note(m[0]); continue; }
-      if (!glued && /^[\t\r\n]+[.@]/u.test(text.slice(end, end + 64))) { note(m[0]); continue; }
+      if (glued && stop[0] === '[' && /^[^\s\]]*\](?:[.@-][\p{L}\p{N}]|[\p{L}\p{N}])/u.test(wide.slice(stop.index + 1))) { skip(m[0], file, matchLine); continue; }
+      if (glued && stop[0] !== '>' && stop[0] !== '|' && (continues || (!stop[0].startsWith('\\') && stop[0] !== '[' && wordGoesOn && !blockTag && !closer))) { skip(m[0], file, matchLine); continue; }
+      if (!glued && /^[\t\r\n]+[.@]/u.test(text.slice(end, end + 64))) { skip(m[0], file, matchLine); continue; }
       // A host written as a regular expression in docs (github\.com): its escaped dots and hyphens are plain ones.
       const authority = (glued ? m[1]!.slice(0, stop.index) : m[1]!).replace(/\\([.-])/gu, '$1');
       // Punctuation after the site (**https://api.example.com**, a full stop, a closing quote) ends it; an IPv6 literal
@@ -626,9 +688,9 @@ export function draftDeclaration(input: DraftInput): Draft {
       const core = authority.slice(0, cut);
       // A site ending in . : or - right before code (#{env}, (env), ?, ${…}, a backtick) goes on in that code.
       // (:#{port} is a template port, not code.)
-      if (!glued && /[.:-]$/u.test(authority) && /^[#({$`?]/u.test(text[end] ?? '') && !(authority.endsWith(':') && /^#\{[^{}\n]{1,80}\}/u.test(text.slice(end, end + 90)) && !/@[\p{L}\p{N}]/u.test(text.slice(end, end + 300).split('\n')[0]!))) { note(m[0]); continue; }
+      if (!glued && /[.:-]$/u.test(authority) && /^[#({$`?]/u.test(text[end] ?? '') && !(authority.endsWith(':') && /^#\{[^{}\n]{1,80}\}/u.test(text.slice(end, end + 90)) && !/@[\p{L}\p{N}]/u.test(text.slice(end, end + 300).split('\n')[0]!))) { skip(m[0], file, matchLine); continue; }
       // A line break right after a trailing . or - in an attribute value: the host goes on on the next line.
-      if (!glued && /[.-]$/u.test(authority) && /^[\t\r\n]+[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}]|["'>/])/u.test(text.slice(end, end + 300))) { note(m[0]); continue; }
+      if (!glued && /[.-]$/u.test(authority) && /^[\t\r\n]+[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}]|["'>/])/u.test(text.slice(end, end + 300))) { skip(m[0], file, matchLine); continue; }
       // "https://" alone (prose) names no site; before a quote, backtick or paren it may be code that adds one.
       // "https://" alone names no site (prose, or code that adds one: code that builds addresses, never-deny-all).
       // "https://..." or "https://…" is an address left out on purpose (prose), not a site.
@@ -645,7 +707,7 @@ export function draftDeclaration(input: DraftInput): Draft {
         const closing = /^[^\n]{0,80}?(?:\}\}|%>|\))/u.exec(text.slice(end, end + 100));
         // Followed by @, the template was a password (user:{{ token }}@host): the site is after the @.
         // An @ later on the line (user:{{ a }}{{ b }}@host, user:<%= f('x') %>@host): the template was a password.
-        if (/@[\p{L}\p{N}]/u.test(text.slice(end, end + 300).split('\n')[0]!)) { note(m[0]); continue; }
+        if (/@[\p{L}\p{N}]/u.test(text.slice(end, end + 300).split('\n')[0]!)) { skip(m[0], file, matchLine); continue; }
         if (closing) port = 'template';
       }
       const after = glued || core !== authority || port === 'template' ? '' : text[end] ?? '';
@@ -653,21 +715,25 @@ export function draftDeclaration(input: DraftInput): Draft {
       // A label mixing ASCII letters with letters of another script (example.com에서, api.example.com的): text glued on.
       const mixed = site.split('.').some((label) => /[A-Za-z]/u.test(label) && /(?![\u0000-ɏ])\p{L}/u.test(label));
       // A wildcard site the profile lists (https://*.example.com) is covered by that entry.
-      if (/^\*\./u.test(site) && PLAIN.test(site.slice(2)) && allow.has(site.toLowerCase())) continue;
-      if (!PLAIN.test(site) || mixed || !ends || (port !== null && port !== 'template' && !PORT.test(port)) || (isTag && /[.-]$/u.test(authority))) { note(m[0]); continue; }
+      if (/^\*\./u.test(site) && PLAIN.test(site.slice(2)) && allow.has(site.toLowerCase())) { recordSource(site.toLowerCase(), file, matchLine); continue; }
+      if (!PLAIN.test(site) || mixed || !ends || (port !== null && port !== 'template' && !PORT.test(port)) || (isTag && /[.-]$/u.test(authority))) { skip(m[0], file, matchLine); continue; }
       // The scan never lists a site (decision scan-never-lists): a site the profile did not name as written is "*".
       let named = false;
       // Compared as the profile writes it: international names in punycode.
-      try { named = allow.has(normalizeHostEntry(domainToASCII(site) || site)); } catch { named = false; }
+      try {
+        const entry = normalizeHostEntry(domainToASCII(site) || site);
+        named = allow.has(entry);
+        if (named) recordSource(entry, file, matchLine);
+      } catch { named = false; }
       // One exception: a site written exactly, with only a template port (http://localhost:{{port}}), is listed.
       // A numeric site that is not plain dotted IPv4 (1.2.3, 0x7f.1, 2130706433) means another address: "*".
-      if (/^[0-9a-fA-Fx.]+$/u.test(site) && /[0-9]/u.test(site) && !/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$/u.test(site) && !/[g-wyzG-WYZ]/u.test(site) && /^[0-9]|^0x/iu.test(site)) { note(m[0]); continue; }
+      if (/^[0-9a-fA-Fx.]+$/u.test(site) && /[0-9]/u.test(site) && !/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$/u.test(site) && !/[g-wyzG-WYZ]/u.test(site) && /^[0-9]|^0x/iu.test(site)) { skip(m[0], file, matchLine); continue; }
       // Never a numeric form other than plain dotted IPv4 (2130706433, 0x7f.1, 0177.0.0.1 name other addresses).
       const numericOk = !/^[0-9a-fA-Fx.]+$/u.test(site) || /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$/u.test(site);
       if (!named && numericOk && port !== null && !glued && core === m[1] && !/^[0-9]{0,5}$/u.test(port)) {
-        try { const entry = normalizeHostEntry(site); if (!entry.includes('*') && !entry.includes('---') && allow.size <= MAX_ALLOW) { allow.add(entry); named = true; } } catch { /* not a site */ }
+        try { const entry = normalizeHostEntry(site); if (!entry.includes('*') && !entry.includes('---') && allow.size <= MAX_ALLOW) { allow.add(entry); named = true; recordSource(entry, file, matchLine); } } catch { /* not a site */ }
       }
-      if (!named) note(m[0]);
+      if (!named) skip(m[0], file, matchLine);
     }
   }
   if (unwritable.length > 0 || templated.length > 0 || input.limited) allow.add('*');
@@ -718,12 +784,26 @@ export function draftDeclaration(input: DraftInput): Draft {
   // Only well-known programs are drafted (known-programs-only): a word the readers misread can never be listed.
   const binaries = [...programs].filter((program) => KNOWN_PROGRAMS.has(program)).sort();
 
+  const sortedAllow = [...allow].sort();
+  const allowLines = sortedAllow.length === 0
+    ? ['    allow: []']
+    : [
+        '    allow:',
+        ...sortedAllow.map((host) => {
+          if (host === '*') return `      - ${JSON.stringify(host)}`;
+          const source = hostSources.get(host);
+          if (source === undefined) return `      - ${JSON.stringify(host)}`;
+          const more = source.extra > 0 ? ` (+${source.extra} more)` : '';
+          return `      - ${JSON.stringify(host)}  # ${safeCommentPath(source.firstFile)}:${source.firstLine}${more}`;
+        }),
+      ];
+
   const lines = [
     '# Drafted by Mago SKI Skill Check from what this Skill\'s files show. Review it before you paste it:',
     '# it lists what the files contain, not what the Skill should be allowed to do.',
     'permissions:',
     '  network:',
-    `    allow: ${yamlList([...allow].sort())}`,
+    ...allowLines,
   ];
   // Wildcards grant more than one site, so each reason is said; names are reduced to plain characters.
   // Plain characters only, and never --- (a frontmatter holding it is refused).

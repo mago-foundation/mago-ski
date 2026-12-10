@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.2
+      - uses: mago-foundation/skill-check@v0.5.3
 ```
 
 `mago-foundation/skill-check` is the GitHub Marketplace listing; it runs `mago-foundation/mago-ski/check` at the same release, which you can also use directly. Pin the Action to a full commit SHA if your repository pins its Actions. Use `pull_request`, not `pull_request_target`: the check needs no secrets and no write access. The Action installs its single dependency (`yaml`) from mago-ski's lockfile, with install scripts turned off.
@@ -92,7 +92,7 @@ Nothing is written when the result would not pass (the reasons are listed under 
 The draft is built so that pasting it never breaks the Skill:
 
 - It never contains `deny: "*"` or `shell: false`: programs, code that builds addresses and instructions in plain words can reach sites and run commands no file names. A comment asks you to add them after review.
-- `network.allow` lists every site the profile names. Where the files hold an address whose site cannot be read exactly (a template such as `https://api.<env>.example.com`, text glued to the address, an escaped `://`), or more sites than the check reads (128), the draft adds `"*"` with a comment, and asks you to list the real sites instead. Reserved example and local names (`example.com`, `localhost`, `127.0.0.1`, `.test`) get a comment too: they are listed because the files name them, not because the Skill contacts them.
+- `network.allow` lists every site the profile names. Non-empty entries are listed one per line with an inline `# file:line` (and `+N more`) comment showing where each host appears, so you can prune documentation or citation links before pasting. Where the files hold an address whose site cannot be read exactly (a template such as `https://api.<env>.example.com`, text glued to the address, an escaped `://`), or more sites than the check reads (128), the draft adds `"*"` with a comment, and asks you to list the real sites instead. Reserved example and local names (`example.com`, `localhost`, `127.0.0.1`, `.test`) get a comment too: they are listed because the files name them, not because the Skill contacts them.
 - `requires.binaries` lists only well-known programs (a curated list that leaves out tools every system has, such as `cat`, `ls`, `grep` and `tar`) found in command position: in shell, PowerShell and cmd code in scripts, clean fenced code blocks (an opener with no quote or list marker on its line), `<pre>` blocks that start their line, `package.json` scripts, GitHub workflow and composite Action steps, CircleCI and GitLab CI jobs, Taskfile tasks, MCP servers and notebook cells. Files in example, template, fixture and vendored folders count as code, but their programs are not listed. Other programs are left to you, as the comment says.
 - When pasting cannot pass yet (files the check cannot search, a frontmatter the reader refuses, an existing `requires` in another shape), the summary says so under the USF declaration.
 

@@ -265,7 +265,7 @@ test('the drafted block lists only plain host names; one that cannot be declared
   const profile = { web_hosts: ['a```.example', 'ok.example'], scripts: [] } as never;
   const reading = { manifest: null, declared: false, error: null, ambiguous: [] };
   const draft = draftDeclaration({ profile, files: [], texts: new Map(), skillMd: '---\nname: x\ndescription: y\n---\n', reading, gaps: [] });
-  assert.match(draft.text, /^ {4}allow: \["\*", "ok\.example"\]$/mu);
+  assert.match(draft.text, /^ {4}allow:\n {6}- "\*"\n {6}- "ok\.example"$/mu);
   assert.doesNotMatch(draft.text, /`/u);
   assert.doesNotMatch(draft.text, /^ {4}deny:/mu);
 });
@@ -306,7 +306,7 @@ test('the Action runner: summary, exit code, base comparison and suggested block
   assert.match(/```yaml\n([\s\S]*?)\n```/u.exec(result.summary)?.[1] ?? '', /^permissions:\n {2}shell: false\n {2}network:\n {4}allow: \[ y\.example \]$/u);
   const block = /```yaml\n([\s\S]*?)\n```/u.exec(result.summary.slice(result.summary.indexOf('skills/plain')))?.[1] ?? '';
   assert.match(block, /^# Drafted by Mago SKI Skill Check/u);
-  assert.match(block, /^permissions:\n {2}network:\n {4}allow: \["x\.example"\]$/mu);
+  assert.match(block, /^permissions:\n {2}network:\n {4}allow:\n {6}- "x\.example"  # SKILL\.md:5$/mu);
   assert.doesNotMatch(block, /^ {4}deny:/mu, 'deny "*" is never drafted');
   assert.doesNotMatch(block, /^ {2}shell:/mu, 'shell: false is never drafted');
   assert.match(block, /^ {2}# shell: false is left out/mu);
