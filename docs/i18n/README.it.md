@@ -1,8 +1,8 @@
 # Mago SKI
 
-[English](README.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | **Italiano**
+[English](../../README.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | **Italiano**
 
-> Questa è una traduzione del [README in inglese](README.md). In caso di differenze, prevale l'originale inglese.
+> Questa è una traduzione del [README in inglese](../../README.md). In caso di differenze, prevale l'originale inglese.
 
 **La Skill Key Infrastructure: mostra cosa contiene ogni Agent Skill, dimostra chi l'ha pubblicata e permette alle organizzazioni di approvare versioni esatte.**
 
@@ -38,7 +38,7 @@ jobs:
 
 Ogni esecuzione redige, a partire dai file, una dichiarazione USF per ogni Skill nel formato [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF): i siti web che nominano, gli script e il codice shell, e i programmi che quel codice esegue, calcolati solo dai byte. La bozza viene mostrata nel riepilogo del job e non viene mai scritta nei tuoi file; leggila e incollala in `SKILL.md` per dichiarare. Da quel momento il controllo fallisce quando una modifica richiede più di quanto la Skill dichiara. Le Skill senza dichiarazione passano.
 
-In una pull request dice anche, in parole semplici, cosa aggiunge la modifica: un nuovo sito web, script o programma. Per le raccolte che accettano contributi da altre persone, è la riga da leggere prima del merge. [Skill Check Action](docs/hosts/skill-check.md).
+In una pull request dice anche, in parole semplici, cosa aggiunge la modifica: un nuovo sito web, script o programma. Per le raccolte che accettano contributi da altre persone, è la riga da leggere prima del merge. [Skill Check Action](../hosts/skill-check.md).
 
 **2. Firma ciò che pubblichi.**
 
@@ -61,7 +61,7 @@ jobs:
       - uses: mago-foundation/skill-publish@v0.5.3
 ```
 
-La [Skill Publish Action](docs/hosts/publish.md) esegue lo stesso controllo e, se tutte le Skill passano, firma un'asserzione published-by sui byte esatti della Skill con l'identità GitHub del tuo repository. Sui repository pubblici è gratis e l'asserzione finisce nel log pubblico di Sigstore. Il riepilogo del job offre poi un badge per il README, `Mago SKI | published-by owner/repo`, collegato alle tue attestazioni.
+La [Skill Publish Action](../hosts/publish.md) esegue lo stesso controllo e, se tutte le Skill passano, firma un'asserzione published-by sui byte esatti della Skill con l'identità GitHub del tuo repository. Sui repository pubblici è gratis e l'asserzione finisce nel log pubblico di Sigstore. Il riepilogo del job offre poi un badge per il README, `Mago SKI | published-by owner/repo`, collegato alle tue attestazioni.
 
 **Verifica una Skill pubblicata** con un solo comando (recupera l'attestazione da GitHub, la radice di fiducia di Sigstore tramite TUF e il Cosign fissato tramite checksum):
 
@@ -77,18 +77,18 @@ Entrambe dicono cosa contengono i file e chi li ha pubblicati. Nessuna delle due
 
 ## Per le organizzazioni
 
-mago-ski controlla che *qualcuno nella tua organizzazione abbia approvato esattamente questi byte*. In modalità di applicazione (enforce), gli host supportati bloccano le Skill che non superano il controllo, entro i limiti descritti nel [modello delle minacce](docs/threat-model.md).
+mago-ski controlla che *qualcuno nella tua organizzazione abbia approvato esattamente questi byte*. In modalità di applicazione (enforce), gli host supportati bloccano le Skill che non superano il controllo, entro i limiti descritti nel [modello delle minacce](../threat-model.md).
 
 ### Cosa include
 
 - **Approvazione e controllo** dal comando `mago-ski`: chiavi, approvatori con ambiti di nome e date di scadenza, certificati per versioni esatte delle Skill, revoca, `verify`, `verify-all` e `diff`.
 - **Blocco** nell'agente di programmazione Pi e in GitHub Actions, con una modalità ombra (shadow) che registra cosa verrebbe bloccato.
-- **Il gate aziendale per Claude Code e Codex** (novità della 0.4.0, solo Linux): `mago-ski gate …` installa le Skill approvate in una cartella di proprietà dell'amministratore e controlla ogni uso di una Skill, in modalità ombra per impostazione predefinita. Provato con gli host reali in sessioni non interattive. Per Codex, la [guida](docs/hosts/codex.md) elenca ciò che il gate non può impedire e che la tua organizzazione deve controllare da sé.
+- **Il gate aziendale per Claude Code e Codex** (novità della 0.4.0, solo Linux): `mago-ski gate …` installa le Skill approvate in una cartella di proprietà dell'amministratore e controlla ogni uso di una Skill, in modalità ombra per impostazione predefinita. Provato con gli host reali in sessioni non interattive. Per Codex, la [guida](../hosts/codex.md) elenca ciò che il gate non può impedire e che la tua organizzazione deve controllare da sé.
 - **Recupero della radice e aggiornamento**: chiavi di recupero offline possono revocare o sostituire una chiave radice compromessa, e un timestamp opzionale impedisce che un host resti fermo su file vecchi.
 - **GUI desktop** (proof of concept, eseguita dai sorgenti, in inglese e coreano): osserva le Skill installate, e la sua scheda di amministrazione copre approvazione, gestione degli approvatori, revoca, aggiornamento della lista di revoca e firma del timestamp.
-- **Regole di ammissione** (anteprima nella 0.5.0): un breve file di regole che decide, in base a prove offline (il profilo osservato della Skill, la sua dichiarazione, la revisione della tua organizzazione, l'attestazione published-by dell'editore), se una versione esatta di una Skill può essere ammessa. `mago-ski admit` funziona; gli host non applicano ancora le regole. Vedi le [regole di ammissione](docs/spec/admission-v0.md).
+- **Regole di ammissione** (anteprima nella 0.5.0): un breve file di regole che decide, in base a prove offline (il profilo osservato della Skill, la sua dichiarazione, la revisione della tua organizzazione, l'attestazione published-by dell'editore), se una versione esatta di una Skill può essere ammessa. `mago-ski admit` funziona; gli host non applicano ancora le regole. Vedi le [regole di ammissione](../spec/admission-v0.md).
 
-[Cosa può fare mago-ski](docs/capabilities.md) elenca, in linguaggio semplice, cosa è stato rilasciato e cosa mago-ski non fa. Le modifiche di ogni versione sono nel [changelog](CHANGELOG.md).
+Le modifiche di ogni versione sono nel [changelog](../../CHANGELOG.md).
 
 ### Come funziona
 
@@ -103,7 +103,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
 
 - **L'approvazione è legata a un digest esatto.** È incluso ogni byte di ogni file coperto, più il suo bit di esecuzione su Linux e macOS; i file esclusi dal digest non sono approvati. Una modifica di una sola frase richiede un nuovo certificato, anche se nessuna capacità è cambiata.
 - **Gli host si fidano della radice, non delle singole chiavi.** Gli approvatori sono delegati dalla radice, limitati ad ambiti di nomi di Skill, e scadono.
-- **Una chiave radice compromessa è recuperabile.** Con una policy v2, alcune chiavi di recupero offline possono revocare la chiave radice (un qualsiasi fiduciario, per impostazione predefinita) e sostituirla (due su tre, per impostazione predefinita) tramite eventi di radice firmati, senza modificare la policy di alcun host. Una chiave di timestamp opzionale impedisce che gli host restino fermi su file vecchi. Vedi il [recupero della radice](docs/spec/root-recovery-v1.md).
+- **Una chiave radice compromessa è recuperabile.** Con una policy v2, alcune chiavi di recupero offline possono revocare la chiave radice (un qualsiasi fiduciario, per impostazione predefinita) e sostituirla (due su tre, per impostazione predefinita) tramite eventi di radice firmati, senza modificare la policy di alcun host. Una chiave di timestamp opzionale impedisce che gli host restino fermi su file vecchi. Vedi il [recupero della radice](../spec/root-recovery-v1.md).
 - **La revoca raggiunge tutti i certificati in una volta.** Revoca una chiave e ogni certificato da essa firmato smette di essere verificato non appena un host ha la lista di revoca aggiornata; revoca un digest per ritirare una versione. Le liste scadono (30 giorni per impostazione predefinita), il che limita per quanto tempo un host può continuare a usarne una vecchia.
 - **Il modello non detiene mai una credenziale.** È l'host a verificare; nella modalità di applicazione di Pi, al modello vengono presentate solo le Skill che hanno superato il controllo.
 - **Nessun giudizio di malevolenza.** Un certificato registra chi ha approvato cosa. Non certifica che una Skill sia sicura.
@@ -157,7 +157,7 @@ Scrivi `.mago-ski/policy.json` (il `root_fingerprint` viene stampato da `root in
 La policy decide di chi fidarsi, quindi nessuno strumento la legge implicitamente dal progetto che si sta controllando:
 
 - **CLI:** `--policy FILE`, altrimenti `$MAGO_SKI_POLICY` (un percorso assoluto, o che inizia con `~/`), altrimenti `~/.mago-ski/policy.json`. Mai un file della directory corrente.
-- **Pi:** solo `$MAGO_SKI_POLICY` o `~/.mago-ski/policy.json`, e rifiuta una policy che si trova all'interno del progetto. Per Pi, copia policy, radice di fiducia e revoche in `~/.mago-ski/` ([host Pi](docs/hosts/pi.md)).
+- **Pi:** solo `$MAGO_SKI_POLICY` o `~/.mago-ski/policy.json`, e rifiuta una policy che si trova all'interno del progetto. Per Pi, copia policy, radice di fiducia e revoche in `~/.mago-ski/` ([host Pi](../hosts/pi.md)).
 - **Approval Check Action:** la policy della revisione di base della pull request.
 
 Approva e verifica. Una Skill è qualsiasi directory con un `SKILL.md`; creane una per provare. Questa demo locale tiene la policy in `.mago-ski/`, quindi la indica esplicitamente con `--policy`:
@@ -184,27 +184,27 @@ mago-ski 0.5 supporta **Linux e macOS** (Node.js 22.23.4, 24.22.1 o 26.12.1, o p
 
 | Host | Cosa fa | Documentazione |
 |---|---|---|
-| **Skill Check Action** (gratis, senza chiavi) | Per qualsiasi repository di Skill: mostra cosa contengono i file di ogni Skill (siti web, script, codice shell) e, per le Skill che dichiarano le proprie necessità in una [dichiarazione USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md), fallisce quando la dichiarazione non le copre. Elenca cosa aggiunge una pull request | [docs/hosts/skill-check.md](docs/hosts/skill-check.md) |
-| **Skill Publish Action** (senza chiavi) | Firma un'asserzione published-by per ogni Skill con l'identità GitHub del repository stesso (`actions/attest`, log pubblico di Sigstore); `mago-ski attestation verify` la verifica offline | [docs/hosts/publish.md](docs/hosts/publish.md) |
+| **Skill Check Action** (gratis, senza chiavi) | Per qualsiasi repository di Skill: mostra cosa contengono i file di ogni Skill (siti web, script, codice shell) e, per le Skill che dichiarano le proprie necessità in una [dichiarazione USF](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md), fallisce quando la dichiarazione non le copre. Elenca cosa aggiunge una pull request | [docs/hosts/skill-check.md](../hosts/skill-check.md) |
+| **Skill Publish Action** (senza chiavi) | Firma un'asserzione published-by per ogni Skill con l'identità GitHub del repository stesso (`actions/attest`, log pubblico di Sigstore); `mago-ski attestation verify` la verifica offline | [docs/hosts/publish.md](../hosts/publish.md) |
 | **CLI** | `mago-ski check` (lo stesso controllo in locale) e `mago-ski attestation verify` (verifica un'asserzione published-by, con un solo comando o offline). Esegui `mago-ski --help` | |
 
 ### Per le organizzazioni
 
 | Host | Cosa fa | Documentazione |
 |---|---|---|
-| **Approval Check Action** (GitHub Actions) | In modalità di applicazione, fa fallire il controllo quando a una Skill trovata nelle `skill_dirs` della policy manca un certificato valido. La fiducia deriva dalla revisione di base, quindi una PR non può approvarsi da sola | [docs/hosts/github-action.md](docs/hosts/github-action.md) |
-| **Ambienti di programmazione**: Pi, Claude Code, Codex (quelli che supportiamo) | **Pi** (Linux, macOS): un'estensione di mago-ski; in modalità di applicazione le Skill non verificate non vengono presentate al modello, `/skill:` non può caricarle, gli strumenti per i file rifiutano i loro file e i file verificati vengono ricalcolati con hash alla lettura. **Claude Code e Codex** (solo Linux): il gate aziendale (`mago-ski gate …`) installa le Skill approvate in una cartella di proprietà dell'amministratore e controlla ogni uso di una Skill; provato con gli host reali in sessioni non interattive. La guida di Codex elenca ciò che il gate non può impedire | [Pi](docs/hosts/pi.md), [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md), [docs/capabilities.md](docs/capabilities.md), risultati dei test reali per [Claude Code](docs/spikes/claude-code-gate-live.md) e [Codex](docs/spikes/codex-gate-live.md) |
-| **GUI desktop** (PoC) | Osserva le Skill di Pi e le Agent Skill installate, mostra cosa è cambiato dalla versione che hai memorizzato e mostra il verdetto PKI di ogni Skill secondo la policy dell'host. Non scrive mai lo stato dell'host. Il suo pannello di amministrazione copre l'approvazione delle versioni delle Skill, la gestione degli approvatori, la revoca, l'aggiornamento della lista di revoca e la firma del timestamp; ogni azione è confermata in una finestra di dialogo nativa e il ruolo è dimostrato dalla chiave rispetto a un pin dell'organizzazione di proprietà dell'amministratore ([specifica](docs/spec/gui-admin-rack-v1.md)). In inglese e coreano | [gui/README.md](gui/README.md) |
+| **Approval Check Action** (GitHub Actions) | In modalità di applicazione, fa fallire il controllo quando a una Skill trovata nelle `skill_dirs` della policy manca un certificato valido. La fiducia deriva dalla revisione di base, quindi una PR non può approvarsi da sola | [docs/hosts/github-action.md](../hosts/github-action.md) |
+| **Ambienti di programmazione**: Pi, Claude Code, Codex (quelli che supportiamo) | **Pi** (Linux, macOS): un'estensione di mago-ski; in modalità di applicazione le Skill non verificate non vengono presentate al modello, `/skill:` non può caricarle, gli strumenti per i file rifiutano i loro file e i file verificati vengono ricalcolati con hash alla lettura. **Claude Code e Codex** (solo Linux): il gate aziendale (`mago-ski gate …`) installa le Skill approvate in una cartella di proprietà dell'amministratore e controlla ogni uso di una Skill; provato con gli host reali in sessioni non interattive. La guida di Codex elenca ciò che il gate non può impedire | [Pi](../hosts/pi.md), [Claude Code](../hosts/claude-code.md), [Codex](../hosts/codex.md) |
+| **GUI desktop** (PoC) | Osserva le Skill di Pi e le Agent Skill installate, mostra cosa è cambiato dalla versione che hai memorizzato e mostra il verdetto PKI di ogni Skill secondo la policy dell'host. Non scrive mai lo stato dell'host. Il suo pannello di amministrazione copre l'approvazione delle versioni delle Skill, la gestione degli approvatori, la revoca, l'aggiornamento della lista di revoca e la firma del timestamp; ogni azione è confermata in una finestra di dialogo nativa e il ruolo è dimostrato dalla chiave rispetto a un pin dell'organizzazione di proprietà dell'amministratore. In inglese e coreano | [gui/README.md](../../gui/README.md) |
 | **CLI** | `verify`, `verify-all`, `diff`, `digest`, `inspect` e `policy check`, più i comandi per chiavi, radice, revoca e approvazione, e i comandi di recupero della radice (`recovery`, `root-events`, `timestamp`). Esegui `mago-ski --help` | |
-| Altri agenti | Previsti tramite gli stessi punti di aggancio | [docs/hosts/adapter-interface.md](docs/hosts/adapter-interface.md) |
+| Altri agenti | Previsti tramite gli stessi punti di aggancio | [docs/hosts/adapter-interface.md](../hosts/adapter-interface.md) |
 
 ## GUI desktop
 
-La GUI desktop è una proof of concept per le organizzazioni. Non è pubblicata: eseguila dalla cartella [`gui/`](gui/README.md) di questo repository, in inglese o coreano. Mostra quali Skill installate sono cambiate dalla versione che hai memorizzato, e la sua scheda di amministrazione copre approvazione, gestione degli approvatori, revoca, aggiornamento della lista di revoca e firma del timestamp, con ogni azione confermata in una finestra di dialogo nativa. La configurazione di una nuova organizzazione e il recupero da una chiave radice compromessa si fanno ancora dalla riga di comando. Gli screenshot sono nel [README della GUI](gui/README.md).
+La GUI desktop è una proof of concept per le organizzazioni. Non è pubblicata: eseguila dalla cartella [`gui/`](../../gui/README.md) di questo repository, in inglese o coreano. Mostra quali Skill installate sono cambiate dalla versione che hai memorizzato, e la sua scheda di amministrazione copre approvazione, gestione degli approvatori, revoca, aggiornamento della lista di revoca e firma del timestamp, con ogni azione confermata in una finestra di dialogo nativa. La configurazione di una nuova organizzazione e il recupero da una chiave radice compromessa si fanno ancora dalla riga di comando.
 
 ## Verdetti
 
-`VERIFIED` · `UNAPPROVED_CHANGE` · `NO_CERTIFICATE` · `UNTRUSTED_SIGNER` · `REVOKED` · `EXPIRED` · `UNVERIFIABLE`. Tutto tranne `VERIFIED` blocca sugli host supportati in modalità di applicazione. La modalità ombra lascia passare e registra `would-block` nel log delle decisioni quando ne è configurato uno (la GitHub Action invece lo segnala), con un'eccezione: una chiave radice revocata da un evento di radice blocca ogni Skill anche in modalità ombra. Un errore nei documenti di fiducia stessi viene segnalato una volta per host, non una volta per Skill. Vedi [docs/spec/verification.md](docs/spec/verification.md).
+`VERIFIED` · `UNAPPROVED_CHANGE` · `NO_CERTIFICATE` · `UNTRUSTED_SIGNER` · `REVOKED` · `EXPIRED` · `UNVERIFIABLE`. Tutto tranne `VERIFIED` blocca sugli host supportati in modalità di applicazione. La modalità ombra lascia passare e registra `would-block` nel log delle decisioni quando ne è configurato uno (la GitHub Action invece lo segnala), con un'eccezione: una chiave radice revocata da un evento di radice blocca ogni Skill anche in modalità ombra. Un errore nei documenti di fiducia stessi viene segnalato una volta per host, non una volta per Skill. Vedi [docs/spec/verification.md](../spec/verification.md).
 
 ## Funziona insieme agli scanner
 
@@ -212,16 +212,14 @@ Gli scanner di capacità come SkilLock riportano cosa fa una modifica a una Skil
 
 ## Documentazione
 
-- [Cosa può fare mago-ski](docs/capabilities.md): cosa è stato rilasciato e cosa no, in linguaggio semplice
-- [Modello delle minacce](docs/threat-model.md): cosa è protetto e cosa no
-- Specifiche: [digest dell'albero](docs/spec/skill-tree-v2.md), [certificato](docs/spec/skill-certificate-v1.md), [documenti di fiducia e policy](docs/spec/trust-documents-v1.md), [ordine di verifica](docs/spec/verification.md), [recupero della radice](docs/spec/root-recovery-v1.md), [profilo osservato](docs/spec/observed-profile-v1.md) (bozza), [regole di ammissione](docs/spec/admission-v0.md) (bozza), [pannello di amministrazione della GUI](docs/spec/gui-admin-rack-v1.md) (bozza)
-- [Vettori di test](tests/vectors/) per altre implementazioni
-- Host: [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md), [Pi](docs/hosts/pi.md), [Approval Check Action](docs/hosts/github-action.md), [Skill Check Action](docs/hosts/skill-check.md), [Skill Publish Action](docs/hosts/publish.md), [interfaccia degli adattatori](docs/hosts/adapter-interface.md)
-- [Guida agli scenari reali](scenarios/START-HERE.md): prova il gate con Claude Code o Codex in un ambiente Linux isolato
-- [Spike di intercettazione in Pi](docs/phase1/pi-interception.md), [spike di intercettazione in Claude Code](docs/spikes/claude-code-interception.md), test reali del gate per [Claude Code](docs/spikes/claude-code-gate-live.md) e [Codex](docs/spikes/codex-gate-live.md)
-- [Policy di sicurezza](SECURITY.md): come segnalare una vulnerabilità
-- [Changelog](CHANGELOG.md)
-- [Come contribuire](CONTRIBUTING.md)
+- [Modello delle minacce](../threat-model.md): cosa è protetto e cosa no
+- Specifiche: [digest dell'albero](../spec/skill-tree-v2.md), [certificato](../spec/skill-certificate-v1.md), [documenti di fiducia e policy](../spec/trust-documents-v1.md), [ordine di verifica](../spec/verification.md), [recupero della radice](../spec/root-recovery-v1.md), [profilo osservato](../spec/observed-profile-v1.md) (bozza), [regole di ammissione](../spec/admission-v0.md) (bozza)
+- [Vettori di test](../../tests/vectors/) per altre implementazioni
+- Host: [Claude Code](../hosts/claude-code.md), [Codex](../hosts/codex.md), [Pi](../hosts/pi.md), [Approval Check Action](../hosts/github-action.md), [Skill Check Action](../hosts/skill-check.md), [Skill Publish Action](../hosts/publish.md), [interfaccia degli adattatori](../hosts/adapter-interface.md)
+- [Guida agli scenari reali](../../scenarios/START-HERE.md): prova il gate con Claude Code o Codex in un ambiente Linux isolato
+- [Policy di sicurezza](../../SECURITY.md): come segnalare una vulnerabilità
+- [Changelog](../../CHANGELOG.md)
+- [Come contribuire](../../CONTRIBUTING.md)
 
 ## Sviluppo
 
@@ -233,7 +231,7 @@ npm run build            # dist/ for packaging
 node scripts/vectors.ts --write   # regenerate test vectors after a format change
 ```
 
-La GUI desktop è un pacchetto separato in [`gui/`](gui/README.md), con i propri `npm ci`, `npm test` e `npm start`.
+La GUI desktop è un pacchetto separato in [`gui/`](../../gui/README.md), con i propri `npm ci`, `npm test` e `npm start`.
 
 L'adattatore `src/experimental/sigstore.ts` (verifica keyless di Cosign) è conservato da un'anteprima precedente e non è usato dal verificatore.
 

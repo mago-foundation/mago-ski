@@ -4,24 +4,9 @@ A desktop companion that shows how your installed Skills change, next to whether
 
 > Status: **proof of concept**, not published. Linux and macOS. Pi is the only host it knows. The UI is in English or Korean.
 
-The design comes from [the GUI product plan](../docs/mago-ski-gui-product-plan.md), [the ontology](../docs/mago-ski-ontology.md) §§18–27 and [the approved preview](../docs/mago-ski-gui-preview.html).
-
 ## Language
 
-The header has a language switch, `한국어 | English`. It re-renders the page at once and keeps your place (tab, selection, typed text). The choice is stored in `settings.json` in the data folder (`{"lang":"ko"}` or `{"lang":"en"}`); without it the app uses the system language (Korean for a `ko` locale, English otherwise). Native dialogs, notifications and the admin session's messages follow the same language. All texts are in `src/i18n/messages.ts`; Korean texts quoted in this README and the spec are the Korean catalog entries.
-
-![The observation tab](../docs/images/gui-observe.png)
-![The admin tab: organisation pin and templates](../docs/images/gui-admin-templates.png)
-![The Approve template with an approver key loaded](../docs/images/gui-admin-approve.png)
-![The Manage approvers template: TRUST ROOT and POLICY CHECK](../docs/images/gui-admin-approvers.png)
-
-![Revoke: TARGET with the current approvers and a reviewed Skill](../docs/images/gui-admin-revoke.png)
-
-![Refresh revocation list: REVOCATION REFRESH](../docs/images/gui-admin-refresh.png)
-
-![Sign timestamp: TIMESTAMP](../docs/images/gui-admin-timestamp.png)
-
-Screenshots are made with `node scripts/screenshots.ts` (see the header of that script; the admin shots need the demo organisation's pin installed at `/etc/mago-ski`). Native dialogs are drawn by the OS and are not shown.
+The header has a language switch, `한국어 | English`. It re-renders the page at once and keeps your place (tab, selection, typed text). The choice is stored in `settings.json` in the data folder (`{"lang":"ko"}` or `{"lang":"en"}`); without it the app uses the system language (Korean for a `ko` locale, English otherwise). Native dialogs, notifications and the admin session's messages follow the same language. All texts are in `src/i18n/messages.ts`; Korean texts quoted in this README are the Korean catalog entries.
 
 ## What it does
 
@@ -31,7 +16,7 @@ Screenshots are made with `node scripts/screenshots.ts` (see the header of that 
 - **Lets you record what you did.** "변경 확인 완료" (change reviewed) either marks the change as reviewed or makes the new version your comparison baseline. Both record the digest whose change is on screen. If the Skill changes again, the old diff is taken down and the buttons stay disabled until the new diff is shown; if the files change between your click and the service's re-read, the action is refused.
 - **Keeps earlier versions for a while.** Replaced baselines stay listed under "이전 버전" for the retention period set with the VERSION MEMORY knob (counted from when they were replaced), with their copies.
 - **Says when its own history was lost.** If its history file is missing or unreadable, it says so, keeps the unreadable file aside, and shows every Skill as new rather than as unchanged, because changes made in between cannot be compared.
-- **Lets approvers sign, in the administration rack (관리 tab).** The organisation is read only from the admin-owned pin `/etc/mago-ski/policy.json` (the file and every folder above it root-owned and not group- or other-writable). The *Skill 버전 승인* (Approve a Skill version) template is a fixed chain: IDENTITY (load your approver key; the app proves you hold it by signing a challenge and checking it against the organisation's documents) → INSPECT (the exact version: digest, every file, the certificate it carries; you confirm you reviewed it) → APPROVE (lifetime and reason; signs `approve --expect-digest` for that digest only) → POLICY CHECK (the verdict under the pin). The *Manage approvers* template (phase 2a: IDENTITY with the root key → TRUST ROOT → POLICY CHECK) adds, replaces, removes and renews approvers: the effect on every Skill folder is computed with the hosts' own loader and shown in a native signing dialog before anything is written. The other templates (revoke, refresh revocation list, sign timestamp, organisation setup, root incident) are shown and come in later phases. See [the administration rack spec](../docs/spec/gui-admin-rack-v1.md).
+- **Lets approvers sign, in the administration rack (관리 tab).** The organisation is read only from the admin-owned pin `/etc/mago-ski/policy.json` (the file and every folder above it root-owned and not group- or other-writable). The *Skill 버전 승인* (Approve a Skill version) template is a fixed chain: IDENTITY (load your approver key; the app proves you hold it by signing a challenge and checking it against the organisation's documents) → INSPECT (the exact version: digest, every file, the certificate it carries; you confirm you reviewed it) → APPROVE (lifetime and reason; signs `approve --expect-digest` for that digest only) → POLICY CHECK (the verdict under the pin). The *Manage approvers* template (phase 2a: IDENTITY with the root key → TRUST ROOT → POLICY CHECK) adds, replaces, removes and renews approvers: the effect on every Skill folder is computed with the hosts' own loader and shown in a native signing dialog before anything is written. The other templates (revoke, refresh revocation list, sign timestamp, organisation setup, root incident) are shown and come in later phases.
 - **Shows organization approval as it is.** If Pi has a mago-ski policy (`$MAGO_SKI_POLICY` or `~/.mago-ski/policy.json`), each Skill shows the engine's verdict (`VERIFIED`, `UNAPPROVED_CHANGE`, `NO_CERTIFICATE`, …), the policy mode and the host's recent decisions. For approvers, it shows a `mago-ski approve … --expect-digest` command pinned to the version on screen.
 
 ## What it does not do

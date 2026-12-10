@@ -1,6 +1,6 @@
 # Claude Code host (the company gate)
 
-The company gate is a root service that installs approved Skills into an admin-owned folder and answers Claude Code's hooks each time a Skill is used. It is set up with the `mago-ski gate` commands. Linux only. Tested with Claude Code 2.1.318 in non-interactive (`claude -p`) sessions ([live test](../spikes/claude-code-gate-live.md)); the managed settings need Claude Code 2.1.296 or newer.
+The company gate is a root service that installs approved Skills into an admin-owned folder and answers Claude Code's hooks each time a Skill is used. It is set up with the `mago-ski gate` commands. Linux only. Tested with Claude Code 2.1.318 in non-interactive (`claude -p`) sessions; the managed settings need Claude Code 2.1.296 or newer.
 
 Codex has its own guide: [codex.md](codex.md).
 

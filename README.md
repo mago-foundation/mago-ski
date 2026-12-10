@@ -1,6 +1,6 @@
 # Mago SKI
 
-**English** | [한국어](README.ko.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [Italiano](README.it.md)
+**English** | [한국어](docs/i18n/README.ko.md) | [简体中文](docs/i18n/README.zh-CN.md) | [繁體中文](docs/i18n/README.zh-TW.md) | [日本語](docs/i18n/README.ja.md) | [Español](docs/i18n/README.es.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Português (Brasil)](docs/i18n/README.pt-BR.md) | [Русский](docs/i18n/README.ru.md) | [Italiano](docs/i18n/README.it.md)
 
 **The Skill Key Infrastructure: show what every Agent Skill contains, prove who published it, and let organisations approve exact versions.**
 
@@ -86,7 +86,7 @@ mago-ski checks that *someone in your organization approved exactly these bytes*
 - **Desktop GUI** (proof of concept, run from source, English and Korean): watches installed Skills, and its administration tab covers approving, managing approvers, revoking, refreshing the revocation list and signing the timestamp.
 - **Admission rules** (preview in 0.5.0): a short rule file that decides from offline evidence (the Skill's observed profile, its declaration, your organisation's review, the publisher's published-by attestation) whether an exact Skill version may be admitted. `mago-ski admit` works; hosts do not enforce the rules yet. See [admission rules](docs/spec/admission-v0.md).
 
-[What mago-ski can do](docs/capabilities.md) lists, in plain language, what is released and what mago-ski does not do. Changes per version are in the [changelog](CHANGELOG.md).
+Changes per version are in the [changelog](CHANGELOG.md).
 
 ### How it works
 
@@ -191,14 +191,14 @@ mago-ski 0.5 supports **Linux and macOS** (Node.js 22.23.4, 24.22.1 or 26.12.1 o
 | Host | What it does | Docs |
 |---|---|---|
 | **Approval Check Action** (GitHub Actions) | In enforce mode, fails the check when a Skill found under the policy's `skill_dirs` lacks a valid certificate. Trust comes from the base revision, so a PR cannot approve itself | [docs/hosts/github-action.md](docs/hosts/github-action.md) |
-| **Coding harnesses**: Pi, Claude Code, Codex (the ones we support) | **Pi** (Linux, macOS): a mago-ski extension; in enforce mode unverified Skills are not advertised to the model, `/skill:` cannot load them, file tools refuse their files, and verified files are re-hashed on read. **Claude Code and Codex** (Linux only): the company gate (`mago-ski gate …`) installs approved Skills into an admin-owned folder and checks every use of a Skill; tried with the real hosts in non-interactive sessions. The Codex guide lists what the gate cannot stop | [Pi](docs/hosts/pi.md), [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md), [docs/capabilities.md](docs/capabilities.md), live test results for [Claude Code](docs/spikes/claude-code-gate-live.md) and [Codex](docs/spikes/codex-gate-live.md) |
-| **Desktop GUI** (PoC) | Watches installed Pi and Agent Skills, shows what changed since the version you remember, and shows each Skill's PKI verdict from the host policy. Never writes host state. Its administration rack covers approving Skill versions, managing approvers, revoking, refreshing the revocation list and signing the timestamp, each confirmed in a native dialog, with the role proven by the key against an admin-owned organisation pin ([spec](docs/spec/gui-admin-rack-v1.md)). English and Korean | [gui/README.md](gui/README.md) |
+| **Coding harnesses**: Pi, Claude Code, Codex (the ones we support) | **Pi** (Linux, macOS): a mago-ski extension; in enforce mode unverified Skills are not advertised to the model, `/skill:` cannot load them, file tools refuse their files, and verified files are re-hashed on read. **Claude Code and Codex** (Linux only): the company gate (`mago-ski gate …`) installs approved Skills into an admin-owned folder and checks every use of a Skill; tried with the real hosts in non-interactive sessions. The Codex guide lists what the gate cannot stop | [Pi](docs/hosts/pi.md), [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md) |
+| **Desktop GUI** (PoC) | Watches installed Pi and Agent Skills, shows what changed since the version you remember, and shows each Skill's PKI verdict from the host policy. Never writes host state. Its administration rack covers approving Skill versions, managing approvers, revoking, refreshing the revocation list and signing the timestamp, each confirmed in a native dialog, with the role proven by the key against an admin-owned organisation pin. English and Korean | [gui/README.md](gui/README.md) |
 | **CLI** | `verify`, `verify-all`, `diff`, `digest`, `inspect` and `policy check`, plus the key, root, revoke and approve commands, and the root recovery commands (`recovery`, `root-events`, `timestamp`). Run `mago-ski --help` | |
 | Other agents | Planned through the same hook points | [docs/hosts/adapter-interface.md](docs/hosts/adapter-interface.md) |
 
 ## Desktop GUI
 
-The desktop GUI is a proof of concept for organisations. It is not published: run it from the [`gui/`](gui/README.md) folder of this repository, in English or Korean. It shows which installed Skills changed since the version you remember, and its admin tab covers approving, managing approvers, revoking, refreshing the revocation list and signing the timestamp, each confirmed in a native dialog. Setting up a new organisation and recovering from a leaked root key still use the command line. Screenshots are in the [GUI README](gui/README.md).
+The desktop GUI is a proof of concept for organisations. It is not published: run it from the [`gui/`](gui/README.md) folder of this repository, in English or Korean. It shows which installed Skills changed since the version you remember, and its admin tab covers approving, managing approvers, revoking, refreshing the revocation list and signing the timestamp, each confirmed in a native dialog. Setting up a new organisation and recovering from a leaked root key still use the command line.
 
 ## Verdicts
 
@@ -210,13 +210,11 @@ Capability scanners such as SkilLock report what a Skill change does at pull-req
 
 ## Documentation
 
-- [What mago-ski can do](docs/capabilities.md): what is released and what is not done, in plain language
 - [Threat model](docs/threat-model.md): what is and is not protected
-- Specs: [tree digest](docs/spec/skill-tree-v2.md), [certificate](docs/spec/skill-certificate-v1.md), [trust documents and policy](docs/spec/trust-documents-v1.md), [verification order](docs/spec/verification.md), [root recovery](docs/spec/root-recovery-v1.md), [observed profile](docs/spec/observed-profile-v1.md) (draft), [admission rules](docs/spec/admission-v0.md) (draft), [GUI administration rack](docs/spec/gui-admin-rack-v1.md) (draft)
+- Specs: [tree digest](docs/spec/skill-tree-v2.md), [certificate](docs/spec/skill-certificate-v1.md), [trust documents and policy](docs/spec/trust-documents-v1.md), [verification order](docs/spec/verification.md), [root recovery](docs/spec/root-recovery-v1.md), [observed profile](docs/spec/observed-profile-v1.md) (draft), [admission rules](docs/spec/admission-v0.md) (draft)
 - [Test vectors](tests/vectors/) for other implementations
 - Hosts: [Claude Code](docs/hosts/claude-code.md), [Codex](docs/hosts/codex.md), [Pi](docs/hosts/pi.md), [Approval Check Action](docs/hosts/github-action.md), [Skill Check Action](docs/hosts/skill-check.md), [Skill Publish Action](docs/hosts/publish.md), [adapter interface](docs/hosts/adapter-interface.md)
 - [Live scenario guide](scenarios/START-HERE.md): try the gate with Claude Code or Codex in an isolated Linux environment
-- [Pi interception spike](docs/phase1/pi-interception.md), [Claude Code interception spike](docs/spikes/claude-code-interception.md), gate live tests for [Claude Code](docs/spikes/claude-code-gate-live.md) and [Codex](docs/spikes/codex-gate-live.md)
 - [Security policy](SECURITY.md): how to report a vulnerability
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
