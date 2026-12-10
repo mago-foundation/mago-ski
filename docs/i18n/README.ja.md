@@ -1,8 +1,8 @@
 # Mago SKI
 
-[English](README.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | **日本語** | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [Italiano](README.it.md)
+[English](../../README.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | **日本語** | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Português (Brasil)](README.pt-BR.md) | [Русский](README.ru.md) | [Italiano](README.it.md)
 
-> このドキュメントは[英語版 README](README.md) の翻訳です。内容に差異がある場合は英語版が優先されます。
+> このドキュメントは[英語版 README](../../README.md) の翻訳です。内容に差異がある場合は英語版が優先されます。
 
 **Skill Key Infrastructure：すべての Agent Skill に何が含まれているかを示し、誰が公開したかを証明し、組織が正確なバージョンを承認できるようにします。**
 
@@ -38,7 +38,7 @@ jobs:
 
 実行のたびに、各 Skill のファイルから [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)（USF）に沿った USF 宣言の下書きを作成します。ファイルが名指しする Web サイト、スクリプトとシェルコード、そのコードが実行するプログラムを、バイト列だけから算出します。下書きはジョブサマリーに表示されるだけで、ファイルに書き込まれることはありません。内容を読んで `SKILL.md` に貼り付ければ宣言になります。それ以降、変更が Skill の宣言を超えるものを必要とする場合はチェックが失敗します。宣言のない Skill はパスします。
 
-プルリクエストでは、変更が何を追加するか（新しい Web サイト、スクリプト、プログラム）もわかりやすい言葉で示します。他の人からの貢献を受け付けるコレクションにとって、マージ前に読むべきなのはこの一行です。[Skill Check Action](docs/hosts/skill-check.md)。
+プルリクエストでは、変更が何を追加するか（新しい Web サイト、スクリプト、プログラム）もわかりやすい言葉で示します。他の人からの貢献を受け付けるコレクションにとって、マージ前に読むべきなのはこの一行です。[Skill Check Action](../hosts/skill-check.md)。
 
 **2. リリースする内容に署名します。**
 
@@ -61,7 +61,7 @@ jobs:
       - uses: mago-foundation/skill-publish@v0.5.3
 ```
 
-[Skill Publish Action](docs/hosts/publish.md) は同じチェックを実行し、すべての Skill がパスすれば、リポジトリ自身の GitHub ID で正確な Skill のバイト列に対する published-by ステートメントに署名します。公開リポジトリでは無料で、ステートメントは公開の Sigstore ログに記録されます。続いてジョブサマリーに、アテステーションへリンクする README バッジ `Mago SKI | published-by owner/repo` が表示されます。
+[Skill Publish Action](../hosts/publish.md) は同じチェックを実行し、すべての Skill がパスすれば、リポジトリ自身の GitHub ID で正確な Skill のバイト列に対する published-by ステートメントに署名します。公開リポジトリでは無料で、ステートメントは公開の Sigstore ログに記録されます。続いてジョブサマリーに、アテステーションへリンクする README バッジ `Mago SKI | published-by owner/repo` が表示されます。
 
 **公開された Skill の検証**はコマンド 1 つで行えます（GitHub からアテステーションを、TUF 経由で Sigstore の信頼ルートを、チェックサムで固定された Cosign を取得します）。
 
@@ -77,18 +77,18 @@ npx @mago-foundation/mago-ski attestation verify ./skills/release-notes --repo a
 
 ## 組織向け
 
-mago-ski は、*組織の誰かがまさにこのバイト列を承認したこと*を確認します。強制（enforce）モードでは、対応するホストが[脅威モデル](docs/threat-model.md)に記載された範囲内で、チェックに失敗した Skill をブロックします。
+mago-ski は、*組織の誰かがまさにこのバイト列を承認したこと*を確認します。強制（enforce）モードでは、対応するホストが[脅威モデル](../threat-model.md)に記載された範囲内で、チェックに失敗した Skill をブロックします。
 
 ### 含まれるもの
 
 - **承認とチェック**：`mago-ski` コマンドで、鍵、名前スコープと有効期限を持つ承認者、正確な Skill バージョンに対する証明書、失効、`verify`、`verify-all`、`diff` を扱います。
 - **ブロック**：Pi コーディングエージェントと GitHub Actions で動作し、何がブロックされるかを記録するシャドー（shadow）モードがあります。
-- **Claude Code と Codex 向けの社内ゲート**（0.4.0 で追加、Linux のみ）：`mago-ski gate …` は承認済みの Skill を管理者所有のフォルダーにインストールし、Skill の使用をすべてチェックします。既定はシャドーモードです。実際のホストで非対話セッションにて試験済みです。Codex については、ゲートが防げず組織自身で管理する必要があるものを[ガイド](docs/hosts/codex.md)にまとめています。
+- **Claude Code と Codex 向けの社内ゲート**（0.4.0 で追加、Linux のみ）：`mago-ski gate …` は承認済みの Skill を管理者所有のフォルダーにインストールし、Skill の使用をすべてチェックします。既定はシャドーモードです。実際のホストで非対話セッションにて試験済みです。Codex については、ゲートが防げず組織自身で管理する必要があるものを[ガイド](../hosts/codex.md)にまとめています。
 - **ルートの復旧と鮮度**：オフラインの復旧鍵で漏えいしたルート鍵を失効・置換でき、オプションのタイムスタンプによってホストが古いファイルのまま据え置かれるのを防ぎます。
 - **デスクトップ GUI**（概念実証、ソースから実行、英語と韓国語）：インストール済みの Skill を監視し、管理タブで承認、承認者の管理、失効、失効リストの更新、タイムスタンプの署名を行えます。
-- **アドミッションルール**（0.5.0 のプレビュー）：オフラインの証拠（Skill の観測プロファイル、その宣言、組織のレビュー、公開者の published-by アテステーション）から、正確な Skill バージョンを受け入れてよいかを判断する短いルールファイルです。`mago-ski admit` は動作しますが、ホストはまだルールを強制しません。[アドミッションルール](docs/spec/admission-v0.md)を参照してください。
+- **アドミッションルール**（0.5.0 のプレビュー）：オフラインの証拠（Skill の観測プロファイル、その宣言、組織のレビュー、公開者の published-by アテステーション）から、正確な Skill バージョンを受け入れてよいかを判断する短いルールファイルです。`mago-ski admit` は動作しますが、ホストはまだルールを強制しません。[アドミッションルール](../spec/admission-v0.md)を参照してください。
 
-[mago-ski でできること](docs/capabilities.md)に、リリース済みの機能と mago-ski がしないことをわかりやすくまとめています。バージョンごとの変更は[変更履歴](CHANGELOG.md)にあります。
+バージョンごとの変更は[変更履歴](../../CHANGELOG.md)にあります。
 
 ### 仕組み
 
@@ -103,7 +103,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
 
 - **承認は正確なダイジェストに結び付きます。** 対象ファイルのすべてのバイトと、Linux・macOS での実行ビットが含まれます。ダイジェストから除外されたファイルは承認されません。機能が変わらなくても、一文変わるだけで新しい証明書が必要です。
 - **ホストは個々の鍵ではなくルートを信頼します。** 承認者はルートから委任され、Skill 名のスコープに限定され、期限切れになります。
-- **漏えいしたルート鍵は復旧できます。** v2 ポリシーでは、いくつかのオフライン復旧鍵が署名済みのルートイベントによってルート鍵を失効させ（既定では受託者のうち誰か 1 人）、置き換える（既定では 3 人中 2 人）ことができ、どのホストのポリシーも編集する必要はありません。オプションのタイムスタンプ鍵は、ホストが古いファイルのまま据え置かれるのを防ぎます。[ルートの復旧](docs/spec/root-recovery-v1.md)を参照してください。
+- **漏えいしたルート鍵は復旧できます。** v2 ポリシーでは、いくつかのオフライン復旧鍵が署名済みのルートイベントによってルート鍵を失効させ（既定では受託者のうち誰か 1 人）、置き換える（既定では 3 人中 2 人）ことができ、どのホストのポリシーも編集する必要はありません。オプションのタイムスタンプ鍵は、ホストが古いファイルのまま据え置かれるのを防ぎます。[ルートの復旧](../spec/root-recovery-v1.md)を参照してください。
 - **失効はすべての証明書に一度に及びます。** 鍵を失効させると、ホストが更新された失効リストを取得した時点で、その鍵が署名したすべての証明書が検証に通らなくなります。1 つのバージョンだけを取り下げるにはダイジェストを失効させます。リストには有効期限があり（既定 30 日）、ホストが古いリストを使い続けられる期間を制限します。
 - **モデルは資格情報を一切持ちません。** 検証はホストが行います。Pi の強制モードでは、パスした Skill だけがモデルに提示されます。
 - **悪意の有無は判断しません。** 証明書は誰が何を承認したかを記録するだけで、Skill が安全だと認定するものではありません。
@@ -157,7 +157,7 @@ mago-ski root add-approver --root-key root.pem --trust-root .mago-ski/trust-root
 ポリシーは誰を信頼するかを決めるため、どのツールもチェック対象のプロジェクトから暗黙的にポリシーを読み込みません。
 
 - **CLI：** `--policy FILE`、なければ `$MAGO_SKI_POLICY`（絶対パス、または `~/` で始まるパス）、なければ `~/.mago-ski/policy.json`。カレントディレクトリのファイルは決して読みません。
-- **Pi：** `$MAGO_SKI_POLICY` または `~/.mago-ski/policy.json` のみを読み、プロジェクト内にあるポリシーは拒否します。Pi では、ポリシー、信頼ルート、失効リストを `~/.mago-ski/` にコピーしてください（[Pi ホスト](docs/hosts/pi.md)）。
+- **Pi：** `$MAGO_SKI_POLICY` または `~/.mago-ski/policy.json` のみを読み、プロジェクト内にあるポリシーは拒否します。Pi では、ポリシー、信頼ルート、失効リストを `~/.mago-ski/` にコピーしてください（[Pi ホスト](../hosts/pi.md)）。
 - **Approval Check Action：** プルリクエストのベースリビジョンにあるポリシー。
 
 承認して検証します。`SKILL.md` を含むディレクトリはすべて Skill です。1 つ作って試してみてください。このローカルデモではポリシーを `.mago-ski/` に置いているため、`--policy` で明示的に指定します。
@@ -184,27 +184,27 @@ mago-ski 0.5 は **Linux と macOS** に対応しています（Node.js 22.23.4�
 
 | ホスト | 機能 | ドキュメント |
 |---|---|---|
-| **Skill Check Action**（無料、鍵不要） | あらゆる Skill リポジトリ向け：各 Skill のファイルに何が含まれているか（Web サイト、スクリプト、シェルコード）を示し、[USF 宣言](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)で必要なものを宣言している Skill については、宣言がそれをカバーしていない場合に失敗します。プルリクエストが追加するものを一覧表示します | [docs/hosts/skill-check.md](docs/hosts/skill-check.md) |
-| **Skill Publish Action**（キーレス） | リポジトリ自身の GitHub ID で各 Skill の published-by ステートメントに署名します（`actions/attest`、公開 Sigstore ログ）。`mago-ski attestation verify` がオフラインでチェックします | [docs/hosts/publish.md](docs/hosts/publish.md) |
+| **Skill Check Action**（無料、鍵不要） | あらゆる Skill リポジトリ向け：各 Skill のファイルに何が含まれているか（Web サイト、スクリプト、シェルコード）を示し、[USF 宣言](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)で必要なものを宣言している Skill については、宣言がそれをカバーしていない場合に失敗します。プルリクエストが追加するものを一覧表示します | [docs/hosts/skill-check.md](../hosts/skill-check.md) |
+| **Skill Publish Action**（キーレス） | リポジトリ自身の GitHub ID で各 Skill の published-by ステートメントに署名します（`actions/attest`、公開 Sigstore ログ）。`mago-ski attestation verify` がオフラインでチェックします | [docs/hosts/publish.md](../hosts/publish.md) |
 | **CLI** | `mago-ski check`（同じチェックをローカルで）と `mago-ski attestation verify`（published-by ステートメントをコマンド 1 つで、またはオフラインでチェック）。`mago-ski --help` を実行してください | |
 
 ### 組織向け
 
 | ホスト | 機能 | ドキュメント |
 |---|---|---|
-| **Approval Check Action**（GitHub Actions） | 強制モードでは、ポリシーの `skill_dirs` 配下で見つかった Skill に有効な証明書がない場合、チェックを失敗させます。信頼はベースリビジョンから得るため、PR が自分自身を承認することはできません | [docs/hosts/github-action.md](docs/hosts/github-action.md) |
-| **コーディングハーネス**：Pi、Claude Code、Codex（対応しているもの） | **Pi**（Linux、macOS）：mago-ski 拡張機能。強制モードでは、検証されていない Skill はモデルに提示されず、`/skill:` で読み込めず、ファイルツールはそのファイルを拒否し、検証済みファイルは読み込み時に再ハッシュされます。**Claude Code と Codex**（Linux のみ）：社内ゲート（`mago-ski gate …`）が承認済みの Skill を管理者所有のフォルダーにインストールし、Skill の使用をすべてチェックします。実際のホストで非対話セッションにて試験済みです。Codex ガイドにゲートが防げないものをまとめています | [Pi](docs/hosts/pi.md)、[Claude Code](docs/hosts/claude-code.md)、[Codex](docs/hosts/codex.md)、[docs/capabilities.md](docs/capabilities.md)、[Claude Code](docs/spikes/claude-code-gate-live.md) と [Codex](docs/spikes/codex-gate-live.md) の実機テスト結果 |
-| **デスクトップ GUI**（PoC） | インストール済みの Pi Skill と Agent Skill を監視し、覚えているバージョンから何が変わったか、そしてホストポリシーに基づく各 Skill の PKI 判定を表示します。ホストの状態は決して書き込みません。管理ラックでは Skill バージョンの承認、承認者の管理、失効、失効リストの更新、タイムスタンプの署名を行え、各操作はネイティブダイアログで確認し、役割は管理者所有の組織ピンに対して鍵で証明します（[仕様](docs/spec/gui-admin-rack-v1.md)）。英語と韓国語 | [gui/README.md](gui/README.md) |
+| **Approval Check Action**（GitHub Actions） | 強制モードでは、ポリシーの `skill_dirs` 配下で見つかった Skill に有効な証明書がない場合、チェックを失敗させます。信頼はベースリビジョンから得るため、PR が自分自身を承認することはできません | [docs/hosts/github-action.md](../hosts/github-action.md) |
+| **コーディングハーネス**：Pi、Claude Code、Codex（対応しているもの） | **Pi**（Linux、macOS）：mago-ski 拡張機能。強制モードでは、検証されていない Skill はモデルに提示されず、`/skill:` で読み込めず、ファイルツールはそのファイルを拒否し、検証済みファイルは読み込み時に再ハッシュされます。**Claude Code と Codex**（Linux のみ）：社内ゲート（`mago-ski gate …`）が承認済みの Skill を管理者所有のフォルダーにインストールし、Skill の使用をすべてチェックします。実際のホストで非対話セッションにて試験済みです。Codex ガイドにゲートが防げないものをまとめています | [Pi](../hosts/pi.md)、[Claude Code](../hosts/claude-code.md)、[Codex](../hosts/codex.md) |
+| **デスクトップ GUI**（PoC） | インストール済みの Pi Skill と Agent Skill を監視し、覚えているバージョンから何が変わったか、そしてホストポリシーに基づく各 Skill の PKI 判定を表示します。ホストの状態は決して書き込みません。管理ラックでは Skill バージョンの承認、承認者の管理、失効、失効リストの更新、タイムスタンプの署名を行え、各操作はネイティブダイアログで確認し、役割は管理者所有の組織ピンに対して鍵で証明します。英語と韓国語 | [gui/README.md](../../gui/README.md) |
 | **CLI** | `verify`、`verify-all`、`diff`、`digest`、`inspect`、`policy check`、鍵・ルート・失効・承認のコマンド、ルート復旧のコマンド（`recovery`、`root-events`、`timestamp`）。`mago-ski --help` を実行してください | |
-| その他のエージェント | 同じフックポイントを通じて対応予定 | [docs/hosts/adapter-interface.md](docs/hosts/adapter-interface.md) |
+| その他のエージェント | 同じフックポイントを通じて対応予定 | [docs/hosts/adapter-interface.md](../hosts/adapter-interface.md) |
 
 ## デスクトップ GUI
 
-デスクトップ GUI は組織向けの概念実証です。公開はされていないため、このリポジトリの [`gui/`](gui/README.md) フォルダーから英語または韓国語で実行してください。インストール済みの Skill のうち、覚えているバージョンから変わったものを表示し、管理タブでは承認、承認者の管理、失効、失効リストの更新、タイムスタンプの署名を行えます。各操作はネイティブダイアログで確認します。新しい組織のセットアップと、漏えいしたルート鍵からの復旧には引き続きコマンドラインを使います。スクリーンショットは [GUI README](gui/README.md) にあります。
+デスクトップ GUI は組織向けの概念実証です。公開はされていないため、このリポジトリの [`gui/`](../../gui/README.md) フォルダーから英語または韓国語で実行してください。インストール済みの Skill のうち、覚えているバージョンから変わったものを表示し、管理タブでは承認、承認者の管理、失効、失効リストの更新、タイムスタンプの署名を行えます。各操作はネイティブダイアログで確認します。新しい組織のセットアップと、漏えいしたルート鍵からの復旧には引き続きコマンドラインを使います。
 
 ## 判定
 
-`VERIFIED` · `UNAPPROVED_CHANGE` · `NO_CERTIFICATE` · `UNTRUSTED_SIGNER` · `REVOKED` · `EXPIRED` · `UNVERIFIABLE`。対応ホストの強制モードでは、`VERIFIED` 以外はすべてブロックされます。シャドーモードでは許可し、決定ログが設定されていれば `would-block` を記録します（GitHub Action は代わりに報告します）。ただし例外が 1 つあり、ルートイベントによって失効したルート鍵は、シャドーモードでもすべての Skill をブロックします。信頼ドキュメント自体の失敗は、Skill ごとではなくホストごとに 1 回報告されます。[docs/spec/verification.md](docs/spec/verification.md) を参照してください。
+`VERIFIED` · `UNAPPROVED_CHANGE` · `NO_CERTIFICATE` · `UNTRUSTED_SIGNER` · `REVOKED` · `EXPIRED` · `UNVERIFIABLE`。対応ホストの強制モードでは、`VERIFIED` 以外はすべてブロックされます。シャドーモードでは許可し、決定ログが設定されていれば `would-block` を記録します（GitHub Action は代わりに報告します）。ただし例外が 1 つあり、ルートイベントによって失効したルート鍵は、シャドーモードでもすべての Skill をブロックします。信頼ドキュメント自体の失敗は、Skill ごとではなくホストごとに 1 回報告されます。[docs/spec/verification.md](../spec/verification.md) を参照してください。
 
 ## スキャナーとの併用
 
@@ -212,16 +212,14 @@ SkilLock などのケイパビリティスキャナーは、プルリクエス�
 
 ## ドキュメント
 
-- [mago-ski でできること](docs/capabilities.md)：リリース済みのものと未対応のものをわかりやすく
-- [脅威モデル](docs/threat-model.md)：何が保護され、何が保護されないか
-- 仕様：[ツリーダイジェスト](docs/spec/skill-tree-v2.md)、[証明書](docs/spec/skill-certificate-v1.md)、[信頼ドキュメントとポリシー](docs/spec/trust-documents-v1.md)、[検証の順序](docs/spec/verification.md)、[ルートの復旧](docs/spec/root-recovery-v1.md)、[観測プロファイル](docs/spec/observed-profile-v1.md)（ドラフト）、[アドミッションルール](docs/spec/admission-v0.md)（ドラフト）、[GUI 管理ラック](docs/spec/gui-admin-rack-v1.md)（ドラフト）
-- 他の実装向けの[テストベクター](tests/vectors/)
-- ホスト：[Claude Code](docs/hosts/claude-code.md)、[Codex](docs/hosts/codex.md)、[Pi](docs/hosts/pi.md)、[Approval Check Action](docs/hosts/github-action.md)、[Skill Check Action](docs/hosts/skill-check.md)、[Skill Publish Action](docs/hosts/publish.md)、[アダプターインターフェース](docs/hosts/adapter-interface.md)
-- [実機シナリオガイド](scenarios/START-HERE.md)：隔離された Linux 環境で Claude Code または Codex を使ってゲートを試す
-- [Pi インターセプトのスパイク](docs/phase1/pi-interception.md)、[Claude Code インターセプトのスパイク](docs/spikes/claude-code-interception.md)、[Claude Code](docs/spikes/claude-code-gate-live.md) と [Codex](docs/spikes/codex-gate-live.md) のゲート実機テスト
-- [セキュリティポリシー](SECURITY.md)：脆弱性の報告方法
-- [変更履歴](CHANGELOG.md)
-- [コントリビューション](CONTRIBUTING.md)
+- [脅威モデル](../threat-model.md)：何が保護され、何が保護されないか
+- 仕様：[ツリーダイジェスト](../spec/skill-tree-v2.md)、[証明書](../spec/skill-certificate-v1.md)、[信頼ドキュメントとポリシー](../spec/trust-documents-v1.md)、[検証の順序](../spec/verification.md)、[ルートの復旧](../spec/root-recovery-v1.md)、[観測プロファイル](../spec/observed-profile-v1.md)（ドラフト）、[アドミッションルール](../spec/admission-v0.md)（ドラフト）
+- 他の実装向けの[テストベクター](../../tests/vectors/)
+- ホスト：[Claude Code](../hosts/claude-code.md)、[Codex](../hosts/codex.md)、[Pi](../hosts/pi.md)、[Approval Check Action](../hosts/github-action.md)、[Skill Check Action](../hosts/skill-check.md)、[Skill Publish Action](../hosts/publish.md)、[アダプターインターフェース](../hosts/adapter-interface.md)
+- [実機シナリオガイド](../../scenarios/START-HERE.md)：隔離された Linux 環境で Claude Code または Codex を使ってゲートを試す
+- [セキュリティポリシー](../../SECURITY.md)：脆弱性の報告方法
+- [変更履歴](../../CHANGELOG.md)
+- [コントリビューション](../../CONTRIBUTING.md)
 
 ## 開発
 
@@ -233,7 +231,7 @@ npm run build            # dist/ for packaging
 node scripts/vectors.ts --write   # regenerate test vectors after a format change
 ```
 
-デスクトップ GUI は [`gui/`](gui/README.md) にある別パッケージで、独自の `npm ci`、`npm test`、`npm start` を持ちます。
+デスクトップ GUI は [`gui/`](../../gui/README.md) にある別パッケージで、独自の `npm ci`、`npm test`、`npm start` を持ちます。
 
 `src/experimental/sigstore.ts` アダプター（Cosign のキーレス検証）は以前のプレビューから残しているもので、検証器では使用していません。
 

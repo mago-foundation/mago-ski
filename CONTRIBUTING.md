@@ -85,7 +85,7 @@ examples/demo.sh   runnable demos
 
 - Work on a branch from **`dev`** and open your pull request against **`dev`**.
 - **`main` is the release branch.** Only maintainers merge `dev` into `main`, as a release.
-- Fill in the pull request template ([docs/pull_request_template.md](docs/pull_request_template.md)). Write "N/A" for sections that do not apply instead of deleting them.
+- Fill in the pull request template ([.github/pull_request_template.md](.github/pull_request_template.md)). Write "N/A" for sections that do not apply instead of deleting them.
 - Keep pull requests small enough to review in one sitting. Split large changes.
 - Bring your branch up to date with `dev` (`git merge origin/dev`) before asking for review.
 - CI runs on Linux and macOS with Node 22.23.4 and the latest 24; it must be green.
