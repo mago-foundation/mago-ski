@@ -175,7 +175,7 @@ sudo mago-ski gate doctor --host codex
 ## Limits
 
 - **Linux only.**
-- **Verified on Codex 0.166.x.** The earlier live test ([results](../spikes/codex-gate-live.md)) ran 0.163.0 and 0.166.0 in non-interactive sessions, before the profile existed. Results for the profile's own live scenarios are not published yet, and the menu route has not been tested.
+- **Verified on Codex 0.166.x.** The earlier live test ran 0.163.0 and 0.166.0 in non-interactive sessions, before the profile existed. Results for the profile's own live scenarios are not published yet, and the menu route has not been tested.
 - **Instructions already read stay.** The gate cannot remove a Skill's text from a session that has already loaded it.
 - **The gate does not follow root events or timestamps by itself.** It keeps the root fingerprint it was given, so a rotated or revoked root key is not noticed until an administrator moves the gate (see [After a root rotation](#after-a-root-rotation)). On a fleet, that means running the four commands on every machine.
 - An approval records who approved which exact version. It does not say that a Skill is safe.

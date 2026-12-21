@@ -1,8 +1,8 @@
 // Generators of the two Codex managed files: /etc/codex/requirements.toml (codexRequirementsToml) and
-// /etc/codex/managed_config.toml (codexManagedConfigToml). Pure: no file access. Design: docs/design/codex-profile.md (C1, C6).
+// /etc/codex/managed_config.toml (codexManagedConfigToml). Pure: no file access.
 // EVIDENCE: the keys marked [cx0.1]/[cx0.2] were exercised on codex-cli 0.163.0 / Linux (.agent/reviews/cx0.1-codex-surface-spike.md and
 // its cx0.2 addendum); the managed_config.toml keys and the two executor feature pins come from the research spike against Codex
-// rust-v0.166.0 (docs/spikes/codex-full-research.md). Unverified for other Codex versions; not a broad host-level guarantee.
+// rust-v0.166.0. Unverified for other Codex versions; not a broad host-level guarantee.
 //
 // WHAT THE PROFILE LEAVES TO THE ORGANISATION (also written into the generated header):
 //  * A Skill picked from Codex's menu, or sent as structured input (UserInput::Skill) by an IDE or app-server client, reaches the

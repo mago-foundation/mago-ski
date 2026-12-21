@@ -1,4 +1,4 @@
-// Takes the README screenshots (docs/images/gui-*.png) of the real app in English, with Playwright's Electron driver.
+// Takes screenshots (gui-*.png) of the real app in English, with Playwright's Electron driver.
 // Not type-checked: Playwright is not a dependency of this package. Needs a display (xvfb-run on a headless Linux) and,
 // as root, an unprivileged user: Electron refuses to run its sandbox as root.
 //

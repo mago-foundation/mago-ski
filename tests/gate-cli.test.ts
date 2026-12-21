@@ -1,4 +1,4 @@
-// `mago-ski gate ...` (design docs/design/gate-cli.md). Planning tests run on every platform (planInit takes `platform`);
+// `mago-ski gate ...`: planning tests run on every platform (planInit takes `platform`);
 // anything that starts the service or reads /proc is LINUX_ONLY. The tree is a temporary `base`, the owner the test user.
 import assert from 'node:assert/strict';
 import { chmod, lstat, mkdir, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';

@@ -1,4 +1,4 @@
-// Administration rack phase 2b (docs/design/gui-admin-phase2.md, v12 P1-P8): Revoke, Refresh revocation list and Sign
+// Administration rack phase 2b: Revoke, Refresh revocation list and Sign
 // timestamp end to end against the real engine. No Electron: dialogs are fakes; races use handlers, not sleeps.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
