@@ -13,7 +13,7 @@ Agent Skill（`SKILL.md` とスクリプト、参考資料）は変化します�
 - **[Skill 公開者向け](#skill-公開者向け無料鍵不要)**（無料、鍵不要、アカウント不要）：プルリクエストのたびに各 Skill のファイルに何が含まれているかを示し、Skill 自身の宣言と照合する GitHub Action と、リリースする内容をリポジトリの GitHub ID で署名する GitHub Action。
 - **[組織向け](#組織向け)**：自分たちの鍵で正確な Skill バージョンを承認し、対応するエージェントホストでそれ以外をすべてブロックします。
 
-> ステータス：npm で **0.5.3**（`npm install @mago-foundation/mago-ski`）。1.0 までは形式やコマンドが変わる可能性があります。Linux と macOS のみ対応。社内ゲートは Linux のみ対応です。
+> ステータス：npm で **0.5.4**（`npm install @mago-foundation/mago-ski`）。1.0 までは形式やコマンドが変わる可能性があります。Linux と macOS のみ対応。社内ゲートは Linux のみ対応です。
 
 ## Skill 公開者向け（無料、鍵不要）
 

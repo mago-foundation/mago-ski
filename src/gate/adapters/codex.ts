@@ -15,7 +15,7 @@
 //     Independent of the walk: a token with a plugin namespace (`$acme:search`, `:` followed by a non-colon) is always
 //     blocked (NOT_ADMIN), and a link is checked first: only a link that resolves (realpath, `skill://` and `file://` accepted)
 //     to an approved `<admin_root>/<name>/SKILL.md` is asked; every other link is blocked (NOT_ADMIN), because Codex selects
-//     a linked mention by path (design docs/design/codex-gate-findings.md, Y1/X1: L1-L3, T1).
+//     a linked mention by path.
 //     On a clean machine only tokens equal to an admin-root directory name are asked, so `$5` in prose passes. RESIDUAL
 //     OVER-BLOCKING: on a machine with any user/repo Skill, `$word` prose is blocked in enforce. KNOWN LIMIT (live test):
 //     admin Skills are named here by the engine's frontmatter rule, Codex uses YAML; a mismatch can only affect
@@ -26,7 +26,7 @@
 //     non-admin Skill exists or the walk is incomplete, a bare `$name` that equals an admin Skill name is BLOCKED; only a
 //     linked mention `[$alpha](<admin_root>/alpha/SKILL.md)` whose path resolves (realpath) to exactly that file is checked
 //     with the service. USABILITY COST: in a repo that ships its own Skills, admin Skills must be invoked by link (or the
-//     repo Skills removed). LIVE TEST (0.163.0 and 0.166.0, docs/spikes/codex-gate-live.md): Codex writes its bundled
+//     repo Skills removed). LIVE TEST (0.163.0 and 0.166.0): Codex writes its bundled
 //     Skills to <codex_home>/skills/.system at startup, so a non-admin Skill always exists and EVERY bare mention of an
 //     admin Skill is blocked; in practice only the linked form works.
 //   * PreToolUse (any tool whose tool_input.command is a string; repeated slashes are collapsed; any `.agents`/`.codex` or

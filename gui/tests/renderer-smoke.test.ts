@@ -1,4 +1,4 @@
-// Renderer smoke test (docs/design/gui-admin-phase2.md, P9 item 6): the real renderer, compiled from source, in a Chromium page with a
+// Renderer smoke test: the real renderer, compiled from source, in a Chromium page with a
 // fake window.magoSki. It opens every admin template with a root key armed and approvers present, and fails on any page error or
 // console error. The 2a crash (a `const` used before its declaration in the approver table) shipped because no test ever ran the
 // renderer. Skipped, with the reason, when Playwright or its Chromium cannot be loaded.

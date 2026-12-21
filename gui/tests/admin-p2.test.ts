@@ -1,4 +1,4 @@
-// Administration rack phase 2a (docs/design/gui-admin-phase2.md): Manage approvers end to end against the real engine.
+// Administration rack phase 2a: Manage approvers end to end against the real engine.
 // No Electron: dialogs are fakes, and races use hooks and never-resolving promises, not sleeps.
 import assert from 'node:assert/strict';
 import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
