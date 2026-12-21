@@ -11,7 +11,7 @@ Agent Skills (a `SKILL.md` plus scripts and references) change. A Skill that was
 - **[For Skill publishers](#for-skill-publishers-free-no-keys)** (free, no keys, no account): a GitHub Action that shows what each Skill's files contain and checks it against the Skill's own declaration on every pull request, and one that signs what you release with your repository's GitHub identity.
 - **[For organisations](#for-organisations)**: approve exact Skill versions with your own keys, and block everything else on supported agent hosts.
 
-> Status: **0.5.3** on npm (`npm install @mago-foundation/mago-ski`). Formats and commands may still change before 1.0. Linux and macOS only; the company gate is Linux only.
+> Status: **0.5.4** on npm (`npm install @mago-foundation/mago-ski`). Formats and commands may still change before 1.0. Linux and macOS only; the company gate is Linux only.
 
 ## For Skill publishers (free, no keys)
 

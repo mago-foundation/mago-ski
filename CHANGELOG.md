@@ -2,6 +2,19 @@
 
 All notable changes to mago-ski are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, minor releases may change formats and commands.
 
+## [0.5.4] - 2026-12-21
+
+Documentation only: no change to the CLI, the gate, the GUI or the Actions. The README translations move under `docs/i18n/`, and internal planning documents leave the repository.
+
+### Changed
+
+- The ten README translations moved from the repository root to `docs/i18n/` (`docs/i18n/README.ko.md` and so on); the language switcher in `README.md` links there.
+- The pull request template moved from `docs/` to `.github/`.
+
+### Removed
+
+- Internal design, spike and GUI-planning documents (`docs/design/`, `docs/spikes/`, `docs/phase1/`, `docs/capabilities.md`, `docs/mago-ski-ontology.md`, `docs/mago-ski-gui-product-plan.md`, `docs/mago-ski-gui-preview.html`, `docs/spec/gui-admin-rack-v1.md`) and the GUI screenshots in `docs/images/`. Code comments no longer point to them. The public docs stay: `docs/threat-model.md`, `docs/hosts/` and `docs/spec/`.
+
 ## [0.5.3] - 2026-12-10
 
 Drafted USF declarations now show where each website appears in a Skill's files, and the Skill Check job summary explains which fields are drafted. Adds 10 README translations.
@@ -265,7 +278,8 @@ First release, published to npm as `@mago-foundation/mago-ski`.
 - Specifications, threat model, test vectors for other implementations, and demos.
 - Linux and macOS support. Windows is not supported in 0.1.
 
-[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/mago-foundation/mago-ski/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/mago-foundation/mago-ski/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/mago-foundation/mago-ski/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/mago-foundation/mago-ski/compare/v0.5.0...v0.5.1

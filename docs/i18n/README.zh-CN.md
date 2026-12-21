@@ -13,7 +13,7 @@ Agent Skill（一个 `SKILL.md` 加上脚本和参考资料）会变化。上周
 - **[面向 Skill 发布者](#面向-skill-发布者免费无需密钥)**（免费，无需密钥，无需账号）：一个 GitHub Action 在每个拉取请求中展示每个 Skill 的文件包含什么，并与该 Skill 自己的声明进行核对；另一个 GitHub Action 用仓库的 GitHub 身份为你发布的内容签名。
 - **[面向组织](#面向组织)**：用你自己的密钥批准确切的 Skill 版本，并在受支持的智能体宿主上阻止其他一切。
 
-> 状态：npm 上的 **0.5.3**（`npm install @mago-foundation/mago-ski`）。1.0 之前格式和命令仍可能变化。仅支持 Linux 和 macOS；公司网关仅支持 Linux。
+> 状态：npm 上的 **0.5.4**（`npm install @mago-foundation/mago-ski`）。1.0 之前格式和命令仍可能变化。仅支持 Linux 和 macOS；公司网关仅支持 Linux。
 
 ## 面向 Skill 发布者（免费，无需密钥）
 

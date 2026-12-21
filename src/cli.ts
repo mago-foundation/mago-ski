@@ -1216,7 +1216,7 @@ async function runVerifyAll(
 }
 
 /* ******************************************************************************************  */
-/* `mago-ski gate ...` (design docs/design/gate-cli.md). The gate modules load only when used.  */
+/* `mago-ski gate ...`: the gate modules load only when used.  */
 /* ******************************************************************************************  */
 
 /* Test seams: production passes none (base "/", root uid 0, the real platform, the real admin client). */

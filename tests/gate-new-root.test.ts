@@ -1,4 +1,4 @@
-// Moving a gate instance to a new root (design docs/design/gate-new-root.md). The trust store lives in one folder per root,
+// Moving a gate instance to a new root. The trust store lives in one folder per root,
 // so a new root starts with empty memory instead of reading the old root's state as corrupt, and `gate init` refuses a
 // changed root fingerprint unless --new-root is given.
 import assert from 'node:assert/strict';

@@ -1,4 +1,4 @@
-// `mago-ski gate init` and `gate doctor` (design docs/design/gate-cli.md: v1 sections 3-6, G2-G7, G9-G10, v3 decisions).
+// `mago-ski gate init` and `gate doctor`.
 // planInit computes everything an installation writes without touching the disk; applyInit writes it in a fixed order and
 // puts a moved-aside file back if a write fails; doctor reads and reports. All functions take their environment as
 // parameters (`base`, `rootUid`, `platform`, ...) so tests can run them against a temporary tree and the current user.

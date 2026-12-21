@@ -13,7 +13,7 @@ Le Agent Skill (un `SKILL.md` più script e riferimenti) cambiano. Una Skill che
 - **[Per chi pubblica Skill](#per-chi-pubblica-skill-gratis-senza-chiavi)** (gratis, senza chiavi, senza account): una GitHub Action che, a ogni pull request, mostra cosa contengono i file di ogni Skill e lo confronta con la dichiarazione della Skill stessa, e un'altra che firma ciò che pubblichi con l'identità GitHub del tuo repository.
 - **[Per le organizzazioni](#per-le-organizzazioni)**: approva versioni esatte delle Skill con le tue chiavi e blocca tutto il resto sugli host di agenti supportati.
 
-> Stato: **0.5.3** su npm (`npm install @mago-foundation/mago-ski`). Formati e comandi possono ancora cambiare prima della 1.0. Solo Linux e macOS; il gate aziendale è solo Linux.
+> Stato: **0.5.4** su npm (`npm install @mago-foundation/mago-ski`). Formati e comandi possono ancora cambiare prima della 1.0. Solo Linux e macOS; il gate aziendale è solo Linux.
 
 ## Per chi pubblica Skill (gratis, senza chiavi)
 

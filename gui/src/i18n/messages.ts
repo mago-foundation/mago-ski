@@ -1,4 +1,4 @@
-// The message catalog for every text the GUI shows (docs/design/gui-i18n.md). Imports nothing, so the renderer can load it.
+// The message catalog for every text the GUI shows. Imports nothing, so the renderer can load it.
 // Korean is the original text; English must state the same facts. Keys are dotted, lower camel case, grouped by area.
 export type Lang = 'ko' | 'en';
 export const LANGS: readonly Lang[] = ['ko', 'en'];

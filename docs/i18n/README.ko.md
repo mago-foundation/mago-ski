@@ -13,7 +13,7 @@ Agent Skill(`SKILL.md`와 스크립트, 참고 자료)은 바뀝니다. 지난�
 - **[Skill 게시자용](#skill-게시자용-무료-키-불필요)**(무료, 키·계정 불필요): 모든 풀 리퀘스트에서 각 Skill의 파일에 무엇이 들어 있는지 보여 주고 Skill 자체의 선언과 대조해 검사하는 GitHub Action, 그리고 릴리스하는 내용을 저장소의 GitHub ID로 서명하는 GitHub Action.
 - **[조직용](#조직용)**: 조직의 키로 정확한 Skill 버전을 승인하고, 지원되는 에이전트 호스트에서 나머지는 모두 차단합니다.
 
-> 상태: npm에 **0.5.3** 게시(`npm install @mago-foundation/mago-ski`). 1.0 이전에는 형식과 명령이 바뀔 수 있습니다. Linux와 macOS만 지원하며, 회사 게이트는 Linux만 지원합니다.
+> 상태: npm에 **0.5.4** 게시(`npm install @mago-foundation/mago-ski`). 1.0 이전에는 형식과 명령이 바뀔 수 있습니다. Linux와 macOS만 지원하며, 회사 게이트는 Linux만 지원합니다.
 
 ## Skill 게시자용 (무료, 키 불필요)
 

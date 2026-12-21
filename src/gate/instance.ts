@@ -1,4 +1,4 @@
-// One gate instance per host (design docs/design/gate-cli.md, section 1, G1, G7). This module is the single place that knows
+// One gate instance per host. This module is the single place that knows
 // where an instance keeps its files, what its config file holds and how that maps to the service's own config.
 import { createRequire } from 'node:module';
 import path from 'node:path';

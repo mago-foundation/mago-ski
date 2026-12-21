@@ -1,5 +1,5 @@
-// `plainNameLine`: the whitelist that decides whether mago-ski can name a Codex Skill from its SKILL.md without a YAML parser
-// (design docs/design/codex-profile.md D4, E5, F6.5). It returns the `name:` value only when the file is in a tiny, unambiguous
+// `plainNameLine`: the whitelist that decides whether mago-ski can name a Codex Skill from its SKILL.md without a YAML parser.
+// It returns the `name:` value only when the file is in a tiny, unambiguous
 // subset of the frontmatter syntax, in which Codex's own parser (parse_skill_frontmatter_metadata, skills/src/parser.rs,
 // rust-v0.166.0) is known to give the same name. Anything else returns null. Refusing is always allowed; accepting a file whose
 // Codex name differs is never allowed. The oracle test (tests/gate-codex-names.test.ts, tests/fixtures/codex-names/) pins it.
