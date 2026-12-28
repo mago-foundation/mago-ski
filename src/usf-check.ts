@@ -48,7 +48,7 @@ async function ignoredSkillMds(skillDir: string, excluded: readonly string[]): P
     }
   };
   for (const item of excluded) {
-    if (item === '.git/' || item === CERTIFICATE_FILENAME) continue;
+    if (/^\.git\/?$/iu.test(item) || item === CERTIFICATE_FILENAME) continue;
     if (item.endsWith('/')) await walk(item.slice(0, -1), 0);
     else if (isSkillMd(path.posix.basename(item))) found.push(item);
   }
@@ -88,7 +88,7 @@ function list(values: readonly string[], limit = 10): string {
 
 export async function checkSkill(skillDir: string, root: string, options: CheckOptions = {}): Promise<SkillCheck> {
   const result: SkillCheck = {
-    format: USF_FORMAT, dir: path.relative(root, skillDir) || '.', ok: false, profile: null, manifest: null, declared: false,
+    format: USF_FORMAT, dir: path.relative(root, skillDir).split(path.sep).join('/') || '.', ok: false, profile: null, manifest: null, declared: false,
     manifestError: null, undeclaredHosts: [], problems: [], notes: [], draft: null,
   };
   let tree;
@@ -129,8 +129,9 @@ export async function checkSkill(skillDir: string, root: string, options: CheckO
   const gaps: string[] = [];
   if (profile.not_searched.unreadable.length > 0) gaps.push(`files that cannot be searched (binary, not UTF-8 text, or larger than 2 MiB): ${list(profile.not_searched.unreadable)}`);
   // A .git folder inside a Skill that is not the repository root is never searched (built-in exclusion): a gap.
-  if (path.resolve(skillDir) !== path.resolve(root) && tree.excluded.includes('.git/')) gaps.push('the .git folder inside this Skill (it is never searched; a Skill folder has no .git of its own unless it is a repository)');
-  else if (tree.excluded.includes('.git/')) result.notes.push('the .git folder here was not searched: it is read as the repository\'s own');
+  const hasRootGit = tree.excluded.some((item) => /^\.git\/?$/iu.test(item));
+  if (path.relative(path.resolve(root), path.resolve(skillDir)) !== '' && hasRootGit) gaps.push('the .git folder inside this Skill (it is never searched; a Skill folder has no .git of its own unless it is a repository)');
+  else if (hasRootGit) result.notes.push('the .git folder here was not searched: it is read as the repository\'s own');
   if (profile.not_searched.ignored.length > 0) gaps.push(`files left out by .skilldigestignore: ${list(profile.not_searched.ignored)}`);
   // Not a gap for a declaration that allows any site ("*"): nothing the scan missed could be undeclared.
   const limited = !profile.complete && gaps.length === 0;

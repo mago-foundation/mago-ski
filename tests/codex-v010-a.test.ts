@@ -10,12 +10,12 @@ import { approveSkill, containsPrivateKey } from '../src/admin.ts';
 import { appendToRegularFile } from '../src/fs-safe.ts';
 import { appendDecision, decisionRecord, defaultPolicyPath, loadPolicy } from '../src/policy.ts';
 import { unverifiable } from '../src/verify.ts';
-import { approve, setupOrg, T0, tempDir, writeSkill, type Org } from './helpers.ts';
+import { approve, CAN_SYMLINK_FILE, DIR_SYMLINK_TYPE, setupOrg, T0, tempDir, writeSkill, type Org } from './helpers.ts';
 
 const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 
 function runCli(args: string[], options: { cwd?: string; home: string; policyEnv?: string }) {
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: options.home };
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: options.home, ...(process.platform === 'win32' ? { USERPROFILE: options.home } : {}) };
   delete env.MAGO_SKI_POLICY;
   if (options.policyEnv !== undefined) env.MAGO_SKI_POLICY = options.policyEnv;
   const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd: options.cwd, env });
@@ -101,11 +101,15 @@ for (const field of ['decision_log', 'state_file']) {
     const org = await setupOrg(t);
     const policyDir = path.dirname(org.policyPath);
     const outside = await tempDir(t, 'mago-ski-outside-');
-    await symlink(outside, path.join(policyDir, 'linked-dir'));
-    await symlink(path.join(outside, 'not-created-yet'), path.join(policyDir, 'dangling-dir'));
+    await symlink(outside, path.join(policyDir, 'linked-dir'), DIR_SYMLINK_TYPE);
+    const values = ['linked-dir/log.jsonl'];
     await writeFile(path.join(outside, 'victim'), 'keep\n');
-    await symlink(path.join(outside, 'victim'), path.join(policyDir, 'linked-file'));
-    for (const value of ['linked-dir/log.jsonl', 'dangling-dir/log.jsonl', 'linked-file']) {
+    if (CAN_SYMLINK_FILE) {
+      await symlink(path.join(outside, 'not-created-yet'), path.join(policyDir, 'dangling-dir'));
+      await symlink(path.join(outside, 'victim'), path.join(policyDir, 'linked-file'));
+      values.push('dangling-dir/log.jsonl', 'linked-file');
+    }
+    for (const value of values) {
       await rewritePolicy(org, { [field]: value });
       await assert.rejects(loadPolicy(org.policyPath), Error, `${field}=${value}`);
     }
@@ -116,8 +120,12 @@ for (const field of ['decision_log', 'state_file']) {
     const org = await setupOrg(t);
     const policyDir = path.dirname(org.policyPath);
     await mkdir(path.join(policyDir, 'a-directory'));
-    assert.equal(spawnSync('mkfifo', [path.join(policyDir, 'a-fifo')]).status, 0);
-    for (const value of ['a-directory', 'a-fifo']) {
+    const values = ['a-directory'];
+    if (process.platform !== 'win32') {
+      assert.equal(spawnSync('mkfifo', [path.join(policyDir, 'a-fifo')]).status, 0);
+      values.push('a-fifo');
+    }
+    for (const value of values) {
       await rewritePolicy(org, { [field]: value });
       await assert.rejects(loadPolicy(org.policyPath), /regular/u, `${field}=${value}`);
     }
@@ -136,11 +144,21 @@ test('F2: appendDecision refuses a symlink, a directory and a FIFO even if the p
   const dir = await tempDir(t);
   const victim = path.join(dir, 'victim');
   await writeFile(victim, 'keep\n');
-  await symlink(victim, path.join(dir, 'link'));
   await mkdir(path.join(dir, 'dir'));
-  assert.equal(spawnSync('mkfifo', [path.join(dir, 'fifo')]).status, 0);
+  const names = ['dir'];
+  if (CAN_SYMLINK_FILE) {
+    await symlink(victim, path.join(dir, 'link'));
+    names.push('link');
+  } else {
+    await symlink(path.join(dir, 'dir'), path.join(dir, 'link'), DIR_SYMLINK_TYPE);
+    names.push('link');
+  }
+  if (process.platform !== 'win32') {
+    assert.equal(spawnSync('mkfifo', [path.join(dir, 'fifo')]).status, 0);
+    names.push('fifo');
+  }
   const record = decisionRecord(unverifiable('/x', 'x', 'why', T0), 'shadow', 'test', 'host');
-  for (const name of ['link', 'dir', 'fifo']) {
+  for (const name of names) {
     await assert.rejects(appendDecision(path.join(dir, name), record), Error, name);
   }
   await assert.rejects(appendToRegularFile(path.join(dir, 'link'), 'x\n', 'Log'), Error);
@@ -165,14 +183,16 @@ test('F2: hostile Skill names and paths stay inside one JSON string on one log l
     assert.equal(parsed.skill_dir, `/skills/${hostile}`);
     assert.equal(parsed.action, 'block');
   }
-  assert.equal((await lstat(log)).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') {
+    assert.equal((await lstat(log)).mode & 0o777, 0o600);
+  }
 });
 
 test('F2: verify-all logs a Skill directory named with newlines and shell syntax as a single JSON line', async (t) => {
   const org = await setupOrg(t, { now: new Date() });
   const policyDir = path.dirname(org.policyPath);
   await rewritePolicy(org, { skill_dirs: ['skills'] });
-  const name = 'bad$(touch pwned)\nname';
+  const name = process.platform === 'win32' ? 'bad$(touch pwned);name' : 'bad$(touch pwned)\nname';
   await writeSkill(path.join(policyDir, 'skills'), name);
   const home = await tempDir(t, 'mago-ski-home-');
   const result = runCli(['verify-all', '--json', '--policy', org.policyPath], { cwd: policyDir, home });
@@ -260,7 +280,9 @@ test('F2: decision_log and state_file cannot name a file the policy reads or eac
   const org = await setupOrg(t);
   const policyDir = path.dirname(org.policyPath);
   await mkdir(path.join(policyDir, 'certs', 'nested'), { recursive: true });
-  await symlink(org.policyPath, path.join(policyDir, 'alias.json'));
+  if (CAN_SYMLINK_FILE) {
+    await symlink(org.policyPath, path.join(policyDir, 'alias.json'));
+  }
   const cases: Array<[string, Record<string, unknown>, RegExp]> = [
     ['policy file', { decision_log: 'policy.json' }, /must not be the policy file/u],
     ['policy file (state)', { state_file: 'policy.json' }, /must not be the policy file/u],
@@ -270,7 +292,7 @@ test('F2: decision_log and state_file cannot name a file the policy reads or eac
     ['certificate dir', { decision_log: 'certs/log.jsonl' }, /certificate_dirs/u],
     ['nested certificate dir', { state_file: 'certs/nested/state.json' }, /certificate_dirs/u],
     ['dot-dot spelling', { decision_log: 'certs/../policy.json' }, /must not be the policy file/u],
-    ['symlink spelling', { decision_log: 'alias.json' }, /regular|policy file/u],
+    ...(CAN_SYMLINK_FILE ? [['symlink spelling', { decision_log: 'alias.json' }, /regular|policy file/u] as [string, Record<string, unknown>, RegExp]] : []),
   ];
   for (const [label, changes, message] of cases) {
     await rewritePolicy(org, { state_file: 'state.json', decision_log: 'decisions.jsonl', ...changes });
@@ -295,7 +317,7 @@ test('F2: C1 controls, DEL and bidi controls are escaped in decision-log JSON', 
 
 test('F5: MAGO_SKI_POLICY may start with ~/ ; other relative values are still rejected', () => {
   assert.equal(defaultPolicyPath({ MAGO_SKI_POLICY: '~/org/policy.json' }, '/home/u'), path.join('/home/u', 'org', 'policy.json'));
-  assert.equal(defaultPolicyPath({ MAGO_SKI_POLICY: '~' }, '/home/u'), '/home/u');
+  assert.equal(defaultPolicyPath({ MAGO_SKI_POLICY: '~' }, '/home/u'), path.normalize('/home/u'));
   for (const value of ['org/policy.json', './policy.json', '~user/policy.json', '~policy.json']) {
     assert.throws(() => defaultPolicyPath({ MAGO_SKI_POLICY: value }, '/home/u'), /absolute/u, value);
   }

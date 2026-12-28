@@ -20,7 +20,7 @@ jobs:
           policy: .mago-ski/policy.json
 ```
 
-Use a Linux or macOS runner; the action stops on Windows runners (not supported yet). Pin the action to a full commit SHA: the verifier runs from the action's own checkout, so the pin decides which verifier code runs.
+Runs on Linux, macOS and Windows runners. Pin the action to a full commit SHA: the verifier runs from the action's own checkout, so the pin decides which verifier code runs. On Windows runners, keep line endings unchanged (`core.autocrlf=false` or `.gitattributes`) so checked-out bytes match the approved tree.
 
 ## Repository layout
 
@@ -42,4 +42,4 @@ Symlinked Skill directories and symlinked `SKILL.md` files are reported as `UNVE
 
 The action writes a summary table to the job summary (at most 200 Skills, failures first) and an annotation on each failing Skill's `SKILL.md` (at most 50; a notice says when more were omitted, and the summary has the rest). In `shadow` mode it reports but does not fail. When the trust documents fail (trust root, revocation list, root event log, timestamp), the summary has one line and no per-Skill rows; a root key revoked by a root event fails the check in `shadow` mode too. CI keeps no state file; rollback protection comes from reading trust documents from the protected base revision.
 
-Run it alongside a capability scanner such as SkilLock: the scanner explains what changed, mago-ski makes sure someone approved exactly that.
+Run it alongside a capability or static scanner such as SkilLock or NVIDIA SkillSpector: the scanner reports what changed or what patterns appear, and mago-ski makes sure someone approved exactly those bytes. To bind a static scanner report to a `mago.skill-tree/v3` digest as a signed attestation, see [Scan Attest Action](scan-attest.md) (`scanned-by/v1`).

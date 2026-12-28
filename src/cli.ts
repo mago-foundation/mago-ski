@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { isUtf8 } from 'node:buffer';
 import { createHash } from 'node:crypto';
-import { lstat } from 'node:fs/promises';
+import { mkdir, lstat } from 'node:fs/promises';
 import path from 'node:path';
 import { addApprover, approveSkill, initRoot, removeApprover, renewTrustRoot, updateRevocations } from './admin.ts';
 import { parseCertificate } from './certificate.ts';
@@ -9,6 +9,7 @@ import { diffSkillTrees } from './diff.ts';
 import { checkSkill, type SkillCheck } from './usf-check.ts';
 import { applyDeclaration } from './usf-draft.ts';
 import { verifyPublishedBy, type VerifyPublishedByOptions } from './published-by.ts';
+import { prepareScannedBy, verifyScannedBy, type VerifyScannedByOptions } from './scanned-by.ts';
 import { AdmissionRulesError, evaluate, parseRules, replay, type AdmissionRecord, type Facts } from './admission.ts';
 import { collectSkillFacts } from './admission-evidence.ts';
 import { appendToRegularFile, readRegularFile, writeFileAtomic } from './fs-safe.ts';
@@ -63,8 +64,9 @@ CHECKING SKILLS
   verify-all             Check every Skill in the policy
   digest SKILL_DIR       Print a Skill's tree digest
   check SKILL_DIR        Show what a Skill's files contain and check its USF declaration
+  scan-attest SKILL_DIR  Prepare a scanned-by/v1 attestation predicate from a static scanner report
   attestation verify SKILL_DIR
-                         Check a publisher's published-by attestation for a Skill's exact bytes
+                         Check a published-by or scanned-by attestation for a Skill's exact bytes
 
 ADMISSION RULES  (organisation; preview: hosts do not enforce them yet)
   admit SKILL_DIR        Decide whether a Skill is admitted under a rule file
@@ -375,44 +377,55 @@ Exits 1 if any Skill is not VERIFIED, in shadow mode too (shadow mode affects ho
 /* ******************************************************************************************  */
 /** Per-command: digest                                                                        */
 /* ******************************************************************************************  */
-  attestation: `Usage: mago-ski attestation verify SKILL_DIR --repo OWNER/NAME [--bundle FILE] [--trusted-root FILE] [--cosign FILE]
+  attestation: `Usage: mago-ski attestation verify SKILL_DIR [--type published-by|scanned-by] [--repo OWNER/NAME] [--bundle FILE] [--trusted-root FILE] [--cosign FILE]
 
-Checks a published-by attestation for a Skill. Run mago-ski attestation verify --help for the options.`,
+Checks a published-by or scanned-by attestation for a Skill. Run mago-ski attestation verify --help for the options.`,
+  'scan-attest': `Usage: mago-ski scan-attest SKILL_DIR --scanner skillspector --report FILE --out DIR [--root DIR] [--fail-on-finding]
+
+Prepares a scanned-by/v1 predicate (predicate.json) and subject checksums (subjects.txt) binding a static
+external scanner report to a Skill's exact mago.skill-tree/v3 digest. Stores the scanner's own labels
+verbatim; it does not state that a Skill is safe.
+
+  --scanner NAME     scanner adapter name (supported: skillspector)
+  --report FILE      path to the raw scanner report file
+  --out DIR          output directory for predicate.json and subjects.txt
+  --root DIR         base directory for the relative POSIX skill path (default: parent of SKILL_DIR)
+  --fail-on-finding  exit 1 when the scan is incomplete or the scanner label is not "SAFE"
+
+By default (attest-only), exits 0 so downstream signing records the finding.`,
   admission: `Usage: mago-ski admission <check | diff> [options]
 
   check RULES                      lint an admission rule file
   diff OLD NEW --against-log FILE  list the logged decisions NEW would change
 
 Run mago-ski admission check --help or mago-ski admission diff --help for details.`,
-  'attestation verify': `Usage: mago-ski attestation verify SKILL_DIR --repo OWNER/NAME [--workflow .github/workflows/FILE.yml]
-                                   [--repo-id ID] [--bundle FILE] [--trusted-root FILE] [--cosign FILE]
+  'attestation verify': `Usage: mago-ski attestation verify SKILL_DIR [--type published-by|scanned-by] --repo OWNER/NAME
+                                   [--workflow .github/workflows/FILE.yml] [--repo-id ID] [--scanner NAME]
+                                   [--bundle FILE] [--trusted-root FILE] [--cosign FILE]
 
-Checks a published-by attestation (made by the Skill Publish Action through actions/attest) for the
-Skill's exact current bytes. With only --repo it fetches what it needs: the repository's published-by
-attestations for this digest from GitHub (GITHUB_TOKEN or GH_TOKEN, when set, raises the rate limit),
-Sigstore's trusted root through TUF (by Cosign), and the pinned Cosign (downloaded once into
-~/.cache/mago-ski, kept only when its checksum matches). With --bundle, --trusted-root and --cosign it
-fetches nothing. It checks:
+Checks a published-by attestation (default) or a scanned-by/v1 attestation (--type scanned-by) for the
+Skill's exact current bytes. With only --repo it fetches what it needs: the repository's attestations
+for this digest from GitHub (GITHUB_TOKEN or GH_TOKEN, when set, raises the rate limit), Sigstore's
+trusted root through TUF (by Cosign), and the pinned Cosign (downloaded once into ~/.cache/mago-ski,
+kept only when its checksum matches). With --bundle, --trusted-root and --cosign it fetches nothing.
 
-  - the Sigstore signature, certificate chain and transparency-log proof;
-  - that the signer is a GitHub Actions workflow of --repo (and --workflow, when given);
-  - that the statement names this Skill's tree digest.
+For published-by, it recomputes the observed profile and USF declaration and reports any difference.
+For scanned-by, it validates the predicate schema, UTC timestamp, static-only scanner metadata and
+digest match, and prints the scanner's own recorded labels. It does not say that the Skill is safe.
 
-It then recomputes the observed profile and the USF declaration from the bytes and reports any difference
-from what the publisher recorded. It prints who published these bytes, from which repository (with its
-numeric id), workflow and commit. It does not say that the Skill is safe.
-
+  --type TYPE          published-by (default) or scanned-by
   --repo OWNER/NAME    the repository that must have signed (as GitHub spells it)
-  --bundle FILE        the Sigstore bundle (the publish Action's bundle-path); default: fetched from GitHub
+  --bundle FILE        the Sigstore bundle (the Action's bundle-path); default: fetched from GitHub
   --trusted-root FILE  Sigstore trusted root JSON, for an offline check; default: fetched through TUF
   --cosign FILE        Cosign v3.1.3; its SHA-256 must match the official release checksum; default: downloaded
   --workflow PATH      also require this workflow file
   --repo-id ID         also require this numeric repository id (survives renames; a fork or a new
                        repository with the same name has a different id)
+  --scanner NAME       for --type scanned-by, also require this scanner name (e.g. skillspector)
 
-Exit 0 when the attestation verifies and the record matches the bytes, 1 when it does not, 2 for usage errors.`,
+Exit 0 when the attestation verifies, 1 when it does not, 2 for usage errors.`,
 
-  admit: `Usage: mago-ski admit SKILL_DIR --rules FILE [--policy FILE] [--published-by BUNDLE]
+  admit: `Usage: mago-ski admit SKILL_DIR --rules FILE [--policy FILE] [--published-by BUNDLE] [--scanned-by BUNDLE ...]
                          [--base DIR [--base-published-by BUNDLE]] [--trusted-root FILE --cosign FILE] [--log FILE]
 
 Decides whether the Skill is admitted under an admission rule file (mago.admission/v0). The decision is a
@@ -421,8 +434,9 @@ pure function of the facts, the rules and the time: no model and no network.
 The facts are computed here: the observed profile and USF declaration from the bytes; a review, when
 --policy names an organisation policy whose trust root has a valid certificate for these exact bytes; the
 publisher, when --published-by holds a published-by bundle that verifies for these bytes (offline, with
---trusted-root and --cosign). --base names the reviewed version this one updates (its folder), for
-non-escalating update rules.
+--trusted-root and --cosign); external scanner facts, when one or more --scanned-by bundles verify for
+these exact bytes (tightener-only: never a reason to admit). --base names the reviewed version this one
+updates (its folder), for non-escalating update rules.
 
   --log FILE   append the decision and its facts as one JSON line, for "mago-ski admission diff"
 
@@ -432,8 +446,9 @@ evidence is missing. Exit 0 when admitted (ALLOW, LOG_ONLY, FLAG), 1 when not, 2
   'admission check': `Usage: mago-ski admission check RULES
 
 Parses and checks an admission rule file: unknown keys, duplicate rule ids, BLOCK and REQUIRE_REVIEW
-rules without a reason, ALLOW rules built on capability conditions (they can only make a decision
-stricter) and ALLOW rules that would admit every Skill. Prints the rule ids and the file's digest.
+rules without a reason, ALLOW rules built on capability or scanned_by conditions (they can only make a
+decision stricter), score thresholds in scanned_by rules, and ALLOW rules that would admit every Skill.
+Prints the rule ids and the file's digest.
 Exit 0 when the file is valid, 1 when it is not.`,
 
   'admission diff': `Usage: mago-ski admission diff OLD NEW --against-log FILE
@@ -444,7 +459,7 @@ Exit 0 when nothing changes, 1 when something would, 2 for usage errors.`,
 
   check: `Usage: mago-ski check SKILL_DIR [--require-manifest] [--write-declaration]
 
-Prints the Skill's observed profile (mago.observed-profile/v1: websites, scripts and shell code, programs
+Prints the Skill's observed profile (mago.observed-profile/v2: websites, scripts and shell code, programs
 named in shell code, files not searched) and, when SKILL.md declares its needs in an OWASP Universal Skill
 Format manifest, whether the declaration covers the profile. The same check as the Skill Check Action.
 It states what the files contain; it does not say that a Skill is safe.
@@ -459,15 +474,15 @@ Exit 0 when the check passes, 1 when it fails, 2 for usage or input errors.`,
 
   digest: `Usage: mago-ski digest SKILL_DIR [--explain]
 
-Prints the Skill's tree digest (sha256:...). --explain also lists every covered file, its hash and
-executable bit, and the paths excluded from the digest.`,
+Prints the Skill's tree digest (sha256:...). --explain also lists every covered file, its size and
+hash, and the paths excluded from the digest.`,
 
 /* ******************************************************************************************  */
 /** Per-command: diff                                                                          */
 /* ******************************************************************************************  */
   diff: `Usage: mago-ski diff --base DIR --candidate DIR
 
-Compares two versions of a Skill: changed files and Markdown sections, executable-bit changes, and added
+Compares two versions of a Skill: changed files and Markdown sections, line-ending differences, and added
 or removed network origins. Exits 1 when the digest changed, since that always needs a new certificate.`,
 
 /* ******************************************************************************************  */
@@ -617,11 +632,11 @@ interface Parsed {
 }
 
 /* The actual boolean flags that should take no value. */
-const BOOLEAN_FLAGS = new Set(['--require-manifest', '--write-declaration', '--json', '--explain', '--help', '--force', '--print', '--no-deny-read', '--lock-user-skill-folders', '--new-root']);
+const BOOLEAN_FLAGS = new Set(['--require-manifest', '--write-declaration', '--fail-on-finding', '--json', '--explain', '--help', '--force', '--print', '--no-deny-read', '--lock-user-skill-folders', '--new-root']);
 /* Only `gate init` takes these; everywhere else they are refused, as before 0.4.0. */
 const GATE_INIT_ONLY = new Set(['--force', '--print', '--no-deny-read', '--lock-user-skill-folders', '--new-root']);
 /* Accepted only by commands that list them (--json and --help stay accepted everywhere). */
-const LISTED_ONLY = new Set([...GATE_INIT_ONLY, '--require-manifest', '--write-declaration', '--explain']);
+const LISTED_ONLY = new Set([...GATE_INIT_ONLY, '--require-manifest', '--write-declaration', '--fail-on-finding', '--explain']);
 
 /* flags Map: A map of flags to their values. */
 function addFlag(flags: Map<string, string[]>, flag: string, value: string): void {
@@ -920,7 +935,7 @@ async function runRevoke(
 }
 
 async function runAdmit(parsed: Parsed, now: Date): Promise<number> {
-  allow(parsed, ['--rules', '--policy', '--published-by', '--base', '--base-published-by', '--trusted-root', '--cosign', '--log'], 1);
+  allow(parsed, ['--rules', '--policy', '--published-by', '--scanned-by', '--base', '--base-published-by', '--trusted-root', '--cosign', '--log'], 1, ['--scanned-by']);
   let rules;
   try {
     rules = parseRules((await readRegularFile(one(parsed, '--rules'), 'Rule file', 256 * 1024)).toString('utf8'));
@@ -936,11 +951,16 @@ async function runAdmit(parsed: Parsed, now: Date): Promise<number> {
   const sigstore = trustedRootPath && cosignPath ? { trustedRootPath, cosignPath } : undefined;
   const base = optional(parsed, '--base');
   if (base === undefined && optional(parsed, '--base-published-by') !== undefined) throw new UsageError('--base-published-by needs --base');
-  const evidence = (bundle: string | undefined) => ({ ...(policy ? { policy } : {}), ...(bundle ? { publishedBy: bundle } : {}) });
+  const scannedBy = parsed.flags.get('--scanned-by');
+  const evidence = (bundle: string | undefined, scans?: string[]) => ({
+    ...(policy ? { policy } : {}),
+    ...(bundle ? { publishedBy: bundle } : {}),
+    ...(scans && scans.length > 0 ? { scannedBy: scans } : {}),
+  });
   let facts: Facts;
   try {
     facts = {
-      skill: await collectSkillFacts(parsed.positional[0]!, evidence(optional(parsed, '--published-by')), sigstore, now),
+      skill: await collectSkillFacts(parsed.positional[0]!, evidence(optional(parsed, '--published-by'), scannedBy), sigstore, now),
       base: base === undefined ? null : await collectSkillFacts(base, evidence(optional(parsed, '--base-published-by')), sigstore, now),
     };
   } catch (error) {
@@ -957,7 +977,13 @@ async function runAdmit(parsed: Parsed, now: Date): Promise<number> {
   }
   print({
     skill: facts.skill.name, digest: facts.skill.digest, ...decision,
-    evidence: { reviewed_by: facts.skill.reviewed_by, published_by: facts.skill.published_by, declaration: facts.skill.declaration !== null, base: facts.base?.digest ?? null },
+    evidence: {
+      reviewed_by: facts.skill.reviewed_by,
+      published_by: facts.skill.published_by,
+      scanned_by: facts.skill.scanned_by,
+      declaration: facts.skill.declaration !== null,
+      base: facts.base?.digest ?? null,
+    },
     rules_digest: rules.digest,
   });
   return decision.admitted ? 0 : 1;
@@ -1596,11 +1622,89 @@ export async function runCli(
       return 0;
     }
     
+    case 'scan-attest': {
+      allow(parsed, ['--scanner', '--report', '--out', '--root', '--fail-on-finding'], 1);
+      const skillDir = path.resolve(parsed.positional[0]!);
+      const scanner = one(parsed, '--scanner');
+      const reportPath = one(parsed, '--report');
+      const outDir = path.resolve(one(parsed, '--out'));
+      const rootDir = path.resolve(optional(parsed, '--root') ?? path.dirname(skillDir));
+      const failOnFinding = parsed.booleans.has('--fail-on-finding');
+      let prepared;
+      try {
+        prepared = await prepareScannedBy(skillDir, rootDir, { scanner, reportPath, scannedAt: now });
+      } catch (error) {
+        if (error instanceof RangeError) throw new UsageError(error.message);
+        throw error;
+      }
+      await mkdir(outDir, { recursive: true });
+      const predicatePath = path.join(outDir, 'predicate.json');
+      const subjectsPath = path.join(outDir, 'subjects.txt');
+      await writeFileAtomic(predicatePath, Buffer.from(`${JSON.stringify(prepared.predicate, null, 2)}\n`, 'utf8'), 0o644);
+      await writeFileAtomic(subjectsPath, Buffer.from(prepared.subjectChecksums, 'utf8'), 0o644);
+      print({
+        status: 'SCANNED_BY_PREPARED',
+        scanner: prepared.predicate.scanner.name,
+        scanner_version: prepared.predicate.scanner.version,
+        scanned_at: prepared.predicate.scanned_at,
+        skill: prepared.predicate.skill,
+        report: prepared.predicate.report,
+        summary: prepared.predicate.summary,
+        finding_detected: prepared.findingDetected,
+        predicate_path: predicatePath,
+        subjects_path: subjectsPath,
+      });
+      return failOnFinding && prepared.findingDetected ? 1 : 0;
+    }
+
     case 'attestation': {
-      if (maybeSub !== 'verify') throw new UsageError('Usage: mago-ski attestation verify SKILL_DIR --repo OWNER/NAME [--bundle FILE] [--trusted-root FILE] [--cosign FILE]');
-      allow(parsed, ['--bundle', '--trusted-root', '--cosign', '--repo', '--workflow', '--repo-id'], 1);
+      if (maybeSub !== 'verify') throw new UsageError('Usage: mago-ski attestation verify SKILL_DIR [--type published-by|scanned-by] --repo OWNER/NAME [--bundle FILE] [--trusted-root FILE] [--cosign FILE]');
+      allow(parsed, ['--type', '--bundle', '--trusted-root', '--cosign', '--repo', '--workflow', '--repo-id', '--scanner'], 1);
+      const kind = optional(parsed, '--type') ?? 'published-by';
+      if (kind !== 'published-by' && kind !== 'scanned-by') {
+        throw new UsageError('--type must be published-by or scanned-by');
+      }
+      if (kind === 'published-by' && optional(parsed, '--scanner') !== undefined) {
+        throw new UsageError('--scanner is only valid with --type scanned-by');
+      }
       // Missing options are usage errors (exit 2), read before the try that turns failures into NOT_VERIFIED.
-      const options: VerifyPublishedByOptions = { repository: one(parsed, '--repo') };
+      const repo = kind === 'published-by' ? one(parsed, '--repo') : optional(parsed, '--repo');
+      if (kind === 'scanned-by' && repo === undefined && optional(parsed, '--bundle') === undefined) {
+        throw new UsageError('--repo is required to fetch the attestation (or pass --bundle)');
+      }
+      const fetched = [
+        ...(optional(parsed, '--bundle') ? [] : ['bundle (GitHub attestations API)']),
+        ...(optional(parsed, '--trusted-root') ? [] : ['trusted root (Sigstore TUF, by Cosign)']),
+        ...(optional(parsed, '--cosign') ? [] : ['cosign (pinned v3.1.3, cached or downloaded)']),
+      ];
+      if (kind === 'scanned-by') {
+        const options: VerifyScannedByOptions = {};
+        if (repo !== undefined) options.repository = repo;
+        for (const [key, flag] of [['bundlePath', '--bundle'], ['trustedRootPath', '--trusted-root'], ['cosignPath', '--cosign'], ['workflow', '--workflow'], ['repositoryId', '--repo-id'], ['scanner', '--scanner']] as const) {
+          const value = optional(parsed, flag);
+          if (value !== undefined) options[key] = value;
+        }
+        let verified;
+        try {
+          verified = await verifyScannedBy(parsed.positional[0]!, options);
+        } catch (error) {
+          if (error instanceof RangeError) throw new UsageError(error.message);
+          print({ result: 'NOT_VERIFIED', reason: (error as Error).message });
+          return 1;
+        }
+        print({
+          result: 'SCANNED_BY',
+          digest: verified.digest,
+          scanner: verified.facts.scanner,
+          scanned_at: verified.facts.scanned_at,
+          report: verified.facts.report,
+          summary: verified.facts.summary,
+          signer: verified.publisher,
+          fetched,
+        });
+        return 0;
+      }
+      const options: VerifyPublishedByOptions = { repository: repo! };
       for (const [key, flag] of [['bundlePath', '--bundle'], ['trustedRootPath', '--trusted-root'], ['cosignPath', '--cosign'], ['workflow', '--workflow'], ['repositoryId', '--repo-id']] as const) {
         const value = optional(parsed, flag);
         if (value !== undefined) options[key] = value;
@@ -1613,7 +1717,6 @@ export async function runCli(
         print({ result: 'NOT_VERIFIED', reason: (error as Error).message });
         return 1;
       }
-      const fetched = [...(options.bundlePath ? [] : ['bundle (GitHub attestations API)']), ...(options.trustedRootPath ? [] : ['trusted root (Sigstore TUF, by Cosign)']), ...(options.cosignPath ? [] : ['cosign (pinned v3.1.3, cached or downloaded)'])];
       print({ result: facts.differences.length === 0 ? 'PUBLISHED_BY' : 'RECORD_MISMATCH', digest: facts.digest, publisher: facts.publisher, differences: facts.differences, declaration: facts.recorded.declaration, profile: facts.recorded.profile, fetched });
       return facts.differences.length === 0 ? 0 : 1;
     }

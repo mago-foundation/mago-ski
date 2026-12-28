@@ -3,6 +3,7 @@
 // Signing is done by GitHub's actions/attest (keyless Sigstore, public log for public repositories); this module
 // builds the statement's content and verifies a bundle offline. A verifier recomputes everything from the bytes and
 // never trusts what the publisher's CI computed. The output is facts about who published what; never "safe".
+import { isUtf8 } from 'node:buffer';
 import { createHash, X509Certificate } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -23,7 +24,7 @@ const MAX_BUNDLE_BYTES = 16 * 1024 * 1024;
 export interface PublishedSkill {
   /** Skill folder, relative to the repository root, with `/` separators. */
   path: string;
-  /** Tree digest (mago.skill-tree/v2): the attestation subject. */
+  /** Tree digest (mago.skill-tree/v3): the attestation subject. */
   digest: string;
   skill_md_sha256: string;
   /** The USF declaration as read (see usf.ts), or null with the reason. */
@@ -41,9 +42,19 @@ export function packageVersion(): string {
   return (createRequire(import.meta.url)('#package.json') as { version?: string }).version ?? 'unknown';
 }
 
+const CRLF_HINT = '; CRLF line endings detected (if checked out with Git on Windows, set git config core.autocrlf false and re-checkout)';
+const MAX_CRLF_HINT_BYTES = 2 * 1024 * 1024;
+
+function treeHasCrlf(contents: ReadonlyMap<string, Buffer>): boolean {
+  for (const bytes of contents.values()) {
+    if (bytes.length > MAX_CRLF_HINT_BYTES || bytes.includes(0) || !isUtf8(bytes)) continue;
+    if (bytes.toString('utf8').includes('\r\n')) return true;
+  }
+  return false;
+}
+
 /** The record for one Skill folder, computed from its bytes. */
-export async function describeSkill(skillDir: string, root: string): Promise<PublishedSkill> {
-  const tree = await collectSkillTree(skillDir, { includeContents: true });
+function describeTree(tree: Awaited<ReturnType<typeof collectSkillTree>>, skillDir: string, root: string): PublishedSkill {
   const skillMd = tree.contents!.get(SKILL_FILENAME)!;
   const reading = readUsf(skillMd.toString('utf8'));
   return {
@@ -54,6 +65,12 @@ export async function describeSkill(skillDir: string, root: string): Promise<Pub
     declaration_error: reading.error,
     profile: profileTree(tree),
   };
+}
+
+/** The record for one Skill folder, computed from its bytes. */
+export async function describeSkill(skillDir: string, root: string): Promise<PublishedSkill> {
+  const tree = await collectSkillTree(skillDir, { includeContents: true });
+  return describeTree(tree, skillDir, root);
 }
 
 /** Subject lines for actions/attest's `subject-checksums` input: `<hex>  <name>`. */
@@ -216,16 +233,18 @@ export async function verifyPublishedBy(skillDir: string, options: VerifyPublish
 
   if (options.bundlePath === undefined && options.repository === undefined) throw new RangeError('--repo is required to fetch the attestation (or pass --bundle)');
 
-  const mine = await describeSkill(skillDir, path.dirname(path.resolve(skillDir)));
-  if (options.bundlePath !== undefined) return await verifyBundle(mine, await readRegularFile(options.bundlePath, 'Sigstore bundle', MAX_BUNDLE_BYTES), options);
+  const tree = await collectSkillTree(skillDir, { includeContents: true });
+  const mine = describeTree(tree, skillDir, path.dirname(path.resolve(skillDir)));
+  const crlfHint = treeHasCrlf(tree.contents!) ? CRLF_HINT : '';
+  if (options.bundlePath !== undefined) return await verifyBundle(mine, await readRegularFile(options.bundlePath, 'Sigstore bundle', MAX_BUNDLE_BYTES), options, crlfHint);
   // Every bundle GitHub lists is checked as if given with --bundle: a wrong or forged one is refused like any other.
   const bundles = await githubAttestations(options.repository!, mine.digest);
-  if (bundles.length === 0) throw new Error(`GitHub lists no published-by attestation by ${options.repository} for this Skill's digest ${mine.digest}`);
+  if (bundles.length === 0) throw new Error(`GitHub lists no published-by attestation by ${options.repository} for this Skill's digest ${mine.digest}${crlfHint}`);
   const reasons: string[] = [];
   let mismatch: PublishedByFacts | null = null;
   for (const bytes of bundles) {
     try {
-      const facts = await verifyBundle(mine, bytes, options);
+      const facts = await verifyBundle(mine, bytes, options, crlfHint);
       if (facts.differences.length === 0) return facts;
       mismatch ??= facts; // a later bundle may record these bytes exactly
     } catch (error) {
@@ -257,14 +276,14 @@ async function githubAttestations(repository: string, digest: string): Promise<B
   return list.flatMap((item) => (typeof item?.bundle === 'object' && item.bundle !== null ? [Buffer.from(JSON.stringify(item.bundle))] : []));
 }
 
-async function verifyBundle(mine: PublishedSkill, bytes: Buffer, options: VerifyPublishedByOptions): Promise<PublishedByFacts> {
+async function verifyBundle(mine: PublishedSkill, bytes: Buffer, options: VerifyPublishedByOptions, crlfHint = ''): Promise<PublishedByFacts> {
   const digestHex = mine.digest.slice('sha256:'.length);
   // Cosign checks a private copy, and the statement is read from the same bytes: the file cannot change in between.
   if (bytes.length > MAX_BUNDLE_BYTES) throw new Error('the Sigstore bundle is too large');
   const parts = bundleParts(parseJson(bytes, 'the Sigstore bundle'));
   // Plain-words reasons for the common refusals, read before Cosign runs. Cosign still decides; these only explain.
   if (!parts.statement.subject.some((subject) => subject?.digest?.sha256 === digestHex))
-    throw new Error(`the attestation is for other bytes: it does not name this Skill's digest ${mine.digest}`);
+    throw new Error(`the attestation is for other bytes: it does not name this Skill's digest ${mine.digest}${crlfHint}`);
   const claimed = fulcioIdentity(parts.certificate);
   if (options.repository !== undefined && !(claimed.build_signer_uri ?? '').toLowerCase().startsWith(`https://github.com/${options.repository.toLowerCase()}/`))
     throw new Error(`the attestation was signed by ${claimed.build_signer_uri ?? 'an unknown signer'}, not by a workflow of ${options.repository}`);

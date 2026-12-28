@@ -3,7 +3,7 @@
 // the engine, and only a VERIFIED copy is published as <generationsRoot>/<name>/<digest-hex>/ (read-only) plus a
 // <digest-hex>.manifest.json. The manifest is local installation provenance written by this service, not an
 // approval: approval is the certificate, checked again by the engine on every use.
-// Profile (docs/spec/skill-tree-v2.md): a Skill with a root `.skilldigestignore` is rejected, because ignored paths
+// Profile (docs/spec/skill-tree-v3.md): a Skill with a root `.skilldigestignore` is rejected, because ignored paths
 // are uncovered bytes that a read-only, fully verified generation must not contain. The root `.git` and the in-tree
 // certificate are not copied (the digest already excludes them; certificates come from the caller).
 // Linux only (shortcut): every root (source, staging, generations, <generations>/<name>) is opened by walking from `/`
@@ -21,7 +21,7 @@ import { canonicalBytes, exactKeys, parseCanonicalJsonBytes, requirePositiveInte
 import { writeFileAtomic } from '../fs-safe.ts';
 import { validateDigest, validateSkillName } from '../names.ts';
 import {
-  CERTIFICATE_FILENAME, compareTreePaths, decodeEntryName, digestFileList, IGNORE_FILENAME, isExecutable, MAX_FILE_BYTES,
+  CERTIFICATE_FILENAME, compareTreePaths, decodeEntryName, digestFileList, IGNORE_FILENAME, MAX_FILE_BYTES,
   MAX_RELATIVE_PATH_BYTES, MAX_TREE_BYTES, MAX_TREE_ENTRIES, MAX_TREE_FILES, sha256Hex, SKILL_FILENAME, TREE_PROFILE, type TreeFile,
 } from '../tree-digest.ts';
 import { decide, type CertificateSource, type TrustContext, type Verdict } from '../verify.ts';
@@ -131,7 +131,6 @@ async function copyFile(src: string, dst: string, label: string, b: Budget): Pro
   if (++b.files > MAX_TREE_FILES) throw new GenError('too-large', 'file count');
   const input = await openChecked(src, label, false);
   try {
-    const exec = isExecutable((await input.stat()).mode);
     await mkdir(path.dirname(dst), { recursive: true, mode: 0o700 });
     const output = await open(dst, fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | noFollow, 0o600);
     try {
@@ -145,7 +144,7 @@ async function copyFile(src: string, dst: string, label: string, b: Budget): Pro
         if (size > MAX_FILE_BYTES || b.bytes > MAX_TREE_BYTES) throw new GenError('too-large', JSON.stringify(label));
         await output.writeFile(chunk.subarray(0, bytesRead));
       }
-      await output.chmod(exec ? 0o755 : 0o644);
+      await output.chmod(0o644);
     } finally {
       await output.close();
     }
@@ -166,7 +165,7 @@ async function copyDir(dir: FileHandle, rel: string, dst: string, depth: number,
       const relPath = rel ? `${rel}/${name}` : name;
       if (Buffer.byteLength(relPath) > MAX_RELATIVE_PATH_BYTES) throw new GenError('too-large', 'path length');
       if (!rel && name === IGNORE_FILENAME) throw new GenError('ignored-content-not-allowed', IGNORE_FILENAME);
-      if (!rel && (name === '.git' || (name === CERTIFICATE_FILENAME && !entry.isDirectory()))) continue;
+      if (!rel && (name.toLowerCase() === '.git' || (name === CERTIFICATE_FILENAME && !entry.isDirectory()))) continue;
       const child = `${base}/${name}`;
       if (entry.isSymbolicLink()) throw new GenError('symlink', JSON.stringify(relPath));
       if (entry.isDirectory()) {
@@ -261,7 +260,7 @@ async function collectFd(root: FileHandle): Promise<FdTree> {
       const caseKey = relPath.normalize('NFKC').toLowerCase();
       if (seen.has(caseKey)) throw new GenError('unsafe-name', `case collision ${JSON.stringify(relPath)}`);
       seen.add(caseKey);
-      if (!rel && (name === '.git' || name === IGNORE_FILENAME || (name === CERTIFICATE_FILENAME && !entry.isDirectory()))) {
+      if (!rel && (name.toLowerCase() === '.git' || name === IGNORE_FILENAME || (name === CERTIFICATE_FILENAME && !entry.isDirectory()))) {
         excluded.push(relPath);
         continue;
       }
@@ -279,7 +278,7 @@ async function collectFd(root: FileHandle): Promise<FdTree> {
           const content = await h.readFile();
           totalBytes += content.length;
           if (content.length > MAX_FILE_BYTES || totalBytes > MAX_TREE_BYTES) throw new GenError('too-large', JSON.stringify(relPath));
-          files.push({ path: relPath, size: content.length, sha256: sha256Hex(content), exec: isExecutable(st.mode) });
+          files.push({ path: relPath, size: content.length, sha256: sha256Hex(content) });
           fileModes.set(relPath, st.mode & 0o7777);
         } finally { await h.close(); }
       } else throw new GenError('special-file', JSON.stringify(relPath));
@@ -292,7 +291,7 @@ async function collectFd(root: FileHandle): Promise<FdTree> {
 }
 
 const hexOf = (digest: string): string => validateDigest(digest).slice('sha256:'.length);
-const pickFile = (f: TreeFile): TreeFile => ({ path: f.path, size: f.size, sha256: f.sha256, exec: f.exec });
+const pickFile = (f: TreeFile): TreeFile => ({ path: f.path, size: f.size, sha256: f.sha256 });
 
 function manifestBytes(m: GenerationManifest): Buffer {
   return canonicalBytes({
@@ -342,11 +341,11 @@ async function readGenerationAt(nameH: FileHandle, name: string, digest: string)
     // excluded must be empty: a planted .git, certificate or ignore rule would hide bytes from the digest.
     if (tree.digest !== digest || tree.excluded.length || !canonicalBytes(tree.files.map(pickFile)).equals(canonicalBytes(manifest.files)))
       throw bad('tree differs from manifest');
-    // The digest covers bytes and exec bits; directories and modes are checked here from the same descriptors.
+    // The digest covers raw bytes; directories and sealed read-only modes are checked here from the same descriptors.
     const dirs = new Set(['']);
     for (const f of tree.files) for (let d = path.posix.dirname(f.path); d !== '.'; d = path.posix.dirname(d)) dirs.add(d);
     for (const [rel, mode] of tree.dirs) if (!dirs.has(rel) || mode !== 0o555) throw bad('directory mode or unexpected directory');
-    for (const f of tree.files) if (tree.fileModes.get(f.path) !== (f.exec ? 0o555 : 0o444)) throw bad('file mode');
+    for (const f of tree.files) if (tree.fileModes.get(f.path) !== 0o444) throw bad('file mode');
     return { ok: true, manifest };
   } catch (error) {
     return toFailure(error);
@@ -355,7 +354,7 @@ async function readGenerationAt(nameH: FileHandle, name: string, digest: string)
   }
 }
 
-/** Re-verifies a published generation against its manifest: bytes, exec bits, modes, no extras, no links. */
+/** Re-verifies a published generation against its manifest: bytes, sealed read-only modes, no extras, no links. */
 export async function readGeneration(generationsRoot: string, name: string, digest: string): Promise<ReadResult> {
   let gensH: FileHandle | undefined;
   let nameH: FileHandle | undefined;
@@ -382,7 +381,7 @@ async function seal(dir: string, files: readonly TreeFile[]): Promise<void> {
   const dirs = new Set(['']);
   for (const f of files) {
     // nosemgrep: mago-no-path-chown-chmod -- sealing a generation inside the service's root-owned generation store; no user can write there
-    await chmod(path.join(dir, f.path), f.exec ? 0o555 : 0o444);
+    await chmod(path.join(dir, f.path), 0o444);
     for (let d = path.posix.dirname(f.path); d !== '.'; d = path.posix.dirname(d)) dirs.add(d);
   }
   // nosemgrep: mago-no-path-chown-chmod -- sealing a generation inside the service's root-owned generation store; no user can write there

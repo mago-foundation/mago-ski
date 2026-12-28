@@ -2,6 +2,45 @@
 
 All notable changes to mago-ski are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, minor releases may change formats and commands.
 
+## [0.6.0] - 2026-12-28
+
+Cross-platform Windows support via [`mago.skill-tree/v3`](docs/spec/skill-tree-v3.md) and [`mago.observed-profile/v2`](docs/spec/observed-profile-v2.md). The CLI, Skill Check Action, Skill Publish Action, Approval Check Action, Pi host and one-command `attestation verify` now run on Linux, macOS and Windows with identical digests and observed profiles; the company gate (`mago-ski gate …`) remains Linux only.
+
+### Breaking Changes
+
+- **Tree digest `mago.skill-tree/v3`** replaces `mago.skill-tree/v2` ([spec](docs/spec/skill-tree-v3.md)). Per-file records now carry `{ path, size, sha256 }` only — the POSIX `exec` boolean is removed so Linux, macOS, Windows (NTFS) and WSL DrvFs produce identical digests for identical raw bytes.
+- **Skill certificates** now use subject digest algorithm `magoSkillTreeV3`, `tree_profile: "mago.skill-tree/v3"`, and per-file records without `exec` ([spec](docs/spec/skill-certificate-v1.md)).
+- **Observed profile `mago.observed-profile/v2`** replaces `mago.observed-profile/v1` ([spec](docs/spec/observed-profile-v2.md)). The POSIX `executable file` script rule is removed; script detection depends purely on file bytes and names (`#!`, script/binary extensions, build/task filenames, Markdown shell code blocks).
+
+### Upgrading from 0.5.x
+
+- **Certificates and attestations:** Certificates issued under `mago.skill-tree/v2` (`magoSkillTreeV2`) and `published-by` attestations signed over v2 digests / `mago.observed-profile/v1` do not verify under 0.6.0. Re-approve Skills (`mago-ski approve`) and re-run Skill Publish after upgrading.
+- **Windows checkouts (`core.autocrlf`):** `mago.skill-tree/v3` hashes raw octets with no CRLF/LF normalization. On Windows, if Git checks out text files with `core.autocrlf=true`, working-tree bytes differ from repository LF bytes and produce a different digest. Set `git config core.autocrlf false` (or pin line endings in `.gitattributes`) when checking out Skills to verify, approve or publish on Windows.
+- **Company gate:** Remains Linux only; macOS and Windows are not supported for `mago-ski gate`.
+
+### Added
+
+- **Windows (`win32`) support** across the npm package (`"os": ["darwin", "linux", "win32"]`), CLI, Pi host, Skill Check Action, Skill Publish Action and Approval Check Action (removed the Windows runner hard-exit from `action.yml`, `check/action.yml` and `publish/action.yml`, and added `windows-latest` to the test workflow matrix).
+- **One-command `attestation verify` on Windows:** `pinnedCosign()` now downloads the checksum-pinned `cosign-windows-amd64.exe` (`v3.1.3`) on `win32-x64` into `%LOCALAPPDATA%\mago-ski` (when `XDG_CACHE_HOME` is unset), keeping the `.exe` suffix. Pass `--cosign` on platforms without an auto-downloaded binary.
+- **CRLF mismatch diagnostics:** `mago-ski diff` drops `exec_before`/`exec_after`/`mode-changed`, reports CRLF-only text diffs with `changed_sections: ["(line endings only: CRLF vs LF)"]` and `line_endings_only: true`, and `verify` / `attestation verify` include a `git config core.autocrlf false` hint when a text file contains `\r\n` on digest mismatch.
+- Specs: [`docs/spec/skill-tree-v3.md`](docs/spec/skill-tree-v3.md) and [`docs/spec/observed-profile-v2.md`](docs/spec/observed-profile-v2.md), with `skill-tree-v2.md` and `observed-profile-v1.md` marked superseded.
+- Dedicated Windows platform test suite (`tests/windows-platform.test.ts`).
+- **Decoupled external scanner attestations (`scanned-by/v1`):** Added [`src/scanned-by.ts`](src/scanned-by.ts) and spec [`docs/spec/scanned-by-v1.md`](docs/spec/scanned-by-v1.md) (`https://magofoundation.dev/attestation/scanned-by/v1`) binding external static scanner reports (raw report SHA-256, scanner name/version, `scanned_at` UTC timestamp for OWASP AST07 freshness, and verbatim upstream recommendation label) to `mago.skill-tree/v3`. Includes the first-class `skillspector` adapter (tested with NVIDIA SkillSpector `2.14.0` static `--no-llm --format json`; refuses `metadata.llm_requested !== false`; gates completeness strictly on `analysis_completeness.is_complete`, never `coverage_percent`; stores `score` as metadata only). `mago-foundation/skill-publish` stays 100% pure (`published-by/v1` only, single `yaml` dependency, zero scanner code).
+- **`scan-attest` CLI and decoupled Action:** Added `mago-ski scan-attest SKILL_DIR --scanner skillspector --report FILE --out DIR [--root DIR] [--fail-on-finding]` (attest-only by default), `mago-ski attestation verify --type published-by|scanned-by` (with optional `--scanner`), the composite Action `scan-attest/action.yml` (**Mago SKI Scan Attest**, [guide](docs/hosts/scan-attest.md)), and the 2-job example workflow [`examples/workflows/skillspector-publish-and-attest.yml`](examples/workflows/skillspector-publish-and-attest.yml).
+- **Tighten-only `scanned_by` in `mago.admission/v0`:** Added `mago-ski admit --scanned-by BUNDLE` (repeatable) and the tighten-only `when.scanned_by` condition (`scanner`, `incomplete`, `recommendation`, `recommendation_not`, `severity`, `max_age_days`, `missing`). Numeric `score` thresholds are rejected, and the linter refuses `ALLOW` or basis-only admitting rules with `scanned_by`.
+
+### Changed
+
+- Updated certificates, verification, diff, admission, CLI, Pi host, GitHub Actions, GUI and regenerated test vectors (`tests/vectors/`) for `mago.skill-tree/v3`, `magoSkillTreeV3` and `mago.observed-profile/v2`.
+- Normalized relative Skill paths and GitHub Action annotation `file=` paths to POSIX `/` on all platforms; `MAGO_SKI_POLICY` accepts `~\` alongside `~/` on Windows; root `.git` exclusion matches case-insensitively on all platforms (nested `.git` entries stay covered).
+- Pi host no longer compares POSIX executable bits or emits a Windows unsupported warning; Company Gate generations seal all files `0o444` (directories `0o555`) with no `exec` field in manifests; GUI engine integration drops `exec` for `mago.skill-tree/v3` (desktop GUI package remains Linux/macOS).
+
+### Security
+
+- **Fail-closed Windows symlink and NTFS junction rejection (`src/fs-safe.ts`):** Because `O_NOFOLLOW` is unavailable on Windows, `readRegularFile` and `appendToRegularFile` now check `lstat` before opening and verify the opened handle's identity (`dev`, `ino`, `isFile()`) matches `lstat`, rejecting symlinks and NTFS junctions fail-closed.
+- **Windows-compatible base checkout in Skill Check (`hosts/github/check-base.ts`):** Replaced POSIX-only `core.hooksPath=/dev/null` with an empty hooks directory and passed `-c core.autocrlf=false` so base checkouts preserve exact repository bytes.
+- Documented the host staging rule for excluded paths (including root `.git` and CVE-2024-32465) in [`docs/spec/skill-tree-v3.md`](docs/spec/skill-tree-v3.md) and [`docs/threat-model.md`](docs/threat-model.md).
+
 ## [0.5.4] - 2026-12-21
 
 Documentation only: no change to the CLI, the gate, the GUI or the Actions. The README translations move under `docs/i18n/`, and internal planning documents leave the repository.

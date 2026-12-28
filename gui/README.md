@@ -11,8 +11,8 @@ The header has a language switch, `한국어 | English`. It re-renders the page 
 ## What it does
 
 - **Finds your Skills without setup.** It watches Pi's user Skill folder (`$PI_CODING_AGENT_DIR/skills`, default `~/.pi/agent/skills`) and `~/.agents/skills`, plus any folder you add. A folder with a `SKILL.md` is a Skill.
-- **Remembers each version.** On first sight it records the Skill's tree digest (the engine's `mago.skill-tree/v2`, the same digest certificates sign) and keeps a copy of the files in its own data folder, never in the Skill folder.
-- **Shows what changed.** When a Skill's digest changes, it shows the changed files, Markdown sections, executable bits and added or removed HTTP(S) origins (from the engine's `diffSkillTrees`), with a line diff of the text.
+- **Remembers each version.** On first sight it records the Skill's tree digest (the engine's `mago.skill-tree/v3`, the same digest certificates sign) and keeps a copy of the files in its own data folder, never in the Skill folder.
+- **Shows what changed.** When a Skill's digest changes, it shows the changed files, Markdown sections, line-ending differences and added or removed HTTP(S) origins (from the engine's `diffSkillTrees`), with a line diff of the text.
 - **Lets you record what you did.** "변경 확인 완료" (change reviewed) either marks the change as reviewed or makes the new version your comparison baseline. Both record the digest whose change is on screen. If the Skill changes again, the old diff is taken down and the buttons stay disabled until the new diff is shown; if the files change between your click and the service's re-read, the action is refused.
 - **Keeps earlier versions for a while.** Replaced baselines stay listed under "이전 버전" for the retention period set with the VERSION MEMORY knob (counted from when they were replaced), with their copies.
 - **Says when its own history was lost.** If its history file is missing or unreadable, it says so, keeps the unreadable file aside, and shows every Skill as new rather than as unchanged, because changes made in between cannot be compared.

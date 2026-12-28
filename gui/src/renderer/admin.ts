@@ -435,8 +435,8 @@ function inspectDetail(pane: HTMLElement): void {
   if (change) pane.append(h('p', { class: 'hint', style: 'margin-top:10px' },
     `${tr('admin.inspect.changedFiles', { files: change.files.map((f) => `${dialogSafe(f.path)} (${f.change})`).join(', ') })}${change.addedOrigins.length ? ` · ${tr('admin.inspect.newOrigins', { origins: change.addedOrigins.join(', ') })}` : ''} · ${tr('admin.inspect.lineChanges')}`));
   pane.append(h('table', { class: 'tbl', style: 'margin-top:10px' },
-    h('tr', {}, h('th', {}, tr('admin.inspect.file')), h('th', {}, tr('admin.inspect.fileSize')), h('th', {}, tr('admin.inspect.exec')), h('th', {}, tr('admin.p2.label.sha256'))),
-    ...i.files.map((f) => h('tr', {}, h('td', { class: 'mono' }, dialogSafe(f.path)), h('td', {}, String(f.size)), h('td', {}, f.exec ? tr('admin.inspect.yes') : ''), h('td', { class: 'mono' }, f.sha256.slice(0, 16) + '…')))));
+    h('tr', {}, h('th', {}, tr('admin.inspect.file')), h('th', {}, tr('admin.inspect.fileSize')), h('th', {}, tr('admin.p2.label.sha256'))),
+    ...i.files.map((f) => h('tr', {}, h('td', { class: 'mono' }, dialogSafe(f.path)), h('td', {}, String(f.size)), h('td', { class: 'mono' }, f.sha256.slice(0, 16) + '…')))));
   const armedApprover = status?.armed?.role === 'approver';
   pane.append(h('div', { class: 'cmd', style: 'margin-top:12px' },
     button(i.inspected ? tr('admin.inspect.confirmed') : tr('admin.inspect.confirm'), () => void run(async () => {

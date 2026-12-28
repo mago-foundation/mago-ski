@@ -13,7 +13,7 @@ Agent Skill（一個 `SKILL.md` 加上指令碼與參考資料）會改變。上
 - **[給 Skill 發布者](#給-skill-發布者免費不需金鑰)**（免費，不需金鑰，不需帳號）：一個 GitHub Action 會在每個提取要求中呈現每個 Skill 的檔案包含什麼，並與該 Skill 自己的宣告比對；另一個 GitHub Action 以存放庫的 GitHub 身分為你發布的內容簽章。
 - **[給組織](#給組織)**：以你自己的金鑰核准確切的 Skill 版本，並在支援的代理主機上封鎖其他一切。
 
-> 狀態：npm 上的 **0.5.4**（`npm install @mago-foundation/mago-ski`）。1.0 之前格式與指令仍可能改變。僅支援 Linux 與 macOS；公司閘道僅支援 Linux。
+> 狀態：npm 上的 **0.6.0**（`npm install @mago-foundation/mago-ski`）。1.0 之前格式與指令仍可能改變。支援 Linux、macOS 與 Windows；公司閘道僅支援 Linux。
 
 ## 給 Skill 發布者（免費，不需金鑰）
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.3
+      - uses: mago-foundation/skill-check@v0.6.0
 ```
 
 每次執行都會根據檔案為每個 Skill 草擬一份 [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)（USF）格式的 USF 宣告：檔案中提到的網站、指令碼與 shell 程式碼，以及這些程式碼執行的程式，全部僅從位元組計算而得。草稿顯示在工作摘要（job summary）中，絕不會寫入你的檔案；閱讀後將其貼到 `SKILL.md` 即完成宣告。此後，當某個變更需要的超出 Skill 所宣告的內容時，檢查就會失敗。沒有宣告的 Skill 會通過。
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.5.3
+      - uses: mago-foundation/skill-publish@v0.6.0
 ```
 
 [Skill Publish Action](../hosts/publish.md) 會執行相同的檢查，若所有 Skill 都通過，就以存放庫自己的 GitHub 身分為確切的 Skill 位元組簽署一份 published-by 陳述（statement）。在公開存放庫上這是免費的，陳述會寫入公開的 Sigstore 記錄。接著工作摘要會提供一個 README 徽章 `Mago SKI | published-by owner/repo`，連結到你的證明（attestation）。
@@ -101,7 +101,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
                     blocks Skills that fail
 ```
 
-- **核准綁定確切的摘要。** 所涵蓋檔案的每個位元組都包含在內，在 Linux 與 macOS 上還包括可執行位元；被排除在摘要之外的檔案不在核准範圍內。即使能力沒有改變，改動一句話也需要新的憑證。
+- **核准綁定確切的摘要。** 所涵蓋檔案的每個位元組都包含在內（`mago.skill-tree/v3`），在 Linux、macOS 與 Windows 上計算結果一致；被排除在摘要之外的檔案不在核准範圍內。即使能力沒有改變，改動一句話也需要新的憑證。
 - **主機信任的是根，而不是個別金鑰。** 核准者由根委派，受 Skill 名稱範圍限制，並且會到期。
 - **外洩的根金鑰可以復原。** 使用 v2 原則時，幾把離線復原金鑰可以透過簽署的根事件撤銷根金鑰（預設任何一位受託人即可）並替換它（預設三分之二），不需編輯任何主機的原則。選用的時間戳記金鑰可防止主機停留在舊檔案上。請參閱[根復原](../spec/root-recovery-v1.md)。
 - **撤銷一次作用於所有憑證。** 撤銷一把金鑰後，只要主機取得更新的撤銷清單，該金鑰簽署的所有憑證立即無法通過驗證；撤銷一個摘要即可撤下單一版本。清單會到期（預設 30 天），藉此限制主機繼續使用舊清單的時間。
@@ -111,7 +111,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
 
 ### 快速入門
 
-需要 Linux 或 macOS 上的 Node.js 22.23.4、24.22.1 或 26.12.1，或各自版本線中更新的版本（2026 年 10 月的安全性版本）。只有一個執行階段相依套件：[`yaml`](https://github.com/eemeli/yaml)，用來以與其他 YAML 讀取器相同的方式讀取 Skill 的 frontmatter。
+需要 Linux、macOS 或 Windows 上的 Node.js 22.23.4、24.22.1 或 26.12.1，或各自版本線中更新的版本（2026 年 10 月的安全性版本）。只有一個執行階段相依套件：[`yaml`](https://github.com/eemeli/yaml)，用來以與其他 YAML 讀取器相同的方式讀取 Skill 的 frontmatter。
 
 ```bash
 npm install -g @mago-foundation/mago-ski   # installs the mago-ski command
@@ -176,7 +176,7 @@ mago-ski verify-all --policy .mago-ski/policy.json                       # every
 
 ## 平台
 
-mago-ski 0.5 支援 **Linux 與 macOS**（Node.js 22.23.4、24.22.1 或 26.12.1，或各自版本線中更新的版本，即 2026 年 10 月的安全性版本）。**尚不支援 Windows**：Windows 沒有 POSIX 可執行位元，因此在 Windows 上產生的摘要與 Linux 和 macOS 上的不同。npm 會拒絕在 Windows 上安裝此套件，GitHub Action 也會在 Windows 執行器上停止。Windows 支援預計在後續版本中提供。
+mago-ski 0.6 支援 **Linux、macOS 與 Windows**（Node.js 22.23.4、24.22.1 或 26.12.1，或各自版本線中更新的版本，即 2026 年 10 月的安全性版本）。CLI、Skill Check Action、Skill Publish Action、Approval Check Action、Pi 主機與 `attestation verify`（在 Linux、macOS 與 `win32-x64` 上自動下載總和檢查碼固定的 Cosign，其他平台請指定 `--cosign`）皆可在三個平台上執行。**公司閘道**（`mago-ski gate …`，給 Claude Code 與 Codex）仍**僅限 Linux**。因為 [`mago.skill-tree/v3`](../spec/skill-tree-v3.md) 對原始位元組做雜湊而不進行換行正規化，Windows 使用者在簽出 Skill 時請設定 `git config core.autocrlf false`（或在 `.gitattributes` 中固定換行字元），以保持位元組與 Linux 和 macOS 簽出一致。
 
 ## 執行環境
 
@@ -193,7 +193,7 @@ mago-ski 0.5 支援 **Linux 與 macOS**（Node.js 22.23.4、24.22.1 或 26.12.1�
 | 主機 | 作用 | 文件 |
 |---|---|---|
 | **Approval Check Action**（GitHub Actions） | 在強制模式下，當原則的 `skill_dirs` 下找到的某個 Skill 缺少有效憑證時，檢查失敗。信任來自基礎修訂版，因此 PR 無法核准自己 | [docs/hosts/github-action.md](../hosts/github-action.md) |
-| **程式設計工具**：Pi、Claude Code、Codex（我們支援的） | **Pi**（Linux、macOS）：一個 mago-ski 擴充功能；在強制模式下，未通過驗證的 Skill 不會呈現給模型，`/skill:` 無法載入它們，檔案工具會拒絕存取其檔案，已驗證的檔案在讀取時會重新計算雜湊。**Claude Code 與 Codex**（僅限 Linux）：公司閘道（`mago-ski gate …`）將已核准的 Skill 安裝到管理員擁有的資料夾，並檢查 Skill 的每次使用；已在非互動式工作階段中以真實主機測試過。Codex 指南列出了閘道無法阻止的內容 | [Pi](../hosts/pi.md)、[Claude Code](../hosts/claude-code.md)、[Codex](../hosts/codex.md) |
+| **程式設計工具**：Pi、Claude Code、Codex（我們支援的） | **Pi**（Linux、macOS、Windows）：一個 mago-ski 擴充功能；在強制模式下，未通過驗證的 Skill 不會呈現給模型，`/skill:` 無法載入它們，檔案工具會拒絕存取其檔案，已驗證的檔案在讀取時會重新計算雜湊。**Claude Code 與 Codex**（僅限 Linux）：公司閘道（`mago-ski gate …`）將已核准的 Skill 安裝到管理員擁有的資料夾，並檢查 Skill 的每次使用；已在非互動式工作階段中以真實主機測試過。Codex 指南列出了閘道無法阻止的內容 | [Pi](../hosts/pi.md)、[Claude Code](../hosts/claude-code.md)、[Codex](../hosts/codex.md) |
 | **桌面 GUI**（PoC） | 監看已安裝的 Pi Skill 與 Agent Skill，顯示自你記住的版本以來有哪些變更，並依主機原則顯示每個 Skill 的 PKI 判定。從不寫入主機狀態。其管理面板涵蓋核准 Skill 版本、管理核准者、撤銷、重新整理撤銷清單與簽署時間戳記，每項操作都在原生對話方塊中確認，角色由金鑰對照管理員擁有的組織固定值來證明。支援英文與韓文 | [gui/README.md](../../gui/README.md) |
 | **CLI** | `verify`、`verify-all`、`diff`、`digest`、`inspect` 與 `policy check`，以及金鑰、根、撤銷與核准指令，還有根復原指令（`recovery`、`root-events`、`timestamp`）。執行 `mago-ski --help` | |
 | 其他代理 | 計畫透過相同的掛鉤點支援 | [docs/hosts/adapter-interface.md](../hosts/adapter-interface.md) |
@@ -208,14 +208,22 @@ mago-ski 0.5 支援 **Linux 與 macOS**（Node.js 22.23.4、24.22.1 或 26.12.1�
 
 ## 與掃描器搭配使用
 
-SkilLock 等能力掃描器會在提取要求階段回報 Skill 變更做了什麼。mago-ski 負責之後發生的事：在文件所述的主機與工具限制內，Pi 強制模式甚至會檢查在任何提取要求之外安裝的 Skill 的核准狀態。`mago-ski diff` 提供基本的逐檔案、逐章節差異，包括網路來源（origin）的變化，並且一律回報摘要改變後需要新的憑證。
+SkilLock 與 NVIDIA SkillSpector 等能力與靜態掃描器會在提取要求階段回報 Skill 變更做了什麼或包含哪些模式。mago-ski 負責之後發生的事：在文件所述的主機與工具限制內，Pi 強制模式甚至會檢查在任何提取要求之外安裝的 Skill 的核准狀態。`mago-ski diff` 提供基本的逐檔案、逐章節差異，包括網路來源（origin）的變化，並且一律回報摘要改變後需要新的憑證。
+
+在不向 `skill-publish` 加入掃描器邏輯的前提下，將靜態掃描器報告（例如 NVIDIA SkillSpector `2.14.0`，`--no-llm --format json`）綁定到確切 `mago.skill-tree/v3` 摘要的 3 個步驟：
+
+1. 在權限受限的獨立 CI 作業（無 `id-token: write`、無 `attestations: write`）中執行掃描器並上傳 JSON 報告成品。
+2. 執行純粹的 `mago-foundation/skill-publish@v0.6.0` 簽署 `published-by/v1`（僅相依 `yaml`，不含掃描器程式碼）。
+3. 執行解耦的 [Scan Attest Action](../hosts/scan-attest.md)（`mago-foundation/mago-ski/scan-attest@v0.6.0`）為相同位元組簽署 [`scanned-by/v1`](../spec/scanned-by-v1.md) 證明，並以 `mago-ski attestation verify --type scanned-by` 或 `mago-ski admit --scanned-by` 驗證或收緊。
+
+提及 SkillSpector 僅陳述事實性的互通關係，不代表與 NVIDIA 存在合作、背書或贊助。
 
 ## 文件
 
 - [威脅模型](../threat-model.md)：哪些受到保護，哪些沒有
-- 規格：[樹狀摘要](../spec/skill-tree-v2.md)、[憑證](../spec/skill-certificate-v1.md)、[信任文件與原則](../spec/trust-documents-v1.md)、[驗證順序](../spec/verification.md)、[根復原](../spec/root-recovery-v1.md)、[觀測輪廓](../spec/observed-profile-v1.md)（草案）、[准入規則](../spec/admission-v0.md)（草案）
+- 規格：[樹狀摘要](../spec/skill-tree-v3.md)、[憑證](../spec/skill-certificate-v1.md)、[信任文件與原則](../spec/trust-documents-v1.md)、[驗證順序](../spec/verification.md)、[根復原](../spec/root-recovery-v1.md)、[觀測輪廓](../spec/observed-profile-v2.md)（草案）、[scanned-by](../spec/scanned-by-v1.md)（草案）、[准入規則](../spec/admission-v0.md)（草案）
 - 供其他實作使用的[測試向量](../../tests/vectors/)
-- 主機：[Claude Code](../hosts/claude-code.md)、[Codex](../hosts/codex.md)、[Pi](../hosts/pi.md)、[Approval Check Action](../hosts/github-action.md)、[Skill Check Action](../hosts/skill-check.md)、[Skill Publish Action](../hosts/publish.md)、[轉接器介面](../hosts/adapter-interface.md)
+- 主機：[Claude Code](../hosts/claude-code.md)、[Codex](../hosts/codex.md)、[Pi](../hosts/pi.md)、[Approval Check Action](../hosts/github-action.md)、[Skill Check Action](../hosts/skill-check.md)、[Skill Publish Action](../hosts/publish.md)、[Scan Attest Action](../hosts/scan-attest.md)、[轉接器介面](../hosts/adapter-interface.md)
 - [實測情境指南](../../scenarios/START-HERE.md)：在隔離的 Linux 環境中以 Claude Code 或 Codex 試用閘道
 - [安全性原則](../../SECURITY.md)：如何回報弱點
 - [變更記錄](../../CHANGELOG.md)

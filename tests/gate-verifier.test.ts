@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import test from 'node:test';
+import rawTest, { type TestContext } from 'node:test';
 import { updateRevocations } from '../src/admin.ts';
 import { runVerifier, type VerifierRequest } from '../src/gate/run-verifier.ts';
-import { approve, setupOrg, tempDir, writeSkill, type Org } from './helpers.ts';
+import { approve, GATE_POSIX_ONLY, setupOrg, tempDir, writeSkill, type Org } from './helpers.ts';
+
+const test = ((name: string, optsOrFn: unknown, fn?: unknown) =>
+  typeof optsOrFn === 'function'
+    ? rawTest(name, { skip: GATE_POSIX_ONLY }, optsOrFn as (t: TestContext) => void | Promise<void>)
+    : rawTest(name, { ...(optsOrFn as { skip?: boolean | string }), skip: (optsOrFn as { skip?: boolean | string }).skip || GATE_POSIX_ONLY }, fn as (t: TestContext) => void | Promise<void>)
+) as typeof rawTest;
 
 const nodePath = process.execPath;
 const now      = () => new Date();
@@ -70,13 +76,13 @@ test('real worker rejects malformed requests with a gate-error, never a verdict'
   }
 });
 
-async function fake(t: test.TestContext, body: string): Promise<string> {
+async function fake(t: TestContext, body: string): Promise<string> {
   const file = path.join(await tempDir(t), 'fake.mjs');
   await writeFile(file, body);
   return file;
 }
 const dummy: VerifierRequest = { request_id: 'r1', skill_dir: '/x', skill_name: 'x', policy_path: '/p' };
-const run = async (t: test.TestContext, body: string, deadlineMs = 5_000) =>
+const run = async (t: TestContext, body: string, deadlineMs = 5_000) =>
   await runVerifier(dummy, { nodePath, deadlineMs, workerPathForTests: await fake(t, body) });
 const D = 'sha256:' + 'a'.repeat(64);
 const line = (extra = `,digest:'${D}'`) => `process.stdout.write(JSON.stringify({v:1,request_id:'r1',verdict:'VERIFIED'${extra}})+'\\n');`;

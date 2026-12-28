@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { access, appendFile, chmod, copyFile, mkdir, readdir, readFile, rename, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import test, { type TestContext } from 'node:test';
+import nodeTest, { type TestContext } from 'node:test';
 import { addApprover, removeApprover } from '../../src/admin.ts';
 import { generateKeyPair, loadPublicKey, type PublicKeyInfo } from '../../src/keys.ts';
 import { adoptTrustDocuments, appendRootEvent, prepareRootEvent, signRootEvent } from '../../src/recovery-admin.ts';
@@ -13,7 +13,13 @@ import { daysAfter, setupOrg, setupRecoveryOrg, T0, tempDir, writeSkill, type Or
 import { AdminSession, dialogSafe, mapPinPath, pinOwnershipProblem, readPin, type AdminSessionOptions } from '../src/service/admin.ts';
 import type { AdminReviewSummary, AdminSignSummary } from '../src/service/types.ts';
 
-const UID = process.getuid!();
+const test = ((name: string, optsOrFn: unknown, maybeFn?: unknown) => {
+  const skip = process.platform === 'win32' ? 'GUI admin rack requires POSIX uid/mode semantics' : false;
+  if (typeof optsOrFn === 'function') return nodeTest(name, { skip }, optsOrFn as never);
+  return nodeTest(name, { ...(optsOrFn as object), skip }, maybeFn as never);
+}) as typeof nodeTest;
+
+const UID = process.getuid?.() ?? -1;
 const NOW = daysAfter(T0, 1);
 const IDENTITY_MAP = '0 0 4294967295\n';
 

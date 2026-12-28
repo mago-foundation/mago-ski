@@ -5,6 +5,7 @@ import { parseCertificate } from './certificate.ts';
 import { readRegularFile } from './fs-safe.ts';
 import { verifyWithPolicy, type Policy } from './policy.ts';
 import { describeSkill, publisherOf, verifyPublishedBy } from './published-by.ts';
+import { verifyScannedBy, type ScannedByFacts } from './scanned-by.ts';
 import type { Review, SkillFacts } from './admission.ts';
 import type { TrustContext } from './verify.ts';
 import { resolveSkillName } from './verify.ts';
@@ -18,6 +19,8 @@ export interface SkillEvidence {
   trust?: TrustContext;
   /** A published-by bundle for these bytes. */
   publishedBy?: string;
+  /** Scanned-by/v1 bundles for these bytes. */
+  scannedBy?: string[];
 }
 
 async function review(policy: Policy, trust: TrustContext | undefined, skillDir: string, now: Date): Promise<(Review & { digest: string }) | null> {
@@ -41,6 +44,15 @@ export async function collectSkillFacts(skillDir: string, evidence: SkillEvidenc
     published_by = publisherOf(facts.publisher);
     publishedDigest = facts.digest;
   }
+  const scanned_by: ScannedByFacts[] = [];
+  if (evidence.scannedBy && evidence.scannedBy.length > 0) {
+    if (!sigstore) throw new RangeError('a scanned-by bundle needs --trusted-root and --cosign');
+    for (const bundlePath of evidence.scannedBy) {
+      const verified = await verifyScannedBy(skillDir, { bundlePath, ...sigstore });
+      if (verified.digest !== record.digest) throw new Error('the Skill changed while its scanned-by evidence was collected');
+      scanned_by.push(verified.facts);
+    }
+  }
   const reviewed = evidence.policy ? await review(evidence.policy, evidence.trust, skillDir, now) : null;
   // Every source read the bytes separately: they must all have seen the same version.
   const check = await describeSkill(skillDir, path.dirname(path.resolve(skillDir)));
@@ -53,5 +65,6 @@ export async function collectSkillFacts(skillDir: string, evidence: SkillEvidenc
     declaration_error: record.declaration_error,
     reviewed_by: reviewed && { approver_key_id: reviewed.approver_key_id, certificate_id: reviewed.certificate_id, issued_at: reviewed.issued_at, expires_at: reviewed.expires_at },
     published_by,
+    scanned_by,
   };
 }

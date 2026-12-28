@@ -4,15 +4,21 @@ import { realpathSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import test, { type TestContext } from 'node:test';
+import rawTest, { type TestContext } from 'node:test';
 import { openDecisionLog, type LogInput } from '../src/gate/decision-log.ts';
 import { processInfo } from '../src/gate/proc.ts';
 import { createGateService, type GateServiceConfig } from '../src/gate/service.ts';
-import { approve, LINUX_ONLY, setupOrg, tempDir, writeSkill } from './helpers.ts';
+import { approve, GATE_POSIX_ONLY, LINUX_ONLY, setupOrg, tempDir, writeSkill } from './helpers.ts';
+
+const test = ((name: string, optsOrFn: unknown, fn?: unknown) =>
+  typeof optsOrFn === 'function'
+    ? rawTest(name, { skip: GATE_POSIX_ONLY }, optsOrFn as (t: TestContext) => void | Promise<void>)
+    : rawTest(name, { ...(optsOrFn as { skip?: boolean | string }), skip: (optsOrFn as { skip?: boolean | string }).skip || GATE_POSIX_ONLY }, fn as (t: TestContext) => void | Promise<void>)
+) as typeof rawTest;
 
 const NODE = realpathSync(process.execPath);
 const HOST = `pid:${process.pid}`;
-const uid = process.getuid!();
+const uid = process.getuid?.() ?? -1;
 let seq = 0;
 const FIELDS = ['seq', 'boot_ms', 'at', 'mode', 'action', 'event', 'session', 'skill', 'digests', 'trust_root_version', 'revocations_version', 'result', 'build', 'elapsed_ms', 'prev', 'chain_break', 'supersedes'].sort();
 

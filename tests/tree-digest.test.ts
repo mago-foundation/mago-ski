@@ -25,18 +25,27 @@ test('a one-character text change changes the digest', async (t) => {
   assert.notEqual(before.digest, after.digest);
 });
 
-test('the executable bit is part of the digest', { skip: process.platform === 'win32' ? 'no POSIX mode bits on Windows' : false }, async (t) => {
+test('the POSIX executable bit is not part of the v3 digest, and TreeFile carries only path, size, and sha256', async (t) => {
   const dir = await tempDir(t);
   const skill = await writeSkill(dir, 'demo', { 'run.sh': 'echo hi\n' });
   await makeExecutable(path.join(skill, 'run.sh'), false);
   const plain = await collectSkillTree(skill);
   await makeExecutable(path.join(skill, 'run.sh'), true);
   const executable = await collectSkillTree(skill);
-  assert.notEqual(plain.digest, executable.digest);
-  assert.equal(executable.files.find((file) => file.path === 'run.sh')?.exec, true);
+  assert.equal(plain.profile, 'mago.skill-tree/v3');
+  assert.equal(plain.digest, executable.digest);
+  const entry = executable.files.find((file) => file.path === 'run.sh')!;
+  assert.deepEqual(Object.keys(entry).sort(), ['path', 'sha256', 'size']);
 });
 
-test('root .git and the in-tree certificate are excluded; nested .git is not', async (t) => {
+test('CRLF vs LF produces distinct raw-byte digests (no line-ending normalization)', async (t) => {
+  const dir = await tempDir(t);
+  const lf = await writeSkill(path.join(dir, 'lf'), 'demo', { 'notes.txt': 'line1\nline2\n' });
+  const crlf = await writeSkill(path.join(dir, 'crlf'), 'demo', { 'notes.txt': 'line1\r\nline2\r\n' });
+  assert.notEqual((await collectSkillTree(lf)).digest, (await collectSkillTree(crlf)).digest);
+});
+
+test('root .git (any case) and the in-tree certificate are excluded; nested .git is not', async (t) => {
   const dir = await tempDir(t);
   const skill = await writeSkill(dir, 'demo');
   const clean = await collectSkillTree(skill);
@@ -46,6 +55,12 @@ test('root .git and the in-tree certificate are excluded; nested .git is not', a
   const withExtras = await collectSkillTree(skill);
   assert.equal(withExtras.digest, clean.digest);
   assert.deepEqual(withExtras.excluded, ['.git/', CERTIFICATE_FILENAME]);
+  const upperSkill = await writeSkill(path.join(dir, 'upper'), 'demo');
+  await mkdir(path.join(upperSkill, '.GIT'));
+  await writeFile(path.join(upperSkill, '.GIT', 'HEAD'), 'ref: refs/heads/main\n');
+  const withUpperGit = await collectSkillTree(upperSkill);
+  assert.equal(withUpperGit.digest, clean.digest);
+  assert.deepEqual(withUpperGit.excluded, ['.GIT/']);
   await mkdir(path.join(skill, 'sub', '.git'), { recursive: true });
   await writeFile(path.join(skill, 'sub', '.git', 'x'), 'x');
   assert.notEqual((await collectSkillTree(skill)).digest, clean.digest);
@@ -73,10 +88,16 @@ test('ignore patterns reject globs, parent segments and absolute paths', () => {
   ]);
 });
 
-test('rejects symlinks, case-insensitive collisions and non-NFC names', async (t) => {
+test('rejects symlinks/junctions, case-insensitive collisions and non-NFC names', async (t) => {
   const dir = await tempDir(t);
   const linked = await writeSkill(path.join(dir, 'l'), 'demo');
-  await symlink('/etc/hostname', path.join(linked, 'link'));
+  if (process.platform === 'win32') {
+    const targetDir = path.join(dir, 'outside-dir');
+    await mkdir(targetDir);
+    await symlink(targetDir, path.join(linked, 'link'), 'junction');
+  } else {
+    await symlink('/etc/hostname', path.join(linked, 'link'));
+  }
   await assert.rejects(collectSkillTree(linked), /symbolic link/u);
   const collide = await writeSkill(path.join(dir, 'c'), 'demo', { 'Readme.txt': 'a', 'README.txt': 'b' });
   if ((await readdir(collide)).length === 3) await assert.rejects(collectSkillTree(collide), /collision/u);

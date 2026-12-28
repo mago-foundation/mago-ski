@@ -708,7 +708,7 @@ test('loadPolicyRoot gives the root part of loadPolicyTrust and records the same
 });
 
 test('loadPolicyRoot reads nothing without recovery, never writes with recordVersions false, and types state failures', async (t) => {
-  const { setupOrg } = await import('./helpers.ts');
+  const { DIR_SYMLINK_TYPE, setupOrg } = await import('./helpers.ts');
   const plain = await setupOrg(t);
   const v1 = await loadPolicyRoot({ ...(await loadPolicy(plain.policyPath)), statePath: '/nonexistent/never-read.json' }, NOW);
   assert.deepEqual(v1, { ok: true, walk: null, activeRootKeyId: plain.rootKeyId });
@@ -728,7 +728,7 @@ test('loadPolicyRoot reads nothing without recovery, never writes with recordVer
 });
 
 test('trust failures carry typed rollback and stateError fields, messages unchanged', async (t) => {
-  const { setupOrg } = await import('./helpers.ts');
+  const { DIR_SYMLINK_TYPE, setupOrg } = await import('./helpers.ts');
   const org = await setupOrg(t);
   const policy = await loadPolicy(org.policyPath);
   const oldTrustRoot = await readFile(org.trustRoot);
@@ -746,7 +746,7 @@ test('trust failures carry typed rollback and stateError fields, messages unchan
 });
 
 test('a state file that cannot be written is reported as stateError write', async (t) => {
-  const { setupOrg } = await import('./helpers.ts');
+  const { DIR_SYMLINK_TYPE, setupOrg } = await import('./helpers.ts');
   const org = await setupOrg(t);
   const policy = { ...(await loadPolicy(org.policyPath)), statePath: path.join(org.dir, 'missing-dir', 'state.json') };
   const result = await loadPolicyTrust(policy, later(1));
@@ -755,7 +755,7 @@ test('a state file that cannot be written is reported as stateError write', asyn
 });
 
 test('the state error kinds: format problems are corrupt, every other read error is unreadable', async (t) => {
-  const { setupOrg } = await import('./helpers.ts');
+  const { DIR_SYMLINK_TYPE, setupOrg } = await import('./helpers.ts');
   const org = await setupOrg(t);
   const policy = await loadPolicy(org.policyPath);
   const kind = async (statePath: string) => {
@@ -776,12 +776,13 @@ test('the state error kinds: format problems are corrupt, every other read error
   assert.equal(await kind(directory), 'corrupt', 'not a regular file');
   assert.ok(new HostStateFormatError('x') instanceof Error);
 
-  // A path below a regular file cannot be read at all: ENOTDIR is unreadable, not corrupt.
-  assert.equal(await kind(path.join(corrupt, 'below.json')), 'unreadable');
+  // A path that cannot be read at all (ENOTDIR on POSIX; invalid path error on Windows) is unreadable, not corrupt.
+  const unreadablePath = process.platform === 'win32' ? path.join(org.dir, 'bad\0state.json') : path.join(corrupt, 'below.json');
+  assert.equal(await kind(unreadablePath), 'unreadable');
 });
 
 test('a corrupt state file is never overwritten by a load', async (t) => {
-  const { setupOrg } = await import('./helpers.ts');
+  const { DIR_SYMLINK_TYPE, setupOrg } = await import('./helpers.ts');
   const org = await setupOrg(t);
   const policy = await loadPolicy(org.policyPath);
   const older = await readFile(org.trustRoot);
@@ -802,7 +803,7 @@ test('a corrupt state file is never overwritten by a load', async (t) => {
 });
 
 test('two spellings of one state file through a symlinked folder never lower a recorded version', async (t) => {
-  const { setupOrg } = await import('./helpers.ts');
+  const { DIR_SYMLINK_TYPE, setupOrg } = await import('./helpers.ts');
   const org = await setupOrg(t);
   const policy = await loadPolicy(org.policyPath);
   const older = await readFile(org.trustRoot);
@@ -814,7 +815,7 @@ test('two spellings of one state file through a symlinked folder never lower a r
   const real = path.join(org.dir, 'real');
   const link = path.join(org.dir, 'link');
   await mkdir(real);
-  await symlink(real, link);
+  await symlink(real, link, DIR_SYMLINK_TYPE);
   const pathA = path.join(real, 'state.json');
   const pathB = path.join(link, 'state.json');
   const recorded = async () => {
@@ -834,7 +835,7 @@ test('two spellings of one state file through a symlinked folder never lower a r
 });
 
 test('overlapping loads of an old and a new document never lower the recorded version', async (t) => {
-  const { setupOrg } = await import('./helpers.ts');
+  const { DIR_SYMLINK_TYPE, setupOrg } = await import('./helpers.ts');
   const org = await setupOrg(t);
   const policy = await loadPolicy(org.policyPath);
   const older = await readFile(org.trustRoot);
@@ -953,7 +954,7 @@ async function updateRevocationsFor(org: RecoveryOrg, keyId: string): Promise<vo
   await updateRevocations({ rootKeyPath: org.root.priv, revocationsPath: org.revocations, now: T0, revokeKey: keyId });
 }
 
-test('adopt writes both documents or neither: a failed revocation write puts the old trust root back', { skip: process.getuid?.() === 0 }, async (t) => {
+test('adopt writes both documents or neither: a failed revocation write puts the old trust root back', { skip: process.platform === 'win32' ? 'Windows has no POSIX chmod 0555' : process.getuid?.() === 0 }, async (t) => {
   const org = await setupRecoveryOrg(t);
   const r1 = await org.key('r1');
   await (await event(org, { action: 'rotate', signers: [org.recovery[0]!, org.recovery[1]!], newRoot: r1 })).append();

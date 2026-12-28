@@ -11,7 +11,6 @@ export interface FileRecord {
   path:   string;
   size:   number;
   sha256: string;
-  exec:   boolean;
 }
 
 /** How much of a version's file content the GUI kept, outside the Skill directory. */
@@ -172,9 +171,7 @@ export interface DiffLine {
 
 export interface FileChangeView {
   path:      string;
-  change:    'added' | 'deleted' | 'modified' | 'mode-changed';
-  execBefore: boolean | null;
-  execAfter:  boolean | null;
+  change:    'added' | 'deleted' | 'modified';
   sections:   string[];
   /** Line diff of retained text, or null with a note saying why not. */
   lines:      DiffLine[] | null;

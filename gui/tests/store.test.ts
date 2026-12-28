@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import { tempDir } from '../../tests/helpers.ts';
+import { FILE_SYMLINK_ONLY, tempDir } from '../../tests/helpers.ts';
 import { DEFAULT_PREFS, emptyState, sanitizePrefs, Store } from '../src/service/store.ts';
 
 test('saved preferences are checked on load: an unknown notify value falls back instead of breaking the window', async (t) => {
@@ -18,7 +18,7 @@ test('saved preferences are checked on load: an unknown notify value falls back 
   assert.deepEqual(sanitizePrefs(null), DEFAULT_PREFS);
 });
 
-test('a history file that is a link is kept aside as unreadable, not followed', async (t) => {
+test('a history file that is a link is kept aside as unreadable, not followed', { skip: FILE_SYMLINK_ONLY }, async (t) => {
   const dir = await tempDir(t, 'mago-ski-store-');
   const elsewhere = path.join(await tempDir(t, 'mago-ski-other-'), 'other.json');
   await writeFile(elsewhere, JSON.stringify(emptyState()));
@@ -30,7 +30,7 @@ test('a history file that is a link is kept aside as unreadable, not followed', 
   assert.ok((await readdir(dir)).some((f) => f.startsWith('state.json.unreadable-')));
 });
 
-test('a retained copy that is a link is not read', async (t) => {
+test('a retained copy that is a link is not read', { skip: FILE_SYMLINK_ONLY }, async (t) => {
   const dir = await tempDir(t, 'mago-ski-store-');
   const store = new Store(dir);
   await store.init();

@@ -13,7 +13,7 @@ Agent Skill（一个 `SKILL.md` 加上脚本和参考资料）会变化。上周
 - **[面向 Skill 发布者](#面向-skill-发布者免费无需密钥)**（免费，无需密钥，无需账号）：一个 GitHub Action 在每个拉取请求中展示每个 Skill 的文件包含什么，并与该 Skill 自己的声明进行核对；另一个 GitHub Action 用仓库的 GitHub 身份为你发布的内容签名。
 - **[面向组织](#面向组织)**：用你自己的密钥批准确切的 Skill 版本，并在受支持的智能体宿主上阻止其他一切。
 
-> 状态：npm 上的 **0.5.4**（`npm install @mago-foundation/mago-ski`）。1.0 之前格式和命令仍可能变化。仅支持 Linux 和 macOS；公司网关仅支持 Linux。
+> 状态：npm 上的 **0.6.0**（`npm install @mago-foundation/mago-ski`）。1.0 之前格式和命令仍可能变化。支持 Linux、macOS 和 Windows；公司网关仅支持 Linux。
 
 ## 面向 Skill 发布者（免费，无需密钥）
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.3
+      - uses: mago-foundation/skill-check@v0.6.0
 ```
 
 每次运行都会根据文件为每个 Skill 起草一份 [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)（USF）格式的 USF 声明：文件中提到的网站、脚本和 shell 代码，以及这些代码运行的程序，全部仅从字节计算得出。草稿显示在作业摘要（job summary）中，绝不会写入你的文件；阅读后将其粘贴到 `SKILL.md` 即完成声明。此后，当某个变更需要的超出 Skill 所声明的内容时，检查就会失败。没有声明的 Skill 会通过。
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.5.3
+      - uses: mago-foundation/skill-publish@v0.6.0
 ```
 
 [Skill Publish Action](../hosts/publish.md) 运行同样的检查，如果所有 Skill 都通过，就用仓库自己的 GitHub 身份为确切的 Skill 字节签署一份 published-by 陈述（statement）。在公开仓库上这是免费的，陈述会写入公开的 Sigstore 日志。随后作业摘要会提供一个 README 徽章 `Mago SKI | published-by owner/repo`，链接到你的证明（attestation）。
@@ -101,7 +101,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
                     blocks Skills that fail
 ```
 
-- **批准绑定确切的摘要。** 所覆盖文件的每个字节都包含在内，在 Linux 和 macOS 上还包括可执行位；被排除在摘要之外的文件不在批准范围内。即使能力没有变化，改动一句话也需要新的证书。
+- **批准绑定确切的摘要。** 所覆盖文件的每个字节都包含在内（`mago.skill-tree/v3`），在 Linux、macOS 和 Windows 上计算结果一致；被排除在摘要之外的文件不在批准范围内。即使能力没有变化，改动一句话也需要新的证书。
 - **宿主信任的是根，而不是单个密钥。** 批准者由根委派，受 Skill 名称范围限制，并且会过期。
 - **泄露的根密钥可以恢复。** 使用 v2 策略时，几把离线恢复密钥可以通过签名的根事件吊销根密钥（默认任意一位受托人即可）并替换它（默认三分之二），无需编辑任何宿主的策略。可选的时间戳密钥可防止宿主停留在旧文件上。参见[根恢复](../spec/root-recovery-v1.md)。
 - **吊销一次作用于所有证书。** 吊销一把密钥后，只要宿主拿到更新后的吊销列表，该密钥签署的所有证书立即无法通过验证；吊销一个摘要即可撤下单个版本。列表会过期（默认 30 天），从而限制宿主继续使用旧列表的时间。
@@ -111,7 +111,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
 
 ### 快速开始
 
-需要 Linux 或 macOS 上的 Node.js 22.23.4、24.22.1 或 26.12.1，或各自版本线中更新的版本（2026 年 10 月的安全版本）。只有一个运行时依赖：[`yaml`](https://github.com/eemeli/yaml)，用于以与其他 YAML 读取器相同的方式读取 Skill 的 frontmatter。
+需要 Linux、macOS 或 Windows 上的 Node.js 22.23.4、24.22.1 或 26.12.1，或各自版本线中更新的版本（2026 年 10 月的安全版本）。只有一个运行时依赖：[`yaml`](https://github.com/eemeli/yaml)，用于以与其他 YAML 读取器相同的方式读取 Skill 的 frontmatter。
 
 ```bash
 npm install -g @mago-foundation/mago-ski   # installs the mago-ski command
@@ -176,7 +176,7 @@ mago-ski verify-all --policy .mago-ski/policy.json                       # every
 
 ## 平台
 
-mago-ski 0.5 支持 **Linux 和 macOS**（Node.js 22.23.4、24.22.1 或 26.12.1，或各自版本线中更新的版本，即 2026 年 10 月的安全版本）。**暂不支持 Windows**：Windows 没有 POSIX 可执行位，因此在 Windows 上生成的摘要与 Linux 和 macOS 上的不同。npm 会拒绝在 Windows 上安装该软件包，GitHub Action 也会在 Windows 运行器上停止。Windows 支持计划在后续版本中提供。
+mago-ski 0.6 支持 **Linux、macOS 和 Windows**（Node.js 22.23.4、24.22.1 或 26.12.1，或各自版本线中更新的版本，即 2026 年 10 月的安全版本）。CLI、Skill Check Action、Skill Publish Action、Approval Check Action、Pi 宿主以及 `attestation verify`（在 Linux、macOS 和 `win32-x64` 上自动下载校验和固定的 Cosign，其他平台请传入 `--cosign`）均可在三个平台上运行。**公司网关**（`mago-ski gate …`，面向 Claude Code 和 Codex）仍**仅限 Linux**。由于 [`mago.skill-tree/v3`](../spec/skill-tree-v3.md) 对原始字节做哈希而不进行换行符规范化，Windows 用户在检出 Skill 时请设置 `git config core.autocrlf false`（或在 `.gitattributes` 中固定换行符），以保持字节与 Linux 和 macOS 检出一致。
 
 ## 运行环境
 
@@ -193,7 +193,7 @@ mago-ski 0.5 支持 **Linux 和 macOS**（Node.js 22.23.4、24.22.1 或 26.12.1�
 | 宿主 | 作用 | 文档 |
 |---|---|---|
 | **Approval Check Action**（GitHub Actions） | 在强制模式下，当策略的 `skill_dirs` 下发现的某个 Skill 缺少有效证书时，检查失败。信任来自基础修订版，因此 PR 无法批准自己 | [docs/hosts/github-action.md](../hosts/github-action.md) |
-| **编码工具链**：Pi、Claude Code、Codex（我们支持的） | **Pi**（Linux、macOS）：一个 mago-ski 扩展；在强制模式下，未通过验证的 Skill 不会呈现给模型，`/skill:` 无法加载它们，文件工具会拒绝访问其文件，已验证的文件在读取时会重新计算哈希。**Claude Code 和 Codex**（仅限 Linux）：公司网关（`mago-ski gate …`）将已批准的 Skill 安装到管理员拥有的文件夹中，并检查对 Skill 的每次使用；已在非交互式会话中用真实宿主测试过。Codex 指南列出了网关无法阻止的内容 | [Pi](../hosts/pi.md)、[Claude Code](../hosts/claude-code.md)、[Codex](../hosts/codex.md) |
+| **编码工具链**：Pi、Claude Code、Codex（我们支持的） | **Pi**（Linux、macOS、Windows）：一个 mago-ski 扩展；在强制模式下，未通过验证的 Skill 不会呈现给模型，`/skill:` 无法加载它们，文件工具会拒绝访问其文件，已验证的文件在读取时会重新计算哈希。**Claude Code 和 Codex**（仅限 Linux）：公司网关（`mago-ski gate …`）将已批准的 Skill 安装到管理员拥有的文件夹中，并检查对 Skill 的每次使用；已在非交互式会话中用真实宿主测试过。Codex 指南列出了网关无法阻止的内容 | [Pi](../hosts/pi.md)、[Claude Code](../hosts/claude-code.md)、[Codex](../hosts/codex.md) |
 | **桌面 GUI**（PoC） | 监视已安装的 Pi Skill 和 Agent Skill，显示自你记住的版本以来发生了哪些变化，并根据宿主策略显示每个 Skill 的 PKI 判定。从不写入宿主状态。其管理面板涵盖批准 Skill 版本、管理批准者、吊销、刷新吊销列表和签署时间戳，每项操作都在原生对话框中确认，角色由密钥对照管理员拥有的组织固定值来证明。支持英文和韩文 | [gui/README.md](../../gui/README.md) |
 | **CLI** | `verify`、`verify-all`、`diff`、`digest`、`inspect` 和 `policy check`，以及密钥、根、吊销和批准命令，还有根恢复命令（`recovery`、`root-events`、`timestamp`）。运行 `mago-ski --help` | |
 | 其他智能体 | 计划通过相同的挂钩点支持 | [docs/hosts/adapter-interface.md](../hosts/adapter-interface.md) |
@@ -208,14 +208,22 @@ mago-ski 0.5 支持 **Linux 和 macOS**（Node.js 22.23.4、24.22.1 或 26.12.1�
 
 ## 与扫描器配合使用
 
-SkilLock 等能力扫描器会在拉取请求阶段报告 Skill 变更做了什么。mago-ski 负责之后发生的事：在文档所述的宿主和工具限制内，Pi 强制模式甚至会检查在任何拉取请求之外安装的 Skill 的批准情况。`mago-ski diff` 提供基本的按文件、按章节的差异，包括网络来源（origin）的变化，并且总会报告摘要变化后需要新的证书。
+SkilLock 和 NVIDIA SkillSpector 等能力与静态扫描器会在拉取请求阶段报告 Skill 变更做了什么或包含哪些模式。mago-ski 负责之后发生的事：在文档所述的宿主和工具限制内，Pi 强制模式甚至会检查在任何拉取请求之外安装的 Skill 的批准情况。`mago-ski diff` 提供基本的按文件、按章节的差异，包括网络来源（origin）的变化，并且总会报告摘要变化后需要新的证书。
+
+在不向 `skill-publish` 添加扫描器逻辑的前提下，将静态扫描器报告（例如 NVIDIA SkillSpector `2.14.0`，`--no-llm --format json`）绑定到确切 `mago.skill-tree/v3` 摘要的 3 个步骤：
+
+1. 在权限受限的独立 CI 作业（无 `id-token: write`、无 `attestations: write`）中运行扫描器并上传 JSON 报告制品。
+2. 运行纯净的 `mago-foundation/skill-publish@v0.6.0` 签署 `published-by/v1`（仅依赖 `yaml`，不含扫描器代码）。
+3. 运行解耦的 [Scan Attest Action](../hosts/scan-attest.md)（`mago-foundation/mago-ski/scan-attest@v0.6.0`）为相同字节签署 [`scanned-by/v1`](../spec/scanned-by-v1.md) 证明，并用 `mago-ski attestation verify --type scanned-by` 或 `mago-ski admit --scanned-by` 进行校验或收紧。
+
+提及 SkillSpector 仅陈述事实性的互操作关系，不代表与 NVIDIA 存在合作、背书或赞助。
 
 ## 文档
 
 - [威胁模型](../threat-model.md)：哪些受保护，哪些不受保护
-- 规范：[树摘要](../spec/skill-tree-v2.md)、[证书](../spec/skill-certificate-v1.md)、[信任文档与策略](../spec/trust-documents-v1.md)、[验证顺序](../spec/verification.md)、[根恢复](../spec/root-recovery-v1.md)、[观测画像](../spec/observed-profile-v1.md)（草案）、[准入规则](../spec/admission-v0.md)（草案）
+- 规范：[树摘要](../spec/skill-tree-v3.md)、[证书](../spec/skill-certificate-v1.md)、[信任文档与策略](../spec/trust-documents-v1.md)、[验证顺序](../spec/verification.md)、[根恢复](../spec/root-recovery-v1.md)、[观测画像](../spec/observed-profile-v2.md)（草案）、[scanned-by](../spec/scanned-by-v1.md)（草案）、[准入规则](../spec/admission-v0.md)（草案）
 - 供其他实现使用的[测试向量](../../tests/vectors/)
-- 宿主：[Claude Code](../hosts/claude-code.md)、[Codex](../hosts/codex.md)、[Pi](../hosts/pi.md)、[Approval Check Action](../hosts/github-action.md)、[Skill Check Action](../hosts/skill-check.md)、[Skill Publish Action](../hosts/publish.md)、[适配器接口](../hosts/adapter-interface.md)
+- 宿主：[Claude Code](../hosts/claude-code.md)、[Codex](../hosts/codex.md)、[Pi](../hosts/pi.md)、[Approval Check Action](../hosts/github-action.md)、[Skill Check Action](../hosts/skill-check.md)、[Skill Publish Action](../hosts/publish.md)、[Scan Attest Action](../hosts/scan-attest.md)、[适配器接口](../hosts/adapter-interface.md)
 - [实测场景指南](../../scenarios/START-HERE.md)：在隔离的 Linux 环境中用 Claude Code 或 Codex 试用网关
 - [安全策略](../../SECURITY.md)：如何报告漏洞
 - [更新日志](../../CHANGELOG.md)

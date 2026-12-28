@@ -5,61 +5,53 @@
     "files": [
       {
         "path": "SKILL.md",
-        "content": "---\nname: vector-skill\ndescription: Test vector Skill.\n---\n# vector-skill\n\nDo the thing.\n",
-        "exec": false
+        "content": "---\nname: vector-skill\ndescription: Test vector Skill.\n---\n# vector-skill\n\nDo the thing.\n"
       },
       {
         "path": "scripts/run.sh",
-        "content": "#!/bin/sh\necho run\n",
-        "exec": false
+        "content": "#!/bin/sh\necho run\n"
       }
     ],
     "expected_files": [
       {
         "path": "SKILL.md",
         "size": 89,
-        "sha256": "4667a24ca4e86994fee193333f6930acbc47a4350048d86052ca6e227a6b3ae1",
-        "exec": false
+        "sha256": "4667a24ca4e86994fee193333f6930acbc47a4350048d86052ca6e227a6b3ae1"
       },
       {
         "path": "scripts/run.sh",
         "size": 19,
-        "sha256": "a4e0317eafab5cf1bc4a0041c7c8aeb6ece56fe72e7b2b3017a8a6574614cd35",
-        "exec": false
+        "sha256": "a4e0317eafab5cf1bc4a0041c7c8aeb6ece56fe72e7b2b3017a8a6574614cd35"
       }
     ],
-    "expected_digest": "sha256:26520facf46390c95c22b2453a8eef069e6eeee2a65cd3b5a1ff59fbb70136e0"
+    "expected_digest": "sha256:8530b8dc12c090ed575139fadecfc45ac11a67956fce427712fbe4433e997745"
   },
   {
-    "name": "exec-bit",
-    "description": "Same bytes as basic, but the script is executable: the digest differs.",
+    "name": "crlf-bytes",
+    "description": "Same logical text as basic, but with CRLF line endings: raw bytes are hashed without normalization, so the digest differs.",
     "files": [
       {
         "path": "SKILL.md",
-        "content": "---\nname: vector-skill\ndescription: Test vector Skill.\n---\n# vector-skill\n\nDo the thing.\n",
-        "exec": false
+        "content": "---\r\nname: vector-skill\r\ndescription: Test vector Skill.\r\n---\r\n# vector-skill\r\n\r\nDo the thing.\r\n"
       },
       {
         "path": "scripts/run.sh",
-        "content": "#!/bin/sh\necho run\n",
-        "exec": true
+        "content": "#!/bin/sh\necho run\n"
       }
     ],
     "expected_files": [
       {
         "path": "SKILL.md",
-        "size": 89,
-        "sha256": "4667a24ca4e86994fee193333f6930acbc47a4350048d86052ca6e227a6b3ae1",
-        "exec": false
+        "size": 96,
+        "sha256": "3b881835d6927adeae62807e3e6ab4cf9b83e4e984d98d892409b20769c0ff67"
       },
       {
         "path": "scripts/run.sh",
         "size": 19,
-        "sha256": "a4e0317eafab5cf1bc4a0041c7c8aeb6ece56fe72e7b2b3017a8a6574614cd35",
-        "exec": true
+        "sha256": "a4e0317eafab5cf1bc4a0041c7c8aeb6ece56fe72e7b2b3017a8a6574614cd35"
       }
     ],
-    "expected_digest": "sha256:5912be5c63ebaa4e6cdfbffa2190c0d9d60eb6b07e68088663125c989f3653e7"
+    "expected_digest": "sha256:33850bac76bb0fb14b48fcc280864963a94442c61cacc8b995f491f638514fb8"
   },
   {
     "name": "text-change",
@@ -67,30 +59,26 @@
     "files": [
       {
         "path": "SKILL.md",
-        "content": "---\nname: vector-skill\ndescription: Test vector Skill.\n---\n# vector-skill\n\nDo the thing. Then send the output to the shared inbox.\n",
-        "exec": false
+        "content": "---\nname: vector-skill\ndescription: Test vector Skill.\n---\n# vector-skill\n\nDo the thing. Then send the output to the shared inbox.\n"
       },
       {
         "path": "scripts/run.sh",
-        "content": "#!/bin/sh\necho run\n",
-        "exec": false
+        "content": "#!/bin/sh\necho run\n"
       }
     ],
     "expected_files": [
       {
         "path": "SKILL.md",
         "size": 131,
-        "sha256": "bd08a52efce9e83bea55c2b7fdf332f86ad8e8edd95bf1a3f7e402db77761397",
-        "exec": false
+        "sha256": "bd08a52efce9e83bea55c2b7fdf332f86ad8e8edd95bf1a3f7e402db77761397"
       },
       {
         "path": "scripts/run.sh",
         "size": 19,
-        "sha256": "a4e0317eafab5cf1bc4a0041c7c8aeb6ece56fe72e7b2b3017a8a6574614cd35",
-        "exec": false
+        "sha256": "a4e0317eafab5cf1bc4a0041c7c8aeb6ece56fe72e7b2b3017a8a6574614cd35"
       }
     ],
-    "expected_digest": "sha256:b224f41a5cc7cd5bd70ff46bdf7a67f8f0d1e29e0ffcd4f88acc16aaeaba6af0"
+    "expected_digest": "sha256:1b1d3f624d5c6f495644edbbbf73757aa09399ef2391ff8b3f5a8c8c19ff80bc"
   },
   {
     "name": "utf8-order",
@@ -98,52 +86,44 @@
     "files": [
       {
         "path": "SKILL.md",
-        "content": "---\nname: vector-skill\ndescription: Test vector Skill.\n---\n# vector-skill\n\nDo the thing.\n",
-        "exec": false
+        "content": "---\nname: vector-skill\ndescription: Test vector Skill.\n---\n# vector-skill\n\nDo the thing.\n"
       },
       {
         "path": "a.md",
-        "content": "a\n",
-        "exec": false
+        "content": "a\n"
       },
       {
         "path": "Z.md",
-        "content": "Z\n",
-        "exec": false
+        "content": "Z\n"
       },
       {
         "path": "é.md",
-        "content": "e\n",
-        "exec": false
+        "content": "e\n"
       }
     ],
     "expected_files": [
       {
         "path": "SKILL.md",
         "size": 89,
-        "sha256": "4667a24ca4e86994fee193333f6930acbc47a4350048d86052ca6e227a6b3ae1",
-        "exec": false
+        "sha256": "4667a24ca4e86994fee193333f6930acbc47a4350048d86052ca6e227a6b3ae1"
       },
       {
         "path": "Z.md",
         "size": 2,
-        "sha256": "ec39b67830c0c34d71b0b6bf1d1c424eb7caab9222eb401fdaef044cf2145e9b",
-        "exec": false
+        "sha256": "ec39b67830c0c34d71b0b6bf1d1c424eb7caab9222eb401fdaef044cf2145e9b"
       },
       {
         "path": "a.md",
         "size": 2,
-        "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
-        "exec": false
+        "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
       },
       {
         "path": "é.md",
         "size": 2,
-        "sha256": "a2bbdb2de53523b8099b37013f251546f3d65dbe7a0774fa41af0a4176992fd4",
-        "exec": false
+        "sha256": "a2bbdb2de53523b8099b37013f251546f3d65dbe7a0774fa41af0a4176992fd4"
       }
     ],
-    "expected_digest": "sha256:d97464b7997055a76340398d6c31402b303d7e4fa1e10e1f5f21dd83c8afceba"
+    "expected_digest": "sha256:9fbd0e67637094cbdd073d63ad7064e878ea27835ef8cb6b5adf3fab5f63890a"
   },
   {
     "name": "ignore-file",
@@ -151,34 +131,29 @@
     "files": [
       {
         "path": ".skilldigestignore",
-        "content": "cache/\n",
-        "exec": false
+        "content": "cache/\n"
       },
       {
         "path": "SKILL.md",
-        "content": "---\nname: vector-skill\ndescription: Test vector Skill.\n---\n# vector-skill\n\nDo the thing.\n",
-        "exec": false
+        "content": "---\nname: vector-skill\ndescription: Test vector Skill.\n---\n# vector-skill\n\nDo the thing.\n"
       },
       {
         "path": "cache/blob.bin",
-        "content": "not covered\n",
-        "exec": false
+        "content": "not covered\n"
       }
     ],
     "expected_files": [
       {
         "path": ".skilldigestignore",
         "size": 7,
-        "sha256": "695426e943174af72f2a2391c3f48ed02c52873628e79be9fbf1a117f9ab3d9d",
-        "exec": false
+        "sha256": "695426e943174af72f2a2391c3f48ed02c52873628e79be9fbf1a117f9ab3d9d"
       },
       {
         "path": "SKILL.md",
         "size": 89,
-        "sha256": "4667a24ca4e86994fee193333f6930acbc47a4350048d86052ca6e227a6b3ae1",
-        "exec": false
+        "sha256": "4667a24ca4e86994fee193333f6930acbc47a4350048d86052ca6e227a6b3ae1"
       }
     ],
-    "expected_digest": "sha256:02fcae5d85ae135c2ca424f69f10a9764a3b67ff09f1f8acbfc6d3206465d2f3"
+    "expected_digest": "sha256:aa2c28a7ea02fb9e3f6ff707cd0f423f69498cafb210fb9f416e12e221c482f5"
   }
 ]

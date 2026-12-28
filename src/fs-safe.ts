@@ -4,6 +4,7 @@ import { lstat, open, realpath, rename, unlink, type FileHandle } from 'node:fs/
 import path from 'node:path';
 
 const noFollow                = fsConstants.O_NOFOLLOW ?? 0;
+const hasNoFollow             = typeof fsConstants.O_NOFOLLOW === 'number' && fsConstants.O_NOFOLLOW !== 0;
 // Never block in open(2) on a FIFO; O_NONBLOCK lets open return (or fail with ENXIO) and fstat rejects non-regular files.
 const nonBlock                = fsConstants.O_NONBLOCK ?? 0;
 const DEFAULT_MAX_READ_BYTES  = 1024 * 1024;
@@ -43,6 +44,22 @@ export interface ReadOwnedRegularFileOptions {
 
 function sameFileIdentity(left: BigIntStats, right: BigIntStats): boolean {
   return left.dev === right.dev && left.ino === right.ino;
+}
+
+function sameOpenedFileIdentity(pre: BigIntStats, opened: BigIntStats): boolean {
+  if (pre.ino !== opened.ino)
+    return false;
+  // On Windows, lstat() reports dev === 0n while handle.stat() reports the volume serial number.
+  if (pre.dev !== 0n && opened.dev !== 0n && pre.dev !== opened.dev)
+    return false;
+  if (pre.ino === 0n && opened.ino === 0n) {
+    return (
+      pre.size === opened.size &&
+      pre.mtimeNs === opened.mtimeNs &&
+      pre.ctimeNs === opened.ctimeNs
+    );
+  }
+  return true;
 }
 
 function sameFileVersion(left: BigIntStats, right: BigIntStats): boolean {
@@ -106,6 +123,14 @@ async function openAndReadRegularFile(
     throw new Error(`Invalid maxBytes limit for ${label}`);
   }
 
+  let pre: BigIntStats | null = null;
+  if (!hasNoFollow) {
+    // Windows has no O_NOFOLLOW: inspect the entry first so symlinks and NTFS junctions are rejected before open().
+    pre = await lstat(filePath, { bigint: true });
+    if (pre.isSymbolicLink() || !pre.isFile())
+      throw new Error(notRegularMessage);
+  }
+
   const handle = await openRegularHandle(
     filePath,
     fsConstants.O_RDONLY | noFollow | nonBlock,
@@ -113,7 +138,7 @@ async function openAndReadRegularFile(
   );
   try {
     const before = await handle.stat({ bigint: true });
-    if (!before.isFile())
+    if (!before.isFile() || (pre !== null && !sameOpenedFileIdentity(pre, before)))
       throw new Error(notRegularMessage);
 
     validateStat?.(before);
@@ -238,13 +263,23 @@ export async function withFileLock<T>(filePath: string, fn: () => Promise<T>, ti
   const flags    = fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | noFollow;
   const deadline = Date.now() + timeoutMs;
   let handle: FileHandle;
+  let winPermRetries = 0;
   while (true) {
     try {
       handle = await open(lockPath, flags, 0o600);
       break;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException)?.code !== 'EEXIST')
+      const code = (error as NodeJS.ErrnoException)?.code;
+      if (code === 'EEXIST') {
+        // Lock is currently held.
+      } else if (process.platform === 'win32' && (code === 'EPERM' || code === 'EACCES') && winPermRetries < 5) {
+        // On Windows, a just-unlinked lock file can briefly stay in pending-delete state.
+        winPermRetries += 1;
+        await new Promise((resolve) => setTimeout(resolve, 10 + Math.random() * 20));
+        continue;
+      } else {
         throw error;
+      }
     }
     const held = await lstat(lockPath).catch(() => null);
     if (held && Date.now() - held.mtimeMs > LOCK_STALE_MS) {
@@ -293,6 +328,32 @@ async function currentSha256(target: string): Promise<string | null> {
  * immediately before the rename; a mismatch removes the temporary file and throws `FileChangedError`. A process that can
  * write the folder can still swap the file between that check and the rename.
  */
+const WIN_RENAME_RETRIES = 5;
+
+async function renameAtomic(temporary: string, target: string, expectSha256?: string | null): Promise<void> {
+  for (let attempt = 0; ; attempt += 1) {
+    if (expectSha256 !== undefined && (await currentSha256(target)) !== expectSha256)
+      throw new FileChangedError();
+    try {
+      await rename(temporary, target);
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException)?.code;
+      if (process.platform !== 'win32' || attempt >= WIN_RENAME_RETRIES || (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES'))
+        throw error;
+      try {
+        const existing = await lstat(target);
+        if (existing.isSymbolicLink() || !existing.isFile())
+          throw new Error(`Refusing to replace non-regular file ${target}`);
+      } catch (statError) {
+        if ((statError as NodeJS.ErrnoException)?.code !== 'ENOENT')
+          throw statError;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 10 * (attempt + 1)));
+    }
+  }
+}
+
 export async function writeFileAtomic(
   filePath: string,
   bytes: Uint8Array,
@@ -317,9 +378,7 @@ export async function writeFileAtomic(
 
   await writeHandle(temporary, bytes, mode, flags);
   try {
-    if (options.expectSha256 !== undefined && (await currentSha256(target)) !== options.expectSha256)
-      throw new FileChangedError();
-    await rename(temporary, target);
+    await renameAtomic(temporary, target, options.expectSha256);
   } catch (error) {
     await unlink(temporary).catch(() => {});
     throw error;
@@ -371,14 +430,14 @@ export async function resolveInsideDirectory(base: string, item: string, label: 
   const reject        = () =>
     new Error(`${label} must name a file inside the policy file's directory (${canonicalBase}); got "${item}"`);
 
-  if (!isInside(resolvedBase, requested) || requested === resolvedBase) {
+  if (!isInside(resolvedBase, requested) || path.relative(resolvedBase, requested) === '') {
     throw reject();
   }
 
   const canonicalParent = await realpathAllowingMissing(path.dirname(requested));
   const canonical       = path.join(canonicalParent, path.basename(requested));
 
-  if (canonical === canonicalBase || !isInside(canonicalBase, canonical))
+  if (path.relative(canonicalBase, canonical) === '' || !isInside(canonicalBase, canonical))
     throw reject();
 
   try {
@@ -404,17 +463,84 @@ export async function appendToRegularFile(
   mode = DEFAULT_LOG_MODE,
 ): Promise<void> {
   const target            = path.resolve(filePath);
-  const flags             = fsConstants.O_APPEND | fsConstants.O_CREAT | fsConstants.O_WRONLY | noFollow | nonBlock;
   const notRegularMessage = `${label} must be a regular, non-symlink file`;
-  const handle            = await openRegularHandle(target, flags, notRegularMessage, mode);
 
-  try {
-    const opened = await handle.stat({ bigint: true });
-    if (!opened.isFile())
-      throw new Error(notRegularMessage);
+  if (hasNoFollow) {
+    const flags  = fsConstants.O_APPEND | fsConstants.O_CREAT | fsConstants.O_WRONLY | noFollow | nonBlock;
+    const handle = await openRegularHandle(target, flags, notRegularMessage, mode);
 
-    await handle.appendFile(text, 'utf8');
-  } finally {
-    await handle.close();
+    try {
+      const opened = await handle.stat({ bigint: true });
+      if (!opened.isFile())
+        throw new Error(notRegularMessage);
+
+      await handle.appendFile(text, 'utf8');
+    } finally {
+      await handle.close();
+    }
+    return;
   }
+
+  // Windows has no O_NOFOLLOW: never combine O_CREAT without O_EXCL on an unchecked path, or open() would follow symlinks.
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    let pre: BigIntStats | null = null;
+    try {
+      pre = await lstat(target, { bigint: true });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT')
+        throw error;
+    }
+
+    if (pre !== null) {
+      if (pre.isSymbolicLink() || !pre.isFile())
+        throw new Error(notRegularMessage);
+
+      let handle: FileHandle;
+      try {
+        handle = await openRegularHandle(target, fsConstants.O_APPEND | fsConstants.O_WRONLY | nonBlock, notRegularMessage);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException)?.code === 'ENOENT')
+          continue;
+        throw error;
+      }
+
+      try {
+        const opened = await handle.stat({ bigint: true });
+        if (!opened.isFile() || !sameOpenedFileIdentity(pre, opened))
+          throw new Error(notRegularMessage);
+
+        await handle.appendFile(text, 'utf8');
+        return;
+      } finally {
+        await handle.close();
+      }
+    }
+
+    let handle: FileHandle;
+    try {
+      handle = await openRegularHandle(
+        target,
+        fsConstants.O_APPEND | fsConstants.O_CREAT | fsConstants.O_EXCL | fsConstants.O_WRONLY | nonBlock,
+        notRegularMessage,
+        mode,
+      );
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code === 'EEXIST')
+        continue;
+      throw error;
+    }
+
+    try {
+      const opened = await handle.stat({ bigint: true });
+      if (!opened.isFile())
+        throw new Error(notRegularMessage);
+
+      await handle.appendFile(text, 'utf8');
+      return;
+    } finally {
+      await handle.close();
+    }
+  }
+
+  throw new Error(notRegularMessage);
 }

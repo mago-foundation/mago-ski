@@ -741,7 +741,7 @@ export class AdminSession {
     const armed = this.armed;
     return {
       instanceId, name, path: skill.path, digest: tree.digest, totalBytes: tree.totalBytes,
-      files: tree.files.map((f) => ({ path: f.path, size: f.size, sha256: f.sha256, exec: f.exec })),
+      files: tree.files.map((f) => ({ path: f.path, size: f.size, sha256: f.sha256 })),
       excluded: [...tree.excluded], certificate, verdict,
       // The verdict was computed from a second read; if it saw other bytes it describes a different version.
       verdictStale: verdictDigest !== null && verdictDigest !== tree.digest,

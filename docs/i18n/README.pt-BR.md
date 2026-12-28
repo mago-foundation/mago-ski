@@ -13,7 +13,7 @@ Agent Skills (um `SKILL.md` mais scripts e referências) mudam. Uma Skill que es
 - **[Para quem publica Skills](#para-quem-publica-skills-grátis-sem-chaves)** (grátis, sem chaves, sem conta): uma GitHub Action que, em cada pull request, mostra o que os arquivos de cada Skill contêm e confere isso com a própria declaração da Skill, e outra que assina o que você publica com a identidade do GitHub do seu repositório.
 - **[Para organizações](#para-organizações)**: aprove versões exatas de Skills com suas próprias chaves e bloqueie todo o resto nos hosts de agentes compatíveis.
 
-> Status: **0.5.4** no npm (`npm install @mago-foundation/mago-ski`). Formatos e comandos ainda podem mudar antes da 1.0. Somente Linux e macOS; o gate corporativo é somente Linux.
+> Status: **0.6.0** no npm (`npm install @mago-foundation/mago-ski`). Formatos e comandos ainda podem mudar antes da 1.0. Linux, macOS e Windows; o gate corporativo é somente Linux.
 
 ## Para quem publica Skills (grátis, sem chaves)
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.3
+      - uses: mago-foundation/skill-check@v0.6.0
 ```
 
 Cada execução rascunha, a partir dos arquivos, uma declaração USF para cada Skill no [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF): os sites que eles citam, os scripts e o código de shell, e os programas que esse código executa, calculados apenas a partir dos bytes. O rascunho aparece no resumo do job e nunca é gravado nos seus arquivos; leia-o e cole-o no `SKILL.md` para declarar. A partir daí, a verificação falha quando uma mudança precisa de mais do que a Skill declara. Skills sem declaração passam.
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.5.3
+      - uses: mago-foundation/skill-publish@v0.6.0
 ```
 
 A [Skill Publish Action](../hosts/publish.md) executa a mesma verificação e, se todas as Skills passarem, assina uma afirmação published-by sobre os bytes exatos da Skill com a própria identidade do GitHub do seu repositório. Em repositórios públicos isso é grátis, e a afirmação vai para o log público do Sigstore. Em seguida, o resumo do job oferece um selo para o README, `Mago SKI | published-by owner/repo`, com link para suas atestações.
@@ -101,7 +101,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
                     blocks Skills that fail
 ```
 
-- **A aprovação se vincula a um digest exato.** Cada byte de cada arquivo coberto é incluído, além do bit de execução no Linux e no macOS; arquivos excluídos do digest não ficam aprovados. Uma mudança de uma única frase exige um novo certificado, mesmo que nenhuma capacidade tenha mudado.
+- **A aprovação se vincula a um digest exato.** Cada byte de cada arquivo coberto é incluído (`mago.skill-tree/v3`), de forma idêntica no Linux, macOS e Windows; arquivos excluídos do digest não ficam aprovados. Uma mudança de uma única frase exige um novo certificado, mesmo que nenhuma capacidade tenha mudado.
 - **Os hosts confiam na raiz, não em chaves individuais.** Os aprovadores são delegados pela raiz, limitados a escopos de nomes de Skill, e expiram.
 - **Uma chave raiz vazada é recuperável.** Com uma política v2, algumas chaves de recuperação offline podem revogar a chave raiz (qualquer um dos custodiantes, por padrão) e substituí-la (dois de três, por padrão) com eventos de raiz assinados, sem editar a política de nenhum host. Uma chave de carimbo de tempo opcional impede que os hosts fiquem presos a arquivos antigos. Veja a [recuperação da raiz](../spec/root-recovery-v1.md).
 - **A revogação atinge todos os certificados de uma vez.** Revogue uma chave e todos os certificados que ela assinou deixam de ser verificados assim que um host tiver a lista de revogação atualizada; revogue um digest para retirar uma versão. As listas expiram (30 dias por padrão), o que limita por quanto tempo um host pode continuar usando uma antiga.
@@ -111,7 +111,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
 
 ### Início rápido
 
-Requer Node.js 22.23.4, 24.22.1 ou 26.12.1, ou uma versão mais nova da mesma linha (as versões de segurança de outubro de 2026), no Linux ou macOS. Uma única dependência de execução: [`yaml`](https://github.com/eemeli/yaml), para ler o frontmatter das Skills como outros leitores de YAML fazem.
+Requer Node.js 22.23.4, 24.22.1 ou 26.12.1, ou uma versão mais nova da mesma linha (as versões de segurança de outubro de 2026), no Linux, macOS ou Windows. Uma única dependência de execução: [`yaml`](https://github.com/eemeli/yaml), para ler o frontmatter das Skills como outros leitores de YAML fazem.
 
 ```bash
 npm install -g @mago-foundation/mago-ski   # installs the mago-ski command
@@ -176,7 +176,7 @@ Indique apenas uma política em que você confia: ao executar sobre um checkout 
 
 ## Plataformas
 
-O mago-ski 0.5 oferece suporte a **Linux e macOS** (Node.js 22.23.4, 24.22.1 ou 26.12.1, ou mais nova na mesma linha, as versões de segurança de outubro de 2026). **O Windows ainda não é suportado**: ele não tem bit de execução POSIX, então digests gerados no Windows diferem dos do Linux e do macOS. O npm se recusa a instalar o pacote no Windows, e a GitHub Action para em runners Windows. O suporte a Windows está planejado para uma versão futura.
+O mago-ski 0.6 oferece suporte a **Linux, macOS e Windows** (Node.js 22.23.4, 24.22.1 ou 26.12.1, ou mais nova na mesma linha, as versões de segurança de outubro de 2026). A CLI, Skill Check Action, Skill Publish Action, Approval Check Action, o host Pi e `attestation verify` (com download automático do Cosign fixado por checksum no Linux, macOS e `win32-x64`; passe `--cosign` em outras plataformas) funcionam nas três plataformas. O **gate corporativo** (`mago-ski gate …`, para Claude Code e Codex) continua **somente Linux**. Como o [`mago.skill-tree/v3`](../spec/skill-tree-v3.md) calcula o hash sobre os bytes brutos sem normalização de quebras de linha, no Windows faça checkout com `git config core.autocrlf false` (ou fixe as quebras de linha no `.gitattributes`) para que os bytes coincidam com os do Linux e do macOS.
 
 ## Onde roda
 
@@ -193,7 +193,7 @@ O mago-ski 0.5 oferece suporte a **Linux e macOS** (Node.js 22.23.4, 24.22.1 ou 
 | Host | O que faz | Documentação |
 |---|---|---|
 | **Approval Check Action** (GitHub Actions) | No modo de aplicação, faz a verificação falhar quando uma Skill encontrada nos `skill_dirs` da política não tem um certificado válido. A confiança vem da revisão base, então um PR não pode aprovar a si mesmo | [docs/hosts/github-action.md](../hosts/github-action.md) |
-| **Ambientes de programação**: Pi, Claude Code, Codex (os que suportamos) | **Pi** (Linux, macOS): uma extensão do mago-ski; no modo de aplicação, Skills não verificadas não são apresentadas ao modelo, `/skill:` não consegue carregá-las, as ferramentas de arquivo recusam seus arquivos, e arquivos verificados recebem novo hash ao serem lidos. **Claude Code e Codex** (somente Linux): o gate corporativo (`mago-ski gate …`) instala Skills aprovadas em uma pasta de propriedade do administrador e verifica cada uso de uma Skill; testado com os hosts reais em sessões não interativas. O guia do Codex lista o que o gate não consegue impedir | [Pi](../hosts/pi.md), [Claude Code](../hosts/claude-code.md), [Codex](../hosts/codex.md) |
+| **Ambientes de programação**: Pi, Claude Code, Codex (os que suportamos) | **Pi** (Linux, macOS, Windows): uma extensão do mago-ski; no modo de aplicação, Skills não verificadas não são apresentadas ao modelo, `/skill:` não consegue carregá-las, as ferramentas de arquivo recusam seus arquivos, e arquivos verificados recebem novo hash ao serem lidos. **Claude Code e Codex** (somente Linux): o gate corporativo (`mago-ski gate …`) instala Skills aprovadas em uma pasta de propriedade do administrador e verifica cada uso de uma Skill; testado com os hosts reais em sessões não interativas. O guia do Codex lista o que o gate não consegue impedir | [Pi](../hosts/pi.md), [Claude Code](../hosts/claude-code.md), [Codex](../hosts/codex.md) |
 | **GUI de desktop** (PoC) | Acompanha as Skills do Pi e as Agent Skills instaladas, mostra o que mudou desde a versão que você registrou e mostra o veredito PKI de cada Skill segundo a política do host. Nunca grava estado do host. Seu painel de administração cobre aprovar versões de Skills, gerenciar aprovadores, revogar, atualizar a lista de revogação e assinar o carimbo de tempo; cada ação é confirmada em uma caixa de diálogo nativa, e o papel é comprovado pela chave em relação a um pin da organização de propriedade do administrador. Em inglês e coreano | [gui/README.md](../../gui/README.md) |
 | **CLI** | `verify`, `verify-all`, `diff`, `digest`, `inspect` e `policy check`, além dos comandos de chave, raiz, revogação e aprovação, e dos comandos de recuperação da raiz (`recovery`, `root-events`, `timestamp`). Execute `mago-ski --help` | |
 | Outros agentes | Planejados pelos mesmos pontos de gancho | [docs/hosts/adapter-interface.md](../hosts/adapter-interface.md) |
@@ -208,14 +208,22 @@ A GUI de desktop é uma prova de conceito para organizações. Ela não é publi
 
 ## Funciona junto com scanners
 
-Scanners de capacidades como o SkilLock informam o que uma mudança em uma Skill faz no momento do pull request. O mago-ski cobre o que acontece depois: o modo de aplicação do Pi verifica aprovações até mesmo de Skills instaladas fora de qualquer pull request, dentro dos limites documentados do host e das ferramentas. `mago-ski diff` fornece um diff básico por arquivo e por seção, com as mudanças de origens de rede, e sempre informa que um digest alterado precisa de um novo certificado.
+Scanners de capacidades e estáticos como SkilLock e NVIDIA SkillSpector informam o que uma mudança em uma Skill faz ou quais padrões aparecem no momento do pull request. O mago-ski cobre o que acontece depois: o modo de aplicação do Pi verifica aprovações até mesmo de Skills instaladas fora de qualquer pull request, dentro dos limites documentados do host e das ferramentas. `mago-ski diff` fornece um diff básico por arquivo e por seção, com as mudanças de origens de rede, e sempre informa que um digest alterado precisa de um novo certificado.
+
+Para vincular um relatório de scanner estático (por exemplo NVIDIA SkillSpector `2.14.0`, `--no-llm --format json`) a um digest exato `mago.skill-tree/v3` sem adicionar lógica de scanner ao `skill-publish`:
+
+1. Execute o scanner em um job de CI sem privilégios (sem `id-token: write` nem `attestations: write`) e envie o artefato JSON do relatório.
+2. Execute o `mago-foundation/skill-publish@v0.6.0` puro para `published-by/v1` (apenas a dependência `yaml`, zero código de scanner).
+3. Execute a Action desacoplada [Scan Attest Action](../hosts/scan-attest.md) (`mago-foundation/mago-ski/scan-attest@v0.6.0`) para assinar uma atestação [`scanned-by/v1`](../spec/scanned-by-v1.md) sobre os mesmos bytes, e verifique ou restrinja com `mago-ski attestation verify --type scanned-by` ou `mago-ski admit --scanned-by`.
+
+A menção ao SkillSpector descreve apenas interoperabilidade técnica; não implica parceria, endosso ou patrocínio da NVIDIA.
 
 ## Documentação
 
 - [Modelo de ameaças](../threat-model.md): o que está e o que não está protegido
-- Especificações: [digest de árvore](../spec/skill-tree-v2.md), [certificado](../spec/skill-certificate-v1.md), [documentos de confiança e política](../spec/trust-documents-v1.md), [ordem de verificação](../spec/verification.md), [recuperação da raiz](../spec/root-recovery-v1.md), [perfil observado](../spec/observed-profile-v1.md) (rascunho), [regras de admissão](../spec/admission-v0.md) (rascunho)
+- Especificações: [digest de árvore](../spec/skill-tree-v3.md), [certificado](../spec/skill-certificate-v1.md), [documentos de confiança e política](../spec/trust-documents-v1.md), [ordem de verificação](../spec/verification.md), [recuperação da raiz](../spec/root-recovery-v1.md), [perfil observado](../spec/observed-profile-v2.md) (rascunho), [scanned-by](../spec/scanned-by-v1.md) (rascunho), [regras de admissão](../spec/admission-v0.md) (rascunho)
 - [Vetores de teste](../../tests/vectors/) para outras implementações
-- Hosts: [Claude Code](../hosts/claude-code.md), [Codex](../hosts/codex.md), [Pi](../hosts/pi.md), [Approval Check Action](../hosts/github-action.md), [Skill Check Action](../hosts/skill-check.md), [Skill Publish Action](../hosts/publish.md), [interface de adaptadores](../hosts/adapter-interface.md)
+- Hosts: [Claude Code](../hosts/claude-code.md), [Codex](../hosts/codex.md), [Pi](../hosts/pi.md), [Approval Check Action](../hosts/github-action.md), [Skill Check Action](../hosts/skill-check.md), [Skill Publish Action](../hosts/publish.md), [Scan Attest Action](../hosts/scan-attest.md), [interface de adaptadores](../hosts/adapter-interface.md)
 - [Guia de cenários reais](../../scenarios/START-HERE.md): experimente o gate com Claude Code ou Codex em um ambiente Linux isolado
 - [Política de segurança](../../SECURITY.md): como relatar uma vulnerabilidade
 - [Changelog](../../CHANGELOG.md)

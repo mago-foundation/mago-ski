@@ -7,7 +7,7 @@ import test, { type TestContext } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { createMagoSkiExtension } from '../hosts/pi/index.ts';
 import { CERTIFICATE_FILENAME, IGNORE_FILENAME } from '../src/tree-digest.ts';
-import { approve, setupOrg, T0, tempDir, writeSkill, type Org } from './helpers.ts';
+import { approve, DIR_SYMLINK_TYPE, FILE_SYMLINK_ONLY, setupOrg, T0, tempDir, writeSkill, type Org } from './helpers.ts';
 
 type Handler = (event: any, ctx: any) => Promise<any> | any;
 
@@ -67,7 +67,7 @@ test('standalone Markdown Skills: blocked by their own file, never by the folder
   assert.equal((await s.tool('read', { path: path.join(s.root, 'notes.md') }))?.block, true);
 });
 
-test('a write through a dangling link into an approved Skill is blocked', async (t) => {
+test('a write through a dangling link into an approved Skill is blocked', { skip: FILE_SYMLINK_ONLY }, async (t) => {
   const s = await setup(t);
   await s.run();
   const out = path.join(s.root, 'out.md');
@@ -118,7 +118,7 @@ test('F4: a powershell command naming an unverified Skill is blocked', async (t)
   assert.equal(result?.block, true);
 });
 
-test('F5: when verification cannot even resolve Skill paths, file tools stay blocked', { skip: process.getuid?.() === 0 ? 'root ignores permissions' : false }, async (t) => {
+test('F5: when verification cannot even resolve Skill paths, file tools stay blocked', { skip: process.platform === 'win32' ? 'Windows has no POSIX chmod 0000' : process.getuid?.() === 0 ? 'root ignores permissions' : false }, async (t) => {
   const s = await setup(t);
   await chmod(s.root, 0o000);
   let advertised: string[];
@@ -134,7 +134,7 @@ test('F5: when verification cannot even resolve Skill paths, file tools stay blo
   assert.match(result.reason, /mago-ski/u);
 });
 
-test('F6: a symlink inside an unverified Skill cannot be used to read outside content', async (t) => {
+test('F6: a symlink inside an unverified Skill cannot be used to read outside content', { skip: FILE_SYMLINK_ONLY }, async (t) => {
   const s = await setup(t);
   const outside = path.join(await tempDir(t), 'outside.txt');
   await writeFile(outside, 'OUTSIDE\n');
@@ -187,7 +187,7 @@ test('R3: read filename variants that Pi tries (NFD) cannot reach an unverified 
 test('R4: after a refresh crash, the latch also blocks a Skill reached through its real path', async (t) => {
   const s = await setup(t);
   const aliasRoot = path.join(await tempDir(t), 'alias');
-  await symlink(s.root, aliasRoot);
+  await symlink(s.root, aliasRoot, DIR_SYMLINK_TYPE);
   s.ctx.hasUI = true;
   s.ctx.ui.notify = () => { throw new Error('ui exploded'); };
   // Pi reports the Skills through the symlinked alias; the request uses the real path.

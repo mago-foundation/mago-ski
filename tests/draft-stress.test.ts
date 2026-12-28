@@ -35,7 +35,7 @@ test('the draft takes time linear in its input: 2 MiB of pathological text (a qu
   const reading = { manifest: null, declared: false, error: null, ambiguous: [] };
   const time = (file: string, text: string) => {
     const started = performance.now();
-    draftDeclaration({ profile: { web_hosts: [], scripts: [] } as never, files: [{ path: file, exec: false }], texts: new Map([[file, text]]), skillMd: file === 'SKILL.md' ? text : '---\nname: x\n---\n', reading, gaps: [] });
+    draftDeclaration({ profile: { web_hosts: [], scripts: [] } as never, files: [{ path: file }], texts: new Map([[file, text]]), skillMd: file === 'SKILL.md' ? text : '---\nname: x\n---\n', reading, gaps: [] });
     return performance.now() - started;
   };
   for (const unit of ['1', '\n', '$((', '${', 'case ', '\'', '"', '(', '<<', '\\', '`', '{', 'a=(', '$(', '# ', 'f() ', '<pre><code>', '    $ x\n', '```\n', 'https://a.<b>',
@@ -126,7 +126,7 @@ test('discovery checks a Skill named node_modules or .git, and searches on below
   await mkdir(path.join(ws, 'skills/a/SKILL.md'), { recursive: true });
   await skill('skills/a/deep');
   const found = await findSkillDirs([ws]);
-  const rel = (list: readonly string[]) => list.map((dir) => path.relative(ws, dir)).sort();
+  const rel = (list: readonly string[]) => list.map((dir) => path.relative(ws, dir).split(path.sep).join('/')).sort();
   assert.deepEqual(rel(found.skillDirs), ['skills/.git', 'skills/a/deep', 'skills/node_modules']);
   assert.deepEqual(rel(found.tooDeep), ['skills/a/SKILL.md']);
 });

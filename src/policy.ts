@@ -1,4 +1,4 @@
-import { lstat, opendir, stat } from 'node:fs/promises';
+import { lstat, opendir, realpath, stat } from 'node:fs/promises';
 import { homedir, hostname } from 'node:os';
 import path from 'node:path';
 import { StaleDocumentError } from './admin.ts';
@@ -56,13 +56,14 @@ export interface HostState {
  */
 export function defaultPolicyPath(
   env: NodeJS.ProcessEnv = process.env, 
-  home: string = homedir()
+  home: string = homedir(),
+  platform: NodeJS.Platform = process.platform,
 ): string {
   const configured = env.MAGO_SKI_POLICY;
   if (!configured) 
     return path.join(home, '.mago-ski', 'policy.json');
   
-  if (configured === '~' || configured.startsWith('~/')) 
+  if (configured === '~' || configured.startsWith('~/') || (platform === 'win32' && configured.startsWith('~\\')))
     return path.join(home, configured.slice(2));
   
   if (!path.isAbsolute(configured)) 
@@ -447,8 +448,12 @@ function applyProgress(state: HostState, pinned: string, progress: RootProgress)
  */
 const persistChains = new Map<string, Promise<unknown>>();
 
+function pathLookupKey(target: string, platform: NodeJS.Platform = process.platform): string {
+  return platform === 'darwin' || platform === 'win32' ? target.toLowerCase() : target;
+}
+
 async function persistState(statePath: string, state: HostState): Promise<{ state: HostState } | { error: string }> {
-  const key = await canonicalOrLexical(statePath);
+  const key = pathLookupKey(await canonicalOrLexical(statePath));
   const previous = persistChains.get(key) ?? Promise.resolve();
   const run = previous.then(() => withFileLock(statePath, () => persistStateNow(statePath, state)).catch((error: unknown) =>
     ({ error: `cannot record trust versions in ${statePath}: ${(error as Error).message}` })));
@@ -816,16 +821,17 @@ export async function* iterateCertificates(
 
   if (explicit) {
     const candidate = path.resolve(explicit);
-    seen.add(candidate);
+    seen.add(pathLookupKey(candidate));
     yield account(candidate, await readRegularFile(candidate, 'Certificate', MAX_CERTIFICATE_BYTES));
   }
 
   for (const directory of certificateDirs) {
     const candidate = path.join(directory, `${skillName}.cert.json`);
+    const candidateKey = pathLookupKey(candidate);
     
-    if (seen.has(candidate)) 
+    if (seen.has(candidateKey)) 
       continue;
-    seen.add(candidate);
+    seen.add(candidateKey);
     
     const bytes = await readOptional(candidate, 'Certificate');
     if (bytes) 
@@ -833,7 +839,7 @@ export async function* iterateCertificates(
   }
 
   const inSkill = path.join(skillRoot, CERTIFICATE_FILENAME);
-  if (!seen.has(inSkill)) {
+  if (!seen.has(pathLookupKey(inSkill))) {
     const bytes = await readOptional(inSkill, 'Certificate');
     if (bytes) yield account(inSkill, bytes);
   }
@@ -894,7 +900,7 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
   const found         = new Set<string>();
   const tooDeep       = new Set<string>();
   const unreadable    = new Set<string>();
-  const excluded      = new Set((limits.exclude ?? []).map((dir) => path.resolve(dir)));
+  const excluded      = new Set((limits.exclude ?? []).map((dir) => pathLookupKey(path.resolve(dir))));
   let entries = 0;
   const checkSkills   = () => {
     if (found.size + tooDeep.size > maxSkills) 
@@ -905,22 +911,41 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
     directory: string, 
     depth: number
   ): Promise<void> {
-    if (excluded.has(directory))
+    if (excluded.has(pathLookupKey(directory)))
       return;
     try {
       const marker = path.join(directory, 'SKILL.md');
       const info = await lstat(marker);
-      // A linked SKILL.md is a Skill whose file the check reports (a link to /dev/zero is unverifiable, not skipped);
-      // only a folder named SKILL.md is no Skill file.
-      if (!info.isDirectory()) {
-        found.add(directory);
-        checkSkills();
-        return;
+      let exactCase = true;
+      if (process.platform === 'win32' || process.platform === 'darwin') {
+        if (!info.isSymbolicLink()) {
+          exactCase = path.basename(await realpath(marker)) === 'SKILL.md';
+        } else {
+          // Verify the symlink's own directory entry name without following it.
+          const dirCheck = await opendir(directory);
+          exactCase = false;
+          try {
+            for await (const entry of dirCheck) {
+              if (entry.name === 'SKILL.md') { exactCase = true; break; }
+            }
+          } finally {
+            await dirCheck.close().catch(() => {});
+          }
+        }
       }
-      // A SKILL.md that is a folder or a dangling link is no Skill file: reported, and the folder is still searched.
-      tooDeep.add(marker);
-      unreadable.add(marker);
-      checkSkills();
+      if (exactCase) {
+        // A linked SKILL.md is a Skill whose file the check reports (a link to /dev/zero is unverifiable, not skipped);
+        // only a folder named SKILL.md is no Skill file.
+        if (!info.isDirectory()) {
+          found.add(directory);
+          checkSkills();
+          return;
+        }
+        // A SKILL.md that is a folder or a dangling link is no Skill file: reported, and the folder is still searched.
+        tooDeep.add(marker);
+        unreadable.add(marker);
+        checkSkills();
+      }
     } 
     catch (error) {
       const code = (error as NodeJS.ErrnoException)?.code;
@@ -999,8 +1024,13 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
       if (!child.isDirectory()) 
         continue;
       // node_modules and .git are not searched, but such a folder that is itself a Skill is (never hide one).
-      if (child.name === 'node_modules' || child.name === '.git') {
-        try { if ((await lstat(path.join(childPath, 'SKILL.md'))).isFile()) { found.add(childPath); checkSkills(); } } catch { /* not a Skill */ }
+      if (child.name === 'node_modules' || child.name === '.git' || (process.platform === 'win32' && child.name.toLowerCase() === '.git')) {
+        try {
+          const marker = path.join(childPath, 'SKILL.md');
+          const markerInfo = await lstat(marker);
+          const exact = (process.platform !== 'win32' && process.platform !== 'darwin') || (!markerInfo.isSymbolicLink() && path.basename(await realpath(marker)) === 'SKILL.md');
+          if (markerInfo.isFile() && exact) { found.add(childPath); checkSkills(); }
+        } catch { /* not a Skill */ }
         continue;
       }
       // Hosts such as Pi search without a depth limit, so never skip deeper directories silently.
@@ -1020,7 +1050,7 @@ export async function findSkillDirs(roots: string[], maxDepth = MAX_DISCOVERY_DE
 
 /** Result for a directory discovery could not search; it fails in enforce mode and is reported in shadow mode. */
 export function tooDeepResult(directory: string, now: Date): VerificationResult {
-  if (/(?:^|\/)SKILL\.md$/u.test(directory)) return unverifiable(directory, path.basename(path.dirname(directory)), 'SKILL.md here is a folder; Skills must have a SKILL.md file', now);
+  if (/(?:^|[\\/])SKILL\.md$/u.test(directory)) return unverifiable(directory, path.basename(path.dirname(directory)), 'SKILL.md here is a folder; Skills must have a SKILL.md file', now);
   if (isSkillMdName(path.basename(directory.replace(/\u0000[0-9]+$/u, '')))) return unverifiable(directory.replace(/\u0000[0-9]+$/u, ''), path.basename(path.dirname(directory)), `${JSON.stringify(path.basename(directory))} is read as SKILL.md on case-insensitive file systems (macOS, Windows); rename it to SKILL.md so every host and this check agree`, now);
   if (directory.includes('\uFFFD')) return unverifiable(directory, path.basename(directory), 'the name of this directory entry is not UTF-8 text, so it could not be searched for Skills; rename it', now);
   return unverifiableUnlessDeep(directory, now);

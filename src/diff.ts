@@ -28,7 +28,7 @@ const LABEL_WHOLE_FILE = '(whole file)';
 const LABEL_SIZE_LIMIT = '(whole file; size limit)';
 const LABEL_TOTAL_SIZE_LIMIT = '(whole file; total size limit)';
 const LABEL_NON_TEXT = '(whole file; non-text content)';
-const LABEL_EXEC_BIT = '(executable bit)';
+const LABEL_LINE_ENDINGS_ONLY = '(line endings only: CRLF vs LF)';
 
 // Every pattern below runs on untrusted Skill content: keep each one free of overlapping quantifiers.
 const urlPattern = /https?:\/\/[^\s"'`<>()[\]{}]+/giu;
@@ -59,13 +59,12 @@ interface IndexedSection {
 
 export interface FileChange {
   path: string;
-  change: 'added' | 'deleted' | 'modified' | 'mode-changed';
+  change: 'added' | 'deleted' | 'modified';
   before_bytes: number;
   after_bytes: number;
-  exec_before: boolean | null;
-  exec_after: boolean | null;
   changed_sections: string[];
   sections_truncated: boolean;
+  line_endings_only?: boolean;
 }
 
 export interface DiffResult {
@@ -354,33 +353,54 @@ function indexSectionsByKey(
   return { indexed, truncated };
 }
 
+function isLineEndingsOnly(before: Uint8Array, after: Uint8Array): boolean {
+  if (
+    before.byteLength > MAX_ANALYZED_TEXT_BYTES ||
+    after.byteLength > MAX_ANALYZED_TEXT_BYTES ||
+    before.includes(0) ||
+    after.includes(0)
+  ) {
+    return false;
+  }
+  try {
+    const beforeText = textDecoder.decode(before);
+    const afterText = textDecoder.decode(after);
+    return beforeText.replace(crlfPattern, '\n') === afterText.replace(crlfPattern, '\n');
+  } catch {
+    return false;
+  }
+}
+
 function changedSections(
   filePath: string,
   before: Uint8Array | undefined,
   after: Uint8Array | undefined,
   budget: { remainingBytes: number },
-): { sections: string[]; truncated: boolean } {
+): { sections: string[]; truncated: boolean; lineEndingsOnly: boolean } {
   if (!before || !after)
-    return { sections: [before ? LABEL_FILE_REMOVED : LABEL_FILE_ADDED], truncated: false };
+    return { sections: [before ? LABEL_FILE_REMOVED : LABEL_FILE_ADDED], truncated: false, lineEndingsOnly: false };
 
   if (Buffer.compare(before, after) === 0)
-    return { sections: [], truncated: false };
+    return { sections: [], truncated: false, lineEndingsOnly: false };
+
+  if (isLineEndingsOnly(before, after))
+    return { sections: [LABEL_LINE_ENDINGS_ONLY], truncated: false, lineEndingsOnly: true };
 
   if (!/\.md$/iu.test(filePath))
-    return { sections: [LABEL_WHOLE_FILE], truncated: false };
+    return { sections: [LABEL_WHOLE_FILE], truncated: false, lineEndingsOnly: false };
 
   if (before.byteLength > MAX_ANALYZED_TEXT_BYTES || after.byteLength > MAX_ANALYZED_TEXT_BYTES)
-    return { sections: [LABEL_SIZE_LIMIT], truncated: true };
+    return { sections: [LABEL_SIZE_LIMIT], truncated: true, lineEndingsOnly: false };
 
   const cost = before.byteLength + after.byteLength;
   if (cost > budget.remainingBytes)
-    return { sections: [LABEL_TOTAL_SIZE_LIMIT], truncated: true };
+    return { sections: [LABEL_TOTAL_SIZE_LIMIT], truncated: true, lineEndingsOnly: false };
   budget.remainingBytes -= cost;
 
   const beforeParsed = markdownSections(before);
   const afterParsed = markdownSections(after);
   if (!beforeParsed || !afterParsed)
-    return { sections: [LABEL_NON_TEXT], truncated: false };
+    return { sections: [LABEL_NON_TEXT], truncated: false, lineEndingsOnly: false };
 
   const beforeResult = indexSectionsByKey(beforeParsed);
   const afterResult = indexSectionsByKey(afterParsed);
@@ -397,11 +417,12 @@ function changedSections(
     }
   }
 
-  // If bytes differed (e.g. CRLF vs LF) while normalized section contents matched, still report whole-file change.
+  // If bytes differed while normalized section contents matched, still report whole-file change.
   if (changed.length === 0) {
     return {
       sections: [LABEL_WHOLE_FILE],
       truncated: beforeResult.truncated || afterResult.truncated,
+      lineEndingsOnly: false,
     };
   }
 
@@ -412,6 +433,7 @@ function changedSections(
       beforeResult.truncated ||
       afterResult.truncated ||
       changed.length > MAX_REPORTED_SECTIONS,
+    lineEndingsOnly: false,
   };
 }
 
@@ -422,9 +444,6 @@ function classifyFileChange(before?: TreeFile, after?: TreeFile): FileChange['ch
   }
   if (!after) {
     return 'deleted';
-  }
-  if (before.sha256 === after.sha256) {
-    return 'mode-changed';
   }
   return 'modified';
 }
@@ -461,8 +480,7 @@ function fileChanges(
       before &&
       after &&
       before.sha256 === after.sha256 &&
-      before.size === after.size &&
-      before.exec === after.exec
+      before.size === after.size
     ) {
       continue;
     }
@@ -474,10 +492,7 @@ function fileChanges(
     }
 
     const change = classifyFileChange(before, after);
-    const sectionDiff =
-      change === 'mode-changed'
-        ? { sections: [LABEL_EXEC_BIT], truncated: false }
-        : changedSections(filePath, beforeContents.get(filePath), afterContents.get(filePath), sectionBudget);
+    const sectionDiff = changedSections(filePath, beforeContents.get(filePath), afterContents.get(filePath), sectionBudget);
 
     if (sectionDiff.truncated) {
       truncated = true;
@@ -488,10 +503,9 @@ function fileChanges(
       change,
       before_bytes: before?.size ?? 0,
       after_bytes: after?.size ?? 0,
-      exec_before: before?.exec ?? null,
-      exec_after: after?.exec ?? null,
       changed_sections: sectionDiff.sections,
       sections_truncated: sectionDiff.truncated,
+      ...(sectionDiff.lineEndingsOnly ? { line_endings_only: true } : {}),
     });
   }
 
