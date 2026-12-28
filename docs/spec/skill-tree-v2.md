@@ -1,6 +1,6 @@
 # Skill tree digest: `mago.skill-tree/v2`
 
-Status: draft, implemented by mago-ski 0.1 and later. Test vectors: [`tests/vectors/trees.json`](../../tests/vectors/trees.json).
+Status: **superseded** by [`mago.skill-tree/v3`](skill-tree-v3.md) in mago-ski 0.6.0. Implemented by mago-ski 0.1 through 0.5.4. Kept for historical reference.
 
 The tree digest identifies the exact contents of a Skill directory. A certificate approves one tree digest.
 

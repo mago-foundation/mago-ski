@@ -12,7 +12,7 @@ import {
   MAX_DISCOVERED_SKILLS, verifyWithPolicy,
 } from '../src/policy.ts';
 import { MAX_FILE_BYTES } from '../src/tree-digest.ts';
-import { approve, setupOrg, T0, tempDir, writeSkill, type Org } from './helpers.ts';
+import { approve, DIR_SYMLINK_TYPE, POSIX_ONLY, setupOrg, T0, tempDir, writeSkill, type Org } from './helpers.ts';
 
 // --- Finding 7: SKILL.md is read through a bounded, no-follow, regular-file-only helper -------------------------
 
@@ -32,7 +32,7 @@ async function timed<T>(work: Promise<T>, ms = 5000): Promise<T> {
   }
 }
 
-test('a SKILL.md symlinked to /dev/zero is UNVERIFIABLE without reading it', async (t) => {
+test('a SKILL.md symlinked to /dev/zero is UNVERIFIABLE without reading it', { skip: POSIX_ONLY }, async (t) => {
   const org = await setupOrg(t);
   const skill = await writeSkill(await tempDir(t), 'devzero');
   await swapSkillMd(skill, async (skillMd) => await symlink('/dev/zero', skillMd));
@@ -41,7 +41,7 @@ test('a SKILL.md symlinked to /dev/zero is UNVERIFIABLE without reading it', asy
   assert.match(result.reason, /SKILL\.md must be a regular, non-symlink file/u);
 });
 
-test('a SKILL.md symlinked to another file or a FIFO is UNVERIFIABLE', async (t) => {
+test('a SKILL.md symlinked to another file or a FIFO is UNVERIFIABLE', { skip: POSIX_ONLY }, async (t) => {
   const org = await setupOrg(t);
   const dir = await tempDir(t);
   const linked = await writeSkill(dir, 'linked');
@@ -84,7 +84,7 @@ async function repo(t: TestContext, org: Org, mode: 'shadow' | 'enforce' = 'enfo
 
 const check = (base: string, pr: string) => runGitHubCheck({ policyRoot: base, workspace: pr, policy: '.mago-ski/policy.json', now: T0 });
 
-test('the GitHub Action reports a symlinked SKILL.md as a failure without hanging', async (t) => {
+test('the GitHub Action reports a symlinked SKILL.md as a failure without hanging', { skip: POSIX_ONLY }, async (t) => {
   const org = await setupOrg(t);
   const { base, pr } = await repo(t, org);
   const evil = await writeSkill(path.join(pr, 'skills'), 'evil');
@@ -216,8 +216,8 @@ test('directories reported as too deep and linked Skills count toward the Skill 
   await assert.rejects(findSkillDirs([root], 1, { maxSkills: 1 }), DiscoveryBudgetError);
   const real = await tempDir(t);
   await manySkills(real, 1);
-  await symlink(path.join(real, 's0'), path.join(root, 'link1'));
-  await symlink(path.join(real, 's0'), path.join(root, 'link2'));
+  await symlink(path.join(real, 's0'), path.join(root, 'link1'), DIR_SYMLINK_TYPE);
+  await symlink(path.join(real, 's0'), path.join(root, 'link2'), DIR_SYMLINK_TYPE);
   await assert.rejects(findSkillDirs([root], 16, { maxSkills: 1 }), DiscoveryBudgetError);
 });
 

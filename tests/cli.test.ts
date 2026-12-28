@@ -4,7 +4,7 @@ import { chmod, copyFile, mkdir, readFile, symlink, writeFile } from 'node:fs/pr
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { setupRecoveryOrg, T0, tempDir, writeSkill } from './helpers.ts';
+import { FILE_SYMLINK_ONLY, setupRecoveryOrg, T0, tempDir, writeSkill } from './helpers.ts';
 
 const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 
@@ -109,7 +109,7 @@ test('approve refuses an approver key stored inside the Skill directory', async 
   assert.match(result.stderr, /must be outside/u);
 });
 
-test('the CLI runs when invoked through a symlink, as npm installs it in node_modules/.bin', async (t) => {
+test('the CLI runs when invoked through a symlink, as npm installs it in node_modules/.bin', { skip: FILE_SYMLINK_ONLY }, async (t) => {
   const dir = await tempDir(t);
   const link = path.join(dir, 'mago-ski');
   await symlink(cli, link);

@@ -2,14 +2,20 @@ import assert from 'node:assert/strict';
 import { chmod, lstat, mkdir, readdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
-import test, { type TestContext } from 'node:test';
+import rawTest, { type TestContext } from 'node:test';
 import { runCli, type GateCliSeams } from '../src/cli.ts';
 import { codexManagedConfigToml, codexRequirementsToml } from '../src/gate/adapters/codex-requirements.ts';
 import { instancePaths } from '../src/gate/instance.ts';
 import { applyInit, doctor, planInit, scanForSkillFile, type InitOptions } from '../src/gate/setup.ts';
-import { LINUX_ONLY, tempDir } from './helpers.ts';
+import { GATE_POSIX_ONLY, LINUX_ONLY, tempDir } from './helpers.ts';
 
-const UID = process.getuid!();
+const test = ((name: string, optsOrFn: unknown, fn?: unknown) =>
+  typeof optsOrFn === 'function'
+    ? rawTest(name, { skip: GATE_POSIX_ONLY }, optsOrFn as (t: TestContext) => void | Promise<void>)
+    : rawTest(name, { ...(optsOrFn as { skip?: boolean | string }), skip: (optsOrFn as { skip?: boolean | string }).skip || GATE_POSIX_ONLY }, fn as (t: TestContext) => void | Promise<void>)
+) as typeof rawTest;
+
+const UID = process.getuid?.() ?? -1;
 const FP = `sha256:${'ab'.repeat(32)}`;
 const ELF = Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0, 0, 0, 0]);
 

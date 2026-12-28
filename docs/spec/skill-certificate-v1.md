@@ -1,6 +1,6 @@
 # Skill certificate v1
 
-Status: draft, implemented by mago-ski 0.1 and later. This page's URL is the certificate's `predicateType`. Test vectors: [`tests/vectors/certificates/`](../../tests/vectors/certificates/).
+Status: draft, implemented by mago-ski 0.1 and later (updated in 0.6.0 to [`mago.skill-tree/v3`](skill-tree-v3.md)). This page's URL is the certificate's `predicateType`. Test vectors: [`tests/vectors/certificates/`](../../tests/vectors/certificates/).
 
 A Skill certificate records that an approver approved one exact version of one Skill until a stated time. It does **not** state that the Skill is safe.
 
@@ -22,11 +22,11 @@ The payload is canonical JSON:
 ```json
 {
   "_type": "https://in-toto.io/Statement/v1",
-  "subject": [{ "name": "pdf-tools", "digest": { "magoSkillTreeV2": "<64 hex>" } }],
+  "subject": [{ "name": "pdf-tools", "digest": { "magoSkillTreeV3": "<64 hex>" } }],
   "predicateType": "https://github.com/mago-foundation/mago-ski/blob/main/docs/spec/skill-certificate-v1.md",
   "predicate": {
-    "tree_profile": "mago.skill-tree/v2",
-    "files": [{ "path": "SKILL.md", "size": 412, "sha256": "<64 hex>", "exec": false }],
+    "tree_profile": "mago.skill-tree/v3",
+    "files": [{ "path": "SKILL.md", "size": 412, "sha256": "<64 hex>" }],
     "approval": {
       "approver_key_id": "sha256:<hex>",
       "issued_at": "2026-10-09T12:00:00Z",
@@ -40,8 +40,8 @@ The payload is canonical JSON:
 
 | Field | Rule |
 |---|---|
-| `subject` | Exactly one. `name`: 1–128 ASCII letters, digits, `.`, `_`, `-`, starting with a letter or digit. `digest.magoSkillTreeV2`: the [tree digest](skill-tree-v2.md) without the `sha256:` prefix |
-| `files` | The per-file records of the tree, sorted as in the digest. Must include `SKILL.md`. Their digest must equal the subject digest |
+| `subject` | Exactly one. `name`: 1–128 ASCII letters, digits, `.`, `_`, `-`, starting with a letter or digit. `digest.magoSkillTreeV3`: the [tree digest](skill-tree-v3.md) without the `sha256:` prefix |
+| `files` | The per-file records of the tree (`path`, `size`, `sha256`), sorted as in the digest. Must include `SKILL.md`. Their digest must equal the subject digest |
 | `approver_key_id` | Must equal the envelope's `keyid` |
 | `issued_at`, `expires_at` | UTC, second precision, `YYYY-MM-DDTHH:MM:SSZ`; `expires_at` after `issued_at` |
 | `reason` | Free text, 1–1024 characters, no control characters |

@@ -3,7 +3,12 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import test from 'node:test';
+import nodeTest from 'node:test';
+const test = ((name: string, optsOrFn: unknown, maybeFn?: unknown) => {
+  const skip = process.platform === 'win32' ? 'GUI admin rack requires POSIX uid/mode semantics' : false;
+  if (typeof optsOrFn === 'function') return nodeTest(name, { skip }, optsOrFn as never);
+  return nodeTest(name, { ...(optsOrFn as object), skip }, maybeFn as never);
+}) as typeof nodeTest;
 import { updateRevocations } from '../../src/admin.ts';
 import { readHostState, recordDocumentVersions } from '../../src/policy.ts';
 import { adoptTrustDocuments, appendRootEvent, prepareRootEvent, signRootEvent } from '../../src/recovery-admin.ts';

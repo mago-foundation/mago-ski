@@ -33,7 +33,7 @@ test('the guard catches a claim and lets a negation or the verdict name through'
 
 test('no CLI, GUI or Action text says a Skill is safe, trusted or verified', async () => {
   const files = [
-    'src/cli.ts', 'src/usf-check.ts', 'src/usf-draft.ts', 'src/published-by.ts', 'hosts/pi/index.ts', 'action.yml', 'check/action.yml', 'publish/action.yml',
+    'src/cli.ts', 'src/usf-check.ts', 'src/usf-draft.ts', 'src/published-by.ts', 'src/scanned-by.ts', 'hosts/pi/index.ts', 'action.yml', 'check/action.yml', 'publish/action.yml', 'scan-attest/action.yml',
     'gui/src/i18n/messages.ts',
     ...(await readdir(path.join(root, 'hosts/github'))).filter((name) => name.endsWith('.ts')).map((name) => `hosts/github/${name}`),
     ...(await readdir(path.join(root, 'gui/src/renderer'))).filter((name) => name.endsWith('.ts')).map((name) => `gui/src/renderer/${name}`),

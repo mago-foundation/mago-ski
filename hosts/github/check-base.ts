@@ -2,7 +2,8 @@
 // Checks out the pull request's base revision directly into RUNNER_TEMP for check/action.yml and action.yml (verify).
 // Runs outside GITHUB_WORKSPACE without persisting credentials.
 import { execFile } from 'node:child_process';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { isMainModule } from '../../src/main-module.ts';
@@ -10,13 +11,16 @@ import { escapeAnnotation } from './run.ts';
 
 const execFileAsync = promisify(execFile);
 
-const GIT_HARDENING_FLAGS = [
-  '-c', 'core.hooksPath=/dev/null',
-  '-c', 'core.fsmonitor=false',
-  '-c', 'filter.lfs.process=',
-  '-c', 'filter.lfs.smudge=',
-  '-c', 'filter.lfs.required=false',
-] as const;
+function gitHardeningFlags(hooksDir: string): string[] {
+  return [
+    '-c', `core.hooksPath=${hooksDir}`,
+    '-c', 'core.autocrlf=false',
+    '-c', 'core.fsmonitor=false',
+    '-c', 'filter.lfs.process=',
+    '-c', 'filter.lfs.smudge=',
+    '-c', 'filter.lfs.required=false',
+  ];
+}
 
 const GIT_ENV_KEYS_TO_DELETE = [
   'MAGO_TOKEN',
@@ -87,11 +91,10 @@ export function buildBaseRepoUrl(
 
 function buildSanitizedGitEnv(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env };
-  for (const key of GIT_ENV_KEYS_TO_DELETE) {
-    delete env[key];
-  }
+  const deleteSet = new Set<string>(GIT_ENV_KEYS_TO_DELETE);
   for (const key of Object.keys(env)) {
-    if (key.startsWith('GIT_CONFIG_KEY_') || key.startsWith('GIT_CONFIG_VALUE_')) {
+    const upper = key.toUpperCase();
+    if (deleteSet.has(upper) || upper.startsWith('GIT_CONFIG_KEY_') || upper.startsWith('GIT_CONFIG_VALUE_')) {
       delete env[key];
     }
   }
@@ -115,9 +118,12 @@ export async function checkoutBaseRevision(options: BaseCheckoutOptions): Promis
 
   await rm(dest, { recursive: true, force: true });
   await mkdir(dest, { mode: 0o700 });
+  // Empty temporary directory disables Git hooks identically on Linux, macOS, and Windows (avoiding POSIX-only /dev/null).
+  const hooksDir = await mkdtemp(path.join(os.tmpdir(), 'mago-ski-hooks-'));
+  const hardening = gitHardeningFlags(hooksDir);
 
   try {
-    await execFileAsync('git', ['-C', dest, 'init', '--quiet'], { env: baseEnv });
+    await execFileAsync('git', ['-C', dest, ...hardening, 'init', '--quiet'], { env: baseEnv });
 
     const fetchEnv: NodeJS.ProcessEnv = { ...baseEnv };
     if (options.token && options.authScope) {
@@ -128,13 +134,13 @@ export async function checkoutBaseRevision(options: BaseCheckoutOptions): Promis
 
     await execFileAsync(
       'git',
-      ['-C', dest, '-c', 'protocol.version=2', ...GIT_HARDENING_FLAGS, 'fetch', '--quiet', '--no-tags', '--depth=1', options.repoUrl, baseSha],
+      ['-C', dest, '-c', 'protocol.version=2', ...hardening, 'fetch', '--quiet', '--no-tags', '--depth=1', options.repoUrl, baseSha],
       { env: fetchEnv },
     );
 
     await execFileAsync(
       'git',
-      ['-C', dest, ...GIT_HARDENING_FLAGS, 'checkout', '--quiet', '--detach', 'FETCH_HEAD'],
+      ['-C', dest, ...hardening, 'checkout', '--quiet', '--detach', 'FETCH_HEAD'],
       { env: baseEnv },
     );
 
@@ -147,6 +153,8 @@ export async function checkoutBaseRevision(options: BaseCheckoutOptions): Promis
   } catch (error) {
     await rm(dest, { recursive: true, force: true }).catch(() => undefined);
     throw sanitizeError(error, options.token);
+  } finally {
+    await rm(hooksDir, { recursive: true, force: true }).catch(() => undefined);
   }
 }
 

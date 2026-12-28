@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { buildVectors, trees, VECTOR_DIR, type VerdictCase } from '../scripts/vectors.ts';
@@ -21,12 +21,11 @@ async function materialize(root: string, name: string): Promise<string> {
     const target = path.join(dir, file.path);
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, file.content);
-    await chmod(target, file.exec ? 0o755 : 0o644);
   }
   return dir;
 }
 
-test('tree vectors produce the expected file lists and digests', { skip: process.platform === 'win32' ? 'exec bit' : false }, async (t) => {
+test('tree vectors produce the expected file lists and digests', async (t) => {
   const root = await tempDir(t);
   for (const vector of trees()) {
     const tree = await collectSkillTree(await materialize(root, vector.name));
@@ -35,7 +34,7 @@ test('tree vectors produce the expected file lists and digests', { skip: process
   }
 });
 
-test('verdict cases produce the expected verdicts', { skip: process.platform === 'win32' ? 'exec bit' : false }, async (t) => {
+test('verdict cases produce the expected verdicts', async (t) => {
   const root = await tempDir(t);
   const spec = JSON.parse(await readFile(path.join(VECTOR_DIR, 'cases.json'), 'utf8')) as { root_fingerprint: string; skill_name: string; cases: VerdictCase[] };
   const trustRootBytes = await readFile(path.join(VECTOR_DIR, 'trust-root.json'));

@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { parseDocument } from 'yaml';
 import type { ObservedProfile } from './profile.ts';
 import type { Publisher } from './published-by.ts';
+import type { ScannedByFacts } from './scanned-by.ts';
 import type { UsfManifest } from './usf.ts';
 import { hostAllowed, normalizeHostEntry } from './usf.ts';
 
@@ -36,6 +37,8 @@ export interface SkillFacts {
   reviewed_by: Review | null;
   /** A verified published-by attestation for these exact bytes. */
   published_by: Publisher | null;
+  /** Verified scanned-by/v1 attestations for these exact bytes (empty when none supplied). */
+  scanned_by: ScannedByFacts[];
 }
 
 export interface Facts {
@@ -50,11 +53,20 @@ export interface Facts {
 
 export interface PublisherCondition { repository_id?: string; owner_id?: string; workflow?: string; branch?: string; trigger?: string[] }
 export interface CapabilityCondition { shell?: true; websites?: string[]; any_website?: true; undeclared?: true; no_declaration?: true; incomplete?: true }
+export interface ScannedByCondition {
+  scanner: string;
+  incomplete?: boolean;
+  recommendation?: string[];
+  recommendation_not?: string[];
+  severity?: string[];
+  max_age_days?: number;
+  missing?: boolean;
+}
 export interface UpdateCondition { same_publisher: true; max_days_since_review?: number }
 
 export interface Rule {
   id: string;
-  when: { publisher?: PublisherCondition; reviewed?: boolean; capabilities?: CapabilityCondition; update?: UpdateCondition };
+  when: { publisher?: PublisherCondition; reviewed?: boolean; capabilities?: CapabilityCondition; scanned_by?: ScannedByCondition; update?: UpdateCondition };
   action: Action;
   reason?: string;
 }
@@ -113,7 +125,7 @@ export function parseRules(source: string): Rules {
     if (ids.has(id)) throw new AdmissionRulesError(`rule id "${id}" is used twice`);
     ids.add(id);
     const label = `rule "${id}"`;
-    const w = keys(r.when, `${label} when`, ['publisher', 'reviewed', 'capabilities', 'update']);
+    const w = keys(r.when, `${label} when`, ['publisher', 'reviewed', 'capabilities', 'scanned_by', 'update']);
     const when: Rule['when'] = {};
     if (w.publisher !== undefined) {
       const p = keys(w.publisher, `${label} publisher`, ['repository_id', 'owner_id', 'workflow', 'branch', 'trigger']);
@@ -148,6 +160,42 @@ export function parseRules(source: string): Rules {
         try { when.capabilities.websites = c.websites.map((h) => normalizeHostEntry(h as string)); } catch (error) { throw new AdmissionRulesError(`${label} capabilities.websites: ${(error as Error).message}`); }
       }
     }
+    if (w.scanned_by !== undefined) {
+      if (isMap(w.scanned_by) && (Object.hasOwn(w.scanned_by, 'score') || Object.hasOwn(w.scanned_by, 'min_score') || Object.hasOwn(w.scanned_by, 'max_score'))) {
+        throw new AdmissionRulesError(`${label} scanned_by: score is metadata only and cannot be used in admission rules`);
+      }
+      const s = keys(w.scanned_by, `${label} scanned_by`, ['scanner', 'incomplete', 'recommendation', 'recommendation_not', 'severity', 'max_age_days', 'missing'], ['scanner']);
+      if (Object.keys(s).length < 2) {
+        throw new AdmissionRulesError(`${label} scanned_by must name at least one condition besides scanner`);
+      }
+      const scanner = text(s.scanner, `${label} scanned_by.scanner`, /^[a-z0-9][a-z0-9_-]{0,62}$/u, 'lower-case letters, digits, dashes or underscores');
+      const cond: ScannedByCondition = { scanner };
+      const labelList = (value: unknown, field: string): string[] => {
+        const list = typeof value === 'string' ? [value] : value;
+        if (!Array.isArray(list) || list.length === 0 || !list.every((entry) => typeof entry === 'string' && entry.length > 0 && entry.length <= 64 && !/[\u0000-\u001f\u007f]/u.test(entry))) {
+          throw new AdmissionRulesError(`${label} scanned_by.${field} must be a non-empty string or list of strings`);
+        }
+        return list as string[];
+      };
+      if (s.incomplete !== undefined) {
+        if (typeof s.incomplete !== 'boolean') throw new AdmissionRulesError(`${label} scanned_by.incomplete must be true or false`);
+        cond.incomplete = s.incomplete;
+      }
+      if (s.missing !== undefined) {
+        if (typeof s.missing !== 'boolean') throw new AdmissionRulesError(`${label} scanned_by.missing must be true or false`);
+        cond.missing = s.missing;
+      }
+      if (s.recommendation !== undefined) cond.recommendation = labelList(s.recommendation, 'recommendation');
+      if (s.recommendation_not !== undefined) cond.recommendation_not = labelList(s.recommendation_not, 'recommendation_not');
+      if (s.severity !== undefined) cond.severity = labelList(s.severity, 'severity');
+      if (s.max_age_days !== undefined) {
+        if (!Number.isInteger(s.max_age_days) || (s.max_age_days as number) < 1 || (s.max_age_days as number) > 3650) {
+          throw new AdmissionRulesError(`${label} scanned_by.max_age_days must be a positive whole number of days (1..3650)`);
+        }
+        cond.max_age_days = s.max_age_days as number;
+      }
+      when.scanned_by = cond;
+    }
     if (w.update !== undefined) {
       const u = keys(w.update, `${label} update`, ['same_publisher', 'max_days_since_review'], ['same_publisher']);
       when.update = { same_publisher: yes(u.same_publisher, `${label} update.same_publisher`) };
@@ -162,9 +210,12 @@ export function parseRules(source: string): Rules {
     if (r.reason !== undefined) rule.reason = text(r.reason, `${label} reason`, /^[^\u0000-\u001f\u007f]{1,300}$/u, 'one line of up to 300 characters');
     // The linter: what a closed language can check completely.
     if ((act === 'BLOCK' || act === 'REQUIRE_REVIEW') && rule.reason === undefined) throw new AdmissionRulesError(`${label}: a ${act} rule needs a reason, shown to the person it stops`);
-    if (when.capabilities && act === 'ALLOW') throw new AdmissionRulesError(`${label}: a rule with capability conditions can only make a decision stricter, so ALLOW would have no effect`);
+    if ((when.capabilities || when.scanned_by) && act === 'ALLOW') throw new AdmissionRulesError(`${label}: a rule with capability or scanned_by conditions can only make a decision stricter, so ALLOW would have no effect`);
+    if (when.scanned_by && (act === 'LOG_ONLY' || act === 'FLAG') && !when.publisher && when.reviewed !== true && !when.update) {
+      throw new AdmissionRulesError(`${label}: a ${act} rule must require a publisher, a review or a non-escalating update; scanned_by alone cannot admit`);
+    }
     // ALLOW, LOG_ONLY and FLAG all admit: a basis rule with one of them must rest on a publisher, a review or an update.
-    if (!when.capabilities && (act === 'ALLOW' || act === 'LOG_ONLY' || act === 'FLAG')) {
+    if (!when.capabilities && !when.scanned_by && (act === 'ALLOW' || act === 'LOG_ONLY' || act === 'FLAG')) {
       if (when.reviewed === false) throw new AdmissionRulesError(`${label}: "reviewed: false" cannot be a reason to admit (${act})`);
       if (!when.publisher && when.reviewed !== true && !when.update) throw new AdmissionRulesError(`${label}: a ${act} rule must require a publisher, a review or a non-escalating update; this one would admit every Skill`);
     }
@@ -235,7 +286,7 @@ function samePublisher(a: Publisher | null, b: Publisher | null): boolean {
 
 function matches(rule: Rule, facts: Facts, now: Date): boolean {
   const { skill } = facts;
-  const { publisher, reviewed, capabilities, update } = rule.when;
+  const { publisher, reviewed, capabilities, scanned_by, update } = rule.when;
   if (publisher) {
     const p = skill.published_by;
     if (!p) return false;
@@ -261,6 +312,28 @@ function matches(rule: Rule, facts: Facts, now: Date): boolean {
       if (!undeclared) return false;
     }
   }
+  if (scanned_by) {
+    const matching = skill.scanned_by.filter((entry) => entry.scanner.name === scanned_by.scanner);
+    if (scanned_by.missing !== undefined && (matching.length === 0) !== scanned_by.missing) return false;
+    if (scanned_by.max_age_days !== undefined) {
+      const hasFresh = matching.some((entry) => {
+        const age = now.getTime() - Date.parse(entry.scanned_at);
+        return age >= 0 && age <= scanned_by.max_age_days! * DAY_MS;
+      });
+      if (hasFresh) return false;
+    }
+    const hasScanFilter = scanned_by.incomplete !== undefined || scanned_by.recommendation !== undefined || scanned_by.recommendation_not !== undefined || scanned_by.severity !== undefined;
+    if (hasScanFilter) {
+      const matchedScan = matching.some((entry) => {
+        if (scanned_by.incomplete !== undefined && (!entry.summary.is_complete) !== scanned_by.incomplete) return false;
+        if (scanned_by.recommendation !== undefined && !scanned_by.recommendation.includes(entry.summary.scanner_recommendation)) return false;
+        if (scanned_by.recommendation_not !== undefined && scanned_by.recommendation_not.includes(entry.summary.scanner_recommendation)) return false;
+        if (scanned_by.severity !== undefined && !scanned_by.severity.includes(entry.summary.max_severity)) return false;
+        return true;
+      });
+      if (!matchedScan) return false;
+    }
+  }
   if (update) {
     const base = facts.base;
     if (!base || base.reviewed_by === null || base.digest === skill.digest || base.name !== skill.name) return false;
@@ -271,8 +344,8 @@ function matches(rule: Rule, facts: Facts, now: Date): boolean {
   return true;
 }
 
-/** Capability rules only tighten: they come from heuristics and self-declarations, so they can never be why a Skill is admitted. */
-const isTightener = (rule: Rule) => rule.when.capabilities !== undefined;
+/** Capability and scanned_by rules only tighten: they can never be why a Skill is admitted. */
+const isTightener = (rule: Rule) => rule.when.capabilities !== undefined || rule.when.scanned_by !== undefined;
 
 export function evaluate(rules: Rules, facts: Facts, now: Date): Decision {
   const matched = rules.rules.filter((rule) => matches(rule, facts, now));
@@ -318,6 +391,17 @@ function validDeclaration(d: unknown): boolean {
     && isMap(d.requires) && texts(d.requires.binaries) && nullOr(d.requires.min_runtime_version, isText);
 }
 
+function validScannedByFact(value: unknown): boolean {
+  return isMap(value)
+    && isMap(value.scanner) && isText(value.scanner.name) && isText(value.scanner.version) && value.scanner.mode === 'static' && value.scanner.llm_requested === false
+    && isDate(value.scanned_at)
+    && isMap(value.report) && isText(value.report.format) && isText(value.report.sha256)
+    && isMap(value.summary) && typeof value.summary.is_complete === 'boolean' && isText(value.summary.scanner_recommendation)
+    && isText(value.summary.max_severity) && typeof value.summary.issue_count === 'number' && Number.isSafeInteger(value.summary.issue_count) && value.summary.issue_count >= 0
+    && (value.summary.score === undefined || (typeof value.summary.score === 'number' && Number.isFinite(value.summary.score)))
+    && isMap(value.signer) && isText(value.signer.repository_id) && isText(value.signer.workflow);
+}
+
 /** Checks a logged skill record field by field: a missing field must never read as present (undefined !== null). */
 function validSkillFacts(value: unknown): value is SkillFacts {
   if (!isMap(value)) return false;
@@ -326,7 +410,8 @@ function validSkillFacts(value: unknown): value is SkillFacts {
     && isList(p.scripts, (s) => isMap(s) && isText(s.path)) && typeof p.complete === 'boolean'
     && nullOr(value.declaration, validDeclaration) && nullOr(value.declaration_error, isText)
     && nullOr(value.reviewed_by, (r) => isMap(r) && isDate(r.issued_at) && isDate(r.expires_at) && isText(r.certificate_id) && isText(r.approver_key_id))
-    && nullOr(value.published_by, (b) => isMap(b) && isText(b.repository_id) && isText(b.workflow));
+    && nullOr(value.published_by, (b) => isMap(b) && isText(b.repository_id) && isText(b.workflow))
+    && isList(value.scanned_by, validScannedByFact);
 }
 
 export function validRecord(value: unknown): value is AdmissionRecord {

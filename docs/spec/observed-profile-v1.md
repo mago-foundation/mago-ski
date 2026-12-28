@@ -1,6 +1,6 @@
 # Observed profile v1 (`mago.observed-profile/v1`)
 
-Status: draft, part of mago-ski 0.5.0.
+Status: **superseded** by [`mago.observed-profile/v2`](observed-profile-v2.md) in mago-ski 0.6.0. Implemented by mago-ski 0.5.0 through 0.5.4. Kept for historical reference.
 
 An observed profile states what a Skill's own files show: the websites they name, the files that are code, and the programs that shell code calls. It is computed from the bytes alone, deterministically and offline. It never reads the Skill's frontmatter, so what a Skill says about itself cannot change it. A declaration (such as an OWASP Universal Skill Format manifest) can be compared with a profile, and a `published-by` attestation (0.5.0 step 2) records one.
 

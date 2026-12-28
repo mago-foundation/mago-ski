@@ -8,7 +8,7 @@ import path from 'node:path';
 import { isInside, realpathAllowingMissing } from '../../src/fs-safe.ts';
 import { isMainModule } from '../../src/main-module.ts';
 import {
-  DiscoveryBudgetError, findSkillDirs, loadPolicy, loadPolicyTrust, tooDeepResult, trustFailureEvent, verifyWithPolicy, type Policy, type TrustFailureEvent,
+  DiscoveryBudgetError, findSkillDirs, loadPolicy, loadPolicyTrust, samePath, tooDeepResult, trustFailureEvent, verifyWithPolicy, type Policy, type TrustFailureEvent,
 } from '../../src/policy.ts';
 import { unverifiable, type VerificationResult } from '../../src/verify.ts';
 import { brandFooter } from './brand.ts';
@@ -95,10 +95,14 @@ export async function withinReal(root: string, target: string, label: string): P
  * workspace (`.mago-ski-base`), so "inside the workspace" is not enough: a path of the pull request that resolves into the
  * base checkout would have the check read the base revision's Skills or certificates instead of the pull request's.
  */
+function toPosixPath(value: string): string {
+  return value.split(path.sep).join('/');
+}
+
 async function toWorkspace(policyRoot: string, workspace: string, target: string, label: string): Promise<string> {
   const relative = path.relative(policyRoot, within(policyRoot, target, label));
   const moved = await withinReal(workspace, path.join(workspace, relative), label);
-  if (policyRoot !== workspace && isInside(await realpathAllowingMissing(policyRoot), await realpathAllowingMissing(moved)))
+  if (!samePath(policyRoot, workspace) && isInside(await realpathAllowingMissing(policyRoot), await realpathAllowingMissing(moved)))
     throw new Error(`${label} must not resolve into the base checkout (${policyRoot})`);
   return moved;
 }
@@ -149,7 +153,7 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
   let discovery;
   try {
     // A base checkout inside the workspace (a local run; the Action uses RUNNER_TEMP) holds no pull request Skills.
-    discovery = await findSkillDirs(policy.skillDirs, undefined, policyRoot === workspace ? {} : { exclude: [policyRoot] });
+    discovery = await findSkillDirs(policy.skillDirs, undefined, samePath(policyRoot, workspace) ? {} : { exclude: [policyRoot] });
   } catch (error) {
     if (!(error instanceof DiscoveryBudgetError)) throw error;
     // Bounded fail-closed report: nothing is verified and no per-Skill rows are produced.
@@ -173,7 +177,7 @@ export async function runGitHubCheck(options: GitHubCheckOptions): Promise<GitHu
   const failures = results.filter((result) => result.verdict !== 'VERIFIED');
   const ordered = [...failures, ...results.filter((result) => result.verdict === 'VERIFIED')];
   const rows = ordered.slice(0, MAX_SUMMARY_ROWS).map((result) => {
-    const relative = path.relative(workspace, result.skillDir) || '.';
+    const relative = toPosixPath(path.relative(workspace, result.skillDir)) || '.';
     return `| ${result.verdict === 'VERIFIED' ? 'pass' : 'fail'} | ${markdownCell(result.skillName)} | ${markdownCell(relative)} | ${result.verdict} | ${markdownCell(result.reason)} |`;
   });
   const summary = [
@@ -218,7 +222,7 @@ export function annotationLine(level: 'error' | 'warning', file: string | null, 
   // A path that would print differently from itself (invisible or blank characters) names no file: GitHub would
   // attach the annotation to whatever file has the printed name.
   // Also a path with a space at the edge of a name: runners may trim it and attach the annotation elsewhere.
-  const location = file === null || escapeAnnotation(file) !== file.replace(/%/gu, '%25') || /(?:^|\/) | (?:\/|$)/u.test(file) ? '' : `file=${escapeAnnotationProperty(file)},`;
+  const location = file === null || escapeAnnotation(file) !== file.replace(/%/gu, '%25') || /(?:^|[\\/]) | (?:[\\/]|$)/u.test(file) ? '' : `file=${escapeAnnotationProperty(file)},`;
   // The runner keeps about 4 KiB of a message: the start is what counts. One cut, after escaping (which can grow the
   // text), at 3,500 characters, never inside an escape or a mark, with a hash of what was cut.
   let escaped = preEscaped ? message : escapeAnnotation(message);
@@ -239,7 +243,7 @@ async function main(): Promise<void> {
     }
     annotations += 1;
     const level = result.mode === 'enforce' || result.trustFailure === 'root-revoked' ? 'error' : 'warning';
-    const file = result.budgetExceeded || result.trustFailure ? null : path.relative(path.resolve(workspace), path.join(entry.skillDir, 'SKILL.md'));
+    const file = result.budgetExceeded || result.trustFailure ? null : toPosixPath(path.relative(path.resolve(workspace), path.join(entry.skillDir, 'SKILL.md')));
     process.stdout.write(annotationLine(level, file, entry.verdict, `${entry.skillName}: ${entry.reason}`));
   }
   process.stdout.write(`${result.summary}\n`);

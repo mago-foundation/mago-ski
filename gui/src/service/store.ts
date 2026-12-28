@@ -82,7 +82,7 @@ export function versionIsIntact(version: { digest?: unknown; files?: unknown } |
   if (!Array.isArray(files)) return false;
   for (const f of files as Array<Record<string, unknown>>) {
     if (!isSafeRelativePath(f?.path) || typeof f.sha256 !== 'string' || !/^[0-9a-f]{64}$/u.test(f.sha256) ||
-      typeof f.size !== 'number' || !Number.isSafeInteger(f.size) || f.size < 0 || typeof f.exec !== 'boolean') return false;
+      typeof f.size !== 'number' || !Number.isSafeInteger(f.size) || f.size < 0) return false;
   }
   try {
     return digestFileList(files as FileRecordLike[]) === version.digest;
@@ -91,7 +91,7 @@ export function versionIsIntact(version: { digest?: unknown; files?: unknown } |
   }
 }
 
-type FileRecordLike = { path: string; size: number; sha256: string; exec: boolean };
+type FileRecordLike = { path: string; size: number; sha256: string };
 
 function sha256Hex(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');

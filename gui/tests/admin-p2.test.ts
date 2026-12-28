@@ -3,7 +3,12 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import test, { type TestContext } from 'node:test';
+import nodeTest, { type TestContext } from 'node:test';
+const test = ((name: string, optsOrFn: unknown, maybeFn?: unknown) => {
+  const skip = process.platform === 'win32' ? 'GUI admin rack requires POSIX uid/mode semantics' : false;
+  if (typeof optsOrFn === 'function') return nodeTest(name, { skip }, optsOrFn as never);
+  return nodeTest(name, { ...(optsOrFn as object), skip }, maybeFn as never);
+}) as typeof nodeTest;
 import { addApprover, removeApprover, updateRevocations } from '../../src/admin.ts';
 import { loadPublicKey, type PublicKeyInfo } from '../../src/keys.ts';
 import { forbiddenApproverKeys, readHostState, recordDocumentVersions } from '../../src/policy.ts';

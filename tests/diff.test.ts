@@ -108,3 +108,20 @@ test('paths a .skilldigestignore keeps out of the digest are named by diff and b
   assert.deepEqual((await approve(org, await writeSkill(dir, 'plain'))).notCovered, []); // the certificate file itself is not listed
   assert.deepEqual((await approve(org, path.join(dir, 'plain'))).notCovered, []);
 });
+
+test('diff calls out CRLF-only line-ending differences in Markdown and text files', async (t) => {
+  const crlf = await pair(
+    t,
+    { 'SKILL.md': SKILL, 'scripts/run.sh': '#!/bin/sh\necho hi\n' },
+    { 'SKILL.md': SKILL.replaceAll('\n', '\r\n'), 'scripts/run.sh': '#!/bin/sh\r\necho hi\r\n' },
+  );
+  assert.equal(crlf.result, 'CONTENT_CHANGED');
+  assert.equal(crlf.recertification_required, true);
+  assert.deepEqual(
+    crlf.files.map((file) => [file.path, file.changed_sections, file.line_endings_only]),
+    [
+      ['SKILL.md', ['(line endings only: CRLF vs LF)'], true],
+      ['scripts/run.sh', ['(line endings only: CRLF vs LF)'], true],
+    ],
+  );
+});

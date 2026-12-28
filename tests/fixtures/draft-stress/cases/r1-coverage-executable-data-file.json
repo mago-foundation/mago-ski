@@ -13,8 +13,9 @@
     "allow_includes": [
       "example.org"
     ],
-    "shell": true,
+    "shell": false,
     "deny_all": false
   },
-  "why": "Piped curl|sh installs more; deny \"*\" with only example.org still hides what sh then fetches."
+  "why": "Piped curl|sh installs more; deny \"*\" with only example.org still hides what sh then fetches.",
+  "note": "Under mago.observed-profile/v2, POSIX executable bits are ignored so profiles are identical across Linux, macOS, and Windows; extensionless files without a shebang no longer trigger shell: true."
 }

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFile, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { tempDir, writeSkill } from './helpers.ts';
+import { CAN_SYMLINK_FILE, DIR_SYMLINK_TYPE, tempDir, writeSkill } from './helpers.ts';
 
 // One CLI round trip per 0.5.0 command: exit codes, flags and the --log file.
 const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
@@ -30,7 +30,13 @@ test('0.5.0 commands: check, admit (with --log), admission check, attestation; f
   assert.equal(JSON.parse(admitted.stdout).action, 'REQUIRE_REVIEW');
   assert.equal((await readFile(log, 'utf8')).split('\n').filter(Boolean).length, 1);
   const link = path.join(dir, 'link.jsonl');
-  await symlink(path.join(dir, 'elsewhere.jsonl'), link);
+  if (CAN_SYMLINK_FILE) {
+    await symlink(path.join(dir, 'elsewhere.jsonl'), link);
+  } else {
+    const elsewhereDir = path.join(dir, 'elsewhere-dir');
+    await mkdir(elsewhereDir);
+    await symlink(elsewhereDir, link, DIR_SYMLINK_TYPE);
+  }
   assert.notEqual(run(['admit', skill, '--rules', rules, '--log', link]).code, 0); // a link is refused, never followed
 
   assert.equal(run(['admission', 'check', rules]).code, 0);

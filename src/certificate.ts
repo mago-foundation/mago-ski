@@ -8,8 +8,8 @@ import { digestFileList, MAX_RELATIVE_PATH_BYTES, MAX_TREE_FILES, sha256Hex, SKI
 export const STATEMENT_TYPE = 'https://in-toto.io/Statement/v1';
 export const STATEMENT_PAYLOAD_TYPE = 'application/vnd.in-toto+json';
 export const CERTIFICATE_PREDICATE_TYPE = 'https://github.com/mago-foundation/mago-ski/blob/main/docs/spec/skill-certificate-v1.md';
-/** in-toto DigestSet algorithm name for the mago.skill-tree/v2 digest. */
-export const SUBJECT_DIGEST_ALGORITHM = 'magoSkillTreeV2';
+/** in-toto DigestSet algorithm name for the mago.skill-tree/v3 digest. */
+export const SUBJECT_DIGEST_ALGORITHM = 'magoSkillTreeV3';
 
 export interface Certificate {
   /** sha256 of the certificate file bytes; used in logs. */
@@ -61,7 +61,6 @@ export function issueCertificate(options: IssueOptions): Buffer {
         path:   file.path, 
         size:   file.size, 
         sha256: file.sha256, 
-        exec:   file.exec 
       })),
       approval: {
         approver_key_id:  options.approver.keyId,
@@ -79,7 +78,7 @@ export function issueCertificate(options: IssueOptions): Buffer {
 
 function parseFiles(value: unknown, label: string): TreeFile[] {
   return requireArray(value, label, MAX_TREE_FILES).map((item, index) => {
-    const entry = exactKeys(item, ['path', 'size', 'sha256', 'exec'], `${label}[${index}]`);
+    const entry = exactKeys(item, ['path', 'size', 'sha256'], `${label}[${index}]`);
     const filePath = entry.path;
     if (
       typeof filePath !== 'string' || filePath.length === 0 || Buffer.byteLength(filePath) > MAX_RELATIVE_PATH_BYTES ||
@@ -94,10 +93,7 @@ function parseFiles(value: unknown, label: string): TreeFile[] {
     if (typeof entry.sha256 !== 'string' || !/^[0-9a-f]{64}$/u.test(entry.sha256)) 
       throw new Error(`${label}[${index}] sha256 is invalid`);
     
-    if (typeof entry.exec !== 'boolean') 
-      throw new Error(`${label}[${index}] exec must be a boolean`);
-    
-    return { path: filePath, size: entry.size, sha256: entry.sha256, exec: entry.exec };
+    return { path: filePath, size: entry.size, sha256: entry.sha256 };
   });
 }
 

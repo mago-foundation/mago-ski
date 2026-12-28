@@ -1,4 +1,4 @@
-import { chmod, mkdir, mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import type { TestContext } from 'node:test';
@@ -14,6 +14,34 @@ export const T0 = new Date('2026-10-01T00:00:00Z');
  * decision log). The gate is Linux only; on other platforms these tests are reported as skipped, not failed.
  */
 export const LINUX_ONLY: false | string = process.platform === 'linux' ? false : 'Linux only: needs /proc';
+
+/** Skip option for Company Gate tests that pass on Linux and macOS but require POSIX uid/chmod/process groups (not Windows). */
+export const GATE_POSIX_ONLY: false | string = process.platform === 'win32'
+  ? 'Company Gate is Linux-only (requires POSIX uid, chmod mode bits, or Unix process groups)'
+  : false;
+
+/** Skip option for tests that require POSIX-only features (mkfifo, /dev/zero, chmod permission bits). */
+export const POSIX_ONLY: false | string = process.platform === 'win32' ? 'POSIX only: requires mkfifo, /dev/zero, or POSIX chmod bits' : false;
+
+/** Directory symlink type: NTFS junction on Windows (works without Developer Mode / admin), 'dir' on POSIX. */
+export const DIR_SYMLINK_TYPE: 'junction' | 'dir' = process.platform === 'win32' ? 'junction' : 'dir';
+
+/** True when this process can create file symlinks (always true on POSIX; needs Developer Mode or admin on Windows). */
+export const CAN_SYMLINK_FILE: boolean = await (async () => {
+  if (process.platform !== 'win32') return true;
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'mago-symlink-probe-'));
+  try {
+    await writeFile(path.join(dir, 'target'), 'x');
+    await symlink(path.join(dir, 'target'), path.join(dir, 'link'), 'file');
+    return true;
+  } catch {
+    return false;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+})();
+
+export const FILE_SYMLINK_ONLY: false | string = CAN_SYMLINK_FILE ? false : 'Windows without Developer Mode cannot create file symlinks';
 
 export function daysAfter(base: Date, days: number): Date {
   return new Date(base.getTime() + days * 86_400_000);

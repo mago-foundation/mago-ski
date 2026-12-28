@@ -7,7 +7,7 @@ import { realpathSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import test, { type TestContext } from 'node:test';
+import rawTest, { type TestContext } from 'node:test';
 import { runCli, type GateCliSeams } from '../src/cli.ts';
 import { instancePaths, readInstanceConfig } from '../src/gate/instance.ts';
 import { updateRevocations } from '../src/admin.ts';
@@ -16,12 +16,18 @@ import { migrateFlatTrustStore } from '../src/gate/trust-store.ts';
 import { applyInit, planInit, type InitOptions } from '../src/gate/setup.ts';
 import { generateKeyPair } from '../src/keys.ts';
 import { adoptTrustDocuments } from '../src/recovery-admin.ts';
-import { approve, LINUX_ONLY, setupOrg, tempDir, writeSkill } from './helpers.ts';
+import { approve, GATE_POSIX_ONLY, LINUX_ONLY, setupOrg, tempDir, writeSkill } from './helpers.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
+
+const test = ((name: string, optsOrFn: unknown, fn?: unknown) =>
+  typeof optsOrFn === 'function'
+    ? rawTest(name, { skip: GATE_POSIX_ONLY }, optsOrFn as (t: TestContext) => void | Promise<void>)
+    : rawTest(name, { ...(optsOrFn as { skip?: boolean | string }), skip: (optsOrFn as { skip?: boolean | string }).skip || GATE_POSIX_ONLY }, fn as (t: TestContext) => void | Promise<void>)
+) as typeof rawTest;
 
 const NODE = realpathSync(process.execPath);
 const HOST = `pid:${process.pid}`;
-const UID = process.getuid!();
+const UID = process.getuid?.() ?? -1;
 const hex = (fp: string): string => fp.slice('sha256:'.length);
 let seq = 0;
 

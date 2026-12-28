@@ -376,6 +376,9 @@ function buildDecision(chosen: Candidate | undefined): Decision {
 }
 
 const MAX_NAMED_PATHS = 3;
+const MAX_CRLF_HINT_BYTES = 2 * 1024 * 1024;
+const MAX_CRLF_HINT_FILES = 16;
+const CRLF_HINT = '; CRLF line endings detected (if checked out with Git on Windows, set git config core.autocrlf false and re-checkout)';
 
 /**
  * Paths come from the Skill (untrusted): quoted, so a name cannot imitate the reason's own wording, and with DEL, C1 controls
@@ -391,27 +394,53 @@ function namePaths(paths: string[]): string {
   return paths.length > MAX_NAMED_PATHS ? `${shown} and ${paths.length - MAX_NAMED_PATHS} more` : shown;
 }
 
-/** Says what differs between the approved file list and the tree on disk, e.g. an executable bit with no byte changed. */
+function bytesHaveCrlf(bytes: Uint8Array): boolean {
+  if (bytes.byteLength > MAX_CRLF_HINT_BYTES || bytes.includes(0)) return false;
+  let found = false;
+  for (let i = 0; i + 1 < bytes.byteLength; i += 1) {
+    if (bytes[i] === 0x0d && bytes[i + 1] === 0x0a) {
+      found = true;
+      break;
+    }
+  }
+  if (!found) return false;
+  try {
+    utf8Decoder.decode(bytes);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function changedContentPaths(approved: readonly TreeFile[], found: readonly TreeFile[]): string[] {
+  const before = new Map(approved.map((file) => [file.path, file]));
+  const changed: string[] = [];
+  for (const file of found) {
+    const old = before.get(file.path);
+    if (old && (old.sha256 !== file.sha256 || old.size !== file.size)) {
+      changed.push(file.path);
+    }
+  }
+  return changed;
+}
+
+/** Says what differs between the approved file list and the tree on disk. */
 export function describeTreeChange(approved: readonly TreeFile[], found: readonly TreeFile[]): string {
   const before = new Map(approved.map((file) => [file.path, file]));
   const content: string[] = [];
-  const mode: string[] = [];
   const added: string[] = [];
   for (const file of found) {
     const old = before.get(file.path);
     before.delete(file.path);
     if (!old) {
-      added.push(file.exec ? `${quotePath(file.path)} (executable)` : quotePath(file.path));
+      added.push(quotePath(file.path));
       continue;
     }
     if (old.sha256 !== file.sha256 || old.size !== file.size) content.push(quotePath(file.path));
-    // Reported even when the content changed too: a file becoming executable matters on its own.
-    if (old.exec !== file.exec) mode.push(`${quotePath(file.path)} (${file.exec ? 'now executable' : 'no longer executable'})`);
   }
   const removed = [...before.keys()].map(quotePath);
   const parts = [
     content.length ? `content changed in ${namePaths(content)}` : '',
-    mode.length ? `executable bit changed on ${namePaths(mode)}` : '',
     added.length ? `added ${namePaths(added)}` : '',
     removed.length ? `removed ${namePaths(removed)}` : '',
   ].filter(Boolean);
@@ -419,13 +448,40 @@ export function describeTreeChange(approved: readonly TreeFile[], found: readonl
 }
 
 /** Replaces the generic UNAPPROVED_CHANGE reason with one naming the changed files, when the certificate lists them. */
-function explainChange(decision: Decision, best: Candidate | undefined, tree: SkillTree): Decision {
+function explainChange(
+  decision: Decision,
+  best: Candidate | undefined,
+  tree: SkillTree & { contents?: Map<string, Buffer> },
+  crlfDetected?: boolean,
+): Decision {
   const certificate = best?.evaluation.certificate;
   if (decision.verdict !== 'UNAPPROVED_CHANGE' || !certificate) return decision;
+  let hasCrlf = crlfDetected === true;
+  if (!hasCrlf && tree.contents) {
+    for (const filePath of changedContentPaths(certificate.files, tree.files).slice(0, MAX_CRLF_HINT_FILES)) {
+      const content = tree.contents.get(filePath);
+      if (content && bytesHaveCrlf(content)) {
+        hasCrlf = true;
+        break;
+      }
+    }
+  }
   return {
     ...decision,
-    reason: `Skill changed since approval: ${describeTreeChange(certificate.files, tree.files)} (approved ${certificate.digest}, found ${tree.digest}); a new certificate is required`,
+    reason: `Skill changed since approval: ${describeTreeChange(certificate.files, tree.files)} (approved ${certificate.digest}, found ${tree.digest}); a new certificate is required${hasCrlf ? CRLF_HINT : ''}`,
   };
+}
+
+async function detectChangedCrlf(best: Candidate | undefined, tree: SkillTree & { contents?: Map<string, Buffer> }): Promise<boolean> {
+  const certificate = best?.evaluation.certificate;
+  if (!certificate) return false;
+  const changed = changedContentPaths(certificate.files, tree.files).slice(0, MAX_CRLF_HINT_FILES);
+  for (const filePath of changed) {
+    const bytes = tree.contents?.get(filePath)
+      ?? await readRegularFile(path.join(tree.root, filePath), filePath, MAX_CRLF_HINT_BYTES).catch(() => null);
+    if (bytes && bytesHaveCrlf(bytes)) return true;
+  }
+  return false;
 }
 
 function buildBaseResult(options: { tree: SkillTree; skillName: string; now: Date }) {
@@ -495,7 +551,9 @@ export async function decideStreaming(options: {
     }
   }
 
-  return { ...buildBaseResult(options), ...explainChange(buildDecision(best), best, options.tree) };
+  const decision = buildDecision(best);
+  const hasCrlf = decision.verdict === 'UNAPPROVED_CHANGE' ? await detectChangedCrlf(best, options.tree) : false;
+  return { ...buildBaseResult(options), ...explainChange(decision, best, options.tree, hasCrlf) };
 }
 
 /** Full check of one Skill directory against an already-verified trust context. */

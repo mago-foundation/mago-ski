@@ -167,11 +167,11 @@ test('the observed profile: websites, scripts, shell code blocks, programs', asy
   await chmod(path.join(dir, 'bin'), 0o755);
   await writeFile(path.join(dir, 'logo.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1]));
   const profile = await observeSkill(dir);
-  assert.equal(profile.profile, 'mago.observed-profile/v1');
+  assert.equal(profile.profile, 'mago.observed-profile/v2');
   assert.match(profile.digest, /^sha256:[0-9a-f]{64}$/u);
   assert.deepEqual(profile.web_hosts, ['api.example.com', 'docs.example.org']);
   assert.deepEqual(profile.scripts.map((s) => [s.path, s.reason]), [
-    ['Makefile', 'build or task file'], ['SKILL.md', '3 shell code blocks'], ['bin', 'executable file'], ['helper', 'starts with #!'], ['scripts/run.sh', '.sh file'],
+    ['Makefile', 'build or task file'], ['SKILL.md', '3 shell code blocks'], ['helper', 'starts with #!'], ['scripts/run.sh', '.sh file'],
   ]);
   assert.deepEqual(profile.programs, ['curl', 'jq', 'ls', 'rm']);
   assert.deepEqual(profile.not_searched, { media: ['logo.png'], unreadable: [], ignored: [] });
@@ -322,7 +322,7 @@ test('a symlinked Skill folder is not followed', async (t) => {
   const workspace = await tempDir(t);
   const elsewhere = await writeSkill(await tempDir(t), 'outside', { 'SKILL.md': md('permissions:\n  shell: false\n') });
   await mkdir(path.join(workspace, 'skills'));
-  await symlink(elsewhere, path.join(workspace, 'skills', 'linked'));
+  await symlink(elsewhere, path.join(workspace, 'skills', 'linked'), process.platform === 'win32' ? 'junction' : 'dir');
   const result = await runSkillCheck({ workspace, searchPath: 'skills' });
   assert.equal(result.exitCode, 1);
   assert.match(result.checks[0]!.problems[0]!, /could not be read: Skill root must be a real directory/u);

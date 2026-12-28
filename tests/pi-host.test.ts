@@ -24,11 +24,19 @@ async function writePolicy(org: Org, mode: 'shadow' | 'enforce'): Promise<void> 
   await writeFile(org.policyPath, JSON.stringify(policy));
 }
 
-async function harness(t: TestContext, org: Org, skillsRoot: string): Promise<Harness> {
-  const home = await tempDir(t, 'mago-ski-home-');
+async function harness(t: TestContext, org: Org, skillsRoot: string, home: string): Promise<Harness> {
   const previousHome = process.env.HOME;
+  const previousProfile = process.env.USERPROFILE;
   process.env.HOME = home; // keep the user's real global Skills out of the session
-  t.after(() => { process.env.HOME = previousHome; });
+  if (process.platform === 'win32') process.env.USERPROFILE = home;
+  t.after(() => {
+    if (previousHome === undefined) delete process.env.HOME;
+    else process.env.HOME = previousHome;
+    if (process.platform === 'win32') {
+      if (previousProfile === undefined) delete process.env.USERPROFILE;
+      else process.env.USERPROFILE = previousProfile;
+    }
+  });
   const agentDir = path.join(home, 'agent');
   await mkdir(agentDir);
   const requests: string[] = [];
@@ -68,13 +76,15 @@ async function harness(t: TestContext, org: Org, skillsRoot: string): Promise<Ha
 async function fixture(t: TestContext, mode: 'shadow' | 'enforce') {
   const org = await setupOrg(t);
   await writePolicy(org, mode);
-  const skillsRoot = await tempDir(t, 'mago-ski-skills-');
+  const home = await tempDir(t, 'mago-ski-home-');
+  const skillsRoot = path.join(home, 'skills');
+  await mkdir(skillsRoot);
   const approved = await writeSkill(skillsRoot, 'approved-skill', { 'ref.md': 'APPROVED-REFERENCE\n' });
   await writeFile(path.join(approved, 'SKILL.md'), '---\nname: approved-skill\ndescription: An approved Skill.\n---\n# approved\nAPPROVED-BODY\n');
   await approve(org, approved);
   const unapproved = await writeSkill(skillsRoot, 'unapproved-skill');
   await writeFile(path.join(unapproved, 'SKILL.md'), '---\nname: unapproved-skill\ndescription: Not approved.\n---\n# unapproved\nUNAPPROVED-BODY\n');
-  const h = await harness(t, org, skillsRoot);
+  const h = await harness(t, org, skillsRoot, home);
   return { org, approved, unapproved, h };
 }
 

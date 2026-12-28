@@ -4,8 +4,9 @@
 // The pass/fail result depends only on the pull request's own files; the base revision only feeds the list of additions.
 import { appendFile, lstat, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { isInside } from '../../src/fs-safe.ts';
 import { isMainModule } from '../../src/main-module.ts';
-import { findSkillDirs } from '../../src/policy.ts';
+import { findSkillDirs, samePath } from '../../src/policy.ts';
 import { isSkillMdName } from '../../src/tree-digest.ts';
 import { checkSkill, describeAdditions, type SkillCheck } from '../../src/usf-check.ts';
 import { createHash } from 'node:crypto';
@@ -85,6 +86,8 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   }
   if (skillDirs.length === 0 && tooDeep.length === 0) return failed(`no Skill (a folder with SKILL.md) was found under ${searchPath}`);
 
+  const toPosix = (value: string) => value.split(path.sep).join('/');
+  const pathKey = (value: string) => (process.platform === 'win32' || process.platform === 'darwin' ? value.toLowerCase() : value);
   const checks: SkillCheck[] = [];
   const linked: string[] = [];
   // Linked folders are never followed (decision linked-folders-not-followed): one leading inside the searched path
@@ -93,25 +96,27 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   const seen = new Set<string>();
   const baseExists = baseRoot !== undefined && (await isDirectory(path.resolve(baseRoot)));
   // A link's target counts as searched only when the walk went there: inside the path, and not through node_modules or .git.
-  const searched = (real: string) => (real === realSearch || real.startsWith(`${realSearch}${path.sep}`)) && !/(?:^|[\\/])(?:node_modules|\.git)(?:[\\/]|$)/u.test(real.slice(realSearch.length));
+  const searched = (real: string) => isInside(realSearch, real) && !/(?:^|[\\/])(?:node_modules|\.git)(?:[\\/]|$)/u.test(path.relative(realSearch, real));
   // Real folders the walk found (node_modules and .git Skills too): a link to one is checked there, whatever its name.
   const walked = new Set<string>();
-  for (const skillDir of skillDirs) if (!(await lstat(skillDir).catch(() => null))?.isSymbolicLink()) walked.add(await realpath(skillDir).catch(() => skillDir));
+  for (const skillDir of skillDirs) if (!(await lstat(skillDir).catch(() => null))?.isSymbolicLink()) walked.add(pathKey(await realpath(skillDir).catch(() => skillDir)));
   for (const skillDir of skillDirs) {
     const real = await realpath(skillDir).catch(() => skillDir);
-    if (seen.has(real)) continue;
-    if (walked.has(real) && (await lstat(skillDir).catch(() => null))?.isSymbolicLink()) continue;
+    const realKey = pathKey(real);
+    if (seen.has(realKey)) continue;
+    if (walked.has(realKey) && (await lstat(skillDir).catch(() => null))?.isSymbolicLink()) continue;
     // A linked folder (with or without SKILL.md) is never checked through the link: its target is checked where it is.
     const hasSkillMd = await lstat(path.join(skillDir, 'SKILL.md')).then(() => true, () => false);
     if ((await lstat(skillDir).catch(() => null))?.isSymbolicLink()) {
       // Inside the path: checked where it is. Elsewhere with a SKILL.md: a Skill this check cannot read, which fails
       // (the check below refuses a linked root). Elsewhere without one: named in the summary.
       if (searched(real)) continue;
-      if (!hasSkillMd) { linked.push(path.relative(root, skillDir)); continue; }
+      if (!hasSkillMd) { linked.push(toPosix(path.relative(root, skillDir))); continue; }
     }
-    seen.add(real);
+    seen.add(realKey);
     if (!hasSkillMd) continue;
     const check = await checkSkill(skillDir, root, { requireManifest });
+    check.dir = toPosix(check.dir) || '.';
     checks.push(check);
     // A base checkout that is missing describes nothing (not every Skill as new).
     if (baseRoot !== undefined && baseExists) {
@@ -128,15 +133,15 @@ export async function runSkillCheck({ workspace, searchPath, baseRoot, requireMa
   const labels = new Map<SkillCheck, string>();
   for (const directory of tooDeep) {
     checks.push({
-      format: 'owasp.usf/v1.0', dir: path.relative(root, directory.replace(/\u0000[0-9]+$/u, '')) || '.', ok: false, profile: null, manifest: null, declared: false, manifestError: null, undeclaredHosts: [],
-      problems: [/(?:^|\/)SKILL\.md$/u.test(directory) ? 'SKILL.md here is a folder' : isSkillMdName(path.basename(directory)) ? `${JSON.stringify(path.basename(directory))} is read as SKILL.md on case-insensitive file systems (macOS, Windows); rename it to SKILL.md` : directory.includes('\uFFFD') ? 'the name of this folder is not UTF-8 text, so it could not be searched for Skills; rename it' : 'this folder was not searched (too deeply nested, or it could not be opened); Skills below it were not checked'], notes: [], draft: null,
+      format: 'owasp.usf/v1.0', dir: toPosix(path.relative(root, directory.replace(/\u0000[0-9]+$/u, ''))) || '.', ok: false, profile: null, manifest: null, declared: false, manifestError: null, undeclaredHosts: [],
+      problems: [/(?:^|[\\/])SKILL\.md$/u.test(directory) ? 'SKILL.md here is a folder' : isSkillMdName(path.basename(directory)) ? `${JSON.stringify(path.basename(directory))} is read as SKILL.md on case-insensitive file systems (macOS, Windows); rename it to SKILL.md` : directory.includes('\uFFFD') ? 'the name of this folder is not UTF-8 text, so it could not be searched for Skills; rename it' : 'this folder was not searched (too deeply nested, or it could not be opened); Skills below it were not checked'], notes: [], draft: null,
     });
   }
 
   for (const check of checks.slice(skillsChecked)) {
     const directory = tooDeep[checks.indexOf(check) - skillsChecked]!;
     const repeat = /\u0000([0-9]+)$/u.exec(directory);
-    if (/(?:^|\/)SKILL\.md$/u.test(directory)) labels.set(check, 'a folder named SKILL.md');
+    if (/(?:^|[\\/])SKILL\.md$/u.test(directory)) labels.set(check, 'a folder named SKILL.md');
     else if (repeat) labels.set(check, `another name that is not UTF-8 (${repeat[1]})`);
     else labels.set(check, isSkillMdName(path.basename(directory)) ? 'a file' : 'a folder');
   }
@@ -226,7 +231,10 @@ export async function skillCheckAnnotations(result: SkillCheckRun, workspace: st
     let file: string | null = null;
     if (!result.notSearched?.has(check)) {
       const realFolder = await realpath(path.join(workspace, check.dir)).catch(() => null);
-      if (realFolder !== null && realFolder === path.join(realWorkspace, check.dir)) file = path.join(check.dir, 'SKILL.md');
+      if (realFolder !== null && samePath(realFolder, path.join(realWorkspace, check.dir))) {
+        const posixDir = check.dir.split(path.sep).join('/');
+        file = posixDir === '.' ? 'SKILL.md' : `${posixDir}/SKILL.md`;
+      }
     }
     // Each problem, then the folder, escaped on their own and joined by —; marks as in the summary follow.
     const text = [...check.problems, `in ${check.dir}`].join('');

@@ -2,7 +2,7 @@
 // the certificate verifier does not use it. It verifies blobs with a checksum-pinned Cosign binary.
 import { execFile } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { constants as fsConstants } from 'node:fs';
+import { constants as fsConstants, type BigIntStats } from 'node:fs';
 import { lstat, mkdir, open, realpath, rename, unlink, writeFile } from 'node:fs/promises';
 import os, { endianness } from 'node:os';
 import path from 'node:path';
@@ -24,6 +24,7 @@ export const COSIGN_BINARY_SHA256: Readonly<Record<string, string>> = Object.fre
 
 const execFileAsync = promisify(execFile);
 const noFollow = fsConstants.O_NOFOLLOW ?? 0;
+const hasNoFollow = typeof fsConstants.O_NOFOLLOW === 'number' && fsConstants.O_NOFOLLOW !== 0;
 const MAX_BINARY_BYTES = 256n * 1024n * 1024n;
 
 export class CosignVerificationError extends Error {
@@ -40,10 +41,18 @@ function platformKey(platform: string = process.platform, arch: string = process
 }
 
 async function hashFile(filePath: string): Promise<string> {
+  let pre: BigIntStats | null = null;
+  if (!hasNoFollow) {
+    pre = await lstat(filePath, { bigint: true });
+    if (pre.isSymbolicLink() || !pre.isFile()) throw new Error('Cosign binary must be a regular, non-symlink file');
+  }
   const handle = await open(filePath, fsConstants.O_RDONLY | noFollow);
   try {
     const initial = await handle.stat({ bigint: true });
     if (!initial.isFile()) throw new Error('Cosign binary must be a regular file');
+    if (pre && (pre.ino !== initial.ino || (pre.dev !== 0n && initial.dev !== 0n && pre.dev !== initial.dev))) {
+      throw new Error('Cosign binary changed while being checked');
+    }
     if (initial.size > MAX_BINARY_BYTES) throw new Error('Cosign binary exceeds the supported size limit');
     const hash = createHash('sha256');
     const buffer = Buffer.allocUnsafe(1024 * 1024);
@@ -185,17 +194,28 @@ export async function fetchCapped(url: string, maxBytes: number, headers: Record
 }
 
 /** Release asset names (cosign-OS-ARCH) by platform key. */
-const COSIGN_ASSETS: Readonly<Record<string, string>> = {
+export const COSIGN_ASSETS: Readonly<Record<string, string>> = Object.freeze({
   'darwin-arm64': 'darwin-arm64', 'darwin-x64': 'darwin-amd64', 'linux-arm': 'linux-arm', 'linux-arm64': 'linux-arm64', 'linux-ppc64le': 'linux-ppc64le',
-  'linux-riscv64': 'linux-riscv64', 'linux-s390x': 'linux-s390x', 'linux-x64': 'linux-amd64',
-};
+  'linux-riscv64': 'linux-riscv64', 'linux-s390x': 'linux-s390x', 'linux-x64': 'linux-amd64', 'win32-x64': 'windows-amd64.exe',
+});
+
+/** Default cache root for the pinned Cosign binary: XDG_CACHE_HOME, LOCALAPPDATA on Windows, or ~/.cache. */
+export function defaultCosignCacheRoot(
+  env: NodeJS.ProcessEnv = process.env,
+  home: string = os.homedir(),
+  platform: NodeJS.Platform = process.platform,
+): string {
+  if (env.XDG_CACHE_HOME) return env.XDG_CACHE_HOME;
+  if (platform === 'win32' && env.LOCALAPPDATA) return env.LOCALAPPDATA;
+  return path.join(home, '.cache');
+}
 
 /**
- * The pinned Cosign, downloaded from its GitHub release once and kept in the user's cache folder (XDG_CACHE_HOME or
- * ~/.cache, then mago-ski/). Only bytes with the pinned checksum are kept, and assertPinnedCosignBinary checks them
- * again on every run.
+ * The pinned Cosign, downloaded from its GitHub release once and kept in the user's cache folder (XDG_CACHE_HOME,
+ * LOCALAPPDATA on Windows, or ~/.cache, then mago-ski/). Only bytes with the pinned checksum are kept, and
+ * assertPinnedCosignBinary checks them again on every run.
  */
-export async function pinnedCosign(cacheRoot = process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache')): Promise<string> {
+export async function pinnedCosign(cacheRoot = defaultCosignCacheRoot()): Promise<string> {
   const key = platformKey();
   const asset = COSIGN_ASSETS[key];
   const expected = COSIGN_BINARY_SHA256[key];
@@ -203,9 +223,11 @@ export async function pinnedCosign(cacheRoot = process.env.XDG_CACHE_HOME || pat
   const folder = path.join(cacheRoot, 'mago-ski');
   const target = path.join(folder, `cosign-${COSIGN_PINNED_VERSION}-${asset}`);
   if (await hashFile(target).catch(() => null) === expected) {
-    // A cached copy that lost its execute bit is repaired through a handle opened without following links.
-    const handle = await open(target, fsConstants.O_RDONLY | noFollow);
-    try { await handle.chmod(0o755); } finally { await handle.close(); }
+    if (process.platform !== 'win32') {
+      // A cached copy that lost its execute bit is repaired through a handle opened without following links.
+      const handle = await open(target, fsConstants.O_RDONLY | noFollow);
+      try { await handle.chmod(0o755); } finally { await handle.close(); }
+    }
     return target;
   }
   const bytes = await fetchCapped(`https://github.com/sigstore/cosign/releases/download/${COSIGN_PINNED_VERSION}/cosign-${asset}`, Number(MAX_BINARY_BYTES));

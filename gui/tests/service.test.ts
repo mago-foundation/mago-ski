@@ -145,7 +145,7 @@ test('marking a change reviewed keeps the baseline, and a further change needs r
   assert.equal(byName(service.view(), 'docs-helper').state, 'changed');
 });
 
-test('an executable-bit change is reported even though no byte changed', async (t) => {
+test('changing only the POSIX executable bit leaves the v3 digest unchanged', async (t) => {
   const e = await setup(t);
   const skill = await writeSkill(e.agents, 'pdf-tools', { 'scripts/run.sh': 'echo hi\n' });
   const service = await startService(t, e);
@@ -153,11 +153,7 @@ test('an executable-bit change is reported even though no byte changed', async (
   await service.check();
 
   const instance = byName(service.view(), 'pdf-tools');
-  assert.equal(instance.state, 'changed');
-  const file = (await service.detail(instance.id))!.change!.files[0]!;
-  assert.equal(file.change, 'mode-changed');
-  assert.equal(file.execAfter, true);
-  assert.match(file.note!, /Executable bit added/);
+  assert.equal(instance.state, 'unchanged');
 });
 
 test('removed and reinstalled Skills are reported as missing, then returning', async (t) => {
@@ -450,7 +446,7 @@ test('a tampered state.json with an escaping path is rejected as damaged history
   const escaped = path.join(e.home, 'ESCAPED.txt');
   const state = JSON.parse(await readFile(path.join(e.dataDir, 'state.json'), 'utf8'));
   const base = state.instances[0].baseline;
-  base.files.push({ path: `../../../../../../../../../../..${escaped}`, size: 1, sha256: base.files[0].sha256, exec: false });
+  base.files.push({ path: `../../../../../../../../../../..${escaped}`, size: 1, sha256: base.files[0].sha256 });
   base.coverage.complete = true;
   await writeFile(path.join(e.dataDir, 'state.json'), JSON.stringify(state));
 
@@ -463,7 +459,7 @@ test('a tampered state.json with an escaping path is rejected as damaged history
 
 test('a recorded digest that does not match its file list is rejected', async (t) => {
   const { versionIsIntact } = await import('../src/service/store.ts');
-  const file = { path: 'SKILL.md', size: 1, sha256: 'a'.repeat(64), exec: false };
+  const file = { path: 'SKILL.md', size: 1, sha256: 'a'.repeat(64) };
   assert.equal(versionIsIntact({ digest: `sha256:${'0'.repeat(64)}`, files: [file] }), false);
   const { digestFileList } = await import('../../src/tree-digest.ts');
   assert.equal(versionIsIntact({ digest: digestFileList([file]), files: [file] }), true);
@@ -483,7 +479,7 @@ test('file watching uses a bounded set of non-recursive watches', async (t) => {
   assert.ok(service.watchedDirectories <= 5, `watching ${service.watchedDirectories} directories`);
 });
 
-test('a FIFO in place of Pi settings or the decision log does not hang the check', async (t) => {
+test('a FIFO in place of Pi settings or the decision log does not hang the check', { skip: process.platform === 'win32' ? 'POSIX mkfifo is not available on Windows' : false }, async (t) => {
   const org = await setupOrg(t);
   const e = await setup(t, { MAGO_SKI_POLICY: org.policyPath });
   const { execFileSync } = await import('node:child_process');

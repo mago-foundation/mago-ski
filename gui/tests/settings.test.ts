@@ -28,7 +28,7 @@ test('settings: a round trip, with nothing else in the file and mode 0600', asyn
   await writeLang(dir, 'ko');
   assert.equal(await readLang(dir), 'ko');
   assert.deepEqual(JSON.parse(await readFile(path.join(dir, SETTINGS_FILE), 'utf8')), { lang: 'ko' });
-  assert.equal((await stat(path.join(dir, SETTINGS_FILE))).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') assert.equal((await stat(path.join(dir, SETTINGS_FILE))).mode & 0o777, 0o600);
   await assert.rejects(writeLang(dir, 'fr' as 'ko'), /invalid language/u);
   assert.equal(await readLang(dir), 'ko');
 });

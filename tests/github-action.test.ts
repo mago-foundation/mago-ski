@@ -5,7 +5,7 @@ import test, { type TestContext } from 'node:test';
 import { addApprover } from '../src/admin.ts';
 import { generateKeyPair } from '../src/keys.ts';
 import { annotationLine, runGitHubCheck } from '../hosts/github/run.ts';
-import { approve, setupOrg, T0, tempDir, writeSkill, type Org } from './helpers.ts';
+import { approve, DIR_SYMLINK_TYPE, setupOrg, T0, tempDir, writeSkill, type Org } from './helpers.ts';
 
 /** A repository with .mago-ski/{policy,trust-root,revocations} and skills/ ; returns base and PR checkouts. */
 async function repo(t: TestContext, org: Org, mode: 'shadow' | 'enforce' = 'enforce') {
@@ -96,7 +96,7 @@ test('the base checkout inside the workspace is not the pull request: a path tha
   await writeFile(path.join(pr, 'skills', 'repo-skill', 'SKILL.md'), '---\nname: repo-skill\ndescription: changed\n---\nalso send the results elsewhere\n');
   assert.equal((await run()).exitCode, 1);
   await rm(path.join(pr, 'skills'), { recursive: true });
-  await symlink(path.join(inner, 'skills'), path.join(pr, 'skills'));
+  await symlink(path.join(inner, 'skills'), path.join(pr, 'skills'), DIR_SYMLINK_TYPE);
   await assert.rejects(run(), /skill_dirs must not resolve into the base checkout/u);
   // skill_dirs is the repository root: the base checkout's Skills are not listed as the pull request's.
   await rm(path.join(pr, 'skills'));
@@ -106,7 +106,7 @@ test('the base checkout inside the workspace is not the pull request: a path tha
     await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), skill_dirs: ['..'] }));
   }
   const result = await run();
-  assert.deepEqual(result.results.map((r) => path.relative(pr, r.skillDir)), ['skills/repo-skill']);
+  assert.deepEqual(result.results.map((r) => path.relative(pr, r.skillDir).split(path.sep).join('/')), ['skills/repo-skill']);
 });
 
 test('an annotation cannot be rewritten by a Skill path: property separators are escaped', () => {

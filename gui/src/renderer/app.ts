@@ -303,12 +303,10 @@ function renderPane(pane: HTMLElement, v: ServiceView, i: InstanceView): void {
 
   const change = d?.change;
   if (change) {
-    const execChanges = change.files.filter((f) => f.execBefore !== f.execAfter && f.execAfter === true).length;
     pane.append(h('div', { class: 'facts' },
       h('span', { class: 'fact' }, tr('fact.files', { n: change.files.length })),
       change.addedOrigins.length ? h('span', { class: 'fact evidence' }, tr('fact.addedOrigins', { n: change.addedOrigins.length, list: change.addedOrigins.slice(0, 3).join(', ') })) : null,
       change.removedOrigins.length ? h('span', { class: 'fact' }, tr('fact.removedOrigins', { n: change.removedOrigins.length })) : null,
-      execChanges ? h('span', { class: 'fact evidence' }, tr('fact.exec', { n: execChanges })) : null,
       h('span', { class: 'fact' }, tr('fact.versions', { baseline: short(change.baselineDigest), current: short(change.currentDigest) }))));
     if (!change.contentRetained) {
       const why = change.contentNote?.includes('missing or damaged') ? tr('pane.whyMissing')
@@ -320,12 +318,12 @@ function renderPane(pane: HTMLElement, v: ServiceView, i: InstanceView): void {
     if (selectedFile >= change.files.length) selectedFile = 0;
     const tabs = h('div', { class: 'files' });
     change.files.forEach((f, index) => {
-      const badge = f.change === 'added' ? 'new' : f.change === 'deleted' ? 'deleted' : f.change === 'mode-changed' ? 'exec' : (() => {
+      const badge = f.change === 'added' ? 'new' : f.change === 'deleted' ? 'deleted' : (() => {
         const adds = f.lines?.filter((l) => l.kind === 'add').length ?? 0;
         const dels = f.lines?.filter((l) => l.kind === 'del').length ?? 0;
         return f.lines ? `+${adds} −${dels}` : 'changed';
       })();
-      const b = h('button', { class: 'file', 'aria-selected': String(index === selectedFile) }, `${visible(f.path)} `, h('em', {}, badge + (f.execAfter && !f.execBefore ? ' · exec' : '')));
+      const b = h('button', { class: 'file', 'aria-selected': String(index === selectedFile) }, `${visible(f.path)} `, h('em', {}, badge));
       b.addEventListener('click', () => { selectedFile = index; renderDetail(); });
       tabs.append(b);
     });

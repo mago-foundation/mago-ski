@@ -4,12 +4,18 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { chmod, cp, mkdir, readdir, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import test, { type TestContext } from 'node:test';
+import rawTest, { type TestContext } from 'node:test';
 import { addApprover, updateRevocations } from '../src/admin.ts';
 import { generateKeyPair } from '../src/keys.ts';
 import { openTrustStore, type TrustStore, type TrustStoreOptions } from '../src/gate/trust-store.ts';
 import { CLOCK_SKEW_MS } from '../src/time.ts';
-import { daysAfter, setupOrg, T0, tempDir, type Org } from './helpers.ts';
+import { daysAfter, GATE_POSIX_ONLY, setupOrg, T0, tempDir, type Org } from './helpers.ts';
+
+const test = ((name: string, optsOrFn: unknown, fn?: unknown) =>
+  typeof optsOrFn === 'function'
+    ? rawTest(name, { skip: GATE_POSIX_ONLY }, optsOrFn as (t: TestContext) => void | Promise<void>)
+    : rawTest(name, { ...(optsOrFn as { skip?: boolean | string }), skip: (optsOrFn as { skip?: boolean | string }).skip || GATE_POSIX_ONLY }, fn as (t: TestContext) => void | Promise<void>)
+) as typeof rawTest;
 
 const MIN = 60_000;
 
