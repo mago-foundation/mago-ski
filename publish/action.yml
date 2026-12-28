@@ -31,13 +31,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Check the runner platform
-      if: runner.os == 'Windows'
-      shell: bash
-      run: |
-        echo "::error title=Mago SKI Skill Publish::Windows runners are not supported yet. Use ubuntu or macos runners."
-        exit 2
-
     # Signing runs with the repository's identity: never for code a pull request proposes.
     - name: Refuse pull request events
       if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target' || github.event_name == 'workflow_run'

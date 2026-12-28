@@ -9,7 +9,7 @@ import { approve, daysAfter, setupOrg, setupRecoveryOrg, T0, tempDir, writeSkill
 import { AdminSession, type AdminSessionOptions } from '../src/service/admin.ts';
 import type { AdminReviewSummary, AdminSignSummary } from '../src/service/types.ts';
 
-export const UID = process.getuid!();
+export const UID = process.getuid?.() ?? -1;
 export const NOW = daysAfter(T0, 1);
 
 export type DocSummary = Exclude<AdminSignSummary, { action: 'approve' }>;

@@ -128,8 +128,53 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  publish:
+  smoke-test-windows:
     needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - name: Verify the tarball is the one that was built and tested
+        shell: bash
+        env:
+          TARBALL: ${{ needs.build.outputs.tarball }}
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum --check SHA256SUMS
+          [[ "$(sha256sum "$TARBALL" | cut -d' ' -f1)" == "$SHA256" ]]
+
+      - name: Smoke-test the packed command on Windows
+        shell: bash
+        env:
+          TARBALL: ${{ needs.build.outputs.tarball }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          cp "release/$TARBALL" "$dir/"
+          cd "$dir"
+          npm init -y > /dev/null
+          npm install --ignore-scripts "./$TARBALL"
+          npx --no-install mago-ski --version | tr -d '\r' | grep -Fx "mago-ski $VERSION"
+          npx --no-install mago-ski --help > /dev/null
+          mkdir -p sample-skill
+          printf -- '---\nname: sample-skill\ndescription: smoke\n---\n# sample\n' > sample-skill/SKILL.md
+          npx --no-install mago-ski digest sample-skill | tr -d '\r' | grep -Eq '^sha256:[0-9a-f]{64}$'
+
+  publish:
+    needs: [build, smoke-test-windows]
     runs-on: ubuntu-24.04
     environment: release
     permissions:

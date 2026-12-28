@@ -12,7 +12,7 @@ import { loadPrivateKey } from '../src/keys.ts';
 import { loadPolicy, verifyWithPolicy } from '../src/policy.ts';
 import { CERTIFICATE_FILENAME, collectSkillTree, digestFileList, parseIgnoreFile, TREE_PROFILE } from '../src/tree-digest.ts';
 import { runGitHubCheck } from '../hosts/github/run.ts';
-import { approve, setupOrg, T0, tempDir, writeSkill } from './helpers.ts';
+import { approve, DIR_SYMLINK_TYPE, FILE_SYMLINK_ONLY, setupOrg, T0, tempDir, writeSkill } from './helpers.ts';
 
 const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 
@@ -67,14 +67,14 @@ async function actionRepo(t: Parameters<typeof setupOrg>[0]) {
 test('F2: a symlinked Skill directory in a PR fails the Action instead of being skipped', async (t) => {
   const { base, pr } = await actionRepo(t);
   const outside = await writeSkill(await tempDir(t), 'evil');
-  await symlink(outside, path.join(pr, 'skills', 'evil'));
+  await symlink(outside, path.join(pr, 'skills', 'evil'), DIR_SYMLINK_TYPE);
   const result = await runGitHubCheck({ policyRoot: base, workspace: pr, policy: '.mago-ski/policy.json', now: T0 });
   assert.equal(result.exitCode, 1);
   const evil = result.results.find((entry) => entry.skillDir.endsWith(`${path.sep}evil`));
   assert.equal(evil?.verdict, 'UNVERIFIABLE');
 });
 
-test('F2: a symlinked SKILL.md fails instead of being skipped', async (t) => {
+test('F2: a symlinked SKILL.md fails instead of being skipped', { skip: FILE_SYMLINK_ONLY }, async (t) => {
   const { base, pr } = await actionRepo(t);
   const outside = await writeSkill(await tempDir(t), 'elsewhere');
   await mkdir(path.join(pr, 'skills', 'linked'));
@@ -89,7 +89,7 @@ test('F2: a skill_dirs root that is a symlink leaving the workspace is rejected'
   const outside = await tempDir(t);
   await writeSkill(outside, 'outside-skill');
   await (await import('node:fs/promises')).rm(path.join(pr, 'skills'), { recursive: true });
-  await symlink(outside, path.join(pr, 'skills'));
+  await symlink(outside, path.join(pr, 'skills'), DIR_SYMLINK_TYPE);
   await assert.rejects(runGitHubCheck({ policyRoot: base, workspace: pr, policy: '.mago-ski/policy.json', now: T0 }), /must stay inside/u);
 });
 
@@ -139,7 +139,8 @@ test('004-L: PR-controlled directory names cannot inject Markdown into the Actio
   let deep = path.join(pr, 'skills');
   for (let level = 0; level < 16; level += 1) deep = path.join(deep, `d${level}`);
   // The hostile directory sits one level past the limit, so it is the one reported.
-  const hostile = 'x|`y`\n## Forged row | pass |';
+  // Windows NTFS forbids `|` and `\n` in directory names; test backticks/Markdown characters on win32.
+  const hostile = process.platform === 'win32' ? 'x`y` ## Forged row' : 'x|`y`\n## Forged row | pass |';
   await mkdir(path.join(deep, hostile), { recursive: true });
   const result = await runGitHubCheck({ policyRoot: base, workspace: pr, policy: '.mago-ski/policy.json', now: T0 });
   const lines = result.summary.split('\n');

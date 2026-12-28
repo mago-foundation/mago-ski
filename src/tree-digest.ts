@@ -4,7 +4,7 @@ import { lstat, open, opendir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { canonicalBytes } from './canonical-json.ts';
 
-export const TREE_PROFILE             = 'mago.skill-tree/v2';
+export const TREE_PROFILE             = 'mago.skill-tree/v3';
 export const CERTIFICATE_FILENAME     = '.mago-ski-cert.json';
 export const IGNORE_FILENAME          = '.skilldigestignore';
 
@@ -14,7 +14,7 @@ export const IGNORE_FILENAME          = '.skilldigestignore';
  * that tells a person "approved" or "unchanged" must show them.
  */
 export function pathsNotCovered(excluded: readonly string[]): string[] {
-  return excluded.filter((item) => item !== '.git/' && item !== CERTIFICATE_FILENAME);
+  return excluded.filter((item) => !/^\.git\/?$/iu.test(item) && item !== CERTIFICATE_FILENAME);
 }
 /** A name hosts read as SKILL.md on case-insensitive file systems (skill.md, SKILL.MD, `skill.md ` and `skill.md.` on Windows). */
 export function isSkillMdName(name: string): boolean {
@@ -35,7 +35,6 @@ export interface TreeFile {
   path:     string;
   size:     number;
   sha256:   string;
-  exec:     boolean;
 }
 
 export interface SkillTree {
@@ -89,16 +88,10 @@ export function decodeEntryName(name: Buffer): string {
 }
 
 function sameFileVersion(left: BigIntStats, right: BigIntStats): boolean {
-  return left.dev === right.dev && left.ino === right.ino && left.size === right.size &&
+  // On Windows, lstat() reports dev === 0n while handle.stat() (fstat) reports the volume serial number.
+  const sameDev = left.dev === right.dev || (process.platform === 'win32' && (left.dev === 0n || right.dev === 0n));
+  return sameDev && left.ino === right.ino && left.size === right.size &&
     left.mtimeNs === right.mtimeNs && left.ctimeNs === right.ctimeNs;
-}
-
-/** Executable bit of a regular file. Windows has no POSIX mode bits, so it always reports false there. */
-export function isExecutable(mode: number | bigint): boolean {
-  if (process.platform === 'win32') 
-    return false;
-  
-  return (BigInt(mode) & 0o111n) !== 0n;
 }
 
 async function readStable(absolutePath: string, label: string, expected?: BigIntStats): Promise<{ content: Buffer; stat: BigIntStats }> {
@@ -150,8 +143,8 @@ export async function hashFile(absolutePath: string, relativePath: string): Prom
   const entry = await lstat(absolutePath, { bigint: true });
   if (entry.isSymbolicLink() || !entry.isFile()) 
     fail(`Not a regular file: ${relativePath}`);
-  const { content, stat } = await readStable(absolutePath, relativePath, entry);
-  return { path: relativePath, size: content.length, sha256: sha256Hex(content), exec: isExecutable(stat.mode) };
+  const { content } = await readStable(absolutePath, relativePath, entry);
+  return { path: relativePath, size: content.length, sha256: sha256Hex(content) };
 }
 
 export interface IgnoreRule {
@@ -275,7 +268,7 @@ async function enumerate(root: string): Promise<{ root: string; records: FileRec
       if (stat.isSymbolicLink()) 
         fail(`Skill tree contains a symbolic link: ${relativePath}`);
       const isDirectory = stat.isDirectory();
-      if (!relativeDirectory && (name === '.git' || (name === CERTIFICATE_FILENAME && !isDirectory))) {
+      if (!relativeDirectory && (name.toLowerCase() === '.git' || (name === CERTIFICATE_FILENAME && !isDirectory))) {
         excluded.push(isDirectory ? `${relativePath}/` : relativePath);
         continue;
       }
@@ -314,7 +307,7 @@ export function digestFileList(files: readonly TreeFile[]): string {
   }
   const body = canonicalBytes({
     profile: TREE_PROFILE,
-    files: files.map((file) => ({ path: file.path, size: file.size, sha256: file.sha256, exec: file.exec })),
+    files: files.map((file) => ({ path: file.path, size: file.size, sha256: file.sha256 })),
   });
   return `sha256:${sha256Hex(body)}`;
 }
@@ -326,11 +319,11 @@ export async function collectSkillTree(rootPath: string, { includeContents = fal
   let totalBytes = 0;
   
   for (const record of records) {
-    const { content, stat } = await readStable(record.absolutePath, record.path, record.stat);
+    const { content } = await readStable(record.absolutePath, record.path, record.stat);
     totalBytes += content.length;
     if (totalBytes > MAX_TREE_BYTES) 
       fail(`Skill tree exceeds the ${MAX_TREE_BYTES}-byte total limit`);
-    files.push({ path: record.path, size: content.length, sha256: sha256Hex(content), exec: isExecutable(stat.mode) });
+    files.push({ path: record.path, size: content.length, sha256: sha256Hex(content) });
     contents?.set(record.path, content);
   }
   if (!files.some((file) => file.path === SKILL_FILENAME)) 

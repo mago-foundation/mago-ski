@@ -9,6 +9,7 @@ import test, { type TestContext } from 'node:test';
 import { readInputs, runSkillCheck, skillCheckAnnotations } from '../hosts/github/check.ts';
 import { annotationLine, annotationText, escapeAnnotation, markdownCell } from '../hosts/github/run.ts';
 import { checkSkill, describeAdditions } from '../src/usf-check.ts';
+import { DIR_SYMLINK_TYPE } from './helpers.ts';
 
 const fm = (body = '') => `---\nname: s\ndescription: d\n${body}---\n# s\n`;
 
@@ -62,13 +63,13 @@ test('discovery: node_modules and .git Skills are checked, a folder named SKILL.
 test('linked folders are never followed; a run with only links fails', async (t) => {
   const outside = await workspace(t, { 'other/SKILL.md': fm() });
   const ws = await workspace(t, { 'skills/real/SKILL.md': fm() });
-  await symlink(path.join(ws, 'skills/real'), path.join(ws, 'skills/again'));
-  await symlink(path.join(outside, 'other'), path.join(ws, 'skills/elsewhere'));
+  await symlink(path.join(ws, 'skills/real'), path.join(ws, 'skills/again'), DIR_SYMLINK_TYPE);
+  await symlink(path.join(outside, 'other'), path.join(ws, 'skills/elsewhere'), DIR_SYMLINK_TYPE);
   const run = await runSkillCheck({ workspace: ws, searchPath: 'skills' });
   assert.deepEqual(run.checks.map((c) => `${c.dir}:${c.ok}`).sort(), ['skills/elsewhere:false', 'skills/real:true']);
   const only = await workspace(t, {});
   await mkdir(path.join(only, 'skills'));
-  await symlink(path.join(outside, 'other'), path.join(only, 'skills/x'));
+  await symlink(path.join(outside, 'other'), path.join(only, 'skills/x'), DIR_SYMLINK_TYPE);
   await rm(path.join(outside, 'other', 'SKILL.md'));
   const none = await runSkillCheck({ workspace: only, searchPath: 'skills' });
   assert.equal(none.exitCode, 2);
@@ -139,7 +140,7 @@ test('code scanning fixes: many tags in a frontmatter stay fast; --!> ends an HT
   }
   const { draftDeclaration } = await import('../src/usf-draft.ts');
   const md = '---\nname: x\ndescription: y\n---\n<!-- example --!>\n```bash\ngit status\n```\n';
-  const draft = draftDeclaration({ profile: { web_hosts: [], scripts: [] } as never, files: [{ path: 'SKILL.md', exec: false }], texts: new Map([['SKILL.md', md]]), skillMd: md, reading: { manifest: null, declared: false, error: null, ambiguous: [] } as never, gaps: [] });
+  const draft = draftDeclaration({ profile: { web_hosts: [], scripts: [] } as never, files: [{ path: 'SKILL.md' }], texts: new Map([['SKILL.md', md]]), skillMd: md, reading: { manifest: null, declared: false, error: null, ambiguous: [] } as never, gaps: [] });
   assert.match(draft.text, /binaries: \["git"\]/u);
 });
 

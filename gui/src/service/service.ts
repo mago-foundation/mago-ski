@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { watch, type FSWatcher } from 'node:fs';
-import { chmod, mkdir, mkdtemp, realpath, rm, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { diffSkillTrees } from '../../../src/diff.ts';
@@ -56,7 +56,7 @@ function errorMessage(error: unknown): string {
 }
 
 function toFileRecords(tree: SkillTree): FileRecord[] {
-  return tree.files.map(({ path: p, size, sha256, exec }) => ({ path: p, size, sha256, exec }));
+  return tree.files.map(({ path: p, size, sha256 }) => ({ path: p, size, sha256 }));
 }
 
 export function shellQuote(value: string): string {
@@ -96,7 +96,7 @@ function countChangedFiles(before: FileRecord[], after: FileRecord[]): number {
   let changed = 0;
   for (const file of after) {
     const old = map.get(file.path);
-    if (!old || old.sha256 !== file.sha256 || old.exec !== file.exec) changed += 1;
+    if (!old || old.sha256 !== file.sha256) changed += 1;
     map.delete(file.path);
   }
   return changed + map.size;
@@ -496,7 +496,7 @@ export class ObservationService extends EventEmitter {
     return {
       service: {
         status: this.status, lastCheckAt: this.lastCheckAt, lastError: this.lastError,
-        platformSupported: process.platform === 'linux' || process.platform === 'darwin',
+        platformSupported: process.platform === 'linux' || process.platform === 'darwin' || process.platform === 'win32',
         platform: process.platform, dataDir: this.store.dataDir, historyReset: state.historyReset,
       },
       roots: this.roots,
@@ -531,8 +531,6 @@ export class ObservationService extends EventEmitter {
         if (!isSafeRelativePath(file.path) || !isInside(dir, target) || target === dir) throw new Error(`unsafe recorded path ${JSON.stringify(file.path)}`);
         await mkdir(path.dirname(target), { recursive: true });
         await writeNewFile(target, bytes, 0o600);
-        // nosemgrep: mago-no-path-chown-chmod -- a file this process just created with O_EXCL in its own fresh mkdtemp folder
-        await chmod(target, file.exec ? 0o700 : 0o600);
       }
       return { dir, bytes: written };
     } catch (error) {
@@ -547,12 +545,12 @@ export class ObservationService extends EventEmitter {
     for (const file of after) {
       const prev = old.get(file.path);
       old.delete(file.path);
-      if (prev && prev.sha256 === file.sha256 && prev.exec === file.exec) continue;
-      const change = !prev ? 'added' : prev.sha256 === file.sha256 ? 'mode-changed' : 'modified';
-      out.push({ path: file.path, change, execBefore: prev?.exec ?? null, execAfter: file.exec, sections: [], lines: null, note });
+      if (prev && prev.sha256 === file.sha256) continue;
+      const change = !prev ? 'added' : 'modified';
+      out.push({ path: file.path, change, sections: [], lines: null, note });
     }
     for (const prev of old.values()) {
-      out.push({ path: prev.path, change: 'deleted', execBefore: prev.exec, execAfter: null, sections: [], lines: null, note });
+      out.push({ path: prev.path, change: 'deleted', sections: [], lines: null, note });
     }
     return out.sort((a, b) => a.path.localeCompare(b.path));
   }
@@ -566,7 +564,7 @@ export class ObservationService extends EventEmitter {
       addedOrigins: [], removedOrigins: [], analysisComplete: false, evidenceNote, truncated: false,
     });
     if (!base.coverage.complete || !current.coverage.complete) {
-      return metadataOnly('Content of this version was not retained, so only file names, sizes and executable bits are compared.');
+      return metadataOnly('Content of this version was not retained, so only file names and sizes are compared.');
     }
 
     const baseCopy = await this.materialize(base.files);
@@ -588,8 +586,7 @@ export class ObservationService extends EventEmitter {
         const newText = newFile ? decodeText(currentCopy.bytes.get(change.path)!) : '';
         let lines = null;
         let note: string | null = null;
-        if (change.change === 'mode-changed') note = `Executable bit ${change.exec_after ? 'added' : 'removed'}; content unchanged.`;
-        else if (oldText === null || newText === null) note = 'Not shown as text (binary, not UTF-8, or larger than 512 KiB).';
+        if (oldText === null || newText === null) note = 'Not shown as text (binary, not UTF-8, or larger than 512 KiB).';
         else {
           lines = diffLines(oldText, newText);
           if (!lines) note = 'Too large or too different to show line by line.';
@@ -597,7 +594,7 @@ export class ObservationService extends EventEmitter {
           else if (lines.some((l) => l.kind === 'add' && hasHidden(l.text))) note = 'Added lines contain invisible or bidirectional control characters, shown as ⟨U+…⟩.';
         }
         files.push({
-          path: change.path, change: change.change, execBefore: change.exec_before, execAfter: change.exec_after,
+          path: change.path, change: change.change,
           sections: change.changed_sections, lines, note,
         });
       }
@@ -633,7 +630,7 @@ export class ObservationService extends EventEmitter {
     const approveScope = !approveCommand ? null
       : !change ? 'no-diff'
       // About what was shown, not the origin scan (which skips binary files the change may not even touch).
-      : change.contentRetained && !change.truncated && change.files.every((f) => f.lines !== null || f.change === 'mode-changed') ? 'full-diff'
+      : change.contentRetained && !change.truncated && change.files.every((f) => f.lines !== null) ? 'full-diff'
       : 'partial-diff';
     const previousVersions = [];
     for (const b of [...instance.previousBaselines].reverse()) {

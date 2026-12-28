@@ -13,7 +13,7 @@ Agent Skill(`SKILL.md`와 스크립트, 참고 자료)은 바뀝니다. 지난�
 - **[Skill 게시자용](#skill-게시자용-무료-키-불필요)**(무료, 키·계정 불필요): 모든 풀 리퀘스트에서 각 Skill의 파일에 무엇이 들어 있는지 보여 주고 Skill 자체의 선언과 대조해 검사하는 GitHub Action, 그리고 릴리스하는 내용을 저장소의 GitHub ID로 서명하는 GitHub Action.
 - **[조직용](#조직용)**: 조직의 키로 정확한 Skill 버전을 승인하고, 지원되는 에이전트 호스트에서 나머지는 모두 차단합니다.
 
-> 상태: npm에 **0.5.4** 게시(`npm install @mago-foundation/mago-ski`). 1.0 이전에는 형식과 명령이 바뀔 수 있습니다. Linux와 macOS만 지원하며, 회사 게이트는 Linux만 지원합니다.
+> 상태: npm에 **0.6.0** 게시(`npm install @mago-foundation/mago-ski`). 1.0 이전에는 형식과 명령이 바뀔 수 있습니다. Linux, macOS, Windows를 지원하며, 회사 게이트는 Linux만 지원합니다.
 
 ## Skill 게시자용 (무료, 키 불필요)
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.3
+      - uses: mago-foundation/skill-check@v0.6.0
 ```
 
 실행할 때마다 각 Skill의 파일에서 [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)(USF)에 따른 USF 선언의 초안을 만듭니다. 파일이 언급하는 웹사이트, 스크립트와 셸 코드, 그 코드가 실행하는 프로그램을 바이트만으로 계산합니다. 초안은 작업 요약(job summary)에 표시될 뿐 파일에는 절대 기록되지 않습니다. 읽어 보고 `SKILL.md`에 붙여 넣으면 선언이 됩니다. 그 뒤로는 변경이 Skill이 선언한 것보다 더 많은 것을 필요로 하면 검사가 실패합니다. 선언이 없는 Skill은 통과합니다.
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.5.3
+      - uses: mago-foundation/skill-publish@v0.6.0
 ```
 
 [Skill Publish Action](../hosts/publish.md)은 같은 검사를 실행하고, 모든 Skill이 통과하면 저장소 자체의 GitHub ID로 정확한 Skill 바이트에 대한 published-by 진술(statement)에 서명합니다. 공개 저장소에서는 무료이며, 진술은 공개 Sigstore 로그에 기록됩니다. 그러면 작업 요약에서 증명(attestation) 목록으로 연결되는 README 배지 `Mago SKI | published-by owner/repo`를 제공합니다.
@@ -101,7 +101,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
                     blocks Skills that fail
 ```
 
-- **승인은 정확한 다이제스트에 묶입니다.** 대상 파일의 모든 바이트와 Linux·macOS의 실행 비트가 포함되며, 다이제스트에서 제외된 파일은 승인되지 않습니다. 기능이 바뀌지 않았더라도 문장 하나가 바뀌면 새 인증서가 필요합니다.
+- **승인은 정확한 다이제스트에 묶입니다.** 대상 파일의 모든 바이트가 포함되며(`mago.skill-tree/v3`), Linux·macOS·Windows에서 동일하게 계산됩니다. 다이제스트에서 제외된 파일은 승인되지 않습니다. 기능이 바뀌지 않았더라도 문장 하나가 바뀌면 새 인증서가 필요합니다.
 - **호스트는 개별 키가 아니라 루트를 신뢰합니다.** 승인자는 루트가 위임하며, Skill 이름 범위로 제한되고, 만료됩니다.
 - **유출된 루트 키는 복구할 수 있습니다.** v2 정책에서는 몇 개의 오프라인 복구 키가 서명된 루트 이벤트로 루트 키를 폐기하고(기본값: 수탁자 누구든 한 명) 교체할 수 있으며(기본값: 셋 중 둘), 어떤 호스트의 정책도 고칠 필요가 없습니다. 선택 사항인 타임스탬프 키는 호스트가 오래된 파일에 머물러 있지 않게 합니다. [루트 복구](../spec/root-recovery-v1.md)를 참고하세요.
 - **폐기는 모든 인증서에 한 번에 적용됩니다.** 키를 폐기하면 호스트가 갱신된 폐기 목록을 받는 즉시 그 키가 서명한 모든 인증서가 더 이상 검증되지 않습니다. 한 버전만 내리려면 다이제스트를 폐기하세요. 목록에는 만료가 있어(기본 30일) 호스트가 오래된 목록을 계속 쓸 수 있는 기간이 제한됩니다.
@@ -111,7 +111,7 @@ Host (Pi, CI)       pins the root fingerprint and checks that a certificate chai
 
 ### 빠른 시작
 
-Linux 또는 macOS에서 Node.js 22.23.4, 24.22.1, 26.12.1 또는 각 계열의 더 새로운 버전(2026년 10월 보안 릴리스)이 필요합니다. 런타임 의존성은 하나뿐입니다. Skill frontmatter를 다른 YAML 리더와 같은 방식으로 읽기 위한 [`yaml`](https://github.com/eemeli/yaml)입니다.
+Linux, macOS 또는 Windows에서 Node.js 22.23.4, 24.22.1, 26.12.1 또는 각 계열의 더 새로운 버전(2026년 10월 보안 릴리스)이 필요합니다. 런타임 의존성은 하나뿐입니다. Skill frontmatter를 다른 YAML 리더와 같은 방식으로 읽기 위한 [`yaml`](https://github.com/eemeli/yaml)입니다.
 
 ```bash
 npm install -g @mago-foundation/mago-ski   # installs the mago-ski command
@@ -176,7 +176,7 @@ mago-ski verify-all --policy .mago-ski/policy.json                       # every
 
 ## 플랫폼
 
-mago-ski 0.5는 **Linux와 macOS**를 지원합니다(Node.js 22.23.4, 24.22.1, 26.12.1 또는 각 계열의 더 새로운 버전, 2026년 10월 보안 릴리스). **Windows는 아직 지원하지 않습니다.** Windows에는 POSIX 실행 비트가 없어서 Windows에서 만든 다이제스트가 Linux·macOS의 것과 다릅니다. npm은 Windows에서 패키지 설치를 거부하고, GitHub Action은 Windows 러너에서 중단됩니다. Windows 지원은 이후 릴리스에서 계획되어 있습니다.
+mago-ski 0.6은 **Linux, macOS, Windows**를 지원합니다(Node.js 22.23.4, 24.22.1, 26.12.1 또는 각 계열의 더 새로운 버전, 2026년 10월 보안 릴리스). CLI, Skill Check Action, Skill Publish Action, Approval Check Action, Pi 호스트, `attestation verify`(Linux·macOS·`win32-x64`에서 체크섬 고정 Cosign 자동 다운로드, 기타 플랫폼은 `--cosign` 지정)가 세 플랫폼 모두에서 동작합니다. **회사 게이트**(`mago-ski gate …`, Claude Code 및 Codex용)는 **Linux 전용**입니다. [`mago.skill-tree/v3`](../spec/skill-tree-v3.md)는 줄바꿈 정규화 없이 원시 바이트를 해시하므로, Windows에서는 Linux·macOS 체크아웃과 바이트가 일치하도록 `git config core.autocrlf false`를 설정하거나 `.gitattributes`로 줄바꿈을 고정하세요.
 
 ## 실행 환경
 
@@ -193,7 +193,7 @@ mago-ski 0.5는 **Linux와 macOS**를 지원합니다(Node.js 22.23.4, 24.22.1, 
 | 호스트 | 하는 일 | 문서 |
 |---|---|---|
 | **Approval Check Action**(GitHub Actions) | 강제 모드에서 정책의 `skill_dirs` 아래에 있는 Skill에 유효한 인증서가 없으면 검사를 실패시킵니다. 신뢰는 베이스 리비전에서 오므로 PR이 스스로를 승인할 수 없습니다 | [docs/hosts/github-action.md](../hosts/github-action.md) |
-| **코딩 하네스**: Pi, Claude Code, Codex(지원 대상) | **Pi**(Linux, macOS): mago-ski 확장입니다. 강제 모드에서 검증되지 않은 Skill은 모델에 노출되지 않고, `/skill:`로 불러올 수 없으며, 파일 도구는 그 파일을 거부하고, 검증된 파일은 읽을 때 다시 해시됩니다. **Claude Code와 Codex**(Linux 전용): 회사 게이트(`mago-ski gate …`)가 승인된 Skill을 관리자 소유 폴더에 설치하고 Skill의 모든 사용을 검사합니다. 실제 호스트로 비대화형 세션에서 시험했습니다. Codex 가이드에 게이트가 막을 수 없는 것이 정리되어 있습니다 | [Pi](../hosts/pi.md), [Claude Code](../hosts/claude-code.md), [Codex](../hosts/codex.md) |
+| **코딩 하네스**: Pi, Claude Code, Codex(지원 대상) | **Pi**(Linux, macOS, Windows): mago-ski 확장입니다. 강제 모드에서 검증되지 않은 Skill은 모델에 노출되지 않고, `/skill:`로 불러올 수 없으며, 파일 도구는 그 파일을 거부하고, 검증된 파일은 읽을 때 다시 해시됩니다. **Claude Code와 Codex**(Linux 전용): 회사 게이트(`mago-ski gate …`)가 승인된 Skill을 관리자 소유 폴더에 설치하고 Skill의 모든 사용을 검사합니다. 실제 호스트로 비대화형 세션에서 시험했습니다. Codex 가이드에 게이트가 막을 수 없는 것이 정리되어 있습니다 | [Pi](../hosts/pi.md), [Claude Code](../hosts/claude-code.md), [Codex](../hosts/codex.md) |
 | **데스크톱 GUI**(PoC) | 설치된 Pi Skill과 Agent Skill을 지켜보며, 기억해 둔 버전 이후 무엇이 바뀌었는지와 호스트 정책에 따른 각 Skill의 PKI 판정을 보여 줍니다. 호스트 상태는 절대 쓰지 않습니다. 관리 랙에서는 Skill 버전 승인, 승인자 관리, 폐기, 폐기 목록 갱신, 타임스탬프 서명을 할 수 있으며, 각 작업은 네이티브 대화 상자에서 확인하고 역할은 관리자 소유의 조직 핀에 대해 키로 증명합니다. 영어와 한국어 | [gui/README.md](../../gui/README.md) |
 | **CLI** | `verify`, `verify-all`, `diff`, `digest`, `inspect`, `policy check`, 키·루트·폐기·승인 명령, 루트 복구 명령(`recovery`, `root-events`, `timestamp`). `mago-ski --help`를 실행하세요 | |
 | 기타 에이전트 | 같은 훅 지점을 통해 지원 계획 중 | [docs/hosts/adapter-interface.md](../hosts/adapter-interface.md) |
@@ -208,14 +208,22 @@ mago-ski 0.5는 **Linux와 macOS**를 지원합니다(Node.js 22.23.4, 24.22.1, 
 
 ## 스캐너와 함께 사용하기
 
-SkilLock 같은 기능(capability) 스캐너는 풀 리퀘스트 시점에 Skill 변경이 무엇을 하는지 보고합니다. mago-ski는 그 이후를 다룹니다. Pi 강제 모드는 문서화된 호스트·도구 한계 안에서, 풀 리퀘스트를 거치지 않고 설치된 Skill까지 승인을 검사합니다. `mago-ski diff`는 네트워크 출처(origin) 변경을 포함한 기본적인 파일별·섹션별 diff를 보여 주며, 다이제스트가 바뀌면 새 인증서가 필요하다는 점을 항상 보고합니다.
+SkilLock이나 NVIDIA SkillSpector 같은 기능·정적 스캐너는 풀 리퀘스트 시점에 Skill 변경이 무엇을 하는지, 어떤 패턴이 보이는지 보고합니다. mago-ski는 그 이후를 다룹니다. Pi 강제 모드는 문서화된 호스트·도구 한계 안에서, 풀 리퀘스트를 거치지 않고 설치된 Skill까지 승인을 검사합니다. `mago-ski diff`는 네트워크 출처(origin) 변경을 포함한 기본적인 파일별·섹션별 diff를 보여 주며, 다이제스트가 바뀌면 새 인증서가 필요하다는 점을 항상 보고합니다.
+
+`skill-publish`에 스캐너 로직을 넣지 않고도 정적 스캐너 보고서(예: NVIDIA SkillSpector `2.14.0`, `--no-llm --format json`)를 정확한 `mago.skill-tree/v3` 다이제스트에 묶는 3단계 방법:
+
+1. 권한이 제한된 별도 CI 작업(`id-token: write`, `attestations: write` 없음)에서 스캐너를 실행하고 JSON 보고서 아티팩트를 업로드합니다.
+2. 순수한 `mago-foundation/skill-publish@v0.6.0`으로 `published-by/v1`을 서명합니다(단일 `yaml` 의존성, 스캐너 코드 없음).
+3. 분리된 [Scan Attest Action](../hosts/scan-attest.md)(`mago-foundation/mago-ski/scan-attest@v0.6.0`)로 같은 바이트에 대한 [`scanned-by/v1`](../spec/scanned-by-v1.md) 증명에 서명하고, `mago-ski attestation verify --type scanned-by` 또는 `mago-ski admit --scanned-by`로 검증·강화합니다.
+
+SkillSpector 언급은 사실적 상호 운용성 설명일 뿐이며, NVIDIA와의 파트너십·보증·후원을 의미하지 않습니다.
 
 ## 문서
 
 - [위협 모델](../threat-model.md): 보호되는 것과 보호되지 않는 것
-- 명세: [트리 다이제스트](../spec/skill-tree-v2.md), [인증서](../spec/skill-certificate-v1.md), [신뢰 문서와 정책](../spec/trust-documents-v1.md), [검증 순서](../spec/verification.md), [루트 복구](../spec/root-recovery-v1.md), [관찰 프로필](../spec/observed-profile-v1.md)(초안), [허용 규칙](../spec/admission-v0.md)(초안)
+- 명세: [트리 다이제스트](../spec/skill-tree-v3.md), [인증서](../spec/skill-certificate-v1.md), [신뢰 문서와 정책](../spec/trust-documents-v1.md), [검증 순서](../spec/verification.md), [루트 복구](../spec/root-recovery-v1.md), [관찰 프로필](../spec/observed-profile-v2.md)(초안), [scanned-by](../spec/scanned-by-v1.md)(초안), [허용 규칙](../spec/admission-v0.md)(초안)
 - 다른 구현을 위한 [테스트 벡터](../../tests/vectors/)
-- 호스트: [Claude Code](../hosts/claude-code.md), [Codex](../hosts/codex.md), [Pi](../hosts/pi.md), [Approval Check Action](../hosts/github-action.md), [Skill Check Action](../hosts/skill-check.md), [Skill Publish Action](../hosts/publish.md), [어댑터 인터페이스](../hosts/adapter-interface.md)
+- 호스트: [Claude Code](../hosts/claude-code.md), [Codex](../hosts/codex.md), [Pi](../hosts/pi.md), [Approval Check Action](../hosts/github-action.md), [Skill Check Action](../hosts/skill-check.md), [Skill Publish Action](../hosts/publish.md), [Scan Attest Action](../hosts/scan-attest.md), [어댑터 인터페이스](../hosts/adapter-interface.md)
 - [실제 시나리오 가이드](../../scenarios/START-HERE.md): 격리된 Linux 환경에서 Claude Code나 Codex로 게이트를 시험해 보기
 - [보안 정책](../../SECURITY.md): 취약점 신고 방법
 - [변경 기록](../../CHANGELOG.md)

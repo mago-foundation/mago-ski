@@ -57,11 +57,11 @@ test('happy path: read-only generation, manifest, readGeneration ok, staging emp
   assert.equal((await stat(dir)).mode & 0o777, 0o555);
   assert.equal((await stat(path.join(dir, 'bin'))).mode & 0o777, 0o555);
   assert.equal((await stat(path.join(dir, 'SKILL.md'))).mode & 0o777, 0o444);
-  assert.equal((await stat(path.join(dir, 'bin/run.sh'))).mode & 0o777, 0o555);
+  assert.equal((await stat(path.join(dir, 'bin/run.sh'))).mode & 0o777, 0o444);
   assert.equal(r.manifest.treeDigest, issued.digest);
   assert.equal(r.manifest.certificateId, issued.certificateId);
   assert.equal(r.manifest.buildProfile, 'test-profile/1');
-  assert.deepEqual(r.manifest.files.map((f) => [f.path, f.exec]), [['SKILL.md', false], ['bin/run.sh', true], ['docs/a.md', false]]);
+  assert.deepEqual(r.manifest.files.map((f) => f.path), ['SKILL.md', 'bin/run.sh', 'docs/a.md']);
   assert.equal(r.manifest.trustRootVersion, o.context.trustRoot.version);
   assert.equal(r.manifest.revocationsVersion, o.context.revocations.version);
   const read = await readGeneration(s.gens, 'demo', issued.digest);
@@ -160,16 +160,13 @@ test('not verified: changed source, revoked digest, wrong name, no certificate; 
   await assert.rejects(stat(s2.gens));
 });
 
-test('executable bit is preserved and covered by the digest', { skip: LINUX_ONLY }, async (t) => {
+test('POSIX executable bit does not alter the v3 digest and sealed generation files stay 0444', { skip: LINUX_ONLY }, async (t) => {
   const s = await setup(t, { 'run.sh': 'x' });
-  // approved as non-exec; making the source executable changes the digest
+  // Under mago.skill-tree/v3, making the source executable does not change the digest, and the gate seals all files 0444.
   await makeExecutable(path.join(s.src, 'run.sh'), true);
-  const r = await installSkill(s.src, s.staging, await s.options());
-  assert.ok(!r.ok && r.verdict === 'UNAPPROVED_CHANGE');
-  const issued = await approve(s.org, s.src);
-  const ok = await installSkill(s.src, s.staging, await s.options({ certificates: [{ source: 't', bytes: await readFile(issued.path) }] }));
-  assert.ok(ok.ok && ok.manifest.files.find((f) => f.path === 'run.sh')?.exec === true);
-  assert.equal((await stat(path.join(ok.dir, 'run.sh'))).mode & 0o777, 0o555);
+  const ok = await installSkill(s.src, s.staging, await s.options());
+  assert.ok(ok.ok, JSON.stringify(ok));
+  assert.equal((await stat(path.join(ok.dir, 'run.sh'))).mode & 0o777, 0o444);
 });
 
 test('changing the source after staging does not change what is published', { skip: LINUX_ONLY }, async (t) => {

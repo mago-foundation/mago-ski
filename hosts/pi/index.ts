@@ -88,7 +88,9 @@ async function canonical(target: string): Promise<string> {
 }
 
 function expandHome(value: string): string {
-  return value === '~' ? homedir() : value.startsWith('~/') ? path.join(homedir(), value.slice(2)) : value;
+  return value === '~' ? homedir()
+    : value.startsWith('~/') || (process.platform === 'win32' && value.startsWith('~\\')) ? path.join(homedir(), value.slice(2))
+    : value;
 }
 
 /**
@@ -97,15 +99,20 @@ function expandHome(value: string): string {
  * working directory, the home directory) a path may use only the characters below; the base itself
  * only has to be free of control characters and quoting or markup characters.
  */
-const PROMPT_PATH_PART = /^[A-Za-z0-9._/~@+-]*$/u;
-const PROMPT_PATH_BASE = /^[^\p{C}\p{Zl}\p{Zp}<>"'`\\]+$/u;
+const PROMPT_PATH_PART = process.platform === 'win32' ? /^[A-Za-z0-9._/\\~@+-]*$/u : /^[A-Za-z0-9._/~@+-]*$/u;
+const PROMPT_PATH_WIN_ROOT = /^[A-Za-z]:[\\/][A-Za-z0-9._/\\~@+-]*$/u;
+const PROMPT_PATH_BASE = process.platform === 'win32' ? /^[^\p{C}\p{Zl}\p{Zp}<>"'`]+$/u : /^[^\p{C}\p{Zl}\p{Zp}<>"'`\\]+$/u;
 
 /** Why a path must not be shown to the model, or null when it may be. `bases` are trusted prefixes. */
 export function promptPathProblem(target: string, bases: string[] = []): string | null {
-  if (target.length <= 1024 && PROMPT_PATH_PART.test(target) && target !== '') return null;
+  if (target.length <= 1024 && target !== '' && (PROMPT_PATH_PART.test(target) || (process.platform === 'win32' && PROMPT_PATH_WIN_ROOT.test(target)))) return null;
+  const targetCmp = process.platform === 'win32' ? target.replaceAll('/', '\\') : target;
   for (const base of bases) {
-    const prefix = base.endsWith('/') ? base : `${base}/`;
-    if (!path.isAbsolute(base) || !PROMPT_PATH_BASE.test(base) || !(target === base || target.startsWith(prefix))) continue;
+    const baseCmp = process.platform === 'win32' ? base.replaceAll('/', '\\') : base;
+    const hasPrefix = targetCmp === baseCmp
+      || targetCmp.startsWith(baseCmp.endsWith('/') ? baseCmp : `${baseCmp}/`)
+      || (process.platform === 'win32' && targetCmp.startsWith(baseCmp.endsWith('\\') ? baseCmp : `${baseCmp}\\`));
+    if (!path.isAbsolute(base) || !PROMPT_PATH_BASE.test(base) || !hasPrefix) continue;
     const rest = target.slice(base.length);
     if (target.length <= 1024 && PROMPT_PATH_PART.test(rest)) return null;
   }
@@ -326,7 +333,7 @@ export function createMagoSkiExtension(options: MagoSkiPiOptions = {}) {
 
     /** Skills a path is inside, matching the lexical and the canonical path against both Skill forms. */
     function containing(paths: string[]): Entry[] {
-      return entries.filter((entry) => dirsOf(entry).some((dir) => paths.some((target) => isInside(dir, target))));
+      return entries.filter((entry) => dirsOf(entry).some((dir) => paths.some((target) => isInside(dir, target) || isInside(dir.normalize('NFD'), target.normalize('NFD')))));
     }
 
     /** Skills inside a directory a tool would search. */
@@ -474,7 +481,7 @@ export function createMagoSkiExtension(options: MagoSkiPiOptions = {}) {
       if (!approved) return await judge(entry, 'tool:read', 'UNAPPROVED_CHANGE', `${relative} is not covered by the Skill's certificate`);
       try {
         const actual = await hashFile(resolved, relative);
-        if (actual.sha256 !== approved.sha256 || actual.exec !== approved.exec) throw new Error(`${relative} changed after verification`);
+        if (actual.sha256 !== approved.sha256) throw new Error(`${relative} changed after verification`);
       } catch (error) {
         entry.result = { ...entry.result, verdict: 'UNAPPROVED_CHANGE', reason: (error as Error).message, files: null };
         return await judge(entry, 'tool:read', 'UNAPPROVED_CHANGE', (error as Error).message);
@@ -497,9 +504,6 @@ export function createMagoSkiExtension(options: MagoSkiPiOptions = {}) {
     }
 
     pi.on('session_start', async (_event, ctx) => {
-      if (process.platform === 'win32' && ctx.hasUI) {
-        ctx.ui.notify('mago-ski: Windows is not supported yet. Executable bits are not covered, so Skills approved on Linux or macOS may not verify.', 'warning');
-      }
       await ensurePolicy(ctx);
     });
 

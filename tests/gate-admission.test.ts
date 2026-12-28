@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict';
 import { chmod, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import test, { type TestContext } from 'node:test';
+import rawTest, { type TestContext } from 'node:test';
 import { MAX_LOG, MAX_SESSIONS, MAX_SET, MAX_STARTUP_AGE_MS, MAX_TOMBSTONES, START_MARGIN_MS, openAdmissionStore } from '../src/gate/admission.ts';
 import { canonicalBytes } from '../src/canonical-json.ts';
 import type { Verdict } from '../src/verify.ts';
-import { tempDir } from './helpers.ts';
+import { GATE_POSIX_ONLY, tempDir } from './helpers.ts';
+
+const test = ((name: string, optsOrFn: unknown, fn?: unknown) =>
+  typeof optsOrFn === 'function'
+    ? rawTest(name, { skip: GATE_POSIX_ONLY }, optsOrFn as (t: TestContext) => void | Promise<void>)
+    : rawTest(name, { ...(optsOrFn as { skip?: boolean | string }), skip: (optsOrFn as { skip?: boolean | string }).skip || GATE_POSIX_ONLY }, fn as (t: TestContext) => void | Promise<void>)
+) as typeof rawTest;
 
 async function setup(t: TestContext) {
   const dir = path.join(await tempDir(t, 'mago-ski-adm-'), 'state');

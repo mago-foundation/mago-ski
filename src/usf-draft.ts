@@ -32,7 +32,7 @@ export interface Draft {
 
 export interface DraftInput {
   profile: ObservedProfile;
-  files: ReadonlyArray<{ path: string; exec: boolean }>;
+  files: ReadonlyArray<{ path: string }>;
   /** Contents of the searchable files (the others are gaps in the profile). */
   texts: ReadonlyMap<string, string>;
   skillMd: string;
@@ -754,7 +754,7 @@ export function draftDeclaration(input: DraftInput): Draft {
     const sample = /(?:^|\/)(?:templates?|examples?|samples?|fixtures?|scaffold|skeleton|boilerplate|assets|docs?|node_modules|bower_components|jspm_packages|site-packages|dist-packages|Pods|Carthage|elm-stuff|\.terraform|_deps|_?vendors?|vendored|third[_-]?party|3rdparty|deps|external|extern|asset|__fixtures__|testdata|test[-_]data|demos?)\/|(?:^|[\/._-])(?:examples?|samples?|templates?|dist)[._-][^\/]*$|[._-](?:examples?|samples?|templates?|dist)\.[a-z0-9]+$|\.(?:examples?|samples?|templates?|dist|tmpl|tpl|j2|jinja2?|erb|in)$/iu.test(file.path);
     const into = sample ? new Set<string>() : programs;
     // A #! line makes a script only of a file without an extension or with a code extension (not .txt, .md, .conf).
-    const interpreter = ext === '' || file.exec || SCRIPT_EXTENSIONS.has(ext) || CODE_EXTENSIONS.has(ext) || SHELL_EXTENSIONS.has(ext) ? shebangInterpreter(text) : null;
+    const interpreter = ext === '' || SCRIPT_EXTENSIONS.has(ext) || CODE_EXTENSIONS.has(ext) || SHELL_EXTENSIONS.has(ext) ? shebangInterpreter(text) : null;
     if (interpreter !== null) { into.add(interpreter); code = true; }
     if (CODE_EXTENSIONS.has(ext)) code = true;
     const base = path.posix.basename(file.path).toLowerCase();

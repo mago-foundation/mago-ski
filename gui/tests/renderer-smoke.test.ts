@@ -58,7 +58,7 @@ function installFakeApi(): void {
   const write = async () => ({ ok: true, version: 5, path: '/etc/mago-ski/x.json', needsTimestamp: false, memoryWarning: false });
   const detail = (instanceId: string) => ({
     instanceId, name: 'docs-helper', path: '/home/u/.claude/skills/docs-helper', digest: DIGEST, totalBytes: 120,
-    files: [{ path: 'SKILL.md', size: 120, sha256: id('3'), exec: false }], excluded: [], certificate: null,
+    files: [{ path: 'SKILL.md', size: 120, sha256: id('3') }], excluded: [], certificate: null,
     verdict: { verdict: 'VERIFIED', reason: 'verified' }, inspected: true, verdictStale: false,
   });
   (globalThis as unknown as { magoSki: unknown }).magoSki = {

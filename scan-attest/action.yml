@@ -1,0 +1,87 @@
+name: Mago SKI Scan Attest
+
+description: >-
+  Signs a scanned-by statement binding an external static scanner report to a Skill's exact mago.skill-tree/v3
+  digest. Keyless: it uses the repository's own GitHub identity through actions/attest, and public repositories are
+  recorded in the public Sigstore log. By default it attests whatever the scanner reported (including findings and
+  incomplete analyses). It states who ran which scanner and what that scanner reported; it does not say a Skill is safe.
+
+branding:
+  icon: file-text
+  color: blue
+
+inputs:
+  skill-dir:
+    description: Skill folder (containing SKILL.md), relative to the repository root.
+    required: true
+  scanner:
+    description: Scanner adapter name (for example, skillspector).
+    required: true
+  report:
+    description: Path to the already-generated scanner report JSON file, inside the workspace or runner temp directory.
+    required: true
+  fail-on-finding:
+    description: Refuse to sign when the scanner report is incomplete or its recommendation is not its clean label.
+    required: false
+    default: 'false'
+
+outputs:
+  bundle-path:
+    description: Path of the Sigstore bundle that holds the signed statement.
+    value: ${{ steps.attest.outputs.bundle-path }}
+  attestation-url:
+    description: URL of the attestation on GitHub.
+    value: ${{ steps.attest.outputs.attestation-url }}
+
+runs:
+  using: composite
+  steps:
+    # Signing runs with the repository's identity: never for code a pull request proposes.
+    - name: Refuse pull request events
+      if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target' || github.event_name == 'workflow_run'
+      shell: bash
+      run: |
+        echo "::error title=Mago SKI Scan Attest::the scan-attest Action signs with the repository's identity and does not run on pull_request, pull_request_target or workflow_run events; run it on release or on pushes to a protected branch"
+        exit 2
+
+    - name: Set up Node.js
+      id: node
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: 22.23.4
+
+    # The one runtime dependency (yaml), installed from the lockfile with its integrity hash; no install scripts run.
+    - name: Install mago-ski's dependency
+      shell: bash
+      env:
+        MAGO_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        npm ci --prefix "$MAGO_ACTION_PATH/.." --omit=dev --ignore-scripts --no-audit --no-fund
+
+    - name: Build the scanned-by statement
+      shell: bash
+      env:
+        MAGO_ACTION_PATH: ${{ github.action_path }}
+        MAGO_SKILL_DIR: ${{ inputs.skill-dir }}
+        MAGO_SCANNER: ${{ inputs.scanner }}
+        MAGO_REPORT: ${{ inputs.report }}
+        MAGO_FAIL_ON_FINDING: ${{ inputs.fail-on-finding }}
+      run: |
+        set -euo pipefail
+        rm -rf -- "${RUNNER_TEMP:?}/mago-ski-scan-attest"
+        node "$MAGO_ACTION_PATH/../hosts/github/scan-attest.ts" \
+          "$GITHUB_WORKSPACE" \
+          "$MAGO_SKILL_DIR" \
+          "$MAGO_SCANNER" \
+          "$MAGO_REPORT" \
+          "$MAGO_FAIL_ON_FINDING" \
+          "$RUNNER_TEMP/mago-ski-scan-attest"
+
+    - name: Sign with the repository's identity
+      id: attest
+      uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+      with:
+        subject-checksums: ${{ runner.temp }}/mago-ski-scan-attest/subjects.txt
+        predicate-type: https://magofoundation.dev/attestation/scanned-by/v1
+        predicate-path: ${{ runner.temp }}/mago-ski-scan-attest/predicate.json

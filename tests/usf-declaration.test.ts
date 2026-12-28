@@ -201,8 +201,8 @@ test('hostile file paths in provenance comments are sanitized so pasted drafts a
   const skillMd = '---\nname: hostile\ndescription: d\n---\n';
   const reading = { manifest: null, declared: false, error: null, ambiguous: [] };
   const draft = draftDeclaration({
-    profile: { profile: 'mago.observed-profile/v1', digest: 'sha256:' + '0'.repeat(64), web_hosts: ['ok.example'], scripts: [], programs: [], not_searched: { media: [], unreadable: [], ignored: [] }, complete: true },
-    files: [{ path: 'SKILL.md', exec: false }, { path: longPath, exec: false }],
+    profile: { profile: 'mago.observed-profile/v2', digest: 'sha256:' + '0'.repeat(64), web_hosts: ['ok.example'], scripts: [], programs: [], not_searched: { media: [], unreadable: [], ignored: [] }, complete: true },
+    files: [{ path: 'SKILL.md' }, { path: longPath }],
     texts: new Map([['SKILL.md', skillMd], [longPath, 'See https://ok.example/guide\n']]),
     skillMd,
     reading,
@@ -222,8 +222,8 @@ test('line-number provenance tracking stays linear on 2 MiB of repeated URL line
   const reading = { manifest: null, declared: false, error: null, ambiguous: [] };
   const started = performance.now();
   const draft = draftDeclaration({
-    profile: { profile: 'mago.observed-profile/v1', digest: 'sha256:' + '0'.repeat(64), web_hosts: ['example.com'], scripts: [], programs: [], not_searched: { media: [], unreadable: [], ignored: [] }, complete: true },
-    files: [{ path: 'SKILL.md', exec: false }],
+    profile: { profile: 'mago.observed-profile/v2', digest: 'sha256:' + '0'.repeat(64), web_hosts: ['example.com'], scripts: [], programs: [], not_searched: { media: [], unreadable: [], ignored: [] }, complete: true },
+    files: [{ path: 'SKILL.md' }],
     texts: new Map([['SKILL.md', skillMd]]),
     skillMd,
     reading,

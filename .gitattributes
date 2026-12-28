@@ -1,0 +1,3 @@
+# Preserve exact LF bytes on Windows checkouts so raw-byte SHA-256 digests, canonical JSON
+# documents, golden test fixtures, and Cosign checksum fixtures match across Linux, macOS, and Windows.
+* text=auto eol=lf

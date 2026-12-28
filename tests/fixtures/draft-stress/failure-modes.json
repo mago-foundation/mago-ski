@@ -655,7 +655,7 @@
       "title": "Extensionless/exec/shebang scripts",
       "description": "Executable or #! files with variable hosts or curl|sh; deny \"*\" wrong.",
       "status": "fixed",
-      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site.",
+      "resolution": "Fixed: the draft never asserts deny: \"*\"; a comment says why and asks the publisher to add it once allow lists every site. Under mago.observed-profile/v2, POSIX +x bits alone no longer classify extensionless shebang-less files as scripts (r1-coverage-executable-data-file expects shell: false while still surfacing example.org and omitting deny: \"*\").",
       "cases": [
         "r1-coverage-executable-data-file",
         "r1-coverage-extless-shebang-exec"

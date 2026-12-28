@@ -4,7 +4,7 @@ A GitHub Action for any repository that publishes Skills. It works on the Skills
 
 For every Skill (a folder with a `SKILL.md`) it does two things:
 
-1. **Shows what the Skill's files contain**: the websites they name, the files that are code (scripts, executables, shell code blocks) and the programs that shell code calls. This is the Skill's [observed profile](../spec/observed-profile-v1.md). It is computed from the bytes alone and never from what the Skill says about itself.
+1. **Shows what the Skill's files contain**: the websites they name, the files that are code (scripts, build files, shell code blocks) and the programs that shell code calls. This is the Skill's [observed profile](../spec/observed-profile-v2.md). It is computed from the bytes and file names alone and never from what the Skill says about itself.
 2. **Checks a declaration, if the Skill has one.** A Skill may declare its needs in a USF declaration (the `permissions` key) of the [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF) v1.0, in its `SKILL.md` frontmatter. If it does, the check fails when the declaration does not cover what the files contain.
 
 The check does not say that a Skill is safe. It states what the files contain and whether the Skill's own declaration covers it.
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.5.3
+      - uses: mago-foundation/skill-check@v0.6.0
 ```
 
 `mago-foundation/skill-check` is the GitHub Marketplace listing; it runs `mago-foundation/mago-ski/check` at the same release, which you can also use directly. Pin the Action to a full commit SHA if your repository pins its Actions. Use `pull_request`, not `pull_request_target`: the check needs no secrets and no write access. The Action installs its single dependency (`yaml`) from mago-ski's lockfile, with install scripts turned off.
@@ -112,6 +112,6 @@ The summary also lists what the change adds compared with the base branch, in pl
 
 - Written instructions cannot be fully checked by a tool. A Skill can tell the model, in ordinary words, to visit a site or run a command. The check sees it only when the address or code is written out. Review by a person stays in the picture.
 - Web addresses are found only when written with `http://` or `https://` (not `ws://`, `ftp://`, `ssh://`, `git@…`, `//host` or a bare host name). Where the scan reads glued punctuation (a closing quote, a pipe) as part of a host, the real site is covered only by `"*"`.
-- Programs are read where code is written plainly (see above); not in indented code blocks, fences inside quotes or opened on a list-marker line, other languages' code that starts a process (Python's `os.system`, `awk`'s `system()`), or text files. Scripts count by type, `#!` or the executable bit.
+- Programs are read where code is written plainly (see above); not in indented code blocks, fences inside quotes or opened on a list-marker line, other languages' code that starts a process (Python's `os.system`, `awk`'s `system()`), or text files. Scripts count by `#!`, file extension, build or task file name, or Markdown shell code blocks.
 - USF v1.0 is a proposal and may change; this check follows it. `content_hash` and `signature` are not checked: USF does not yet define what they cover. To sign releases, use the [Skill Publish Action](publish.md).
-- Linux and macOS runners only.
+- Runs on Linux, macOS and Windows runners.

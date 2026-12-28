@@ -7,7 +7,7 @@ Status: draft, implemented by mago-ski 0.1 and later (`src/verify.ts`). Verdict 
 | Verdict | Meaning | What to do |
 |---|---|---|
 | `VERIFIED` | A certificate from an in-scope, trusted, unrevoked approver covers these exact bytes and has not expired | Nothing |
-| `UNAPPROVED_CHANGE` | A valid certificate exists for this Skill, but the bytes differ from what it approved (including a single sentence or the executable bit) | Review the change and issue a new certificate |
+| `UNAPPROVED_CHANGE` | A valid certificate exists for this Skill, but the bytes differ from what it approved (including a single sentence or line-ending differences such as CRLF vs LF) | Review the change and issue a new certificate (or, on Windows, check `core.autocrlf`) |
 | `NO_CERTIFICATE` | No certificate names this Skill | Review and approve it, or remove it |
 | `UNTRUSTED_SIGNER` | The signer is not an approver in the trust root, is outside its scopes, or signed after its own expiry | Get it approved by an authorized approver |
 | `REVOKED` | The approver key or the approved digest is on the revocation list | Do not use; re-approve a fixed version with another key |

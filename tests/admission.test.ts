@@ -34,12 +34,12 @@ rules:
 `;
 
 const profile = (hosts: string[] = [], scripts = 0) => ({
-  profile: 'mago.observed-profile/v1' as const, digest: 'sha256:' + 'a'.repeat(64), web_hosts: hosts,
+  profile: 'mago.observed-profile/v2' as const, digest: 'sha256:' + 'a'.repeat(64), web_hosts: hosts,
   scripts: Array.from({ length: scripts }, (_, i) => ({ path: `s${i}.sh`, reason: '.sh file' })), programs: [],
   not_searched: { media: [], unreadable: [], ignored: [] }, complete: true,
 });
 const publisher = (id = '111', workflow = '.github/workflows/publish.yml', ref = 'refs/heads/main', trigger = 'release') => ({ repository_id: id, owner_id: '9', repository: 'https://github.com/acme/skills', workflow, commit: 'c'.repeat(40), ref, trigger });
-const skill = (over: Partial<SkillFacts> = {}): SkillFacts => ({ name: 'demo', digest: 'sha256:' + 'b'.repeat(64), profile: profile(), declaration: null, declaration_error: null, reviewed_by: null, published_by: null, ...over });
+const skill = (over: Partial<SkillFacts> = {}): SkillFacts => ({ name: 'demo', digest: 'sha256:' + 'b'.repeat(64), profile: profile(), declaration: null, declaration_error: null, reviewed_by: null, published_by: null, scanned_by: [], ...over });
 const review = { approver_key_id: 'k', certificate_id: 'c', issued_at: T0.toISOString(), expires_at: daysAfter(T0, 90).toISOString() };
 const facts = (s: SkillFacts, base: SkillFacts | null = null): Facts => ({ skill: s, base });
 
@@ -225,4 +225,128 @@ test('review 008: admitting actions with no basis are lint errors; log records a
     { ...good, facts: facts(skill({ declaration: declaration as never })) },
     { ...good, facts: facts(skill({ reviewed_by: { ...review, issued_at: 'garbage' } })) },
   ]) assert.throws(() => replay(rules, rules, [bad]), /log record 1/u);
+});
+
+test('scanned_by rules: tightener-only, forbids score thresholds, enforces AST07 max_age_days', () => {
+  const scanFact = (over: {
+    scanner?: string;
+    scanned_at?: string;
+    is_complete?: boolean;
+    recommendation?: string;
+    severity?: string;
+    issue_count?: number;
+    score?: number;
+  } = {}) => ({
+    scanner: { name: over.scanner ?? 'skillspector', version: '2.14.0', mode: 'static' as const, llm_requested: false as const },
+    scanned_at: over.scanned_at ?? T0.toISOString().replace('.000Z', 'Z'),
+    report: { format: 'skillspector-json', sha256: `sha256:${'d'.repeat(64)}` },
+    summary: {
+      is_complete: over.is_complete ?? true,
+      scanner_recommendation: over.recommendation ?? 'SAFE',
+      max_severity: over.severity ?? 'LOW',
+      issue_count: over.issue_count ?? 0,
+      ...(over.score !== undefined ? { score: over.score } : {}),
+    },
+    signer: publisher('111', '.github/workflows/scan.yml'),
+  });
+
+  // Linter: ALLOW with scanned_by, admitting actions with only scanned_by, and score thresholds are all rejected.
+  const badRules: Array<[string, RegExp]> = [
+    ['admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: s, when: { scanned_by: { scanner: skillspector, missing: false } }, action: ALLOW }\n', /only make a decision stricter/u],
+    ['admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: s, when: { scanned_by: { scanner: skillspector, recommendation: SAFE } }, action: ALLOW }\n', /only make a decision stricter/u],
+    ['admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: s, when: { scanned_by: { scanner: skillspector, max_age_days: 30 } }, action: LOG_ONLY }\n', /must require a publisher, a review or a non-escalating update/u],
+    ['admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: s, when: { scanned_by: { scanner: skillspector, recommendation: SAFE } }, action: FLAG }\n', /must require a publisher, a review or a non-escalating update/u],
+    ['admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: s, when: { scanned_by: { scanner: skillspector, score: 50 } }, action: BLOCK, reason: r }\n', /score is metadata only/u],
+    ['admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: s, when: { scanned_by: { scanner: skillspector, max_score: 20 } }, action: BLOCK, reason: r }\n', /score is metadata only/u],
+    ['admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: s, when: { scanned_by: { scanner: skillspector } }, action: BLOCK, reason: r }\n', /at least one condition besides scanner/u],
+    ['admission_version: mago.admission/v0\ndefault: BLOCK\nrules:\n  - { id: s, when: { scanned_by: { scanner: skillspector, max_age_days: 0 } }, action: BLOCK, reason: r }\n', /positive whole number/u],
+  ];
+  for (const [source, pattern] of badRules) {
+    assert.throws(() => parseRules(source), (e: Error) => e instanceof AdmissionRulesError && pattern.test(e.message), source);
+  }
+
+  const scanRules = parseRules(`admission_version: mago.admission/v0
+default: REQUIRE_REVIEW
+rules:
+  - id: reviewed
+    when: { reviewed: true }
+    action: ALLOW
+  - id: scan-missing
+    when:
+      scanned_by: { scanner: skillspector, missing: true }
+    action: REQUIRE_REVIEW
+    reason: "static scanner report required"
+  - id: scan-stale
+    when:
+      scanned_by: { scanner: skillspector, max_age_days: 30 }
+    action: REQUIRE_REVIEW
+    reason: "static scanner report older than 30 days"
+  - id: scan-incomplete
+    when:
+      scanned_by: { scanner: skillspector, incomplete: true }
+    action: REQUIRE_REVIEW
+    reason: "static scanner reported incomplete analysis"
+  - id: scan-non-clean-label
+    when:
+      reviewed: true
+      scanned_by: { scanner: skillspector, recommendation_not: "SAFE" }
+    action: FLAG
+  - id: scan-do-not-install
+    when:
+      scanned_by: { scanner: skillspector, recommendation: [DO_NOT_INSTALL], severity: [HIGH, CRITICAL] }
+    action: BLOCK
+    reason: "SkillSpector reported DO_NOT_INSTALL (HIGH/CRITICAL)"
+`);
+
+  // Even when reviewed, missing scan triggers REQUIRE_REVIEW.
+  assert.deepEqual(
+    [evaluate(scanRules, facts(skill({ reviewed_by: review })), T0).action, evaluate(scanRules, facts(skill({ reviewed_by: review })), T0).rule_id],
+    ['REQUIRE_REVIEW', 'scan-missing'],
+  );
+
+  // Fresh, complete, "SAFE" scan allows the reviewed Skill.
+  const fresh = skill({ reviewed_by: review, scanned_by: [scanFact({ score: 0 })] });
+  assert.equal(evaluate(scanRules, facts(fresh), daysAfter(T0, 10)).action, 'ALLOW');
+
+  // Stale scan (> 30 days) triggers AST07 freshness rule.
+  const staleDecision = evaluate(scanRules, facts(fresh), daysAfter(T0, 31));
+  assert.deepEqual([staleDecision.action, staleDecision.rule_id], ['REQUIRE_REVIEW', 'scan-stale']);
+
+  // Future timestamp does not satisfy freshness.
+  const futureDecision = evaluate(scanRules, facts(skill({ reviewed_by: review, scanned_by: [scanFact({ scanned_at: daysAfter(T0, 2).toISOString().replace('.000Z', 'Z') })] })), T0);
+  assert.deepEqual([futureDecision.action, futureDecision.rule_id], ['REQUIRE_REVIEW', 'scan-stale']);
+
+  // Incomplete scan triggers REQUIRE_REVIEW even with "SAFE" label.
+  const incompleteDecision = evaluate(scanRules, facts(skill({ reviewed_by: review, scanned_by: [scanFact({ is_complete: false, recommendation: 'SAFE' })] })), T0);
+  assert.deepEqual([incompleteDecision.action, incompleteDecision.rule_id], ['REQUIRE_REVIEW', 'scan-incomplete']);
+
+  // CAUTION flags reviewed Skill but never admits an unreviewed Skill.
+  const cautionReviewed = evaluate(scanRules, facts(skill({ reviewed_by: review, scanned_by: [scanFact({ recommendation: 'CAUTION', severity: 'MEDIUM' })] })), T0);
+  assert.deepEqual([cautionReviewed.action, cautionReviewed.rule_id], ['FLAG', 'scan-non-clean-label']);
+  const cautionUnreviewed = evaluate(scanRules, facts(skill({ scanned_by: [scanFact({ recommendation: 'CAUTION', severity: 'MEDIUM' })] })), T0);
+  assert.equal(cautionUnreviewed.action, 'REQUIRE_REVIEW');
+
+  // DO_NOT_INSTALL + HIGH blocks even when reviewed.
+  const blockedDecision = evaluate(scanRules, facts(skill({ reviewed_by: review, scanned_by: [scanFact({ recommendation: 'DO_NOT_INSTALL', severity: 'HIGH', is_complete: false, score: 51 })] })), T0);
+  assert.deepEqual([blockedDecision.action, blockedDecision.rule_id], ['BLOCK', 'scan-do-not-install']);
+
+  // Replay validates scanned_by strictly and catches stale-age flips.
+  const tighter = parseRules(`admission_version: mago.admission/v0
+default: REQUIRE_REVIEW
+rules:
+  - id: reviewed
+    when: { reviewed: true }
+    action: ALLOW
+  - id: scan-stale
+    when:
+      scanned_by: { scanner: skillspector, max_age_days: 7 }
+    action: REQUIRE_REVIEW
+    reason: "stale"
+`);
+  const record = { decided_at: daysAfter(T0, 14).toISOString(), rules_digest: scanRules.digest, facts: facts(fresh), decision: evaluate(scanRules, facts(fresh), daysAfter(T0, 14)) };
+  const flips = replay(scanRules, tighter, [record]);
+  assert.equal(flips.length, 1);
+  assert.deepEqual([flips[0]!.before.action, flips[0]!.after.action], ['ALLOW', 'REQUIRE_REVIEW']);
+  const { scanned_by: _drop, ...noScannedBy } = fresh;
+  assert.throws(() => replay(scanRules, tighter, [{ ...record, facts: facts(noScannedBy as SkillFacts) }]), /log record 1/u);
 });

@@ -1,12 +1,12 @@
-// Observed profile (mago.observed-profile/v1): what a Skill's own bytes show, computed deterministically and offline.
+// Observed profile (mago.observed-profile/v2): what a Skill's own bytes show, computed deterministically and offline.
 // It works on every Skill and never reads the frontmatter, so it cannot be steered by what a Skill says about itself.
-// Spec: docs/spec/observed-profile-v1.md. Changing what it extracts needs a new profile version.
+// Spec: docs/spec/observed-profile-v2.md. Changing what it extracts needs a new profile version.
 import { isUtf8 } from 'node:buffer';
 import path from 'node:path';
 import { collectOrigins } from './diff.ts';
 import { collectSkillTree, pathsNotCovered, type SkillTree } from './tree-digest.ts';
 
-export const PROFILE_FORMAT = 'mago.observed-profile/v1';
+export const PROFILE_FORMAT = 'mago.observed-profile/v2';
 
 /** Same limit as the origin scan in diff.ts: larger files are not searched. */
 export const MAX_SEARCHED_BYTES = 2 * 1024 * 1024;
@@ -71,11 +71,11 @@ export interface ScriptEvidence { path: string; reason: string }
 
 export interface ObservedProfile {
   profile: typeof PROFILE_FORMAT;
-  /** Tree digest (mago.skill-tree/v2) of the bytes this profile describes. */
+  /** Tree digest (mago.skill-tree/v3) of the bytes this profile describes. */
   digest: string;
   /** Host names of http and https addresses found in any searched file. */
   web_hosts: string[];
-  /** Files that are code: executable bit, `#!`, a script extension or a build-file name, or Markdown with shell code blocks. */
+  /** Files that are code: `#!`, a script extension or a build-file name, or Markdown with shell code blocks. */
   scripts: ScriptEvidence[];
   /** Commands named first on a line inside shell code blocks in Markdown files (not a complete list). */
   programs: string[];
@@ -133,8 +133,7 @@ function shellPrograms(text: string, into: Set<string>): void {
   }
 }
 
-function scriptReason(file: string, exec: boolean, content: Buffer, text: string | null): string | null {
-  if (exec) return 'executable file';
+function scriptReason(file: string, content: Buffer, text: string | null): string | null {
   if (content.subarray(0, 2).toString('latin1') === '#!') return 'starts with #!';
   if (SCRIPT_EXTENSIONS.has(extension(file))) return `${extension(file)} file`;
   if (SCRIPT_NAMES.has(path.posix.basename(file).toLowerCase())) return 'build or task file';
@@ -158,7 +157,7 @@ export function profileTree(tree: SkillTree & { contents?: Map<string, Buffer> }
     const text = searchableText(content);
     if (text === null) (MEDIA_EXTENSIONS.has(extension(file.path)) ? media : unreadable).push(file.path);
     else searched.set(file.path, content);
-    const reason = scriptReason(file.path, file.exec, content, text);
+    const reason = scriptReason(file.path, content, text);
     if (reason) scripts.push({ path: file.path, reason });
     if (text !== null && MARKDOWN_EXTENSIONS.has(extension(file.path))) shellPrograms(text, programs);
   }

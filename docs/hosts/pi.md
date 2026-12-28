@@ -12,7 +12,7 @@ cp policy.json trust-root.json revocations.json ~/.mago-ski/
 
 The extension reads its policy from `MAGO_SKI_POLICY` or `~/.mago-ski/policy.json`. It never reads policy from the project directory, because project files may be controlled by the code under review. Without a policy it warns once and checks nothing. If a policy exists but cannot be loaded, it blocks every Skill.
 
-`MAGO_SKI_POLICY` (and the `policyPath` option of the extension) must be an absolute path, or start with `~/`. A relative path is refused, because it would resolve against whatever directory Pi was started in. A path that resolves inside the project is refused too: the session directory, or the repository containing it (the nearest `.git`, searched up to but not including your home directory), after following symlinks. Paths under `~/.mago-ski/` are always accepted. A refused path is treated like a policy that cannot be loaded: every Skill is blocked and Pi shows an error naming the reason. It never falls back to the home default.
+`MAGO_SKI_POLICY` (and the `policyPath` option of the extension) must be an absolute path, or start with `~/` (or `~\` on Windows). A relative path is refused, because it would resolve against whatever directory Pi was started in. A path that resolves inside the project is refused too: the session directory, or the repository containing it (the nearest `.git`, searched up to but not including your home directory), after following symlinks. Paths under `~/.mago-ski/` are always accepted. A refused path is treated like a policy that cannot be loaded: every Skill is blocked and Pi shows an error naming the reason. It never falls back to the home default.
 
 Start in `"mode": "shadow"` to see what would be blocked (the decision log records `would-block`), then switch to `"enforce"`.
 
@@ -36,7 +36,7 @@ When a verdict changes, it is written to the policy's `decision_log` (if configu
 
 ## Limits
 
-- Linux and macOS only. On Windows the extension shows a warning: executable bits are not covered, so Skills approved elsewhere may not verify.
+- Runs on Linux, macOS and Windows (`mago.skill-tree/v3` hashes raw file bytes without POSIX mode bits). On Windows, keep line endings unchanged (`core.autocrlf=false` or `.gitattributes`) so files on disk match the approved bytes.
 - Standalone Markdown Skills (a `.md` file without its own directory and `SKILL.md`) cannot be certified and are always unverified.
 - Pi runs extensions in load order; another extension can change the Skill list after mago-ski. Load mago-ski last.
 - Custom tools and MCP tools that read files are not checked.

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { chmod, lstat, mkdir, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
-import test, { type TestContext } from 'node:test';
+import rawTest, { type TestContext } from 'node:test';
 import { runCli, type GateCliSeams } from '../src/cli.ts';
 import { serializeCanonicalJson } from '../src/canonical-json.ts';
 import { claudeCodeManagedSettings } from '../src/gate/adapters/claude-code-settings.ts';
@@ -13,9 +13,15 @@ import { askAdmin, TIMEOUT_MESSAGE, type AskAdmin } from '../src/gate/admin-clie
 import { buildId, instancePaths, instanceToServiceConfig, parseInstanceConfig, readInstanceConfig, type Host } from '../src/gate/instance.ts';
 import { createGateService } from '../src/gate/service.ts';
 import { applyInit, checkRootOwnedChain, checkRootOwnedTree, defaultHostExe, doctor, planInit, type InitOptions } from '../src/gate/setup.ts';
-import { approve, LINUX_ONLY, setupOrg, tempDir, writeSkill } from './helpers.ts';
+import { approve, GATE_POSIX_ONLY, LINUX_ONLY, setupOrg, tempDir, writeSkill } from './helpers.ts';
 
-const UID = process.getuid!();
+const test = ((name: string, optsOrFn: unknown, fn?: unknown) =>
+  typeof optsOrFn === 'function'
+    ? rawTest(name, { skip: GATE_POSIX_ONLY }, optsOrFn as (t: TestContext) => void | Promise<void>)
+    : rawTest(name, { ...(optsOrFn as { skip?: boolean | string }), skip: (optsOrFn as { skip?: boolean | string }).skip || GATE_POSIX_ONLY }, fn as (t: TestContext) => void | Promise<void>)
+) as typeof rawTest;
+
+const UID = process.getuid?.() ?? -1;
 const FP = `sha256:${'ab'.repeat(32)}`;
 const PKG = 'usr/lib/node_modules/@mago-foundation/mago-ski';
 
