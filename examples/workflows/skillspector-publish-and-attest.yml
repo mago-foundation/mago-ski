@@ -69,11 +69,13 @@ jobs:
           path: ${{ runner.temp }}/skillspector-report
 
       - name: Publish Skill (published-by/v1)
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- example template; pin to the full commit SHA of v0.6.0 in production workflows
         uses: mago-foundation/skill-publish@v0.6.0
         with:
           path: skills
 
       - name: Attest scanner report (scanned-by/v1)
+        # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- example template; pin to the full commit SHA of v0.6.0 in production workflows
         uses: mago-foundation/mago-ski/scan-attest@v0.6.0
         with:
           skill-dir: ${{ env.SKILL_DIR }}
