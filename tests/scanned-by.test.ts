@@ -230,6 +230,38 @@ test('CLI scan-attest defaults to attest-only (exit 0) and respects --fail-on-fi
   assert.equal(JSON.parse(cleanRun.out).finding_detected, false);
 });
 
+test('verifyScannedBy rejects traversal arguments, malformed bundles, and hostile GitHub API responses', async (t) => {
+  const root = await tempDir(t, 'mago-scan-hardening-');
+  const skillDir = await writeSkill(root, 'demo');
+
+  for (const repository of ['acme', '../orgs', 'acme/..', './acme', 'acme/.']) {
+    await assert.rejects(verifyScannedBy(skillDir, { repository }), RangeError);
+  }
+  for (const workflow of ['../scan.yml', '.github/workflows/../scan.yml', '.github/workflows/./scan.yml', '.github/workflows//scan.yml']) {
+    await assert.rejects(verifyScannedBy(skillDir, { repository: 'acme/skills', workflow }), RangeError);
+  }
+
+  const nullBundle = path.join(root, 'null.json');
+  await writeFile(nullBundle, 'null');
+  await assert.rejects(verifyScannedBy(skillDir, { bundlePath: nullBundle }), /holds no in-toto DSSE envelope/u);
+
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  const mockJson = (payload: unknown) => {
+    globalThis.fetch = async () => new Response(JSON.stringify(payload), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+
+  mockJson(null);
+  await assert.rejects(verifyScannedBy(skillDir, { repository: 'acme/skills' }), /has no list of attestations/u);
+
+  mockJson({ attestations: Array.from({ length: 101 }, () => ({ bundle: null })) });
+  await assert.rejects(verifyScannedBy(skillDir, { repository: 'acme/skills' }), /more than 100 attestations/u);
+
+  mockJson({ attestations: [{ bundle: [] }, { bundle: 42 }, { bundle: null }, null] });
+  await assert.rejects(verifyScannedBy(skillDir, { repository: 'acme/skills' }), /GitHub lists no scanned-by attestation/u);
+});
+
 test('CLI attestation verify rejects bad --type and admits --scanner only with --type scanned-by', async () => {
   await assert.rejects(runCli(['attestation', 'verify', '.', '--type', 'bogus', '--repo', 'acme/skills']), /--type must be/u);
   await assert.rejects(runCli(['attestation', 'verify', '.', '--repo', 'acme/skills', '--scanner', 'skillspector']), /only valid with --type scanned-by/u);
