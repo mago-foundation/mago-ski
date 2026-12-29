@@ -4,10 +4,8 @@
 // It records the external scanner's own labels verbatim; Mago SKI never claims a Skill is free of risk.
 import { isUtf8 } from 'node:buffer';
 import { createHash, X509Certificate } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
-import { fetchCapped, pinnedCosign, verifySigstoreAttestation } from './experimental/sigstore.ts';
+import { fetchCapped, pinnedCosign, verifySigstoreAttestationBundle } from './experimental/sigstore.ts';
 import { readRegularFile } from './fs-safe.ts';
 import { fulcioIdentity, GITHUB_OIDC_ISSUER, packageVersion, publisherOf, type Publisher } from './published-by.ts';
 import { formatTimestamp } from './time.ts';
@@ -21,6 +19,7 @@ const IN_TOTO_STATEMENT_V1 = 'https://in-toto.io/Statement/v1';
 const IN_TOTO_PAYLOAD_TYPE = 'application/vnd.in-toto+json';
 const MAX_REPORT_BYTES = 32 * 1024 * 1024;
 const MAX_BUNDLE_BYTES = 16 * 1024 * 1024;
+const MAX_ATTESTATIONS = 100;
 const MAX_CRLF_HINT_BYTES = 2 * 1024 * 1024;
 const CRLF_HINT = '; CRLF line endings detected (if checked out with Git on Windows, set git config core.autocrlf false and re-checkout)';
 const UTC_ISO_SECONDS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u;
@@ -346,25 +345,36 @@ interface Statement {
   predicate: unknown;
 }
 
+function isValidRepository(repository: string): boolean {
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u.test(repository)) return false;
+  const [owner, name] = repository.split('/');
+  return owner !== '.' && owner !== '..' && name !== '.' && name !== '..';
+}
+
+function isValidWorkflow(workflow: string): boolean {
+  return /^\.github\/workflows\/[A-Za-z0-9_.\-/]+\.ya?ml$/u.test(workflow)
+    && !workflow.split('/').some((segment) => segment === '' || segment === '.' || segment === '..');
+}
+
 function bundleParts(bundle: unknown): { statement: Statement; certificate: Buffer } {
-  const b = bundle as {
-    verificationMaterial?: {
-      certificate?: { rawBytes?: unknown };
-      x509CertificateChain?: { certificates?: { rawBytes?: unknown }[] };
-    };
-    dsseEnvelope?: { payload?: unknown; payloadType?: unknown };
-  };
-  const envelope = b?.dsseEnvelope;
-  if (typeof envelope?.payload !== 'string' || envelope.payloadType !== IN_TOTO_PAYLOAD_TYPE) {
+  if (!isRecord(bundle)) throw new Error('the bundle holds no in-toto DSSE envelope');
+  const envelope = bundle.dsseEnvelope;
+  if (!isRecord(envelope) || typeof envelope.payload !== 'string' || envelope.payloadType !== IN_TOTO_PAYLOAD_TYPE) {
     throw new Error('the bundle holds no in-toto DSSE envelope');
   }
-  const raw = b.verificationMaterial?.certificate?.rawBytes ?? b.verificationMaterial?.x509CertificateChain?.certificates?.[0]?.rawBytes;
+  const vm = isRecord(bundle.verificationMaterial) ? bundle.verificationMaterial : undefined;
+  const cert = isRecord(vm?.certificate) ? vm.certificate : undefined;
+  const chain = isRecord(vm?.x509CertificateChain) && Array.isArray(vm.x509CertificateChain.certificates)
+    ? vm.x509CertificateChain.certificates
+    : undefined;
+  const firstCert = isRecord(chain?.[0]) ? chain[0] : undefined;
+  const raw = cert?.rawBytes ?? firstCert?.rawBytes;
   if (typeof raw !== 'string') throw new Error('the bundle holds no signing certificate');
-  const statement = parseJson(Buffer.from(envelope.payload, 'base64'), 'the in-toto statement') as Statement & { _type?: unknown };
-  if (statement?._type !== IN_TOTO_STATEMENT_V1 || !Array.isArray(statement.subject)) {
+  const parsed = parseJson(Buffer.from(envelope.payload, 'base64'), 'the in-toto statement');
+  if (!isRecord(parsed) || parsed._type !== IN_TOTO_STATEMENT_V1 || !Array.isArray(parsed.subject)) {
     throw new Error('the payload is not an in-toto v1 statement');
   }
-  return { statement, certificate: Buffer.from(raw, 'base64') };
+  return { statement: parsed as unknown as Statement, certificate: Buffer.from(raw, 'base64') };
 }
 
 function treeHasCrlf(contents: ReadonlyMap<string, Buffer>): boolean {
@@ -378,8 +388,10 @@ function treeHasCrlf(contents: ReadonlyMap<string, Buffer>): boolean {
 const escapeRegexp = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/gu, '\\$&');
 
 async function githubScannedByAttestations(repository: string, digest: string): Promise<Buffer[]> {
+  if (!isValidRepository(repository)) throw new RangeError('--repo must be OWNER/NAME');
+  if (!SHA256_DIGEST.test(digest)) throw new RangeError('digest must be a sha256 digest');
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  const url = `https://api.github.com/repos/${repository}/attestations/${digest}?per_page=100&predicate_type=${encodeURIComponent(SCANNED_BY_PREDICATE_TYPE)}`;
+  const url = `https://api.github.com/repos/${repository}/attestations/${digest}?per_page=${MAX_ATTESTATIONS}&predicate_type=${encodeURIComponent(SCANNED_BY_PREDICATE_TYPE)}`;
   let body: Buffer;
   try {
     body = await fetchCapped(url, 64 * 1024 * 1024, {
@@ -391,9 +403,11 @@ async function githubScannedByAttestations(repository: string, digest: string): 
     if (/HTTP 404$/u.test((error as Error).message)) return [];
     throw new Error(`the attestation could not be fetched from GitHub: ${(error as Error).message}`);
   }
-  const list = (parseJson(body, 'the GitHub attestations answer') as { attestations?: unknown }).attestations;
+  const parsed = parseJson(body, 'the GitHub attestations answer');
+  const list = isRecord(parsed) ? parsed.attestations : undefined;
   if (!Array.isArray(list)) throw new Error('the GitHub attestations answer has no list of attestations');
-  return list.flatMap((item) => (typeof item?.bundle === 'object' && item.bundle !== null ? [Buffer.from(JSON.stringify(item.bundle))] : []));
+  if (list.length > MAX_ATTESTATIONS) throw new Error(`the GitHub attestations answer lists more than ${MAX_ATTESTATIONS} attestations`);
+  return list.flatMap((item) => (isRecord(item) && isRecord(item.bundle) ? [Buffer.from(JSON.stringify(item.bundle))] : []));
 }
 
 async function verifyScannedByBundle(
@@ -418,23 +432,17 @@ async function verifyScannedByBundle(
     throw new Error(`the attestation was signed by ${claimed.build_signer_uri ?? 'an unknown signer'}, not by ${options.workflow}`);
   }
 
-  const scratch = await mkdtemp(path.join(os.tmpdir(), 'mago-ski-scan-bundle-'));
-  try {
-    const copy = path.join(scratch, 'bundle.json');
-    await writeFile(copy, bytes, { mode: 0o600, flag: 'wx' });
-    const workflow = options.workflow === undefined ? '\\.github/workflows/[^@]+' : escapeRegexp(options.workflow);
-    await verifySigstoreAttestation({
-      binaryPath: options.cosignPath ?? await pinnedCosign(),
-      bundlePath: copy,
-      ...(options.trustedRootPath === undefined ? {} : { trustedRootPath: options.trustedRootPath }),
-      digestHex,
-      predicateType: SCANNED_BY_PREDICATE_TYPE,
-      issuer: GITHUB_OIDC_ISSUER,
-      identityRegexp: `^https://github\\.com/${options.repository === undefined ? '[^/]+/[^/]+' : escapeRegexp(options.repository)}/${workflow}@`,
-    });
-  } finally {
-    await rm(scratch, { recursive: true, force: true });
-  }
+  const workflow = options.workflow === undefined ? '\\.github/workflows/[^@]+' : escapeRegexp(options.workflow);
+  await verifySigstoreAttestationBundle({
+    binaryPath: options.cosignPath ?? await pinnedCosign(),
+    bundleBytes: bytes,
+    ...(options.trustedRootPath === undefined ? {} : { trustedRootPath: options.trustedRootPath }),
+    digestHex,
+    predicateType: SCANNED_BY_PREDICATE_TYPE,
+    issuer: GITHUB_OIDC_ISSUER,
+    identityRegexp: `^https://github\\.com/${options.repository === undefined ? '[^/]+/[^/]+' : escapeRegexp(options.repository)}/${workflow}@`,
+    scratchPrefix: 'mago-ski-scan-bundle-',
+  });
 
   const { statement, certificate } = parts;
   if (statement.predicateType !== SCANNED_BY_PREDICATE_TYPE) {
@@ -495,10 +503,10 @@ async function verifyScannedByBundle(
  * Throws when the bundle does not verify, is for another digest, or fails schema/signer checks.
  */
 export async function verifyScannedBy(skillDir: string, options: VerifyScannedByOptions): Promise<VerifyScannedByResult> {
-  if (options.repository !== undefined && !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u.test(options.repository)) {
+  if (options.repository !== undefined && !isValidRepository(options.repository)) {
     throw new RangeError('--repo must be OWNER/NAME');
   }
-  if (options.workflow !== undefined && !/^\.github\/workflows\/[A-Za-z0-9_.\-/]+\.ya?ml$/u.test(options.workflow)) {
+  if (options.workflow !== undefined && !isValidWorkflow(options.workflow)) {
     throw new RangeError('--workflow must be a path such as .github/workflows/scan.yml');
   }
   if (options.repositoryId !== undefined && !/^[0-9]{1,20}$/u.test(options.repositoryId)) {
