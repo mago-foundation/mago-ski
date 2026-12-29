@@ -65,11 +65,44 @@ test('verify: bad arguments are refused before anything runs', async (t) => {
   const dir = await writeSkill(await tempDir(t), 'demo');
   const base = { bundlePath: REAL_BUNDLE, trustedRootPath: REAL_BUNDLE, cosignPath: '/nonexistent', repository: 'cli/cli' };
   await assert.rejects(verifyPublishedBy(dir, { ...base, repository: 'cli' }), RangeError);
+  await assert.rejects(verifyPublishedBy(dir, { ...base, repository: '../orgs' }), RangeError);
+  await assert.rejects(verifyPublishedBy(dir, { ...base, repository: 'cli/..' }), RangeError);
+  await assert.rejects(verifyPublishedBy(dir, { ...base, repository: './cli' }), RangeError);
+  await assert.rejects(verifyPublishedBy(dir, { ...base, repository: 'cli/.' }), RangeError);
   await assert.rejects(verifyPublishedBy(dir, { ...base, workflow: '../x.yml' }), RangeError);
+  await assert.rejects(verifyPublishedBy(dir, { ...base, workflow: '.github/workflows/../x.yml' }), RangeError);
+  await assert.rejects(verifyPublishedBy(dir, { ...base, workflow: '.github/workflows/./x.yml' }), RangeError);
+  await assert.rejects(verifyPublishedBy(dir, { ...base, workflow: '.github/workflows//x.yml' }), RangeError);
   await assert.rejects(verifyPublishedBy(dir, { ...base, repositoryId: '12a' }), RangeError);
   // A real bundle for other bytes never gets as far as the statement: Cosign must run (and here cannot).
   await assert.rejects(verifyPublishedBy(dir, base), (error: Error) => !(error instanceof RangeError));
   assert.equal(PUBLISHED_BY_PREDICATE_TYPE, 'https://magofoundation.dev/attestation/published-by/v1');
+});
+
+test('verify: malformed GitHub attestations responses and bundle shapes fail closed', async (t) => {
+  const dir = await writeSkill(await tempDir(t), 'demo');
+  const nullBundle = path.join(await tempDir(t), 'null.json');
+  await writeFile(nullBundle, 'null');
+  await assert.rejects(verifyPublishedBy(dir, { bundlePath: nullBundle }), /holds no in-toto DSSE envelope/u);
+
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  const mockJson = (payload: unknown) => {
+    globalThis.fetch = async () => new Response(JSON.stringify(payload), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+
+  mockJson(null);
+  await assert.rejects(verifyPublishedBy(dir, { repository: 'acme/skills' }), /has no list of attestations/u);
+
+  mockJson([]);
+  await assert.rejects(verifyPublishedBy(dir, { repository: 'acme/skills' }), /has no list of attestations/u);
+
+  mockJson({ attestations: Array.from({ length: 101 }, () => ({ bundle: null })) });
+  await assert.rejects(verifyPublishedBy(dir, { repository: 'acme/skills' }), /more than 100 attestations/u);
+
+  mockJson({ attestations: [{ bundle: [] }, { bundle: 'str' }, { bundle: null }, null] });
+  await assert.rejects(verifyPublishedBy(dir, { repository: 'acme/skills' }), /GitHub lists no published-by attestation/u);
 });
 
 // A real published-by attestation made by the publish Action in a public test repository

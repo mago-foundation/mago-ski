@@ -1,12 +1,13 @@
 // Sigstore/Cosign adapter, kept from the skill-pki preview. Not on the Phase 1 critical path:
 // the certificate verifier does not use it. It verifies blobs with a checksum-pinned Cosign binary.
 import { execFile } from 'node:child_process';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { constants as fsConstants, type BigIntStats } from 'node:fs';
-import { lstat, mkdir, open, realpath, rename, unlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, open, realpath, rm } from 'node:fs/promises';
 import os, { endianness } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { realpathAllowingMissing, writeFileAtomic, writeNewFile } from '../fs-safe.ts';
 
 export const COSIGN_PINNED_VERSION = 'v3.1.3';
 // Pins come from the release checksum file, whose authentic public Sigstore bundle is tested offline.
@@ -25,7 +26,12 @@ export const COSIGN_BINARY_SHA256: Readonly<Record<string, string>> = Object.fre
 const execFileAsync = promisify(execFile);
 const noFollow = fsConstants.O_NOFOLLOW ?? 0;
 const hasNoFollow = typeof fsConstants.O_NOFOLLOW === 'number' && fsConstants.O_NOFOLLOW !== 0;
+const nonBlock = fsConstants.O_NONBLOCK ?? 0;
 const MAX_BINARY_BYTES = 256n * 1024n * 1024n;
+const MAX_BUNDLE_BYTES = 16 * 1024 * 1024;
+const MAX_REDIRECTS = 5;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const SAFE_SCRATCH_PREFIX = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
 
 export class CosignVerificationError extends Error {
   readonly exitCode = 1;
@@ -46,7 +52,7 @@ async function hashFile(filePath: string): Promise<string> {
     pre = await lstat(filePath, { bigint: true });
     if (pre.isSymbolicLink() || !pre.isFile()) throw new Error('Cosign binary must be a regular, non-symlink file');
   }
-  const handle = await open(filePath, fsConstants.O_RDONLY | noFollow);
+  const handle = await open(filePath, fsConstants.O_RDONLY | noFollow | nonBlock);
   try {
     const initial = await handle.stat({ bigint: true });
     if (!initial.isFile()) throw new Error('Cosign binary must be a regular file');
@@ -179,18 +185,132 @@ export async function verifySigstoreAttestation(options: {
   return { valid: true };
 }
 
-/** A URL's body, at most `maxBytes`, within two minutes; an error names the host and the HTTP status. */
+/**
+ * Writes an attestation bundle into a private scratch directory (mode 0600, O_CREAT | O_EXCL | O_NOFOLLOW),
+ * verifies it with pinned Cosign, and always removes the scratch directory before returning.
+ */
+export async function verifySigstoreAttestationBundle(options: {
+  binaryPath: string;
+  bundleBytes: Buffer;
+  trustedRootPath?: string;
+  digestHex: string;
+  predicateType: string;
+  identityRegexp: string;
+  issuer: string;
+  scratchPrefix?: string;
+}): Promise<{ valid: true }> {
+  if (!Buffer.isBuffer(options.bundleBytes)) throw new Error('Sigstore bundle bytes must be a Buffer');
+  if (options.bundleBytes.length > MAX_BUNDLE_BYTES) throw new Error('the Sigstore bundle is too large');
+  if (!/^[0-9a-f]{64}$/u.test(options.digestHex)) throw new Error('subject digest must be 64 lowercase hex characters');
+  if (!options.identityRegexp || !options.issuer) throw new Error('a certificate identity and OIDC issuer are required');
+  const prefix = options.scratchPrefix ?? 'mago-ski-bundle-';
+  if (!SAFE_SCRATCH_PREFIX.test(prefix)) throw new Error('scratchPrefix must contain only safe filename characters');
+
+  const scratch = await mkdtemp(path.join(os.tmpdir(), prefix));
+  try {
+    const copy = path.join(scratch, 'bundle.json');
+    await writeNewFile(copy, options.bundleBytes, 0o600);
+    return await verifySigstoreAttestation({
+      binaryPath: options.binaryPath,
+      bundlePath: copy,
+      ...(options.trustedRootPath === undefined ? {} : { trustedRootPath: options.trustedRootPath }),
+      digestHex: options.digestHex,
+      predicateType: options.predicateType,
+      identityRegexp: options.identityRegexp,
+      issuer: options.issuer,
+    });
+  } finally {
+    await rm(scratch, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 }).catch(() => {});
+  }
+}
+
+/** A URL's body over HTTPS, at most `maxBytes`, within two minutes; an error names the host and the HTTP status. */
 export async function fetchCapped(url: string, maxBytes: number, headers: Record<string, string> = {}): Promise<Buffer> {
-  const response = await fetch(url, { headers, redirect: 'follow', signal: AbortSignal.timeout(120_000) });
-  if (!response.ok || response.body === null) throw new Error(`${new URL(url).host} answered HTTP ${response.status}`);
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) {
+    throw new Error('maxBytes must be a non-negative safe integer');
+  }
+  let currentUrl: URL;
+  try {
+    currentUrl = new URL(url);
+  } catch {
+    throw new Error('fetch URL must be a valid https:// URL');
+  }
+  if (currentUrl.protocol !== 'https:') {
+    throw new Error(`refusing non-HTTPS URL protocol: ${currentUrl.protocol}`);
+  }
+  if (currentUrl.username || currentUrl.password) {
+    throw new Error('refusing URL with embedded credentials');
+  }
+
+  let requestHeaders: Record<string, string> = { ...headers };
+  const signal = AbortSignal.timeout(120_000);
+  let response: Response;
+  for (let redirects = 0; ; redirects += 1) {
+    response = await fetch(currentUrl, { headers: requestHeaders, redirect: 'manual', signal });
+    if (REDIRECT_STATUSES.has(response.status)) {
+      await response.body?.cancel().catch(() => {});
+      if (redirects >= MAX_REDIRECTS) {
+        throw new Error(`${currentUrl.host} exceeded the maximum number of redirects`);
+      }
+      const location = response.headers.get('location');
+      if (!location) {
+        throw new Error(`${currentUrl.host} answered HTTP ${response.status} without a Location header`);
+      }
+      let nextUrl: URL;
+      try {
+        nextUrl = new URL(location, currentUrl);
+      } catch {
+        throw new Error(`${currentUrl.host} redirected to an invalid URL`);
+      }
+      if (nextUrl.protocol !== 'https:') {
+        throw new Error(`refusing redirect to non-HTTPS protocol: ${nextUrl.protocol}`);
+      }
+      if (nextUrl.username || nextUrl.password) {
+        throw new Error('refusing redirect to URL with embedded credentials');
+      }
+      if (nextUrl.origin !== currentUrl.origin) {
+        requestHeaders = Object.fromEntries(
+          Object.entries(requestHeaders).filter(([name]) => {
+            const lower = name.toLowerCase();
+            return lower !== 'authorization' && lower !== 'proxy-authorization' && lower !== 'cookie';
+          }),
+        );
+      }
+      currentUrl = nextUrl;
+      continue;
+    }
+    break;
+  }
+
+  if (response.url) {
+    const finalUrl = new URL(response.url);
+    if (finalUrl.protocol !== 'https:') {
+      await response.body?.cancel().catch(() => {});
+      throw new Error(`refusing non-HTTPS response URL protocol: ${finalUrl.protocol}`);
+    }
+  }
+
+  if (!response.ok || response.body === null) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error(`${currentUrl.host} answered HTTP ${response.status}`);
+  }
+
+  const contentLength = response.headers.get('content-length');
+  if (contentLength !== null && /^[0-9]+$/u.test(contentLength.trim())) {
+    if (BigInt(contentLength.trim()) > BigInt(maxBytes)) {
+      await response.body.cancel().catch(() => {});
+      throw new Error(`${currentUrl.host} sent more than ${maxBytes} bytes`);
+    }
+  }
+
   const chunks: Buffer[] = [];
   let total = 0;
   for await (const chunk of response.body) {
     total += chunk.length;
-    if (total > maxBytes) throw new Error(`${new URL(url).host} sent more than ${maxBytes} bytes`);
+    if (total > maxBytes) throw new Error(`${currentUrl.host} sent more than ${maxBytes} bytes`);
     chunks.push(Buffer.from(chunk));
   }
-  return Buffer.concat(chunks);
+  return Buffer.concat(chunks, total);
 }
 
 /** Release asset names (cosign-OS-ARCH) by platform key. */
@@ -210,6 +330,39 @@ export function defaultCosignCacheRoot(
   return path.join(home, '.cache');
 }
 
+async function lstatIfExists(filePath: string): Promise<BigIntStats | null> {
+  try {
+    return await lstat(filePath, { bigint: true });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+async function checkCacheFolder(cacheRoot: string, create: boolean): Promise<string | null> {
+  const canonicalRoot = await realpathAllowingMissing(cacheRoot);
+  const folder = path.join(canonicalRoot, 'mago-ski');
+  const reject = () => new Error('Cosign cache directory must be a regular, non-symlink directory');
+
+  let stats = await lstatIfExists(folder);
+  if (stats !== null && (stats.isSymbolicLink() || !stats.isDirectory())) throw reject();
+  if (stats === null) {
+    if (!create) return null;
+    await mkdir(folder, { recursive: true, mode: 0o700 });
+    stats = await lstatIfExists(folder);
+    if (stats === null || stats.isSymbolicLink() || !stats.isDirectory()) throw reject();
+  }
+
+  const canonicalFolder = await realpath(folder);
+  const expected = path.join(await realpath(canonicalRoot), 'mago-ski');
+  if (process.platform === 'win32'
+    ? canonicalFolder.toLowerCase() !== expected.toLowerCase()
+    : canonicalFolder !== expected) {
+    throw reject();
+  }
+  return canonicalFolder;
+}
+
 /**
  * The pinned Cosign, downloaded from its GitHub release once and kept in the user's cache folder (XDG_CACHE_HOME,
  * LOCALAPPDATA on Windows, or ~/.cache, then mago-ski/). Only bytes with the pinned checksum are kept, and
@@ -220,21 +373,36 @@ export async function pinnedCosign(cacheRoot = defaultCosignCacheRoot()): Promis
   const asset = COSIGN_ASSETS[key];
   const expected = COSIGN_BINARY_SHA256[key];
   if (!asset || !expected) throw new Error(`Cosign ${COSIGN_PINNED_VERSION} has no pinned release for ${key}; pass --cosign`);
-  const folder = path.join(cacheRoot, 'mago-ski');
-  const target = path.join(folder, `cosign-${COSIGN_PINNED_VERSION}-${asset}`);
-  if (await hashFile(target).catch(() => null) === expected) {
-    if (process.platform !== 'win32') {
-      // A cached copy that lost its execute bit is repaired through a handle opened without following links.
-      const handle = await open(target, fsConstants.O_RDONLY | noFollow);
-      try { await handle.chmod(0o755); } finally { await handle.close(); }
+  const assetName = `cosign-${COSIGN_PINNED_VERSION}-${asset}`;
+
+  const existingFolder = await checkCacheFolder(cacheRoot, false);
+  if (existingFolder !== null) {
+    const existingTarget = path.join(existingFolder, assetName);
+    const existing = await lstatIfExists(existingTarget);
+    if (existing !== null && (existing.isSymbolicLink() || !existing.isFile())) {
+      throw new Error('Cosign binary must be a regular, non-symlink file');
     }
-    return target;
+    if (existing !== null && await hashFile(existingTarget).catch(() => null) === expected) {
+      if (process.platform !== 'win32') {
+        // A cached copy that lost its execute bit is repaired through a handle opened without following links.
+        const handle = await open(existingTarget, fsConstants.O_RDONLY | noFollow | nonBlock);
+        try {
+          const opened = await handle.stat();
+          if (!opened.isFile()) throw new Error('Cosign binary must be a regular, non-symlink file');
+          if ((opened.mode & 0o111) === 0) await handle.chmod(0o755);
+        } finally {
+          await handle.close();
+        }
+      }
+      return existingTarget;
+    }
   }
+
   const bytes = await fetchCapped(`https://github.com/sigstore/cosign/releases/download/${COSIGN_PINNED_VERSION}/cosign-${asset}`, Number(MAX_BINARY_BYTES));
   if (createHash('sha256').update(bytes).digest('hex') !== expected) throw new Error(`the downloaded Cosign does not match the official ${COSIGN_PINNED_VERSION} checksum`);
-  await mkdir(folder, { recursive: true, mode: 0o700 });
-  const temporary = `${target}.${randomBytes(8).toString('hex')}.tmp`;
-  await writeFile(temporary, bytes, { mode: 0o755, flag: 'wx' });
-  await rename(temporary, target).catch(async (error: unknown) => { await unlink(temporary).catch(() => {}); throw error; });
+  const folder = await checkCacheFolder(cacheRoot, true);
+  if (folder === null) throw new Error('Cosign cache directory could not be created');
+  const target = path.join(folder, assetName);
+  await writeFileAtomic(target, bytes, 0o755);
   return target;
 }

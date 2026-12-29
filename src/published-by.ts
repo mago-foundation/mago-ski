@@ -5,11 +5,9 @@
 // never trusts what the publisher's CI computed. The output is facts about who published what; never "safe".
 import { isUtf8 } from 'node:buffer';
 import { createHash, X509Certificate } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import os from 'node:os';
 import path from 'node:path';
-import { fetchCapped, pinnedCosign, verifySigstoreAttestation } from './experimental/sigstore.ts';
+import { fetchCapped, pinnedCosign, verifySigstoreAttestationBundle } from './experimental/sigstore.ts';
 import { readRegularFile } from './fs-safe.ts';
 import { profileTree, type ObservedProfile } from './profile.ts';
 import { collectSkillTree, SKILL_FILENAME } from './tree-digest.ts';
@@ -20,6 +18,22 @@ export const GITHUB_OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
 const IN_TOTO_STATEMENT_V1 = 'https://in-toto.io/Statement/v1';
 const IN_TOTO_PAYLOAD_TYPE = 'application/vnd.in-toto+json';
 const MAX_BUNDLE_BYTES = 16 * 1024 * 1024;
+const MAX_ATTESTATIONS = 100;
+const SHA256_DIGEST = /^sha256:[0-9a-f]{64}$/u;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function isValidRepository(repository: string): boolean {
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u.test(repository)) return false;
+  const [owner, name] = repository.split('/');
+  return owner !== '.' && owner !== '..' && name !== '.' && name !== '..';
+}
+
+function isValidWorkflow(workflow: string): boolean {
+  return /^\.github\/workflows\/[A-Za-z0-9_.\-/]+\.ya?ml$/u.test(workflow)
+    && !workflow.split('/').some((segment) => segment === '' || segment === '.' || segment === '..');
+}
 
 export interface PublishedSkill {
   /** Skill folder, relative to the repository root, with `/` separators. */
@@ -98,14 +112,24 @@ function parseJson(bytes: Buffer, label: string): unknown {
 }
 
 function bundleParts(bundle: unknown): { statement: Statement; certificate: Buffer } {
-  const b = bundle as { verificationMaterial?: { certificate?: { rawBytes?: unknown }; x509CertificateChain?: { certificates?: { rawBytes?: unknown }[] } }; dsseEnvelope?: { payload?: unknown; payloadType?: unknown } };
-  const envelope = b?.dsseEnvelope;
-  if (typeof envelope?.payload !== 'string' || envelope.payloadType !== IN_TOTO_PAYLOAD_TYPE) throw new Error('the bundle holds no in-toto DSSE envelope');
-  const raw = b.verificationMaterial?.certificate?.rawBytes ?? b.verificationMaterial?.x509CertificateChain?.certificates?.[0]?.rawBytes;
+  if (!isRecord(bundle)) throw new Error('the bundle holds no in-toto DSSE envelope');
+  const envelope = bundle.dsseEnvelope;
+  if (!isRecord(envelope) || typeof envelope.payload !== 'string' || envelope.payloadType !== IN_TOTO_PAYLOAD_TYPE) {
+    throw new Error('the bundle holds no in-toto DSSE envelope');
+  }
+  const vm = isRecord(bundle.verificationMaterial) ? bundle.verificationMaterial : undefined;
+  const cert = isRecord(vm?.certificate) ? vm.certificate : undefined;
+  const chain = isRecord(vm?.x509CertificateChain) && Array.isArray(vm.x509CertificateChain.certificates)
+    ? vm.x509CertificateChain.certificates
+    : undefined;
+  const firstCert = isRecord(chain?.[0]) ? chain[0] : undefined;
+  const raw = cert?.rawBytes ?? firstCert?.rawBytes;
   if (typeof raw !== 'string') throw new Error('the bundle holds no signing certificate');
-  const statement = parseJson(Buffer.from(envelope.payload, 'base64'), 'the in-toto statement') as Statement & { _type?: unknown };
-  if (statement?._type !== IN_TOTO_STATEMENT_V1 || !Array.isArray(statement.subject)) throw new Error('the payload is not an in-toto v1 statement');
-  return { statement, certificate: Buffer.from(raw, 'base64') };
+  const parsed = parseJson(Buffer.from(envelope.payload, 'base64'), 'the in-toto statement');
+  if (!isRecord(parsed) || parsed._type !== IN_TOTO_STATEMENT_V1 || !Array.isArray(parsed.subject)) {
+    throw new Error('the payload is not an in-toto v1 statement');
+  }
+  return { statement: parsed as unknown as Statement, certificate: Buffer.from(raw, 'base64') };
 }
 
 /* ********************************************  */
@@ -137,6 +161,7 @@ function children(der: Buffer, parent: Tlv): Tlv[] {
 }
 
 function oidString(bytes: Buffer): string {
+  if (bytes.length === 0) return '';
   const parts = [Math.floor(bytes[0]! / 40), bytes[0]! % 40];
   let value = 0;
   for (const byte of bytes.subarray(1)) {
@@ -227,8 +252,8 @@ const escapeRegexp = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/gu, '\\
  * this publisher. Returns the publisher facts and any difference between the recorded and the recomputed record.
  */
 export async function verifyPublishedBy(skillDir: string, options: VerifyPublishedByOptions): Promise<PublishedByFacts> {
-  if (options.repository !== undefined && !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u.test(options.repository)) throw new RangeError('--repo must be OWNER/NAME');
-  if (options.workflow !== undefined && !/^\.github\/workflows\/[A-Za-z0-9_.\-/]+\.ya?ml$/u.test(options.workflow)) throw new RangeError('--workflow must be a path such as .github/workflows/publish.yml');
+  if (options.repository !== undefined && !isValidRepository(options.repository)) throw new RangeError('--repo must be OWNER/NAME');
+  if (options.workflow !== undefined && !isValidWorkflow(options.workflow)) throw new RangeError('--workflow must be a path such as .github/workflows/publish.yml');
   if (options.repositoryId !== undefined && !/^[0-9]{1,20}$/u.test(options.repositoryId)) throw new RangeError('--repo-id must be the numeric repository id');
 
   if (options.bundlePath === undefined && options.repository === undefined) throw new RangeError('--repo is required to fetch the attestation (or pass --bundle)');
@@ -260,8 +285,10 @@ export async function verifyPublishedBy(skillDir: string, options: VerifyPublish
  * token; GITHUB_TOKEN or GH_TOKEN, when set, is sent to api.github.com only, for the higher rate limit).
  */
 async function githubAttestations(repository: string, digest: string): Promise<Buffer[]> {
+  if (!isValidRepository(repository)) throw new RangeError('--repo must be OWNER/NAME');
+  if (!SHA256_DIGEST.test(digest)) throw new RangeError('digest must be a sha256 digest');
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  const url = `https://api.github.com/repos/${repository}/attestations/${digest}?per_page=100&predicate_type=${encodeURIComponent(PUBLISHED_BY_PREDICATE_TYPE)}`;
+  const url = `https://api.github.com/repos/${repository}/attestations/${digest}?per_page=${MAX_ATTESTATIONS}&predicate_type=${encodeURIComponent(PUBLISHED_BY_PREDICATE_TYPE)}`;
   let body: Buffer;
   try {
     body = await fetchCapped(url, 64 * 1024 * 1024, { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', ...(token ? { authorization: `Bearer ${token}` } : {}) });
@@ -270,10 +297,12 @@ async function githubAttestations(repository: string, digest: string): Promise<B
     if (/HTTP 404$/u.test((error as Error).message)) return [];
     throw new Error(`the attestation could not be fetched from GitHub: ${(error as Error).message}`);
   }
-  const list = (parseJson(body, 'the GitHub attestations answer') as { attestations?: unknown }).attestations;
+  const parsed = parseJson(body, 'the GitHub attestations answer');
+  const list = isRecord(parsed) ? parsed.attestations : undefined;
   if (!Array.isArray(list)) throw new Error('the GitHub attestations answer has no list of attestations');
+  if (list.length > MAX_ATTESTATIONS) throw new Error(`the GitHub attestations answer lists more than ${MAX_ATTESTATIONS} attestations`);
   // A bundle GitHub only links (bundle: null, a compressed download) is not read; one in the answer is.
-  return list.flatMap((item) => (typeof item?.bundle === 'object' && item.bundle !== null ? [Buffer.from(JSON.stringify(item.bundle))] : []));
+  return list.flatMap((item) => (isRecord(item) && isRecord(item.bundle) ? [Buffer.from(JSON.stringify(item.bundle))] : []));
 }
 
 async function verifyBundle(mine: PublishedSkill, bytes: Buffer, options: VerifyPublishedByOptions, crlfHint = ''): Promise<PublishedByFacts> {
@@ -289,19 +318,17 @@ async function verifyBundle(mine: PublishedSkill, bytes: Buffer, options: Verify
     throw new Error(`the attestation was signed by ${claimed.build_signer_uri ?? 'an unknown signer'}, not by a workflow of ${options.repository}`);
   if (options.workflow !== undefined && !(claimed.build_signer_uri ?? '').includes(`/${options.workflow}@`))
     throw new Error(`the attestation was signed by ${claimed.build_signer_uri ?? 'an unknown signer'}, not by ${options.workflow}`);
-  const scratch = await mkdtemp(path.join(os.tmpdir(), 'mago-ski-bundle-'));
-  try {
-    const copy = path.join(scratch, 'bundle.json');
-    await writeFile(copy, bytes, { mode: 0o600, flag: 'wx' });
-    const workflow = options.workflow === undefined ? '\\.github/workflows/[^@]+' : escapeRegexp(options.workflow);
-    await verifySigstoreAttestation({
-      binaryPath: options.cosignPath ?? await pinnedCosign(), bundlePath: copy, ...(options.trustedRootPath === undefined ? {} : { trustedRootPath: options.trustedRootPath }), digestHex,
-      predicateType: PUBLISHED_BY_PREDICATE_TYPE, issuer: GITHUB_OIDC_ISSUER,
-      identityRegexp: `^https://github\\.com/${options.repository === undefined ? '[^/]+/[^/]+' : escapeRegexp(options.repository)}/${workflow}@`,
-    });
-  } finally {
-    await rm(scratch, { recursive: true, force: true });
-  }
+  const workflow = options.workflow === undefined ? '\\.github/workflows/[^@]+' : escapeRegexp(options.workflow);
+  await verifySigstoreAttestationBundle({
+    binaryPath: options.cosignPath ?? await pinnedCosign(),
+    bundleBytes: bytes,
+    ...(options.trustedRootPath === undefined ? {} : { trustedRootPath: options.trustedRootPath }),
+    digestHex,
+    predicateType: PUBLISHED_BY_PREDICATE_TYPE,
+    issuer: GITHUB_OIDC_ISSUER,
+    identityRegexp: `^https://github\\.com/${options.repository === undefined ? '[^/]+/[^/]+' : escapeRegexp(options.repository)}/${workflow}@`,
+    scratchPrefix: 'mago-ski-bundle-',
+  });
 
   const { statement, certificate } = parts;
   if (statement.predicateType !== PUBLISHED_BY_PREDICATE_TYPE) throw new Error('the statement is not a published-by statement');
