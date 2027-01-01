@@ -13,7 +13,7 @@ Les Agent Skills (un `SKILL.md` avec des scripts et des références) changent. 
 - **[Pour les éditeurs de Skills](#pour-les-éditeurs-de-skills-gratuit-sans-clé)** (gratuit, sans clé, sans compte) : une GitHub Action qui, à chaque pull request, montre ce que contiennent les fichiers de chaque Skill et le compare à la déclaration de la Skill elle-même, et une autre qui signe ce que vous publiez avec l'identité GitHub de votre dépôt.
 - **[Pour les organisations](#pour-les-organisations)** : approuvez des versions exactes de Skills avec vos propres clés et bloquez tout le reste sur les hôtes d'agents pris en charge.
 
-> Statut : **0.6.0** sur npm (`npm install @mago-foundation/mago-ski`). Les formats et les commandes peuvent encore changer avant la 1.0. Linux, macOS et Windows ; la passerelle d'entreprise (gate) est Linux uniquement.
+> Statut : **0.6.1** sur npm (`npm install @mago-foundation/mago-ski`). Les formats et les commandes peuvent encore changer avant la 1.0. Linux, macOS et Windows ; la passerelle d'entreprise (gate) est Linux uniquement.
 
 ## Pour les éditeurs de Skills (gratuit, sans clé)
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.6.0
+      - uses: mago-foundation/skill-check@v0.6.1
 ```
 
 Chaque exécution rédige, à partir de ses fichiers, une déclaration USF pour chaque Skill au format [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF) : les sites web qu'ils nomment, les scripts et le code shell, et les programmes que ce code exécute, calculés à partir des seuls octets. Le brouillon s'affiche dans le résumé du job et n'est jamais écrit dans vos fichiers ; lisez-le et collez-le dans `SKILL.md` pour déclarer. Ensuite, la vérification échoue dès qu'un changement demande plus que ce que la Skill déclare. Les Skills sans déclaration passent.
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.6.0
+      - uses: mago-foundation/skill-publish@v0.6.1
 ```
 
 La [Skill Publish Action](../hosts/publish.md) lance la même vérification et, si toutes les Skills passent, signe un énoncé published-by portant sur les octets exacts de la Skill avec l'identité GitHub propre à votre dépôt. Sur les dépôts publics, c'est gratuit et l'énoncé est inscrit dans le journal public Sigstore. Le résumé du job propose ensuite un badge pour le README, `Mago SKI | published-by owner/repo`, qui renvoie vers vos attestations.
@@ -213,8 +213,8 @@ Les scanners de capacités et statiques comme SkilLock et NVIDIA SkillSpector in
 Pour lier un rapport de scanner statique (par exemple NVIDIA SkillSpector `2.14.0`, `--no-llm --format json`) à un condensé exact `mago.skill-tree/v3` sans ajouter de logique de scanner à `skill-publish` :
 
 1. Exécutez le scanner dans un job CI non privilégié (sans `id-token: write` ni `attestations: write`) et téléversez l'artefact JSON du rapport.
-2. Exécutez `mago-foundation/skill-publish@v0.6.0` pur pour `published-by/v1` (une seule dépendance `yaml`, aucun code de scanner).
-3. Exécutez l'action découplée [Scan Attest Action](../hosts/scan-attest.md) (`mago-foundation/mago-ski/scan-attest@v0.6.0`) pour signer une attestation [`scanned-by/v1`](../spec/scanned-by-v1.md) sur les mêmes octets, et vérifiez ou durcissez avec `mago-ski attestation verify --type scanned-by` ou `mago-ski admit --scanned-by`.
+2. Exécutez `mago-foundation/skill-publish@v0.6.1` pur pour `published-by/v1` (une seule dépendance `yaml`, aucun code de scanner).
+3. Exécutez l'action découplée [Scan Attest Action](../hosts/scan-attest.md) (`mago-foundation/mago-ski/scan-attest@v0.6.1`) pour signer une attestation [`scanned-by/v1`](../spec/scanned-by-v1.md) sur les mêmes octets, et vérifiez ou durcissez avec `mago-ski attestation verify --type scanned-by` ou `mago-ski admit --scanned-by`.
 
 La mention de SkillSpector décrit uniquement une interopérabilité technique ; elle n'implique aucun partenariat, soutien ni parrainage de NVIDIA.
 

@@ -35,6 +35,24 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return proto === Object.prototype || proto === null;
 }
 
+function hasLoneSurrogate(text: string): boolean {
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = text.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        i += 1;
+        continue;
+      }
+      return true;
+    }
+    if (code >= 0xdc00 && code <= 0xdfff) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function canonicalValue(value: unknown, depth: number, state: SerializationState): string {
   state.nodes += 1;
   if (state.nodes > MAX_CANONICAL_JSON_NODES || depth > MAX_CANONICAL_JSON_DEPTH) {
@@ -46,6 +64,9 @@ function canonicalValue(value: unknown, depth: number, state: SerializationState
   }
 
   if (typeof value === 'string') {
+    if (hasLoneSurrogate(value)) {
+      throw new Error('Canonical JSON strings must not contain lone surrogates');
+    }
     return JSON.stringify(value);
   }
 
@@ -70,6 +91,9 @@ function canonicalValue(value: unknown, depth: number, state: SerializationState
     const entries = sortedKeys.map((key) => {
       if (key === '__proto__') {
         throw new Error('Canonical JSON forbids "__proto__" object keys');
+      }
+      if (hasLoneSurrogate(key)) {
+        throw new Error('Canonical JSON object keys must not contain lone surrogates');
       }
       const item = value[key];
       if (item === undefined) {

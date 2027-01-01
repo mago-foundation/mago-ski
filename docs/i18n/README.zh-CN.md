@@ -13,7 +13,7 @@ Agent Skill（一个 `SKILL.md` 加上脚本和参考资料）会变化。上周
 - **[面向 Skill 发布者](#面向-skill-发布者免费无需密钥)**（免费，无需密钥，无需账号）：一个 GitHub Action 在每个拉取请求中展示每个 Skill 的文件包含什么，并与该 Skill 自己的声明进行核对；另一个 GitHub Action 用仓库的 GitHub 身份为你发布的内容签名。
 - **[面向组织](#面向组织)**：用你自己的密钥批准确切的 Skill 版本，并在受支持的智能体宿主上阻止其他一切。
 
-> 状态：npm 上的 **0.6.0**（`npm install @mago-foundation/mago-ski`）。1.0 之前格式和命令仍可能变化。支持 Linux、macOS 和 Windows；公司网关仅支持 Linux。
+> 状态：npm 上的 **0.6.1**（`npm install @mago-foundation/mago-ski`）。1.0 之前格式和命令仍可能变化。支持 Linux、macOS 和 Windows；公司网关仅支持 Linux。
 
 ## 面向 Skill 发布者（免费，无需密钥）
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.6.0
+      - uses: mago-foundation/skill-check@v0.6.1
 ```
 
 每次运行都会根据文件为每个 Skill 起草一份 [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)（USF）格式的 USF 声明：文件中提到的网站、脚本和 shell 代码，以及这些代码运行的程序，全部仅从字节计算得出。草稿显示在作业摘要（job summary）中，绝不会写入你的文件；阅读后将其粘贴到 `SKILL.md` 即完成声明。此后，当某个变更需要的超出 Skill 所声明的内容时，检查就会失败。没有声明的 Skill 会通过。
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.6.0
+      - uses: mago-foundation/skill-publish@v0.6.1
 ```
 
 [Skill Publish Action](../hosts/publish.md) 运行同样的检查，如果所有 Skill 都通过，就用仓库自己的 GitHub 身份为确切的 Skill 字节签署一份 published-by 陈述（statement）。在公开仓库上这是免费的，陈述会写入公开的 Sigstore 日志。随后作业摘要会提供一个 README 徽章 `Mago SKI | published-by owner/repo`，链接到你的证明（attestation）。
@@ -213,8 +213,8 @@ SkilLock 和 NVIDIA SkillSpector 等能力与静态扫描器会在拉取请求�
 在不向 `skill-publish` 添加扫描器逻辑的前提下，将静态扫描器报告（例如 NVIDIA SkillSpector `2.14.0`，`--no-llm --format json`）绑定到确切 `mago.skill-tree/v3` 摘要的 3 个步骤：
 
 1. 在权限受限的独立 CI 作业（无 `id-token: write`、无 `attestations: write`）中运行扫描器并上传 JSON 报告制品。
-2. 运行纯净的 `mago-foundation/skill-publish@v0.6.0` 签署 `published-by/v1`（仅依赖 `yaml`，不含扫描器代码）。
-3. 运行解耦的 [Scan Attest Action](../hosts/scan-attest.md)（`mago-foundation/mago-ski/scan-attest@v0.6.0`）为相同字节签署 [`scanned-by/v1`](../spec/scanned-by-v1.md) 证明，并用 `mago-ski attestation verify --type scanned-by` 或 `mago-ski admit --scanned-by` 进行校验或收紧。
+2. 运行纯净的 `mago-foundation/skill-publish@v0.6.1` 签署 `published-by/v1`（仅依赖 `yaml`，不含扫描器代码）。
+3. 运行解耦的 [Scan Attest Action](../hosts/scan-attest.md)（`mago-foundation/mago-ski/scan-attest@v0.6.1`）为相同字节签署 [`scanned-by/v1`](../spec/scanned-by-v1.md) 证明，并用 `mago-ski attestation verify --type scanned-by` 或 `mago-ski admit --scanned-by` 进行校验或收紧。
 
 提及 SkillSpector 仅陈述事实性的互操作关系，不代表与 NVIDIA 存在合作、背书或赞助。
 

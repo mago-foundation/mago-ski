@@ -155,5 +155,50 @@
       }
     ],
     "expected_digest": "sha256:aa2c28a7ea02fb9e3f6ff707cd0f423f69498cafb210fb9f416e12e221c482f5"
+  },
+  {
+    "name": "json-escaping",
+    "description": "Canonical JSON string escaping follows RFC 8785 Section 3.2.2.2: unescaped UTF-8, no \\/ escaping, and no HTML escaping of &, U+2028, or U+2029.",
+    "files": [
+      {
+        "path": "SKILL.md",
+        "content": "---\nname: vector-skill\ndescription: Test vector Skill.\n---\n# vector-skill\n\nDo the thing.\n"
+      },
+      {
+        "path": "notes/a&b.md",
+        "content": "amp\n"
+      },
+      {
+        "path": "notes/line  sep.md",
+        "content": "sep\n"
+      },
+      {
+        "path": "notes/é.md",
+        "content": "utf8\n"
+      }
+    ],
+    "expected_files": [
+      {
+        "path": "SKILL.md",
+        "size": 89,
+        "sha256": "4667a24ca4e86994fee193333f6930acbc47a4350048d86052ca6e227a6b3ae1"
+      },
+      {
+        "path": "notes/a&b.md",
+        "size": 4,
+        "sha256": "d0da1b703b71d49adeb296231d6a1e15953e63ce2376d1f5330cca244ee9559d"
+      },
+      {
+        "path": "notes/line  sep.md",
+        "size": 4,
+        "sha256": "86c426f4855a16422d14e60895a3f0c2feb97e32eed836e13b20aa2992db01df"
+      },
+      {
+        "path": "notes/é.md",
+        "size": 5,
+        "sha256": "cba283815827c37b9b7941dc6041718419e0db56b32b25b51a58c53aeaf8e529"
+      }
+    ],
+    "expected_digest": "sha256:6f9ae9a68f38f3e4655364aa5308f6b7cf50dceecd2212569536f7960dff1b67"
   }
 ]

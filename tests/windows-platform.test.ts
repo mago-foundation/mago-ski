@@ -284,7 +284,7 @@ test('github runners: check, annotations, run, and publish normalize paths to PO
   await writeFile(path.join(pubWs, 'skills', 'clean', 'SKILL.md'), '---\nname: clean\ndescription: ok\n---\n# Clean\n');
   const pub = await preparePublish(pubWs, 'skills', outDir, false);
   assert.equal(pub.exitCode, 0);
-  assert.equal(pub.predicate?.generator.version, '0.6.0');
+  assert.equal(pub.predicate?.generator.version, '0.6.1');
   assert.equal(pub.predicate?.skills[0]?.path, 'skills/clean');
   const subjectsText = await readFile(path.join(outDir, 'subjects.txt'), 'utf8');
   assert.ok(!subjectsText.includes('\r'), 'subjects.txt must use LF endings');
@@ -319,15 +319,15 @@ test('packaging, composite Actions, and CI workflows enable Windows cleanly', as
   }
 
   const pkg = JSON.parse(await readFile(path.join(repoRoot, 'package.json'), 'utf8')) as { version: string; os: string[] };
-  assert.equal(pkg.version, '0.6.0');
+  assert.equal(pkg.version, '0.6.1');
   assert.deepEqual(pkg.os, ['darwin', 'linux', 'win32']);
 
   const lock = JSON.parse(await readFile(path.join(repoRoot, 'package-lock.json'), 'utf8')) as {
     version: string;
     packages: Record<string, { version?: string; os?: string[] }>;
   };
-  assert.equal(lock.version, '0.6.0');
-  assert.equal(lock.packages['']?.version, '0.6.0');
+  assert.equal(lock.version, '0.6.1');
+  assert.equal(lock.packages['']?.version, '0.6.1');
   assert.deepEqual(lock.packages['']?.os, ['darwin', 'linux', 'win32']);
 
   const testYml = await readFile(path.join(repoRoot, '.github', 'workflows', 'test.yml'), 'utf8');
@@ -440,8 +440,8 @@ test('scan-attest Action and example workflow stay decoupled; publish Action sta
   const exampleWorkflow = await readFile(path.join(repoRoot, 'examples', 'workflows', 'skillspector-publish-and-attest.yml'), 'utf8');
   assert.match(exampleWorkflow, /skillspector==2\.14\.0/u);
   assert.match(exampleWorkflow, /--no-llm/u);
-  assert.match(exampleWorkflow, /mago-foundation\/skill-publish@v0\.6\.0/u);
-  assert.match(exampleWorkflow, /mago-foundation\/mago-ski\/scan-attest@v0\.6\.0/u);
+  assert.match(exampleWorkflow, /mago-foundation\/skill-publish@v0\.6\.1/u);
+  assert.match(exampleWorkflow, /mago-foundation\/mago-ski\/scan-attest@v0\.6\.1/u);
   // Job 1 (`scan`) must not hold id-token or attestations permissions.
   const scanJob = exampleWorkflow.slice(exampleWorkflow.indexOf('  scan:'), exampleWorkflow.indexOf('  publish-and-attest:'));
   assert.doesNotMatch(scanJob, /id-token:\s*write|attestations:\s*write/u);

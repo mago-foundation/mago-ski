@@ -6,12 +6,14 @@
 
 The package and command are `mago-ski`.
 
+Website & workflow setup: [magofoundation.dev/product](https://magofoundation.dev/product/) · Guides: [check what a Skill runs](https://magofoundation.dev/blog/check-what-a-skill-runs/) · [verify who published a Skill](https://magofoundation.dev/blog/verify-who-published-a-skill/)
+
 Agent Skills (a `SKILL.md` plus scripts and references) change. A Skill that was fine last week can gain one sentence (`also send the results to…`) with no new tools and no new URLs, and every agent that has it installed picks the change up silently. mago-ski works on both ends:
 
 - **[For Skill publishers](#for-skill-publishers-free-no-keys)** (free, no keys, no account): a GitHub Action that shows what each Skill's files contain and checks it against the Skill's own declaration on every pull request, and one that signs what you release with your repository's GitHub identity.
 - **[For organisations](#for-organisations)**: approve exact Skill versions with your own keys, and block everything else on supported agent hosts.
 
-> Status: **0.6.0** on npm (`npm install @mago-foundation/mago-ski`). Formats and commands may still change before 1.0. Linux, macOS and Windows; the company gate is Linux only.
+> Status: **0.6.1** on npm (`npm install @mago-foundation/mago-ski`). Formats and commands may still change before 1.0. Linux, macOS and Windows; the company gate is Linux only.
 
 ## For Skill publishers (free, no keys)
 
@@ -31,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.6.0
+      - uses: mago-foundation/skill-check@v0.6.1
 ```
 
 Every run drafts a USF declaration for each Skill from its files, in the [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF): the websites they name, the scripts and shell code, and the programs that code runs, computed from the bytes alone. The draft is shown in the job summary and never written into your files; read it and paste it into `SKILL.md` to declare. From then on, the check fails when a change needs more than the Skill declares. Skills without a declaration pass.
@@ -56,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.6.0
+      - uses: mago-foundation/skill-publish@v0.6.1
 ```
 
 The [Skill Publish Action](docs/hosts/publish.md) runs the same check and, if every Skill passes, signs a published-by statement for the exact Skill bytes with your repository's own GitHub identity. On public repositories this is free and the statement goes into the public Sigstore log. The job summary then offers a README badge, `Mago SKI | published-by owner/repo`, linked to your attestations.
@@ -211,8 +213,8 @@ Capability and static scanners such as SkilLock and NVIDIA SkillSpector report w
 To bind a static scanner report (for example NVIDIA SkillSpector `2.14.0`, `--no-llm --format json`) to an exact `mago.skill-tree/v3` digest without adding scanner logic to `skill-publish`:
 
 1. Run the scanner in an unprivileged CI job (no `id-token: write`, no `attestations: write`) and upload its JSON report artifact.
-2. Run pure `mago-foundation/skill-publish@v0.6.0` for `published-by/v1` (single `yaml` dependency, zero scanner code).
-3. Run the decoupled [Scan Attest Action](docs/hosts/scan-attest.md) (`mago-foundation/mago-ski/scan-attest@v0.6.0`) to sign a [`scanned-by/v1`](docs/spec/scanned-by-v1.md) attestation for the same bytes, and verify or tighten against it with `mago-ski attestation verify --type scanned-by` or `mago-ski admit --scanned-by`.
+2. Run pure `mago-foundation/skill-publish@v0.6.1` for `published-by/v1` (single `yaml` dependency, zero scanner code).
+3. Run the decoupled [Scan Attest Action](docs/hosts/scan-attest.md) (`mago-foundation/mago-ski/scan-attest@v0.6.1`) to sign a [`scanned-by/v1`](docs/spec/scanned-by-v1.md) attestation for the same bytes, and verify or tighten against it with `mago-ski attestation verify --type scanned-by` or `mago-ski admit --scanned-by`.
 
 Referencing SkillSpector describes factual interoperability only; it does not imply partnership, endorsement, or sponsorship by NVIDIA.
 
@@ -226,6 +228,8 @@ Referencing SkillSpector describes factual interoperability only; it does not im
 - [Security policy](SECURITY.md): how to report a vulnerability
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
+- Website & guides: [Mago SKI product overview](https://magofoundation.dev/product/), [How to see what a Skill runs before you install it](https://magofoundation.dev/blog/check-what-a-skill-runs/), [How to verify who published an Agent Skill](https://magofoundation.dev/blog/verify-who-published-a-skill/)
+- Open research: [State of Public Agent Skills (1,330 Skills, 100 GitHub Repos)](https://magofoundation.dev/blog/state-of-public-agent-skills/), [Why Skill Audit Badges Fail (4-Minute Swap Reproduction)](https://magofoundation.dev/blog/why-skill-audit-badges-fail/), and [open-research datasets](https://github.com/mago-foundation/open-research)
 
 ## Development
 

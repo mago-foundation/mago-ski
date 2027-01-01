@@ -13,7 +13,7 @@ Agent Skills (eine `SKILL.md` plus Skripte und Referenzen) ändern sich. Eine Sk
 - **[Für Skill-Herausgeber](#für-skill-herausgeber-kostenlos-ohne-schlüssel)** (kostenlos, ohne Schlüssel, ohne Konto): eine GitHub Action, die bei jedem Pull Request zeigt, was die Dateien jeder Skill enthalten, und dies gegen die eigene Deklaration der Skill prüft, und eine, die Ihre Veröffentlichungen mit der GitHub-Identität Ihres Repositorys signiert.
 - **[Für Organisationen](#für-organisationen)**: Geben Sie exakte Skill-Versionen mit Ihren eigenen Schlüsseln frei und blockieren Sie alles andere auf unterstützten Agent-Hosts.
 
-> Status: **0.6.0** auf npm (`npm install @mago-foundation/mago-ski`). Formate und Befehle können sich vor 1.0 noch ändern. Linux, macOS und Windows; das Unternehmens-Gate nur unter Linux.
+> Status: **0.6.1** auf npm (`npm install @mago-foundation/mago-ski`). Formate und Befehle können sich vor 1.0 noch ändern. Linux, macOS und Windows; das Unternehmens-Gate nur unter Linux.
 
 ## Für Skill-Herausgeber (kostenlos, ohne Schlüssel)
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.6.0
+      - uses: mago-foundation/skill-check@v0.6.1
 ```
 
 Jeder Lauf entwirft aus den Dateien jeder Skill eine USF-Deklaration im [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md) (USF): die Websites, die sie nennen, die Skripte und den Shell-Code sowie die Programme, die dieser Code ausführt, allein aus den Bytes berechnet. Der Entwurf wird in der Job-Zusammenfassung angezeigt und nie in Ihre Dateien geschrieben; lesen Sie ihn und fügen Sie ihn in `SKILL.md` ein, um zu deklarieren. Danach schlägt die Prüfung fehl, sobald eine Änderung mehr braucht, als die Skill deklariert. Skills ohne Deklaration bestehen.
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.6.0
+      - uses: mago-foundation/skill-publish@v0.6.1
 ```
 
 Die [Skill Publish Action](../hosts/publish.md) führt dieselbe Prüfung aus und signiert, wenn alle Skills bestehen, eine published-by-Aussage über die exakten Bytes der Skill mit der eigenen GitHub-Identität Ihres Repositorys. Für öffentliche Repositorys ist das kostenlos, und die Aussage landet im öffentlichen Sigstore-Log. Die Job-Zusammenfassung bietet danach ein README-Badge an, `Mago SKI | published-by owner/repo`, das auf Ihre Attestierungen verlinkt.
@@ -213,8 +213,8 @@ Fähigkeits- und statische Scanner wie SkilLock und NVIDIA SkillSpector melden z
 So binden Sie einen statischen Scanner-Bericht (z. B. NVIDIA SkillSpector `2.14.0`, `--no-llm --format json`) an einen exakten `mago.skill-tree/v3`-Digest, ohne Scanner-Logik in `skill-publish` aufzunehmen:
 
 1. Führen Sie den Scanner in einem unprivilegierten CI-Job aus (ohne `id-token: write`, ohne `attestations: write`) und laden Sie das JSON-Bericht-Artefakt hoch.
-2. Führen Sie das reine `mago-foundation/skill-publish@v0.6.0` für `published-by/v1` aus (einzige Abhängigkeit `yaml`, kein Scanner-Code).
-3. Führen Sie die entkoppelte [Scan Attest Action](../hosts/scan-attest.md) (`mago-foundation/mago-ski/scan-attest@v0.6.0`) aus, um eine [`scanned-by/v1`](../spec/scanned-by-v1.md)-Attestierung für dieselben Bytes zu signieren, und prüfen oder verschärfen Sie mit `mago-ski attestation verify --type scanned-by` oder `mago-ski admit --scanned-by`.
+2. Führen Sie das reine `mago-foundation/skill-publish@v0.6.1` für `published-by/v1` aus (einzige Abhängigkeit `yaml`, kein Scanner-Code).
+3. Führen Sie die entkoppelte [Scan Attest Action](../hosts/scan-attest.md) (`mago-foundation/mago-ski/scan-attest@v0.6.1`) aus, um eine [`scanned-by/v1`](../spec/scanned-by-v1.md)-Attestierung für dieselben Bytes zu signieren, und prüfen oder verschärfen Sie mit `mago-ski attestation verify --type scanned-by` oder `mago-ski admit --scanned-by`.
 
 Die Nennung von SkillSpector beschreibt nur die faktische Interoperabilität und impliziert keine Partnerschaft, Empfehlung oder Unterstützung durch NVIDIA.
 
