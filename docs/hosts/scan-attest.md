@@ -61,10 +61,10 @@ jobs:
       - uses: actions/download-artifact@<pinned-sha>
         with:
           name: skillspector-report
-      - uses: mago-foundation/skill-publish@v0.6.0
+      - uses: mago-foundation/skill-publish@v0.6.1
         with:
           path: ./skills/my-skill
-      - uses: mago-foundation/mago-ski/scan-attest@v0.6.0
+      - uses: mago-foundation/mago-ski/scan-attest@v0.6.1
         with:
           skill-dir: ./skills/my-skill
           scanner: skillspector

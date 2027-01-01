@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { mkdir, readdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import { CERTIFICATE_FILENAME, collectSkillTree, digestFileList, hashFile, IGNORE_FILENAME, parseIgnoreFile } from '../src/tree-digest.ts';
+import { promisify } from 'node:util';
+import { canonicalBytes, parseCanonicalJsonBytes, serializeCanonicalJson } from '../src/canonical-json.ts';
+import { CERTIFICATE_FILENAME, collectSkillTree, digestFileList, hashFile, IGNORE_FILENAME, parseIgnoreFile, pathsNotCovered } from '../src/tree-digest.ts';
 import { makeExecutable, tempDir, writeSkill } from './helpers.ts';
+
+const execFileAsync = promisify(execFile);
 
 test('digest is deterministic, independent of creation order, and recomputable from the file list', async (t) => {
   const dir = await tempDir(t);
@@ -110,4 +115,61 @@ test('hashFile matches the tree entry for a single file', async (t) => {
   const skill = await writeSkill(dir, 'demo', { 'ref.md': 'reference\n' });
   const tree = await collectSkillTree(skill);
   assert.deepEqual(await hashFile(path.join(skill, 'ref.md'), 'ref.md'), tree.files.find((file) => file.path === 'ref.md'));
+});
+
+test('root .git entry-type validation runs before exclusion (file/dir excluded; symlink/junction and FIFO rejected)', async (t) => {
+  const dir = await tempDir(t);
+  const clean = await collectSkillTree(await writeSkill(path.join(dir, 'clean'), 'demo'));
+
+  // Ordinary root .git file (for example a git worktree pointer) is excluded.
+  const worktreeSkill = await writeSkill(path.join(dir, 'wt'), 'demo');
+  await writeFile(path.join(worktreeSkill, '.git'), 'gitdir: ../real/.git/worktrees/wt\n');
+  const wtTree = await collectSkillTree(worktreeSkill);
+  assert.equal(wtTree.digest, clean.digest);
+  assert.deepEqual(wtTree.excluded, ['.git']);
+  assert.deepEqual(pathsNotCovered(['.git', '.GIT/', CERTIFICATE_FILENAME, 'cache/']), ['cache/']);
+
+  // Root .git symlink or junction must be rejected before exclusion.
+  const linked = await writeSkill(path.join(dir, 'linked-git'), 'demo');
+  const targetDir = path.join(dir, 'outside-git');
+  await mkdir(targetDir);
+  await symlink(targetDir, path.join(linked, '.git'), process.platform === 'win32' ? 'junction' : 'dir');
+  await assert.rejects(collectSkillTree(linked), /symbolic link/u);
+
+  // Root .git FIFO must be rejected before exclusion on POSIX.
+  if (process.platform !== 'win32') {
+    const fifoSkill = await writeSkill(path.join(dir, 'fifo-git'), 'demo');
+    await execFileAsync('mkfifo', [path.join(fifoSkill, '.git')]);
+    await assert.rejects(collectSkillTree(fifoSkill), /unsupported special file/u);
+  }
+});
+
+test('canonical JSON follows RFC 8785 Section 3.2.2.2 string escaping (plus trailing LF) and rejects lone surrogates', () => {
+  const sample = {
+    html: '<a&b>"/\\',
+    controls: '\u0000\b\f\n\r\t\u001f',
+    unicode: 'é\u2028\u2029😀',
+  };
+  const serialized = serializeCanonicalJson(sample);
+  assert.equal(
+    serialized,
+    '{"controls":"\\u0000\\b\\f\\n\\r\\t\\u001f","html":"<a&b>\\"/\\\\","unicode":"é\u2028\u2029😀"}\n',
+  );
+  assert.deepEqual(parseCanonicalJsonBytes(canonicalBytes(sample)), sample);
+
+  // Alternate non-canonical escapes (\/, HTML escaping, \u00e9, \u2028) must be rejected by the canonical parser.
+  for (const alt of [
+    '{"a":"\\/"}\n',
+    '{"a":"\\u0026"}\n',
+    '{"a":"\\u003c"}\n',
+    '{"a":"\\u00e9"}\n',
+    '{"a":"\\u2028"}\n',
+  ]) {
+    assert.throws(() => parseCanonicalJsonBytes(Buffer.from(alt, 'utf8')), /not canonical JSON/u, alt);
+  }
+
+  // Lone surrogates in values or object keys must be rejected.
+  assert.throws(() => serializeCanonicalJson({ a: '\ud800' }), /lone surrogates/u);
+  assert.throws(() => serializeCanonicalJson({ a: '\udfff' }), /lone surrogates/u);
+  assert.throws(() => serializeCanonicalJson({ ['\ud800']: 'x' }), /lone surrogates/u);
 });

@@ -13,7 +13,7 @@ Agent Skill（`SKILL.md` とスクリプト、参考資料）は変化します�
 - **[Skill 公開者向け](#skill-公開者向け無料鍵不要)**（無料、鍵不要、アカウント不要）：プルリクエストのたびに各 Skill のファイルに何が含まれているかを示し、Skill 自身の宣言と照合する GitHub Action と、リリースする内容をリポジトリの GitHub ID で署名する GitHub Action。
 - **[組織向け](#組織向け)**：自分たちの鍵で正確な Skill バージョンを承認し、対応するエージェントホストでそれ以外をすべてブロックします。
 
-> ステータス：npm で **0.6.0**（`npm install @mago-foundation/mago-ski`）。1.0 までは形式やコマンドが変わる可能性があります。Linux、macOS、Windows に対応。社内ゲートは Linux のみ対応です。
+> ステータス：npm で **0.6.1**（`npm install @mago-foundation/mago-ski`）。1.0 までは形式やコマンドが変わる可能性があります。Linux、macOS、Windows に対応。社内ゲートは Linux のみ対応です。
 
 ## Skill 公開者向け（無料、鍵不要）
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.6.0
+      - uses: mago-foundation/skill-check@v0.6.1
 ```
 
 実行のたびに、各 Skill のファイルから [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)（USF）に沿った USF 宣言の下書きを作成します。ファイルが名指しする Web サイト、スクリプトとシェルコード、そのコードが実行するプログラムを、バイト列だけから算出します。下書きはジョブサマリーに表示されるだけで、ファイルに書き込まれることはありません。内容を読んで `SKILL.md` に貼り付ければ宣言になります。それ以降、変更が Skill の宣言を超えるものを必要とする場合はチェックが失敗します。宣言のない Skill はパスします。
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.6.0
+      - uses: mago-foundation/skill-publish@v0.6.1
 ```
 
 [Skill Publish Action](../hosts/publish.md) は同じチェックを実行し、すべての Skill がパスすれば、リポジトリ自身の GitHub ID で正確な Skill のバイト列に対する published-by ステートメントに署名します。公開リポジトリでは無料で、ステートメントは公開の Sigstore ログに記録されます。続いてジョブサマリーに、アテステーションへリンクする README バッジ `Mago SKI | published-by owner/repo` が表示されます。
@@ -213,8 +213,8 @@ SkilLock や NVIDIA SkillSpector などのケイパビリティ／静的スキ�
 `skill-publish` にスキャナーのロジックを追加せずに静的スキャナーのレポート（例：NVIDIA SkillSpector `2.14.0`、`--no-llm --format json`）を正確な `mago.skill-tree/v3` ダイジェストに結び付ける 3 ステップ：
 
 1. 最小権限の別 CI ジョブ（`id-token: write`・`attestations: write` なし）でスキャナーを実行し、JSON レポートをアーティファクトとしてアップロードします。
-2. 純粋な `mago-foundation/skill-publish@v0.6.0` で `published-by/v1` に署名します（依存関係は `yaml` のみ、スキャナーコードなし）。
-3. 分離された [Scan Attest Action](../hosts/scan-attest.md)（`mago-foundation/mago-ski/scan-attest@v0.6.0`）で同じバイト列に対する [`scanned-by/v1`](../spec/scanned-by-v1.md) アテステーションに署名し、`mago-ski attestation verify --type scanned-by` または `mago-ski admit --scanned-by` で検証・厳格化します。
+2. 純粋な `mago-foundation/skill-publish@v0.6.1` で `published-by/v1` に署名します（依存関係は `yaml` のみ、スキャナーコードなし）。
+3. 分離された [Scan Attest Action](../hosts/scan-attest.md)（`mago-foundation/mago-ski/scan-attest@v0.6.1`）で同じバイト列に対する [`scanned-by/v1`](../spec/scanned-by-v1.md) アテステーションに署名し、`mago-ski attestation verify --type scanned-by` または `mago-ski admit --scanned-by` で検証・厳格化します。
 
 SkillSpector への言及は技術的な相互運用性の説明に過ぎず、NVIDIA との提携・推奨・後援を意味しません。
 

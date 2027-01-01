@@ -9,8 +9,8 @@ The tree digest identifies the exact contents of a Skill directory across Linux,
 Start at the Skill root (the directory that holds `SKILL.md`) and walk it recursively.
 
 - Every regular file is covered, except:
-  - the entry named `.git` at the root (file or directory, matched case-insensitively on all platforms; nested `.git` entries stay covered);
-  - the file `.mago-ski-cert.json` at the root (the in-tree certificate);
+  - an ordinary file or directory named `.git` at the root (matched ASCII case-insensitively on all platforms; entry-type validation runs before exclusions, so a root `.git` symbolic link, FIFO, socket, or device is rejected; nested `.git` entries stay covered);
+  - the regular file `.mago-ski-cert.json` at the root (the in-tree certificate);
   - paths listed in `.skilldigestignore` at the root (below).
 - `.skilldigestignore` itself is covered when present.
 - `SKILL.md` at the root is required and always covered. A tree without it is not a Skill and has no digest.
@@ -53,7 +53,7 @@ For each covered file:
 
 1. Sort records by the UTF-8 bytes of `path` (byte order, not locale order).
 2. Build `{"files": [...records], "profile": "mago.skill-tree/v3"}`.
-3. Serialize as canonical JSON: object keys sorted, no whitespace, integers only, one trailing LF.
+3. Serialize as canonical JSON: object keys sorted, no insignificant whitespace, safe integers only, string escaping per [RFC 8785 Section 3.2.2.2](https://www.rfc-editor.org/rfc/rfc8785#section-3.2.2.2) (unescaped UTF-8 outside `U+0000`–`U+001F`, `"`, and `\`; no `\/` escaping; no HTML escaping of `&`, `<`, `>`, or `U+2028`/`U+2029`; reject lone surrogates), and one trailing LF (`0x0a`). Unlike pure RFC 8785 JCS, `mago.skill-tree/v3` appends one trailing LF.
 4. The digest is `sha256:` followed by the lowercase hex SHA-256 of those bytes.
 
 Because the digest is computed from the record list, anyone holding a certificate's file list can recompute and check its digest, and a host can verify a single file by comparing its hash with one record.

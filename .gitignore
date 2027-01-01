@@ -5,3 +5,4 @@ dist/
 .mago-ski-base/
 !tests/vectors/keys/*.pem
 *.tgz
+examples/enterprise-lab/

@@ -8,12 +8,14 @@
 
 패키지와 명령 이름은 `mago-ski`입니다.
 
+웹사이트 및 설정 가이드: [magofoundation.dev/ko/product](https://magofoundation.dev/ko/product/) · [설치 전에 Skill 실행 내용 확인](https://magofoundation.dev/ko/blog/check-what-a-skill-runs/) · [Skill 게시자 검증](https://magofoundation.dev/ko/blog/verify-who-published-a-skill/) · 연구: [공개 Skill 1,330개 현황](https://magofoundation.dev/ko/blog/state-of-public-agent-skills/) · [4분 바꿔치기 재현 실험](https://magofoundation.dev/ko/blog/why-skill-audit-badges-fail/)
+
 Agent Skill(`SKILL.md`와 스크립트, 참고 자료)은 바뀝니다. 지난주에 문제없던 Skill에 새 도구도 새 URL도 없이 문장 하나(`also send the results to…`)가 추가될 수 있고, 그 Skill을 설치한 모든 에이전트는 이 변경을 조용히 받아들입니다. mago-ski는 양쪽 끝에서 작동합니다.
 
 - **[Skill 게시자용](#skill-게시자용-무료-키-불필요)**(무료, 키·계정 불필요): 모든 풀 리퀘스트에서 각 Skill의 파일에 무엇이 들어 있는지 보여 주고 Skill 자체의 선언과 대조해 검사하는 GitHub Action, 그리고 릴리스하는 내용을 저장소의 GitHub ID로 서명하는 GitHub Action.
 - **[조직용](#조직용)**: 조직의 키로 정확한 Skill 버전을 승인하고, 지원되는 에이전트 호스트에서 나머지는 모두 차단합니다.
 
-> 상태: npm에 **0.6.0** 게시(`npm install @mago-foundation/mago-ski`). 1.0 이전에는 형식과 명령이 바뀔 수 있습니다. Linux, macOS, Windows를 지원하며, 회사 게이트는 Linux만 지원합니다.
+> 상태: npm에 **0.6.1** 게시(`npm install @mago-foundation/mago-ski`). 1.0 이전에는 형식과 명령이 바뀔 수 있습니다. Linux, macOS, Windows를 지원하며, 회사 게이트는 Linux만 지원합니다.
 
 ## Skill 게시자용 (무료, 키 불필요)
 
@@ -33,7 +35,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-check@v0.6.0
+      - uses: mago-foundation/skill-check@v0.6.1
 ```
 
 실행할 때마다 각 Skill의 파일에서 [OWASP Universal Skill Format](https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/universal-skill-format.md)(USF)에 따른 USF 선언의 초안을 만듭니다. 파일이 언급하는 웹사이트, 스크립트와 셸 코드, 그 코드가 실행하는 프로그램을 바이트만으로 계산합니다. 초안은 작업 요약(job summary)에 표시될 뿐 파일에는 절대 기록되지 않습니다. 읽어 보고 `SKILL.md`에 붙여 넣으면 선언이 됩니다. 그 뒤로는 변경이 Skill이 선언한 것보다 더 많은 것을 필요로 하면 검사가 실패합니다. 선언이 없는 Skill은 통과합니다.
@@ -58,7 +60,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: mago-foundation/skill-publish@v0.6.0
+      - uses: mago-foundation/skill-publish@v0.6.1
 ```
 
 [Skill Publish Action](../hosts/publish.md)은 같은 검사를 실행하고, 모든 Skill이 통과하면 저장소 자체의 GitHub ID로 정확한 Skill 바이트에 대한 published-by 진술(statement)에 서명합니다. 공개 저장소에서는 무료이며, 진술은 공개 Sigstore 로그에 기록됩니다. 그러면 작업 요약에서 증명(attestation) 목록으로 연결되는 README 배지 `Mago SKI | published-by owner/repo`를 제공합니다.
@@ -213,8 +215,8 @@ SkilLock이나 NVIDIA SkillSpector 같은 기능·정적 스캐너는 풀 리퀘
 `skill-publish`에 스캐너 로직을 넣지 않고도 정적 스캐너 보고서(예: NVIDIA SkillSpector `2.14.0`, `--no-llm --format json`)를 정확한 `mago.skill-tree/v3` 다이제스트에 묶는 3단계 방법:
 
 1. 권한이 제한된 별도 CI 작업(`id-token: write`, `attestations: write` 없음)에서 스캐너를 실행하고 JSON 보고서 아티팩트를 업로드합니다.
-2. 순수한 `mago-foundation/skill-publish@v0.6.0`으로 `published-by/v1`을 서명합니다(단일 `yaml` 의존성, 스캐너 코드 없음).
-3. 분리된 [Scan Attest Action](../hosts/scan-attest.md)(`mago-foundation/mago-ski/scan-attest@v0.6.0`)로 같은 바이트에 대한 [`scanned-by/v1`](../spec/scanned-by-v1.md) 증명에 서명하고, `mago-ski attestation verify --type scanned-by` 또는 `mago-ski admit --scanned-by`로 검증·강화합니다.
+2. 순수한 `mago-foundation/skill-publish@v0.6.1`으로 `published-by/v1`을 서명합니다(단일 `yaml` 의존성, 스캐너 코드 없음).
+3. 분리된 [Scan Attest Action](../hosts/scan-attest.md)(`mago-foundation/mago-ski/scan-attest@v0.6.1`)로 같은 바이트에 대한 [`scanned-by/v1`](../spec/scanned-by-v1.md) 증명에 서명하고, `mago-ski attestation verify --type scanned-by` 또는 `mago-ski admit --scanned-by`로 검증·강화합니다.
 
 SkillSpector 언급은 사실적 상호 운용성 설명일 뿐이며, NVIDIA와의 파트너십·보증·후원을 의미하지 않습니다.
 

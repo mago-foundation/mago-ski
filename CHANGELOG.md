@@ -2,6 +2,27 @@
 
 All notable changes to mago-ski are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, minor releases may change formats and commands.
 
+## [0.6.1] - 2027-01-02
+
+Patch hardening and specification/vector clarification release with no digest or format changes (`mago.skill-tree/v3`, `mago.observed-profile/v2`, and `scanned-by/v1` stay 100% compatible with 0.6.0).
+
+### Security
+
+- **Sigstore cache and attestation bundle write hardening (`src/experimental/sigstore.ts`, `src/published-by.ts`, `src/scanned-by.ts`):** Addresses CodeQL `js/http-to-file-access` alerts 20–22. Hardened `pinnedCosign()` cache directory and target symlink/junction checks and switched writes to `writeFileAtomic(..., 0o755)`; exported `verifySigstoreAttestationBundle()` using private `mkdtemp` directories and `writeNewFile(..., 0o600)` (`O_EXCL | O_NOFOLLOW` + sync) with `finally` cleanup; hardened `fetchCapped()` to enforce HTTPS, manual bounded redirects, cross-origin credential stripping, and content-length/stream caps; consolidated `published-by.ts` and `scanned-by.ts` verification onto `verifySigstoreAttestationBundle()` with stricter repo/workflow/JSON/bundle-list validation.
+- **Pre-exclusion entry-type validation and ASCII-only root `.git` matching (`src/tree-digest.ts`):** Entry-type validation now runs before built-in and `.skilldigestignore` exclusions, rejecting FIFOs, sockets, and devices named `.git`, `.mago-ski-cert.json`, or listed in `.skilldigestignore` alongside symbolic links and junctions. Root `.git` exclusion now uses explicit ASCII-only case-insensitive matching (`isAsciiDotGit`).
+- **Canonical JSON lone surrogate rejection (`src/canonical-json.ts`):** Rejects lone UTF-16 surrogates in both string values and object keys during canonical JSON serialization.
+
+### Added
+
+- New `json-escaping` tree-digest test vector (`scripts/vectors.ts`, `tests/vectors/trees.json`) covering unescaped UTF-8, unescaped `/`, and non-HTML-escaped `&`, `U+2028`, and `U+2029`.
+- Unit tests covering Sigstore cache/symlink refusal, `fetchCapped()` guards, scratch cleanup, attestation input validation (`tests/sigstore.test.ts`, `tests/published-by.test.ts`, `tests/scanned-by.test.ts`), root `.git` pre-exclusion entry-type validation, and RFC 8785 string escaping and lone surrogate rejection (`tests/tree-digest.test.ts`).
+
+### Changed
+
+- Documented canonical JSON string escaping per RFC 8785 Section 3.2.2.2 in [`docs/spec/skill-tree-v3.md`](docs/spec/skill-tree-v3.md) (explicitly noting the trailing LF difference vs. pure RFC 8785 JCS; no digest change) and clarified pre-exclusion entry-type validation for root `.git` and `.mago-ski-cert.json`.
+- Added website, guide, and open-research links to `README.md` and `docs/i18n/README.ko.md`.
+- Bumped GitHub Action version pins to `@v0.6.1`.
+
 ## [0.6.0] - 2026-12-28
 
 Cross-platform Windows support via [`mago.skill-tree/v3`](docs/spec/skill-tree-v3.md) and [`mago.observed-profile/v2`](docs/spec/observed-profile-v2.md). The CLI, Skill Check Action, Skill Publish Action, Approval Check Action, Pi host and one-command `attestation verify` now run on Linux, macOS and Windows with identical digests and observed profiles; the company gate (`mago-ski gate …`) remains Linux only.
@@ -317,7 +338,9 @@ First release, published to npm as `@mago-foundation/mago-ski`.
 - Specifications, threat model, test vectors for other implementations, and demos.
 - Linux and macOS support. Windows is not supported in 0.1.
 
-[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.5.4...HEAD
+[Unreleased]: https://github.com/mago-foundation/mago-ski/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/mago-foundation/mago-ski/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/mago-foundation/mago-ski/compare/v0.5.4...v0.6.0
 [0.5.4]: https://github.com/mago-foundation/mago-ski/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/mago-foundation/mago-ski/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/mago-foundation/mago-ski/compare/v0.5.1...v0.5.2

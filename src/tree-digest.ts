@@ -8,13 +8,17 @@ export const TREE_PROFILE             = 'mago.skill-tree/v3';
 export const CERTIFICATE_FILENAME     = '.mago-ski-cert.json';
 export const IGNORE_FILENAME          = '.skilldigestignore';
 
+function isAsciiDotGit(name: string): boolean {
+  return /^\.[gG][iI][tT]$/u.test(name);
+}
+
 /**
  * The paths a `.skilldigestignore` keeps out of the digest (the built-in exclusions, `.git/` and the certificate file, are
  * left out). A certificate says nothing about these: they can change, or be added, without invalidating it. Every command
  * that tells a person "approved" or "unchanged" must show them.
  */
 export function pathsNotCovered(excluded: readonly string[]): string[] {
-  return excluded.filter((item) => !/^\.git\/?$/iu.test(item) && item !== CERTIFICATE_FILENAME);
+  return excluded.filter((item) => !/^\.[gG][iI][tT]\/?$/u.test(item) && item !== CERTIFICATE_FILENAME);
 }
 /** A name hosts read as SKILL.md on case-insensitive file systems (skill.md, SKILL.MD, `skill.md ` and `skill.md.` on Windows). */
 export function isSkillMdName(name: string): boolean {
@@ -268,7 +272,10 @@ async function enumerate(root: string): Promise<{ root: string; records: FileRec
       if (stat.isSymbolicLink()) 
         fail(`Skill tree contains a symbolic link: ${relativePath}`);
       const isDirectory = stat.isDirectory();
-      if (!relativeDirectory && (name.toLowerCase() === '.git' || (name === CERTIFICATE_FILENAME && !isDirectory))) {
+      const isFile = stat.isFile();
+      if (!isDirectory && !isFile)
+        fail(`Skill tree contains an unsupported special file: ${relativePath}`);
+      if (!relativeDirectory && (isAsciiDotGit(name) || (name === CERTIFICATE_FILENAME && isFile))) {
         excluded.push(isDirectory ? `${relativePath}/` : relativePath);
         continue;
       }
@@ -278,14 +285,12 @@ async function enumerate(root: string): Promise<{ root: string; records: FileRec
       }
       if (isDirectory) {
         await visit(absolutePath, relativePath, depth + 1);
-      } else if (stat.isFile()) {
+      } else {
         if (records.length >= MAX_TREE_FILES) 
           fail(`Skill tree exceeds the ${MAX_TREE_FILES}-file limit`);
         if (stat.size > BigInt(MAX_FILE_BYTES)) 
           fail(`Skill file exceeds the ${MAX_FILE_BYTES}-byte limit: ${relativePath}`);
         records.push({ path: relativePath, pathBytes, absolutePath, stat });
-      } else {
-        fail(`Skill tree contains an unsupported special file: ${relativePath}`);
       }
     }
   }

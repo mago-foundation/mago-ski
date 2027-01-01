@@ -68,6 +68,12 @@ export function trees(): TreeVector[] {
       { path: 'SKILL.md', content: SKILL_MD },
       { path: 'cache/blob.bin', content: 'not covered\n' },
     ], ['cache']),
+    treeVector('json-escaping', 'Canonical JSON string escaping follows RFC 8785 Section 3.2.2.2: unescaped UTF-8, no \\/ escaping, and no HTML escaping of &, U+2028, or U+2029.', [
+      { path: 'SKILL.md', content: SKILL_MD },
+      { path: 'notes/a&b.md', content: 'amp\n' },
+      { path: 'notes/line\u2028\u2029sep.md', content: 'sep\n' },
+      { path: 'notes/é.md', content: 'utf8\n' },
+    ]),
   ];
 }
 
